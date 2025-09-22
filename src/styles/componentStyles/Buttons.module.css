@@ -1,0 +1,36 @@
+.base {
+  padding: 0.5rem 1rem;
+  border-radius: 0.375rem;
+  font-weight: 600;
+  outline: none;
+  transition: background 0.2s;
+  border: none;
+  cursor: pointer;
+}
+
+.primary {
+  background: #2563eb;
+  color: #fff;
+}
+
+.primary:hover {
+  background: #1d4ed8;
+}
+
+.secondary {
+  background: #e5e7eb;
+  color: #1f2937;
+}
+
+.secondary:hover {
+  background: #d1d5db;
+}
+
+.cancle {
+  background: #dc2626;
+  color: #fff;
+}
+
+.cancle:hover {
+  background: #b91c1c;
+}
