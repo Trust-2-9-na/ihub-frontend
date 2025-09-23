@@ -1,31 +1,25 @@
-// src/pages/dashboard.tsx
-import React from "react";
+import React, { useState, useEffect } from "react";
 import DashboardLayout from "../layouts/DashboardLayout";
+import CohortList from "../components/cohort/CohortList";
+import { dummyCohorts } from "../data-providers/dummyCohorts";
+
 
 export default function DashboardPage() {
-  const cohorts = [
-    { id: 1, name: "Cohort Alpha", members: 12 },
-    { id: 2, name: "Cohort Beta", members: 8 },
-    { id: 3, name: "Cohort Gamma", members: 15 },
-  ];
+  const [loading, setLoading] = useState(true);
+  const [cohorts, setCohorts] = useState<typeof dummyCohorts>([]);
+
+  useEffect(() => {
+    // Simulate API call
+    setTimeout(() => {
+      setCohorts(dummyCohorts);
+      setLoading(false);
+    }, 2000);
+  }, []);
 
   return (
     <DashboardLayout>
-      <h1 className="text-3xl font-bold mb-6">Cohorts Dashboard</h1>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {cohorts.map((cohort) => (
-          <div
-            key={cohort.id}
-            className="bg-white rounded shadow p-6 flex flex-col items-start"
-          >
-            <div className="text-xl font-semibold mb-2">{cohort.name}</div>
-            <div className="text-gray-600 mb-4">{cohort.members} Members</div>
-            <button className="text-blue-600 hover:underline text-sm">
-              View Details
-            </button>
-          </div>
-        ))}
-      </div>
+      <h1 className="text-2xl font-bold mb-4 text-blue-700">Cohorts</h1>
+      <CohortList cohorts={cohorts} loading={loading} onViewDetails={(cohort) => alert(`Viewing ${cohort.name}`)} />
     </DashboardLayout>
   );
 }
