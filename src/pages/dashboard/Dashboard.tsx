@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
-import DashboardLayout from "../layouts/DashboardLayout";
-import CohortList from "../components/cohort/CohortList";
-import { dummyCohorts } from "../data-providers/dummyCohorts";
+import DashboardLayout from "../../layouts/DashboardLayout";
+import CohortList from "../../components/cohort/CohortList";
+import { dummyCohorts } from "../../data-providers/dummyCohorts";
 
 
 export default function DashboardPage() {

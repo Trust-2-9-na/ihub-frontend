@@ -1,5 +1,5 @@
 import React from "react";
-import styles from "../styles/componentStyles/Buttons.module.css";
+import styles from "../../styles/componentStyles/Buttons.module.css";
 
 type ButtonProps = {
   variant?: "primary" | "secondary" | "cancle";

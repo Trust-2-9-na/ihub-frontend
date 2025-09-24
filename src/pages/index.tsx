@@ -1,5 +1,5 @@
 import React from "react";
-import Navbar from "../components/Navbar";
+import Navbar from "../components/navbar/Navbar";
 import Link from "next/link";
 import styles from "../styles/pagesStyles/Home.module.css";
 
@@ -18,17 +18,32 @@ export default function HomePage() {
           </p>
 
           <div className={styles.buttonRow}>
-            <Link href="/Login">
+            <Link href="/login/Login">
+
               <span>
                 {/* Use your Buttons component here if you want consistent styling */}
                 Login
               </span>
             </Link>
-            <Link href="/Signup">
+
+            <Link href="/signup/StudentSignup">
               <span>
-                Sign Up
+                Student
               </span>
             </Link>
+
+            <Link href="/signup/MentorSignup">
+              <span>
+                Mentor
+              </span>
+            </Link>
+
+            <Link href="/SupervisorSignup">
+              <span>
+                Supervisor
+              </span>
+            </Link>
+            
           </div>
         </div>
       </main>
