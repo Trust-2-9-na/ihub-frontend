@@ -55,3 +55,22 @@
   background: #fff;
   margin-top: auto;
 }
+
+.welcomeMessage {
+  font-size: 2rem;
+  font-weight: bold;
+  color: #2563eb;
+  margin-bottom: 0.5rem;
+}
+
+.roleText {
+  color: #374151;
+  font-size: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.role {
+  color: #2563eb;
+  font-weight: 600;
+  text-transform: capitalize;
+}

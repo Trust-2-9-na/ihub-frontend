@@ -5,10 +5,10 @@ import type { NextRequest } from "next/server";
 // Define routes that require auth
 const protectedRoutes: { [key: string]: string[] } = {
   "/dashboard": ["student", "mentor", "supervisor", "admin"],
-  "/admin": ["admin"], 
-  "/mentor-panel": ["mentor"],
-  "/student-panel": ["student"],
-  "/supervisor-panel": ["supervisor"],
+  "/dashboard/admin": ["admin"],
+  "/dashboard/mentor": ["mentor"],
+  "/dashboard/student": ["student"],
+  "/dashboard/supervisor": ["supervisor"],
 };
 
 export function middleware(req: NextRequest) {
@@ -42,5 +42,5 @@ export function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/admin/:path*", "/mentor-panel/:path*", "/student-panel/:path*", "/supervisor-panel/:path*"],
+  matcher: ["/dashboard/:path*"],
 };

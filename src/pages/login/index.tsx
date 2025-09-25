@@ -8,7 +8,8 @@ import FormField from "../../components/forms/FormField";
 import Spinner from "../../components/spinners/Spinners";
 import styles from "../../styles/pagesStyles/Login.module.css";
 import clsx from "clsx";
-
+import { login as apiLogin } from "../../lib/api";
+import { getDashboardPath } from "../../lib/utils/dashboard";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -24,33 +25,42 @@ export default function LoginPage() {
     setLoading(true);
     setError(null);
 
-    try {
-      const res = await fetch("http://localhost:9000/api/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
+    // Basic validation
+    if (!email || !password) {
+      setError("Please fill in all fields");
+      setLoading(false);
+      return;
+    }
 
-      if (!res.ok) {
-        console.log("Login failed");
-        alert("Login failed");
-        throw new Error("Login failed");
+    if (!email.includes("@")) {
+      setError("Please enter a valid email address");
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const response = await apiLogin(email, password);
+
+      // Handle the actual backend response structure
+      // Backend returns: { data: { token, user }, status, status_code }
+      const { data } = response;
+
+      // Validate response structure
+      if (!data || !data.token || !data.user) {
+        throw new Error("Invalid response from server");
       }
 
+      console.log("Backend response:", response);
+      console.log("Extracted data:", data);
 
-      const data = await res.json();
+      login({ token: data.token, user: data.user });
 
-      // Example response from Go backend:
-      // { token: "...", user: { id, username, email, role } }
-
-      login(data.token, data.user);
-
-      alert("Login successful!");
       console.log("Login successful:", data);
 
-      // Redirect to dashboard after a short delay
+      // Redirect to role-specific dashboard
+      const redirectPath = getDashboardPath(data.user.role);
       setTimeout(() => {
-        router.push("/Dashboard");
+        router.push(redirectPath);
       }, 100); // 100ms delay
 
     } catch (err: any) {
@@ -102,6 +112,12 @@ export default function LoginPage() {
                   onChange={(e) => setPassword(e.target.value)}
                 />
 
+                {error && (
+                  <div className="text-red-600 text-sm text-center bg-red-50 p-3 rounded-md border border-red-200">
+                    {error}
+                  </div>
+                )}
+
                 <Button
                   type="submit"
                   variant="primary"
@@ -126,7 +142,7 @@ export default function LoginPage() {
 
                 <div className={`${styles.linkRow} text-center`}>
                   <a
-                    href="/Signup"
+                    href="/signup"
                     className={`${styles.link} text-blue-600 hover:underline text-sm`}
                   >
                     Don't have an account? Sign up

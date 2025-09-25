@@ -5,8 +5,8 @@ import FormField from "../../components/forms/FormField";
 import Spinner from "../../components/spinners/Spinners";
 import styles from "../../styles/pagesStyles/Login.module.css";
 import clsx from "clsx";
-import { useRouter } from "next/navigation";
-
+import { useRouter } from "next/router";
+import { signupStudent } from "../../lib/api";
 
 export default function StudentSignup() {
   const router = useRouter();
@@ -19,14 +19,34 @@ export default function StudentSignup() {
   const [yearOfStudy, setYearOfStudy] = useState("");
   const [department, setDepartment] = useState("");
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  function handleSignup(e: React.FormEvent) {
+  async function handleSignup(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
+    setError(null);
 
-    // fake async signup
-    setTimeout(() => {
-      console.log({
+    // Basic validation
+    if (!username || !email || !password || !school || !program || !yearOfStudy || !department) {
+      setError("Please fill in all fields");
+      setLoading(false);
+      return;
+    }
+
+    if (!email.includes("@")) {
+      setError("Please enter a valid email address");
+      setLoading(false);
+      return;
+    }
+
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters long");
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const response = await signupStudent({
         username,
         email,
         password,
@@ -34,12 +54,33 @@ export default function StudentSignup() {
         program,
         yearOfStudy,
         department,
+        role: "student"
       });
 
-      alert(`Signed up as Student: ${username} (${email})`);
-      router.push("/login");
+      // Handle the actual backend response structure
+      // Backend returns: { data: { email, profile_id, user_id, username }, status, status_code }
+      const { data } = response;
+
+      // Validate response structure
+      if (!data || !data.email || !data.username) {
+        throw new Error("Invalid response from server");
+      }
+
+      console.log("Student signup successful:", data);
+
+      // Show success message and redirect to login
+      alert(`Student account created successfully! Please login with your credentials.`);
+      
+      // Redirect to login page
+      setTimeout(() => {
+        router.push("/login");
+      }, 1000);
+
+    } catch (err: any) {
+      setError(err.message || "Something went wrong");
+    } finally {
       setLoading(false);
-    }, 2000);
+    }
   }
 
   return (
@@ -119,6 +160,12 @@ export default function StudentSignup() {
                   value={department}
                   onChange={(e) => setDepartment(e.target.value)}
                 />
+
+                {error && (
+                  <div className="text-red-600 text-sm text-center bg-red-50 p-3 rounded-md border border-red-200">
+                    {error}
+                  </div>
+                )}
 
                 <Button
                   type="submit"
