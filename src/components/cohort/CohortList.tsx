@@ -6,6 +6,9 @@ interface Cohort {
   id: number;
   name: string;
   members: number;
+  description: string;
+  startDate: string;
+  endDate: string;
 }
 
 interface CohortListProps {
@@ -32,6 +35,9 @@ export default function CohortList({ cohorts = [], loading = false, onViewDetail
           key={cohort.id}
           name={cohort.name}
           members={cohort.members}
+          description={cohort.description}
+          startDate={cohort.startDate}
+          endDate={cohort.endDate}
           onViewDetails={() => onViewDetails?.(cohort)}
         />
       ))}

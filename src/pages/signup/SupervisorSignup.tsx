@@ -3,7 +3,7 @@ import Navbar from "../../components/navbar/Navbar";
 import Button from "../../components/buttons/Buttons";
 import FormField from "../../components/forms/FormField"; 
 import Spinner from "../../components/spinners/Spinners";
-import styles from "../../styles/pagesStyles/Login.module.css";
+import styles from "../../styles/pagesStyles/Signup.module.css";
 import clsx from "clsx";
 import { useRouter } from "next/router";
 import { signupSupervisor } from "../../lib/api";
@@ -85,24 +85,23 @@ export default function SupervisorSignup() {
        
 
   return (
-    <div className={`${styles.container} min-h-screen bg-purple-100 flex flex-col`}>
+    <div className={styles.container}>
       <Navbar />
 
-      <div className="flex flex-1 flex-col items-center justify-center px-4">
-        <div className="w-full max-w-2xl text-center mb-6">
-          <h1 className="text-4xl font-bold text-brand mt-2">Innovation Hub</h1>
-          <p className="text-lg text-gray-600 mt-2">Supervisor Registration</p>
+      <div className={styles.mainContent}>
+        <div className={styles.header}>
+          <h1 className={styles.title}>Innovation Hub</h1>
+          <p className={styles.subtitle}>Supervisor Registration</p>
         </div>
-        <div className="w-full bg-white rounded-lg shadow-xl overflow-hidden">
-          <div className="w-full flex items-center justify-center p-8 bg-[#D7D7DA]">
-              <form
-                onSubmit={handleSignup}
-                className={`${styles.form} w-full animate-fade-in space-y-6`}
-              >
-                <h2 className="text-3xl font-bold text-blue-700 text-center">Sign Up</h2>
-
-                {/* Two-column grid for form fields */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        <div className={styles.card}>
+          <div className={styles.cardHeader}>
+            <h2 className={styles.cardTitle}>Create Supervisor Account</h2>
+          </div>
+          
+          <div className={styles.formContainer}>
+            <form onSubmit={handleSignup} className={styles.form}>
+              <div className={styles.formGrid}>
                   <FormField
                     label="Username"
                     name="username"
@@ -165,24 +164,21 @@ export default function SupervisorSignup() {
                     value={yearsOfExperience}
                     onChange={(e) => setYearsOfExperience(e.target.value)}
                   />
+              </div>
+
+              {error && (
+                <div className={styles.errorMessage}>
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                  </svg>
+                  {error}
                 </div>
+              )}
 
-                {error && (
-                  <div className="text-red-600 text-sm text-center bg-red-50 p-3 rounded-md border border-red-200">
-                    {error}
-                  </div>
-                )}
-
-                <Button
+              <div className={styles.buttonContainer}>
+                <button
                   type="submit"
-                  variant="primary"
-                  className={clsx(
-                    "w-full mt-4 transition flex items-center justify-center gap-2",
-                    loading
-                      ? "opacity-50 cursor-not-allowed"
-                      : "hover:scale-[1.02] active:scale-[0.98]",
-                    styles.signupButton
-                  )}
+                  className={styles.signupButton}
                   disabled={loading}
                 >
                   {loading ? (
@@ -191,19 +187,17 @@ export default function SupervisorSignup() {
                       Creating account...
                     </>
                   ) : (
-                    "Sign Up"
+                    "Create Supervisor Account"
                   )}
-                </Button>
+                </button>
 
-                <div className="text-center">
-                  <a
-                    href="/login"
-                    className="text-blue-600 hover:underline text-sm"
-                  >
+                <div className={styles.loginLink}>
+                  <a href="/login">
                     Already have an account? Login
                   </a>
                 </div>
-              </form>
+              </div>
+            </form>
           </div>
         </div>
       </div>

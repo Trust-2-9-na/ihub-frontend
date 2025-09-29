@@ -4,7 +4,7 @@ import Button from "../../components/buttons/Buttons";
 import FormField from "../../components/forms/FormField"; 
 import Spinner from "../../components/spinners/Spinners";
 import GoogleLoginButton from "../../components/buttons/GoogleLoginButton";
-import styles from "../../styles/pagesStyles/Login.module.css";
+import styles from "../../styles/pagesStyles/Signup.module.css";
 import clsx from "clsx";
 import { useRouter } from "next/router";
 import { signupStudent } from "../../lib/api";
@@ -100,24 +100,23 @@ export default function StudentSignup() {
   }
 
   return (
-    <div className={`${styles.container} min-h-screen bg-purple-100 flex flex-col`}>
+    <div className={styles.container}>
       <Navbar />
 
-      <div className="flex flex-1 flex-col items-center justify-center px-4">
-        <div className="w-full max-w-2xl text-center mb-6">
-          <h1 className="text-4xl font-bold text-brand mt-2">Innovation Hub</h1>
-          <p className="text-lg text-gray-600 mt-2">Student Registration</p>
+      <div className={styles.mainContent}>
+        <div className={styles.header}>
+          <h1 className={styles.title}>Innovation Hub</h1>
+          <p className={styles.subtitle}>Student Registration</p>
         </div>
-       <div className="w-full bg-white rounded-lg shadow-xl overflow-hidden max-w-4xl mx-auto">
-          <div className="w-full flex items-center justify-center p-8 bg-[#D7D7DA]">
-              <form
-                onSubmit={handleSignup}
-                className={`${styles.form} w-full animate-fade-in space-y-6`}
-              >
-                <h2 className="text-3xl font-bold text-blue-700 text-center">Sign Up</h2>
-
-                {/* Two-column grid for form fields */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        <div className={styles.card}>
+          <div className={styles.cardHeader}>
+            <h2 className={styles.cardTitle}>Create Student Account</h2>
+          </div>
+          
+          <div className={styles.formContainer}>
+            <form onSubmit={handleSignup} className={styles.form}>
+              <div className={styles.formGrid}>
                   <FormField
                     label="Username"
                     name="username"
@@ -180,30 +179,30 @@ export default function StudentSignup() {
                     value={department}
                     onChange={(e) => setDepartment(e.target.value)}
                   />
+              </div>
+
+              {error && (
+                <div className={styles.errorMessage}>
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                  </svg>
+                  {error}
                 </div>
+              )}
 
-                {error && (
-                  <div className="text-red-600 text-sm text-center bg-red-50 p-3 rounded-md border border-red-200">
-                    {error}
-                  </div>
-                )}
+              {googleError && (
+                <div className={styles.errorMessage}>
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                  </svg>
+                  {googleError}
+                </div>
+              )}
 
-                {googleError && (
-                  <div className="text-red-600 text-sm text-center bg-red-50 p-3 rounded-md border border-red-200">
-                    {googleError}
-                  </div>
-                )}
-
-                <Button
+              <div className={styles.buttonContainer}>
+                <button
                   type="submit"
-                  variant="primary"
-                  className={clsx(
-                    "w-full mt-4 transition flex items-center justify-center gap-2",
-                    loading
-                      ? "opacity-50 cursor-not-allowed"
-                      : "hover:scale-[1.02] active:scale-[0.98]",
-                    styles.signupButton
-                  )}
+                  className={styles.signupButton}
                   disabled={loading}
                 >
                   {loading ? (
@@ -212,37 +211,28 @@ export default function StudentSignup() {
                       Creating account...
                     </>
                   ) : (
-                    "Sign Up"
+                    "Create Student Account"
                   )}
-                </Button>
+                </button>
 
-                <div className="text-center">
-                  <a
-                    href="/login"
-                    className="text-blue-600 hover:underline text-sm"
-                  >
+                <div className={styles.loginLink}>
+                  <a href="/login">
                     Already have an account? Login
                   </a>
                 </div>
 
-                {/* Divider */}
-                <div className="relative my-6">
-                  <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-gray-300" />
-                  </div>
-                  <div className="relative flex justify-center text-sm">
-                    <span className="px-2 bg-[#D7D7DA] text-gray-500">Or continue with Google</span>
-                  </div>
+                <div className={styles.divider}>
+                  <span className={styles.dividerText}>Or continue with Google</span>
                 </div>
 
-                {/* Google Login Button */}
                 <GoogleLoginButton
                   onSuccess={handleGoogleSuccess}
                   onError={handleGoogleError}
                   className="w-full"
                   size="lg"
                 />
-              </form>
+              </div>
+            </form>
           </div>
         </div>
       </div>
