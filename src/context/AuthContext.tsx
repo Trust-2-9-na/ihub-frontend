@@ -1,12 +1,15 @@
 "use client";
 import React, { createContext, useContext, useState, useEffect } from "react";
 import Cookies from "js-cookie";
+import { SessionProvider } from "next-auth/react";
 
-interface User {
+export interface User {
   id: string;
   username: string;
   email: string;
   role: "student" | "mentor" | "supervisor" | "admin";
+  image?: string;
+  googleId?: string;
 }
 
 interface AuthContextType {
@@ -14,6 +17,7 @@ interface AuthContextType {
   token: string | null;
   login: ({ token, user }: { token: string; user: User }) => void;
   logout: () => void;
+  isGoogleUser: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -46,10 +50,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     Cookies.remove("user");
   };
 
+  const isGoogleUser = user?.googleId ? true : false;
+
   return (
-    <AuthContext.Provider value={{ user, token, login, logout }}>
-      {children}
-    </AuthContext.Provider>
+    <SessionProvider>
+      <AuthContext.Provider value={{ user, token, login, logout, isGoogleUser }}>
+        {children}
+      </AuthContext.Provider>
+    </SessionProvider>
   );
 };
 

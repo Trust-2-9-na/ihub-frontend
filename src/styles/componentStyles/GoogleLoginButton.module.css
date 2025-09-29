@@ -1,0 +1,225 @@
+/* Google Login Button Styles */
+.googleButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  border: none;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.googleButton:focus {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.googleButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.googleButton.loading {
+  cursor: not-allowed;
+}
+
+/* Variants */
+.default {
+  background: #fff;
+  color: #374151;
+  border: 1px solid #d1d5db;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+.default:hover:not(:disabled) {
+  background: #f9fafb;
+  border-color: #9ca3af;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  transform: translateY(-1px);
+}
+
+.outline {
+  background: transparent;
+  color: #2563eb;
+  border: 2px solid #2563eb;
+}
+
+.outline:hover:not(:disabled) {
+  background: #2563eb;
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.minimal {
+  background: transparent;
+  color: #6b7280;
+  border: none;
+  box-shadow: none;
+}
+
+.minimal:hover:not(:disabled) {
+  background: #f3f4f6;
+  color: #374151;
+}
+
+/* Sizes */
+.sm {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.75rem;
+  min-height: 2rem;
+}
+
+.md {
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  min-height: 2.5rem;
+}
+
+.lg {
+  padding: 1rem 1.5rem;
+  font-size: 1rem;
+  min-height: 3rem;
+}
+
+/* Google Icon */
+.googleIcon {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.sm .googleIcon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.lg .googleIcon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* Loading State */
+.loading {
+  position: relative;
+}
+
+.loading span:last-child {
+  margin-left: 0.5rem;
+}
+
+/* Disabled State */
+.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.disabled:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+/* Ripple Effect */
+.googleButton::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.1);
+  transform: translate(-50%, -50%);
+  transition: width 0.3s, height 0.3s;
+}
+
+.googleButton:active::before {
+  width: 300px;
+  height: 300px;
+}
+
+/* Focus Ring */
+.googleButton:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* Responsive Design */
+@media (max-width: 640px) {
+  .googleButton {
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .sm {
+    padding: 0.625rem 1rem;
+    min-height: 2.25rem;
+  }
+  
+  .md {
+    padding: 0.875rem 1.25rem;
+    min-height: 2.75rem;
+  }
+  
+  .lg {
+    padding: 1.125rem 1.5rem;
+    min-height: 3.25rem;
+  }
+}
+
+/* Dark Mode Support */
+@media (prefers-color-scheme: dark) {
+  .default {
+    background: #1f2937;
+    color: #f9fafb;
+    border-color: #374151;
+  }
+  
+  .default:hover:not(:disabled) {
+    background: #374151;
+    border-color: #4b5563;
+  }
+  
+  .minimal {
+    color: #9ca3af;
+  }
+  
+  .minimal:hover:not(:disabled) {
+    background: #374151;
+    color: #f9fafb;
+  }
+}
+
+/* Animation for loading state */
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading svg {
+  animation: spin 1s linear infinite;
+}
+
+/* Accessibility improvements */
+@media (prefers-reduced-motion: reduce) {
+  .googleButton {
+    transition: none;
+  }
+  
+  .googleButton::before {
+    transition: none;
+  }
+  
+  .loading svg {
+    animation: none;
+  }
+}

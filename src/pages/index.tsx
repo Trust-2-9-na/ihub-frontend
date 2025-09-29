@@ -1,11 +1,37 @@
-import React from "react";
+import React, { useEffect } from "react";
 import Navbar from "../components/navbar/Navbar";
 import Link from "next/link";
 import styles from "../styles/pagesStyles/Home.module.css";
 import { useAuth } from "../context/AuthContext";
+import { useRouter } from "next/router";
+import { getDashboardPath } from "../lib/utils/dashboard";
 
 export default function HomePage() {
   const { user } = useAuth();
+  const router = useRouter();
+
+  // Auto-redirect logged-in users to their dashboard
+  useEffect(() => {
+    if (user) {
+      const dashboardPath = getDashboardPath(user.role);
+      router.replace(dashboardPath);
+    }
+  }, [user, router]);
+
+  // Show loading state while redirecting
+  if (user) {
+    return (
+      <div className={styles.container}>
+        <Navbar />
+        <main className={styles.main}>
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <p className="text-gray-600">Redirecting to your dashboard...</p>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.container}>
@@ -21,51 +47,32 @@ export default function HomePage() {
           </p>
 
           {/* Show login/signup buttons only when user is not logged in */}
-          {!user && (
-            <div className={styles.buttonRow}>
-              <Link href="/login">
-                <span>
-                  {/* Use your Buttons component here if you want consistent styling */}
-                  Login
-                </span>
-              </Link>
+          <div className={styles.buttonRow}>
+            <Link href="/login">
+              <span>
+                {/* Use your Buttons component here if you want consistent styling */}
+                Login
+              </span>
+            </Link>
 
-              <Link href="/signup/StudentSignup">
-                <span>
-                  Student
-                </span>
-              </Link>
+            <Link href="/signup/StudentSignup">
+              <span>
+                Student
+              </span>
+            </Link>
 
-              <Link href="/signup/MentorSignup">
-                <span>
-                  Mentor
-                </span>
-              </Link>
+            <Link href="/signup/MentorSignup">
+              <span>
+                Mentor
+              </span>
+            </Link>
 
-              <Link href="/signup/SupervisorSignup">
-                <span>
-                  Supervisor
-                </span>
-              </Link>
-            </div>
-          )}
-
-          {/* Show welcome message and dashboard link when user is logged in */}
-          {user && (
-            <div className={styles.buttonRow}>
-              <h2 className={styles.welcomeMessage}>
-                Welcome back, {user.username}!
-              </h2>
-              <p className={styles.roleText}>
-                You are logged in as: <span className={styles.role}>{user.role}</span>
-              </p>
-              <Link href={`/dashboard/${user.role.toLowerCase()}`}>
-                <span>
-                  Go to Dashboard
-                </span>
-              </Link>
-            </div>
-          )}
+            <Link href="/signup/SupervisorSignup">
+              <span>
+                Supervisor
+              </span>
+            </Link>
+          </div>
         </div>
       </main>
 

@@ -1,0 +1,42 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: #f8fafc;
+}
+
+.mainContent {
+  display: flex;
+  flex: 1;
+  position: relative;
+}
+
+.content {
+  flex: 1;
+  padding: 1.5rem;
+  background: #f8fafc;
+  min-height: calc(100vh - 4rem);
+  transition: margin-left 0.3s ease-in-out;
+}
+
+/* Desktop styles */
+@media (min-width: 769px) {
+  .content {
+    margin-left: 0;
+  }
+}
+
+/* Mobile styles */
+@media (max-width: 768px) {
+  .content {
+    padding: 1rem;
+    min-height: calc(100vh - 4rem);
+  }
+}
+
+/* Ensure content doesn't get hidden behind sidebar on mobile */
+@media (max-width: 768px) {
+  .mainContent {
+    overflow-x: hidden;
+  }
+}

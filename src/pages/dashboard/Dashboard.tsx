@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
 import DashboardLayout from "../../layouts/DashboardLayout";
+import DashboardGuard from "../../guards/DashboardGuard";
 import CohortList from "../../components/cohort/CohortList";
 import { dummyCohorts } from "../../data-providers/dummyCohorts";
-
 
 export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
@@ -17,9 +17,11 @@ export default function DashboardPage() {
   }, []);
 
   return (
-    <DashboardLayout>
-      <h1 className="text-2xl font-bold mb-4 text-blue-700">Cohorts</h1>
-      <CohortList cohorts={cohorts} loading={loading} onViewDetails={(cohort) => alert(`Viewing ${cohort.name}`)} />
-    </DashboardLayout>
+    <DashboardGuard>
+      <DashboardLayout>
+        <h1 className="text-2xl font-bold mb-4 text-blue-700">Cohorts</h1>
+        <CohortList cohorts={cohorts} loading={loading} onViewDetails={(cohort) => alert(`Viewing ${cohort.name}`)} />
+      </DashboardLayout>
+    </DashboardGuard>
   );
 }

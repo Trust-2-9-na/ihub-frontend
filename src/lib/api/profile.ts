@@ -1,0 +1,142 @@
+import { User } from "../../context/AuthContext";
+
+// Base profile data that all users have
+export interface BaseProfileData {
+  first_name: string;
+  last_name: string;
+  phone: string;
+  address: string;
+  bio: string;
+}
+
+// Student-specific profile data
+export interface StudentProfileData extends BaseProfileData {
+  school: string;
+  program: string;
+  year_of_study: string;
+}
+
+// Mentor-specific profile data
+export interface MentorProfileData extends BaseProfileData {
+  department: string;
+  organization: string;
+  expertise: string;
+  years_exp: number;
+}
+
+// Supervisor-specific profile data
+export interface SupervisorProfileData extends BaseProfileData {
+  department: string;
+  organization: string;
+  expertise: string;
+  years_exp: number;
+}
+
+// Union type for all profile data
+export type ProfileUpdateData = StudentProfileData | MentorProfileData | SupervisorProfileData;
+
+// Legacy interface for backward compatibility
+export interface LegacyProfileUpdateData {
+  username?: string;
+  email?: string;
+  firstName?: string;
+  lastName?: string;
+  bio?: string;
+  phone?: string;
+  department?: string;
+}
+
+export interface ProfileResponse {
+  success: boolean;
+  user?: User;
+  message?: string;
+}
+
+export const updateUserProfile = async (
+  userId: string,
+  profileData: ProfileUpdateData,
+  token: string,
+  userRole: string
+): Promise<ProfileResponse> => {
+  try {
+    // Determine the correct endpoint based on user role
+    const getProfileEndpoint = (role: string) => {
+      switch (role) {
+        case 'student':
+          return '/api/student/profile';
+        case 'mentor':
+          return '/api/mentor/profile';
+        case 'supervisor':
+          return '/api/supervisor/profile';
+        default:
+          throw new Error(`Unsupported user role: ${role}`);
+      }
+    };
+
+    const endpoint = getProfileEndpoint(userRole);
+    
+    const response = await fetch(endpoint, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify(profileData),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      return {
+        success: false,
+        message: data.message || 'Failed to update profile',
+      };
+    }
+
+    return {
+      success: true,
+      user: data.user,
+      message: 'Profile updated successfully',
+    };
+  } catch (error) {
+    console.error('Error updating profile:', error);
+    return {
+      success: false,
+      message: 'Network error occurred',
+    };
+  }
+};
+
+export const getUserProfile = async (
+  userId: string,
+  token: string
+): Promise<ProfileResponse> => {
+  try {
+    const response = await fetch(`/api/users/${userId}/profile`, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      return {
+        success: false,
+        message: data.message || 'Failed to fetch profile',
+      };
+    }
+
+    return {
+      success: true,
+      user: data.user,
+    };
+  } catch (error) {
+    console.error('Error fetching profile:', error);
+    return {
+      success: false,
+      message: 'Network error occurred',
+    };
+  }
+};

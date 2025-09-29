@@ -2,45 +2,96 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-// Define routes that require auth
-const protectedRoutes: { [key: string]: string[] } = {
+type Role = "student" | "mentor" | "supervisor" | "admin";
+
+// Define routes that require auth and their allowed roles
+const protectedRoutes: { [key: string]: Role[] } = {
   "/dashboard": ["student", "mentor", "supervisor", "admin"],
   "/dashboard/admin": ["admin"],
   "/dashboard/mentor": ["mentor"],
   "/dashboard/student": ["student"],
   "/dashboard/supervisor": ["supervisor"],
+  "/profile": ["student", "mentor", "supervisor", "admin"],
+  "/settings": ["student", "mentor", "supervisor", "admin"],
+  "/projects": ["student"],
+  "/reports": ["mentor"],
+  "/manage-mentors": ["supervisor"],
+  "/admin/users": ["admin"],
 };
+
+// Routes that should redirect to role-specific dashboards
+const roleSpecificRoutes = [
+  "/dashboard/admin",
+  "/dashboard/mentor", 
+  "/dashboard/student",
+  "/dashboard/supervisor"
+];
 
 export function middleware(req: NextRequest) {
   const url = req.nextUrl.clone();
-  const token = req.cookies.get("token")?.value; // or check your auth cookie/JWT
+  const token = req.cookies.get("token")?.value;
+  const userCookie = req.cookies.get("user")?.value;
 
+  // If no token, redirect to login
   if (!token) {
-    // Not logged in, redirect to login
     return NextResponse.redirect(new URL("/login", req.url));
   }
 
-  // Decode token (optional) to get role
-  let role: string | undefined;
+  // Get user role from cookie (since we're storing user data in cookies)
+  let role: Role | undefined;
   try {
-    const payload = JSON.parse(Buffer.from(token.split(".")[1], "base64").toString());
-    role = payload.role;
+    if (userCookie) {
+      const user = JSON.parse(userCookie);
+      role = user.role;
+    } else {
+      // Fallback: try to decode token (if it contains role info)
+      const payload = JSON.parse(Buffer.from(token.split(".")[1], "base64").toString());
+      role = payload.role;
+    }
   } catch {
+    // Invalid token or user data, redirect to login
     return NextResponse.redirect(new URL("/login", req.url));
+  }
+
+  // Handle role-specific dashboard routes
+  if (roleSpecificRoutes.includes(req.nextUrl.pathname)) {
+    const requiredRole = req.nextUrl.pathname.split("/")[2] as Role;
+    
+    if (role !== requiredRole) {
+      // Redirect to user's appropriate dashboard
+      const userDashboard = `/dashboard/${role}`;
+      return NextResponse.redirect(new URL(userDashboard, req.url));
+    }
   }
 
   // Check route permissions
   for (const path in protectedRoutes) {
     if (req.nextUrl.pathname.startsWith(path)) {
       if (!protectedRoutes[path].includes(role!)) {
-        return NextResponse.redirect(new URL("/login", req.url));
+        // User doesn't have permission, redirect to their dashboard
+        const userDashboard = `/dashboard/${role}`;
+        return NextResponse.redirect(new URL(userDashboard, req.url));
       }
     }
+  }
+
+  // Handle root dashboard redirect
+  if (req.nextUrl.pathname === "/dashboard") {
+    const userDashboard = `/dashboard/${role}`;
+    return NextResponse.redirect(new URL(userDashboard, req.url));
   }
 
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*"],
+  matcher: [
+    "/dashboard/:path*",
+    "/profile/:path*",
+    "/settings/:path*",
+    "/projects/:path*",
+    "/reports/:path*",
+    "/manage-mentors/:path*",
+    "/admin/:path*"
+  ],
 };

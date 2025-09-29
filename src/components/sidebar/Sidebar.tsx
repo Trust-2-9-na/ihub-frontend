@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useState } from "react";
 import styles from "../../styles/componentStyles/Sidebar.module.css";
 import Link from "next/link";
 import { useRouter } from "next/router";
+import { useAuth } from "../../context/AuthContext";
 import {
   Home,
   Folder,
@@ -10,59 +11,121 @@ import {
   FileText,
   Shield,
   UserCog,
+  User,
+  Menu,
+  X,
 } from "lucide-react";
 import { JSX } from "react/jsx-runtime";
 
 type Role = "student" | "mentor" | "supervisor" | "admin";
 
 type SidebarProps = {
-  role?: Role;
-  active?: string;
+  isOpen?: boolean;
+  onClose?: () => void;
 };
 
 const roleLinks: Record<Role, { label: string; href: string; icon: JSX.Element }[]> = {
   student: [
     { label: "Home", href: "/dashboard/student", icon: <Home size={18} /> },
     { label: "Projects", href: "/projects", icon: <Folder size={18} /> },
+    { label: "Profile", href: "/profile", icon: <User size={18} /> },
     { label: "Settings", href: "/settings", icon: <Settings size={18} /> },
   ],
   mentor: [
     { label: "Cohorts", href: "/dashboard/mentor", icon: <Users size={18} /> },
     { label: "Reports", href: "/reports", icon: <FileText size={18} /> },
+    { label: "Profile", href: "/profile", icon: <User size={18} /> },
     { label: "Settings", href: "/settings", icon: <Settings size={18} /> },
   ],
   supervisor: [
     { label: "Overview", href: "/dashboard/supervisor", icon: <Home size={18} /> },
     { label: "Manage Mentors", href: "/manage-mentors", icon: <Users size={18} /> },
+    { label: "Profile", href: "/profile", icon: <User size={18} /> },
     { label: "Settings", href: "/settings", icon: <Settings size={18} /> },
   ],
   admin: [
     { label: "Admin Panel", href: "/dashboard/admin", icon: <Shield size={18} /> },
     { label: "User Management", href: "/admin/users", icon: <UserCog size={18} /> },
+    { label: "Profile", href: "/profile", icon: <User size={18} /> },
     { label: "Settings", href: "/settings", icon: <Settings size={18} /> },
   ],
 };
 
-export default function Sidebar({ role, active }: SidebarProps) {
+export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
   const router = useRouter();
+  const { user } = useAuth();
   const currentPath = router.pathname;
-  const links = role ? roleLinks[role] : [];
+  
+  // Get user's role from auth context
+  const userRole = user?.role as Role;
+  const links = userRole ? roleLinks[userRole] : [];
+
+  const handleLinkClick = () => {
+    // Close sidebar on mobile when link is clicked
+    if (onClose) {
+      onClose();
+    }
+  };
+
+  // Don't render sidebar if no user or no role
+  if (!user || !userRole) {
+    return null;
+  }
 
   return (
-    <aside className={styles.sidebar}>
-      <div className={styles.title}>Dashboard</div>
-      {links.map(({ label, href, icon }) => (
-        <Link key={href} href={href}>
-          <span
-            className={`${styles.link} ${
-              currentPath === href || active === href ? styles.active : ""
-            } flex items-center gap-2`}
+    <>
+      {/* Mobile Overlay */}
+      {isOpen && (
+        <div 
+          className={styles.overlay}
+          onClick={onClose}
+        />
+      )}
+      
+      {/* Sidebar */}
+      <aside className={`${styles.sidebar} ${isOpen ? styles.open : styles.closed}`}>
+        {/* Mobile Header */}
+        <div className={styles.mobileHeader}>
+          <div className={styles.title}>Dashboard</div>
+          <button 
+            className={styles.closeButton}
+            onClick={onClose}
+            aria-label="Close sidebar"
           >
-            {icon}
-            {label}
-          </span>
-        </Link>
-      ))}
-    </aside>
+            <X size={20} />
+          </button>
+        </div>
+
+        {/* Desktop Title */}
+        <div className={styles.desktopTitle}>Dashboard</div>
+
+        {/* Navigation Links */}
+        <nav className={styles.nav}>
+          {links.map(({ label, href, icon }) => (
+            <Link key={href} href={href} onClick={handleLinkClick}>
+              <span
+                className={`${styles.link} ${
+                  currentPath === href ? styles.active : ""
+                }`}
+              >
+                <span className={styles.icon}>{icon}</span>
+                <span className={styles.label}>{label}</span>
+              </span>
+            </Link>
+          ))}
+        </nav>
+
+        {/* User Info */}
+        <div className={styles.userInfo}>
+          <div className={styles.userAvatar}>
+            {user.username.charAt(0).toUpperCase()}
+          </div>
+          <div className={styles.userDetails}>
+            <div className={styles.username}>{user.username}</div>
+            <div className={styles.userRole}>{userRole}</div>
+          </div>
+        </div>
+      </aside>
+    </>
   );
 }

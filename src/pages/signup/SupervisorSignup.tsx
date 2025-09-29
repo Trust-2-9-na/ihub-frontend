@@ -88,79 +88,84 @@ export default function SupervisorSignup() {
     <div className={`${styles.container} min-h-screen bg-purple-100 flex flex-col`}>
       <Navbar />
 
-      <div className="flex flex-1 items-center justify-center px-4">
-        <div className="flex w-full max-w-4xl bg-white rounded-lg shadow-xl overflow-hidden">
-          <div className="flex flex-1">
-            {/* Left Side - Form */}
-            <div className="w-full md:w-1/2 flex items-center justify-center p-8 bg-[#D7D7DA]">
+      <div className="flex flex-1 flex-col items-center justify-center px-4">
+        <div className="w-full max-w-2xl text-center mb-6">
+          <h1 className="text-4xl font-bold text-brand mt-2">Innovation Hub</h1>
+          <p className="text-lg text-gray-600 mt-2">Supervisor Registration</p>
+        </div>
+        <div className="w-full bg-white rounded-lg shadow-xl overflow-hidden">
+          <div className="w-full flex items-center justify-center p-8 bg-[#D7D7DA]">
               <form
                 onSubmit={handleSignup}
-                className={`${styles.form} w-full max-w-md animate-fade-in space-y-6`}
+                className={`${styles.form} w-full animate-fade-in space-y-6`}
               >
-                <h2 className="text-3xl font-bold text-blue-700">Sign Up</h2>
+                <h2 className="text-3xl font-bold text-blue-700 text-center">Sign Up</h2>
 
-                <FormField
-                  label="Username"
-                  name="username"
-                  type="text"
-                  placeholder="Enter your username"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                />
+                {/* Two-column grid for form fields */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <FormField
+                    label="Username"
+                    name="username"
+                    type="text"
+                    placeholder="Enter your username"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                  />
 
-                <FormField
-                  label="Email"
-                  name="email"
-                  type="email"
-                  placeholder="Enter your email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
+                  <FormField
+                    label="Email"
+                    name="email"
+                    type="email"
+                    placeholder="Enter your email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
 
-                <FormField
-                  label="Password"
-                  name="password"
-                  type="password"
-                  placeholder="Enter your password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
+                  <FormField
+                    label="Password"
+                    name="password"
+                    type="password"
+                    placeholder="Enter your password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
 
-                <FormField
-                  label="Department"
-                  name="department"
-                  type="text"
-                  placeholder="Enter your department"
-                  value={department}
-                  onChange={(e) => setDepartment(e.target.value)}
-                />
+                  <FormField
+                    label="Department"
+                    name="department"
+                    type="text"
+                    placeholder="Enter your department"
+                    value={department}
+                    onChange={(e) => setDepartment(e.target.value)}
+                  />
 
-                <FormField
-                  label="Organization"
-                  name="organization"
-                  type="text"
-                  placeholder="Enter your organization"
-                  value={organization}
-                  onChange={(e) => setOrganization(e.target.value)}
-                />
+                  <FormField
+                    label="Organization"
+                    name="organization"
+                    type="text"
+                    placeholder="Enter your organization"
+                    value={organization}
+                    onChange={(e) => setOrganization(e.target.value)}
+                  />
 
-                <FormField
-                  label="Expertise"
-                  name="expertise"
-                  type="text"
-                  placeholder="e.g. Web Development, Data Science"
-                  value={expertise}
-                  onChange={(e) => setExpertise(e.target.value)}
-                />
+                  <FormField
+                    label="Expertise"
+                    name="expertise"
+                    type="text"
+                    placeholder="e.g. Web Development, Data Science"
+                    value={expertise}
+                    onChange={(e) => setExpertise(e.target.value)}
+                  />
 
-                <FormField
-                  label="Years of Experience"
-                  name="yearsOfExperience"
-                  type="text"
-                  placeholder="Enter your years of experience"
-                  value={yearsOfExperience}
-                  onChange={(e) => setYearsOfExperience(e.target.value)}
-                />
+                  <FormField
+                    label="Years of Experience"
+                    name="yearsOfExperience"
+                    type="text"
+                    placeholder="Enter your years of experience"
+                    value={yearsOfExperience}
+                    onChange={(e) => setYearsOfExperience(e.target.value)}
+                  />
+                </div>
 
                 {error && (
                   <div className="text-red-600 text-sm text-center bg-red-50 p-3 rounded-md border border-red-200">
@@ -199,17 +204,6 @@ export default function SupervisorSignup() {
                   </a>
                 </div>
               </form>
-            </div>
-
-            {/* Right Side - Image */}
-            <div className="hidden md:flex w-1/2 bg-purple-200 items-center justify-center">
-              <img
-                src="/signup-illustration.png"
-                alt="Signup Illustration"
-                className="max-w-[80%] h-auto opacity-0 animate-fade-in"
-                onLoad={(e) => e.currentTarget.classList.remove("opacity-0")}
-              />
-            </div>
           </div>
         </div>
       </div>

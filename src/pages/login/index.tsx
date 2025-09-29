@@ -6,6 +6,7 @@ import Navbar from "../../components/navbar/Navbar";
 import Button from "../../components/buttons/Buttons";
 import FormField from "../../components/forms/FormField";
 import Spinner from "../../components/spinners/Spinners";
+import GoogleLoginButton from "../../components/buttons/GoogleLoginButton";
 import styles from "../../styles/pagesStyles/Login.module.css";
 import clsx from "clsx";
 import { login as apiLogin } from "../../lib/api";
@@ -16,14 +17,26 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [googleError, setGoogleError] = useState<string | null>(null);
   const { login } = useAuth();
   const router = useRouter();
+
+  const handleGoogleSuccess = () => {
+    setGoogleError(null);
+    setError(null);
+  };
+
+  const handleGoogleError = (error: string) => {
+    setGoogleError(error);
+    setError(null);
+  };
 
   async function handleLogin(e: React.FormEvent) {
     console.log("Login form submitted")
     e.preventDefault();
     setLoading(true);
     setError(null);
+    setGoogleError(null);
 
     // Basic validation
     if (!email || !password) {
@@ -76,7 +89,10 @@ export default function LoginPage() {
     >
       <Navbar />
 
-      <div className="flex flex-1 items-center justify-center px-4">
+      <div className="flex flex-1 flex-col items-center justify-center px-4">
+        <div className="w-full max-w-4xl text-center mb-6">
+          <h1 className="text-4xl font-bold text-brand mt-2">Innovation Hub</h1>
+        </div>
         <div className="flex w-full max-w-4xl bg-white rounded-lg shadow-xl overflow-hidden">
           <div className="flex flex-1">
             {/* Left Side - Form */}
@@ -92,7 +108,6 @@ export default function LoginPage() {
                 >
                   Login
                 </h2>
-
 
                 <FormField
                   label="Email"
@@ -115,6 +130,12 @@ export default function LoginPage() {
                 {error && (
                   <div className="text-red-600 text-sm text-center bg-red-50 p-3 rounded-md border border-red-200">
                     {error}
+                  </div>
+                )}
+
+                {googleError && (
+                  <div className="text-red-600 text-sm text-center bg-red-50 p-3 rounded-md border border-red-200">
+                    {googleError}
                   </div>
                 )}
 
@@ -148,6 +169,24 @@ export default function LoginPage() {
                     Don't have an account? Sign up
                   </a>
                 </div>
+
+                {/* Divider */}
+                <div className="relative my-6">
+                  <div className="absolute inset-0 flex items-center">
+                    <div className="w-full border-t border-gray-300" />
+                  </div>
+                  <div className="relative flex justify-center text-sm">
+                    <span className="px-2 bg-[#D7D7DA] text-gray-500">Or continue with Google</span>
+                  </div>
+                </div>
+
+                {/* Google Login Button */}
+                <GoogleLoginButton
+                  onSuccess={handleGoogleSuccess}
+                  onError={handleGoogleError}
+                  className="w-full"
+                  size="lg"
+                />
               </form>
             </div>
 
