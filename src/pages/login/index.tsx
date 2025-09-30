@@ -11,6 +11,7 @@ import styles from "../../styles/pagesStyles/Login.module.css";
 import clsx from "clsx";
 import { login as apiLogin } from "../../lib/api";
 import { getDashboardPath } from "../../lib/utils/dashboard";
+import { decodeJWT, extractUserFromJWT, getJWTExpirationTime } from "../../lib/utils/jwtDecoder";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -54,24 +55,60 @@ export default function LoginPage() {
     try {
       const response = await apiLogin(email, password);
 
-      // Handle the actual backend response structure
-      // Backend returns: { data: { token, user }, status, status_code }
+      // Handle the new backend response structure
+      // Backend returns: { data: { token, role }, status, status_code }
       const { data } = response;
 
       // Validate response structure
-      if (!data || !data.token || !data.user) {
+      if (!data || !data.token || !data.role) {
         throw new Error("Invalid response from server");
       }
 
       console.log("Backend response:", response);
       console.log("Extracted data:", data);
 
-      login({ token: data.token, user: data.user });
+      // Decode JWT token to extract user information and expiration
+      const jwtPayload = decodeJWT(data.token);
+      if (!jwtPayload) {
+        throw new Error("Invalid token format");
+      }
+
+      // Extract user information from JWT
+      const userInfo = extractUserFromJWT(data.token);
+      if (!userInfo) {
+        throw new Error("Failed to extract user information from token");
+      }
+
+      // Get expiration time from JWT
+      const expiresAt = getJWTExpirationTime(data.token);
+      if (!expiresAt) {
+        throw new Error("Failed to extract expiration time from token");
+      }
+
+      // Create user object for AuthContext
+      const user = {
+        id: userInfo.id,
+        username: email.split('@')[0], // Use email prefix as username
+        email: email,
+        role: data.role.toLowerCase() as "student" | "mentor" | "supervisor" | "admin",
+        image: undefined,
+        googleId: undefined
+      };
+
+      // Create token data with proper expiration
+      const tokenData = {
+        token: data.token,
+        refreshToken: undefined, // No refresh token in current response
+        expiresAt: expiresAt,
+        user: user
+      };
+
+      login(tokenData);
 
       console.log("Login successful:", data);
 
       // Redirect to role-specific dashboard
-      const redirectPath = getDashboardPath(data.user.role);
+      const redirectPath = getDashboardPath(data.role.toLowerCase() as "student" | "mentor" | "supervisor" | "admin");
       setTimeout(() => {
         router.push(redirectPath);
       }, 100); // 100ms delay

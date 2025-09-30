@@ -1,4 +1,5 @@
 import { User } from "../../context/AuthContext";
+import { apiClient } from './apiClient';
 
 // Base profile data that all users have
 export interface BaseProfileData {
@@ -55,7 +56,6 @@ export interface ProfileResponse {
 export const updateUserProfile = async (
   userId: string,
   profileData: ProfileUpdateData,
-  token: string,
   userRole: string
 ): Promise<ProfileResponse> => {
   try {
@@ -75,28 +75,19 @@ export const updateUserProfile = async (
 
     const endpoint = getProfileEndpoint(userRole);
     
-    const response = await fetch(endpoint, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`,
-      },
-      body: JSON.stringify(profileData),
-    });
+    const response = await apiClient.put(endpoint, profileData);
 
-    const data = await response.json();
-
-    if (!response.ok) {
+    if (!response.success) {
       return {
         success: false,
-        message: data.message || 'Failed to update profile',
+        message: response.message || 'Failed to update profile',
       };
     }
 
     return {
       success: true,
-      user: data.user,
-      message: 'Profile updated successfully',
+      user: response.data?.profile,
+      message: response.data?.status || 'Profile updated successfully',
     };
   } catch (error) {
     console.error('Error updating profile:', error);
@@ -108,29 +99,36 @@ export const updateUserProfile = async (
 };
 
 export const getUserProfile = async (
-  userId: string,
-  token: string
+  userRole: string
 ): Promise<ProfileResponse> => {
   try {
-    const response = await fetch(`/api/users/${userId}/profile`, {
-      method: 'GET',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-      },
-    });
+    // Determine the correct endpoint based on user role
+    const getProfileEndpoint = (role: string) => {
+      switch (role) {
+        case 'student':
+          return '/api/student/profile';
+        case 'mentor':
+          return '/api/mentor/profile';
+        case 'supervisor':
+          return '/api/supervisor/profile';
+        default:
+          throw new Error(`Unsupported user role: ${role}`);
+      }
+    };
 
-    const data = await response.json();
+    const endpoint = getProfileEndpoint(userRole);
+    const response = await apiClient.get(endpoint);
 
-    if (!response.ok) {
+    if (!response.success) {
       return {
         success: false,
-        message: data.message || 'Failed to fetch profile',
+        message: response.message || 'Failed to fetch profile',
       };
     }
 
     return {
       success: true,
-      user: data.user,
+      user: response.data?.profile,
     };
   } catch (error) {
     console.error('Error fetching profile:', error);

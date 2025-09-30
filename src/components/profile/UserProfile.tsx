@@ -1,17 +1,19 @@
 import React, { useState, useEffect } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { User, Mail, Shield, Calendar, Edit3, Save, X, AlertCircle, CheckCircle, GraduationCap, Building, Award } from "lucide-react";
-import { updateUserProfile, ProfileUpdateData, StudentProfileData, MentorProfileData, SupervisorProfileData } from "../../lib/api/profile";
+import { updateUserProfile, getUserProfile, ProfileUpdateData, StudentProfileData, MentorProfileData, SupervisorProfileData } from "../../lib/api/profile";
 import styles from "../../styles/componentStyles/UserProfile.module.css";
 
 export default function UserProfile() {
   const { user, token } = useAuth();
   const [isEditing, setIsEditing] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isLoadingProfile, setIsLoadingProfile] = useState(true);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [profileData, setProfileData] = useState<any>(null);
   
   // Initialize form data based on user role
-  const getInitialFormData = () => {
+  const getInitialFormData = (): ProfileUpdateData => {
     const baseData = {
       first_name: "",
       last_name: "",
@@ -29,6 +31,13 @@ export default function UserProfile() {
           year_of_study: "",
         } as StudentProfileData;
       case "mentor":
+        return {
+          ...baseData,
+          department: "",
+          organization: "",
+          expertise: "",
+          years_exp: 0,
+        } as MentorProfileData;
       case "supervisor":
         return {
           ...baseData,
@@ -36,13 +45,63 @@ export default function UserProfile() {
           organization: "",
           expertise: "",
           years_exp: 0,
-        } as MentorProfileData | SupervisorProfileData;
+        } as SupervisorProfileData;
       default:
-        return baseData;
+        return baseData as StudentProfileData; // Default to student profile
     }
   };
 
   const [formData, setFormData] = useState<ProfileUpdateData>(() => getInitialFormData());
+
+  // Load profile data on component mount
+  useEffect(() => {
+    const loadProfile = async () => {
+      if (!user) return;
+      
+      setIsLoadingProfile(true);
+      try {
+        const result = await getUserProfile(user.role);
+        if (result.success && result.user) {
+          setProfileData(result.user);
+          // Populate form data with fetched profile
+          const profile = result.user;
+          setFormData(prev => ({
+            ...prev,
+            first_name: profile?.first_name || "",
+            last_name: profile?.last_name || "",
+            phone: profile?.phone || "",
+            address: profile?.address || "",
+            bio: profile?.bio || "",
+            // Role-specific fields
+            ...(user.role === "student" && {
+              school: (profile as any)?.school || "",
+              program: (profile as any)?.program || "",
+              year_of_study: (profile as any)?.year_of_study || "",
+            }),
+            ...(user.role === "mentor" && {
+              department: (profile as any)?.department || "",
+              organization: (profile as any)?.organization || "",
+              expertise: (profile as any)?.expertise || "",
+              years_exp: (profile as any)?.years_exp || 0,
+            }),
+            ...(user.role === "supervisor" && {
+              department: (profile as any)?.department || "",
+              organization: (profile as any)?.organization || "",
+              expertise: (profile as any)?.expertise || "",
+              years_exp: (profile as any)?.years_exp || 0,
+            })
+          }));
+        }
+      } catch (error) {
+        console.error('Error loading profile:', error);
+        setMessage({ type: 'error', text: 'Failed to load profile data' });
+      } finally {
+        setIsLoadingProfile(false);
+      }
+    };
+
+    loadProfile();
+  }, [user]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -53,17 +112,21 @@ export default function UserProfile() {
   };
 
   const handleSave = async () => {
-    if (!user || !token) return;
+    if (!user) return;
     
     setIsLoading(true);
     setMessage(null);
     
     try {
-      const result = await updateUserProfile(user.id, formData, token, user.role);
+      const result = await updateUserProfile(user.id, formData, user.role);
       
       if (result.success) {
         setMessage({ type: 'success', text: 'Profile updated successfully!' });
         setIsEditing(false);
+        // Update profile data with the response
+        if (result.user) {
+          setProfileData(result.user);
+        }
         // Clear message after 3 seconds
         setTimeout(() => setMessage(null), 3000);
       } else {
@@ -77,7 +140,7 @@ export default function UserProfile() {
   };
 
   const handleCancel = () => {
-    setFormData(() => getInitialFormData());
+    setFormData(getInitialFormData());
     setIsEditing(false);
   };
 
@@ -142,6 +205,17 @@ export default function UserProfile() {
     );
   }
 
+  if (isLoadingProfile) {
+    return (
+      <div className={styles.container}>
+        <div className={styles.loadingMessage}>
+          <div className={styles.spinner}></div>
+          <p>Loading profile...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.container}>
       <div className={styles.header}>
@@ -182,10 +256,12 @@ export default function UserProfile() {
         <div className={styles.profileHeader}>
           <div className={styles.avatarSection}>
             <div className={styles.avatar}>
-              {user.username.charAt(0).toUpperCase()}
+              {(profileData?.username || user.username).charAt(0).toUpperCase()}
             </div>
             <div className={styles.userInfo}>
-              <h2 className={styles.userName}>{user.username}</h2>
+              <h2 className={styles.userName}>
+                {profileData?.username || user.username}
+              </h2>
               <div 
                 className={styles.roleBadge}
                 style={{ backgroundColor: getRoleColor(user.role) }}
@@ -193,6 +269,12 @@ export default function UserProfile() {
                 {getRoleIcon(user.role)}
                 <span className={styles.roleText}>{user.role}</span>
               </div>
+              {profileData?.email && (
+                <div className={styles.emailInfo}>
+                  <Mail size={14} />
+                  <span>{profileData.email}</span>
+                </div>
+              )}
             </div>
           </div>
         </div>

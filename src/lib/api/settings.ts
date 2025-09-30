@@ -1,3 +1,5 @@
+import { apiClient } from './apiClient';
+
 export interface UserSettings {
   // Account settings
   username?: string;
@@ -34,29 +36,21 @@ export interface SettingsResponse {
 }
 
 export const getUserSettings = async (
-  userId: string,
-  token: string
+  userId: string
 ): Promise<SettingsResponse> => {
   try {
-    const response = await fetch(`/api/users/${userId}/settings`, {
-      method: 'GET',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-      },
-    });
+    const response = await apiClient.get(`/api/users/${userId}/settings`);
 
-    const data = await response.json();
-
-    if (!response.ok) {
+    if (!response.success) {
       return {
         success: false,
-        message: data.message || 'Failed to fetch settings',
+        message: response.message || 'Failed to fetch settings',
       };
     }
 
     return {
       success: true,
-      settings: data.settings,
+      settings: response.data?.settings,
     };
   } catch (error) {
     console.error('Error fetching settings:', error);
@@ -69,31 +63,21 @@ export const getUserSettings = async (
 
 export const updateUserSettings = async (
   userId: string,
-  settings: Partial<UserSettings>,
-  token: string
+  settings: Partial<UserSettings>
 ): Promise<SettingsResponse> => {
   try {
-    const response = await fetch(`/api/users/${userId}/settings`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`,
-      },
-      body: JSON.stringify(settings),
-    });
+    const response = await apiClient.put(`/api/users/${userId}/settings`, settings);
 
-    const data = await response.json();
-
-    if (!response.ok) {
+    if (!response.success) {
       return {
         success: false,
-        message: data.message || 'Failed to update settings',
+        message: response.message || 'Failed to update settings',
       };
     }
 
     return {
       success: true,
-      settings: data.settings,
+      settings: response.data?.settings,
       message: 'Settings updated successfully',
     };
   } catch (error) {

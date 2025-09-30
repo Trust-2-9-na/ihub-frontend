@@ -103,12 +103,12 @@ export default function StudentSignup() {
     <div className={styles.container}>
       <Navbar />
 
+      <div className={styles.header}>
+        <h1 className={styles.title}>Innovation Hub</h1>
+        <p className={styles.subtitle}>Student Registration</p>
+      </div>
+
       <div className={styles.mainContent}>
-        <div className={styles.header}>
-          <h1 className={styles.title}>Innovation Hub</h1>
-          <p className={styles.subtitle}>Student Registration</p>
-        </div>
-        
         <div className={styles.card}>
           <div className={styles.cardHeader}>
             <h2 className={styles.cardTitle}>Create Student Account</h2>
@@ -211,7 +211,7 @@ export default function StudentSignup() {
                       Creating account...
                     </>
                   ) : (
-                    "Create Student Account"
+                    "Create Account"
                   )}
                 </button>
 
@@ -228,7 +228,7 @@ export default function StudentSignup() {
                 <GoogleLoginButton
                   onSuccess={handleGoogleSuccess}
                   onError={handleGoogleError}
-                  className="w-full"
+                  className={styles.googleButton}
                   size="lg"
                 />
               </div>

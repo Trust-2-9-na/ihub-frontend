@@ -10,12 +10,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2rem 1rem;
+  padding: 0 1rem 2rem 1rem;
 }
 
 .header {
   text-align: center;
-  margin-bottom: 3rem;
+  padding: 2rem 1rem 0 1rem;
+  margin-bottom: 2rem;
 }
 
 .title {
@@ -50,7 +51,7 @@
 }
 
 .cardHeader {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
   padding: 2.5rem;
   color: white;
   position: relative;
@@ -91,9 +92,13 @@
 
 .formGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 2rem;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem 2rem;
   margin-bottom: 2rem;
+}
+
+.formGrid .field:last-child {
+  grid-column: 1 / -1;
 }
 
 .errorMessage {
@@ -124,7 +129,7 @@
 }
 
 .signupButton {
-  width: 100%;
+  width: 60%;
   padding: 1rem 2rem;
   background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
   color: white;
@@ -141,6 +146,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.625rem;
+  margin: 0 auto;
 }
 
 .signupButton:hover:not(:disabled) {
@@ -208,6 +214,11 @@
   margin: 0 auto;
 }
 
+.googleButton {
+  width: 60% !important;
+  margin: 0 auto !important;
+}
+
 @keyframes fadeInUp {
   from {
     opacity: 0;
@@ -259,6 +270,10 @@
   .formGrid {
     grid-template-columns: 1fr;
     gap: 1.5rem;
+  }
+  
+  .formGrid .field:last-child {
+    grid-column: 1;
   }
   
   .buttonContainer {

@@ -15,12 +15,15 @@ export default function DashboardGuard({
   requiredRole,
   redirectTo 
 }: DashboardGuardProps) {
-  const { user, token } = useAuth();
+  const { user, token, isLoading } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
     // Only run on client side
     if (typeof window === "undefined") return;
+
+    // Don't redirect while loading
+    if (isLoading) return;
 
     // If no user or token, redirect to login
     if (!user || !token) {
@@ -41,7 +44,19 @@ export default function DashboardGuard({
       router.replace(redirectTo);
       return;
     }
-  }, [user, token, requiredRole, redirectTo, router]);
+  }, [user, token, requiredRole, redirectTo, router, isLoading]);
+
+  // Show loading state while checking authentication
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-gray-50">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
   // Show loading state while redirecting
   if (!user || !token) {

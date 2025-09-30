@@ -36,16 +36,23 @@ export default function GoogleLoginButton({
       const result = await googleSignIn();
       
       if (result.success && result.user && result.token) {
-        // Update auth context with Google user data
-        login({
+        // Create token data with proper expiration
+        const tokenData = {
           token: result.token,
+          refreshToken: result.refreshToken,
+          expiresAt: result.expiresAt || (Date.now() + (60 * 60 * 1000)), // 1 hour from now if not provided
           user: {
             id: result.user.id,
             username: result.user.name,
             email: result.user.email,
             role: result.user.role as "student" | "mentor" | "supervisor" | "admin" || "student",
+            image: result.user.image,
+            googleId: result.user.id,
           },
-        });
+        };
+
+        // Update auth context with Google user data
+        login(tokenData);
 
         // Redirect to appropriate dashboard
         const redirectPath = getDashboardPath(result.user.role as "student" | "mentor" | "supervisor" | "admin" || "student");

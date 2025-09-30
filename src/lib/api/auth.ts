@@ -8,7 +8,7 @@ export async function login(email: string, password: string) {
   });
 
   if (!res.ok) throw new Error("Login failed");
-  return res.json(); // { token, user }
+  return res.json(); 
 }
 
 export async function signupStudent(data: any) {

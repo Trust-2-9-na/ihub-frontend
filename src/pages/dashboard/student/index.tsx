@@ -1,13 +1,164 @@
 // student/index.tsx
+import React from "react";
 import DashboardLayout from "../../../layouts/DashboardLayout";
 import ProtectedRoute from "../../../guards/ProtectedRoute";
+import { FileText, BookOpen, Users, BarChart3, Clock, CheckCircle } from "lucide-react";
+import Link from "next/link";
+import styles from "../../../styles/pagesStyles/StudentDashboard.module.css";
 
 export default function StudentDashboard() {
+  const quickActions = [
+    {
+      title: "Submit Application",
+      description: "Submit your project proposal for review",
+      icon: FileText,
+      href: "/dashboard/student/application",
+      color: "blue",
+      status: "available"
+    },
+    {
+      title: "View Applications",
+      description: "Track your submitted applications",
+      icon: BookOpen,
+      href: "/dashboard/student/applications",
+      color: "green",
+      status: "available"
+    },
+    {
+      title: "My Projects",
+      description: "Manage your approved projects",
+      icon: BarChart3,
+      href: "/dashboard/student/projects",
+      color: "purple",
+      status: "coming-soon"
+    },
+    {
+      title: "Team Members",
+      description: "Connect with other students",
+      icon: Users,
+      href: "/dashboard/student/team",
+      color: "orange",
+      status: "coming-soon"
+    }
+  ];
+
+  const recentActivity = [
+    {
+      title: "Application Submitted",
+      description: "Project proposal for AI Research submitted",
+      time: "2 hours ago",
+      status: "pending"
+    },
+    {
+      title: "Draft Saved",
+      description: "Machine Learning project draft saved",
+      time: "1 day ago",
+      status: "draft"
+    }
+  ];
+
   return (
     <ProtectedRoute allowedRoles={["student"]}>
       <DashboardLayout>
-        <h1 className="text-2xl font-bold text-blue-700">Welcome, Student!</h1>
-        <p className="text-gray-600">This is a student dashboard placeholder.</p>
+        <div className={styles.container}>
+          {/* Header */}
+          <div className={styles.header}>
+            <div>
+              <h1 className={styles.title}>Welcome back, Student!</h1>
+              <p className={styles.subtitle}>
+                Manage your projects and applications from your dashboard
+              </p>
+            </div>
+            <div className={styles.headerActions}>
+              <Link href="/dashboard/student/application" className={styles.primaryButton}>
+                <FileText size={20} />
+                New Application
+              </Link>
+            </div>
+          </div>
+
+          {/* Quick Actions */}
+          <div className={styles.section}>
+            <h2 className={styles.sectionTitle}>Quick Actions</h2>
+            <div className={styles.actionsGrid}>
+              {quickActions.map((action, index) => (
+                <Link
+                  key={index}
+                  href={action.status === "available" ? action.href : "#"}
+                  className={`${styles.actionCard} ${styles[action.color]} ${action.status === "coming-soon" ? styles.disabled : ""}`}
+                >
+                  <div className={styles.actionIcon}>
+                    <action.icon size={24} />
+                  </div>
+                  <div className={styles.actionContent}>
+                    <h3 className={styles.actionTitle}>{action.title}</h3>
+                    <p className={styles.actionDescription}>{action.description}</p>
+                    {action.status === "coming-soon" && (
+                      <span className={styles.comingSoon}>Coming Soon</span>
+                    )}
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          {/* Recent Activity */}
+          <div className={styles.section}>
+            <h2 className={styles.sectionTitle}>Recent Activity</h2>
+            <div className={styles.activityList}>
+              {recentActivity.map((activity, index) => (
+                <div key={index} className={styles.activityItem}>
+                  <div className={styles.activityIcon}>
+                    {activity.status === "pending" ? (
+                      <Clock size={16} className={styles.pending} />
+                    ) : (
+                      <CheckCircle size={16} className={styles.draft} />
+                    )}
+                  </div>
+                  <div className={styles.activityContent}>
+                    <h4 className={styles.activityTitle}>{activity.title}</h4>
+                    <p className={styles.activityDescription}>{activity.description}</p>
+                    <span className={styles.activityTime}>{activity.time}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Stats Overview */}
+          <div className={styles.section}>
+            <h2 className={styles.sectionTitle}>Overview</h2>
+            <div className={styles.statsGrid}>
+              <div className={styles.statCard}>
+                <div className={styles.statIcon}>
+                  <FileText size={20} />
+                </div>
+                <div className={styles.statContent}>
+                  <h3 className={styles.statNumber}>2</h3>
+                  <p className={styles.statLabel}>Applications</p>
+                </div>
+              </div>
+              <div className={styles.statCard}>
+                <div className={styles.statIcon}>
+                  <CheckCircle size={20} />
+                </div>
+                <div className={styles.statContent}>
+                  <h3 className={styles.statNumber}>1</h3>
+                  <p className={styles.statLabel}>Approved</p>
+                </div>
+              </div>
+              <div className={styles.statCard}>
+                <div className={styles.statIcon}>
+                  <Clock size={20} />
+                </div>
+                <div className={styles.statContent}>
+                  <h3 className={styles.statNumber}>1</h3>
+                  <p className={styles.statLabel}>Pending</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </DashboardLayout>
     </ProtectedRoute>
   );

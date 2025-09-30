@@ -31,10 +31,35 @@ export function middleware(req: NextRequest) {
   const url = req.nextUrl.clone();
   const token = req.cookies.get("token")?.value;
   const userCookie = req.cookies.get("user")?.value;
+  const expiresAtStr = req.cookies.get("token_expires_at")?.value;
+
+  console.log('🔍 Middleware check for:', req.nextUrl.pathname);
+  console.log('🍪 Cookies found:', {
+    hasToken: !!token,
+    hasUser: !!userCookie,
+    hasExpiresAt: !!expiresAtStr,
+    allCookies: req.cookies.getAll().map(c => c.name)
+  });
 
   // If no token, redirect to login
   if (!token) {
+    console.log('❌ No token found, redirecting to login');
     return NextResponse.redirect(new URL("/login", req.url));
+  }
+
+  // Check if token is expired
+  if (expiresAtStr) {
+    try {
+      const expiresAt = parseInt(expiresAtStr);
+      const now = Date.now();
+      if (expiresAt <= now) {
+        // Token is expired, redirect to login
+        return NextResponse.redirect(new URL("/login", req.url));
+      }
+    } catch {
+      // Invalid expiration data, redirect to login
+      return NextResponse.redirect(new URL("/login", req.url));
+    }
   }
 
   // Get user role from cookie (since we're storing user data in cookies)

@@ -3,6 +3,7 @@ import Navbar from "../../components/navbar/Navbar";
 import Button from "../../components/buttons/Buttons";
 import FormField from "../../components/forms/FormField"; 
 import Spinner from "../../components/spinners/Spinners";
+import GoogleLoginButton from "../../components/buttons/GoogleLoginButton";
 import styles from "../../styles/pagesStyles/Signup.module.css";
 import clsx from "clsx";
 import { useRouter } from "next/router";
@@ -20,11 +21,23 @@ export default function MentorSignup() {
   const [yearsOfExperience, setYearsOfExperience] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [googleError, setGoogleError] = useState<string | null>(null);
+
+  const handleGoogleSuccess = () => {
+    setGoogleError(null);
+    setError(null);
+  };
+
+  const handleGoogleError = (error: string) => {
+    setGoogleError(error);
+    setError(null);
+  };
 
   async function handleSignup(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     setError(null);
+    setGoogleError(null);
 
     // Basic validation
     if (!username || !email || !password || !department || !organization || !expertise || !yearsOfExperience) {
@@ -88,12 +101,12 @@ export default function MentorSignup() {
     <div className={styles.container}>
       <Navbar />
 
+      <div className={styles.header}>
+        <h1 className={styles.title}>Innovation Hub</h1>
+        <p className={styles.subtitle}>Mentor Registration</p>
+      </div>
+
       <div className={styles.mainContent}>
-        <div className={styles.header}>
-          <h1 className={styles.title}>Innovation Hub</h1>
-          <p className={styles.subtitle}>Mentor Registration</p>
-        </div>
-        
         <div className={styles.card}>
           <div className={styles.cardHeader}>
             <h2 className={styles.cardTitle}>Create Mentor Account</h2>
@@ -175,6 +188,15 @@ export default function MentorSignup() {
                 </div>
               )}
 
+              {googleError && (
+                <div className={styles.errorMessage}>
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                  </svg>
+                  {googleError}
+                </div>
+              )}
+
               <div className={styles.buttonContainer}>
                 <button
                   type="submit"
@@ -187,7 +209,7 @@ export default function MentorSignup() {
                       Creating account...
                     </>
                   ) : (
-                    "Create Mentor Account"
+                    "Create Account"
                   )}
                 </button>
 
@@ -196,6 +218,17 @@ export default function MentorSignup() {
                     Already have an account? Login
                   </a>
                 </div>
+
+                <div className={styles.divider}>
+                  <span className={styles.dividerText}>Or continue with Google</span>
+                </div>
+
+                <GoogleLoginButton
+                  onSuccess={handleGoogleSuccess}
+                  onError={handleGoogleError}
+                  className={styles.googleButton}
+                  size="lg"
+                />
               </div>
             </form>
           </div>
