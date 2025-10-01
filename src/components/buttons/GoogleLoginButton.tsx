@@ -52,7 +52,7 @@ export default function GoogleLoginButton({
         };
 
         // Update auth context with Google user data
-        login(tokenData);
+        await login(tokenData);
 
         // Redirect to appropriate dashboard
         const redirectPath = getDashboardPath(result.user.role as "student" | "mentor" | "supervisor" | "admin" || "student");

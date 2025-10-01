@@ -24,10 +24,10 @@ export default function RoleRedirect({
     // Only run on client side
     if (typeof window === "undefined") return;
 
-    // Don't redirect while loading
+    // Don't redirect while still loading authentication state
     if (isLoading) return;
 
-    // If no user or token, redirect to login
+    // If no user or token after loading is complete, redirect to login
     if (!user || !token) {
       router.replace(fallbackRoute);
       return;
@@ -51,28 +51,13 @@ export default function RoleRedirect({
       router.replace(roleDashboard);
       return;
     }
-  }, [user, token, allowedRoles, redirectTo, fallbackRoute, router, isLoading]);
+  }, [user, token, isLoading, allowedRoles, redirectTo, fallbackRoute, router]);
 
-  // Show loading state while checking authentication
-  if (isLoading) {
+  // Show loading state while authentication is loading or while redirecting
+  if (isLoading || !user || !token) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading...</p>
-        </div>
-      </div>
-    );
-  }
-
-  // Show loading state while redirecting
-  if (!user || !token) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Redirecting to login...</p>
-        </div>
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600"></div>
       </div>
     );
   }

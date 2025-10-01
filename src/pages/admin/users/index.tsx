@@ -1,42 +1,86 @@
 import React from "react";
 import DashboardLayout from "../../../layouts/DashboardLayout";
 import RouteGuard from "../../../guards/RouteGuard";
+import { useUserManagement } from "../../../hooks/useUserManagement";
+import UserManagementHeader from "../../../components/admin/users/UserManagementHeader";
+import UserStats from "../../../components/admin/users/UserStats";
+import UserFilters from "../../../components/admin/users/UserFilters";
+import BulkActions from "../../../components/admin/users/BulkActions";
+import UserTable from "../../../components/admin/users/UserTable";
 
 export default function AdminUsersPage() {
+  const {
+    users,
+    filteredUsers,
+    loading,
+    filters,
+    userStats,
+    setFilters,
+    toggleUserStatus,
+    enableAllFiltered,
+    disableAllFiltered
+  } = useUserManagement();
+
+  const handleAddUser = () => {
+    console.log("Add user functionality");
+    // TODO: Implement add user functionality
+  };
+
+  const handleExportData = () => {
+    console.log("Export data functionality");
+    // TODO: Implement export data functionality
+  };
+
+  const handleViewUser = (user: any) => {
+    console.log("View user:", user);
+    // TODO: Implement view user functionality
+  };
+
+  const handleEditUser = (user: any) => {
+    console.log("Edit user:", user);
+    // TODO: Implement edit user functionality
+  };
+
+  if (loading) {
+    return (
+      <RouteGuard allowedRoles={["admin"]}>
+        <DashboardLayout>
+          <div className="flex items-center justify-center min-h-screen">
+            <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600"></div>
+          </div>
+        </DashboardLayout>
+      </RouteGuard>
+    );
+  }
+
   return (
     <RouteGuard allowedRoles={["admin"]}>
       <DashboardLayout>
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold text-blue-700">User Management</h1>
-          <p className="text-gray-600">Manage all users, roles, and permissions.</p>
-        </div>
-        
-        <div className="bg-white rounded-lg shadow overflow-hidden">
-          <div className="px-6 py-4 border-b border-gray-200">
-            <div className="flex justify-between items-center">
-              <h2 className="text-lg font-semibold text-gray-900">All Users</h2>
-              <div className="flex gap-2">
-                <button className="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition-colors">
-                  Add User
-                </button>
-                <button className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors">
-                  Export Data
-                </button>
-              </div>
-            </div>
-          </div>
-          
-          <div className="p-6">
-            <div className="text-center py-12">
-              <div className="text-gray-400 mb-4">
-                <svg className="mx-auto h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
-                </svg>
-              </div>
-              <h3 className="text-lg font-medium text-gray-900 mb-2">User management system</h3>
-              <p className="text-gray-500 mb-4">Configure user roles, permissions, and access controls.</p>
-            </div>
-          </div>
+        <div className="space-y-6">
+          <UserManagementHeader 
+            onAddUser={handleAddUser}
+            onExportData={handleExportData}
+          />
+
+          <UserStats stats={userStats} />
+
+          <UserFilters 
+            filters={filters}
+            onFiltersChange={setFilters}
+          />
+
+          <BulkActions 
+            filteredUsers={filteredUsers}
+            onEnableAll={enableAllFiltered}
+            onDisableAll={disableAllFiltered}
+          />
+
+          <UserTable 
+            users={filteredUsers}
+            onViewUser={handleViewUser}
+            onEditUser={handleEditUser}
+            onToggleUserStatus={toggleUserStatus}
+          />
         </div>
       </DashboardLayout>
     </RouteGuard>

@@ -103,7 +103,7 @@ export default function LoginPage() {
         user: user
       };
 
-      login(tokenData);
+      await login(tokenData);
 
       console.log("Login successful:", data);
 

@@ -98,15 +98,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     const loadAuthState = () => {
       try {
-        console.log('🔄 Loading authentication state...');
         const tokenData = tokenStorage.getTokenData();
         
         if (tokenData && tokenStorage.isTokenValid()) {
-          console.log('✅ Valid token found, setting user state');
           setUser(tokenData.user);
           setToken(tokenData.token);
         } else {
-          console.log('❌ No valid token found, clearing state');
           // Token is invalid or expired, clear state
           setUser(null);
           setToken(null);
@@ -118,7 +115,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         setToken(null);
         tokenStorage.clearTokenData();
       } finally {
-        console.log('🏁 Authentication state loading complete');
         setIsLoading(false);
       }
     };

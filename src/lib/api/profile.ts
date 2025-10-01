@@ -49,7 +49,10 @@ export interface LegacyProfileUpdateData {
 
 export interface ProfileResponse {
   success: boolean;
-  user?: User;
+  data?: {
+    profile: any;
+  };
+  user?: User; // Keep for backward compatibility
   message?: string;
 }
 
@@ -68,6 +71,8 @@ export const updateUserProfile = async (
           return '/api/mentor/profile';
         case 'supervisor':
           return '/api/supervisor/profile';
+        case 'admin':
+          return '/api/admin/profile';
         default:
           throw new Error(`Unsupported user role: ${role}`);
       }
@@ -111,6 +116,8 @@ export const getUserProfile = async (
           return '/api/mentor/profile';
         case 'supervisor':
           return '/api/supervisor/profile';
+        case 'admin':
+          return '/api/admin/profile';
         default:
           throw new Error(`Unsupported user role: ${role}`);
       }
@@ -118,6 +125,11 @@ export const getUserProfile = async (
 
     const endpoint = getProfileEndpoint(userRole);
     const response = await apiClient.get(endpoint);
+    
+    console.log('API Client response:', response);
+    console.log('API Client data:', response.data);
+    console.log('API Client data.profile:', response.data?.profile);
+    console.log('API Client data.data.profile:', response.data?.data?.profile);
 
     if (!response.success) {
       return {
@@ -128,7 +140,8 @@ export const getUserProfile = async (
 
     return {
       success: true,
-      user: response.data?.profile,
+      data: response.data,
+      user: response.data?.data?.profile,
     };
   } catch (error) {
     console.error('Error fetching profile:', error);

@@ -26,37 +26,22 @@ export default function RouteGuard({
     // Only run on client side
     if (typeof window === "undefined") return;
 
-    console.log('🛡️ RouteGuard check:', {
-      isLoading,
-      hasUser: !!user,
-      hasToken: !!token,
-      userRole: user?.role,
-      requireAuth,
-      allowedRoles
-    });
-
     // Don't redirect while loading
-    if (isLoading) {
-      console.log('⏳ Still loading, waiting...');
-      return;
-    }
+    if (isLoading) return;
 
     // If authentication is required but user is not logged in
     if (requireAuth && (!user || !token)) {
-      console.log('❌ Authentication required but user not logged in, redirecting to login');
       router.replace(fallbackRoute);
       return;
     }
 
     // If user is logged in but no roles are specified, allow access
     if (!allowedRoles || allowedRoles.length === 0) {
-      console.log('✅ No role restrictions, allowing access');
       return;
     }
 
     // Check if user's role is allowed
     if (!allowedRoles.includes(user?.role as Role)) {
-      console.log('❌ User role not allowed, redirecting');
       // If specific redirect is provided, use it
       if (redirectTo) {
         router.replace(redirectTo);
@@ -72,8 +57,6 @@ export default function RouteGuard({
       }
       return;
     }
-
-    console.log('✅ Access granted');
   }, [user, token, allowedRoles, requireAuth, redirectTo, fallbackRoute, router, isLoading]);
 
   // Show loading state while checking authentication

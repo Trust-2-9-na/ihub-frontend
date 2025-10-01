@@ -1,45 +1,27 @@
 import React, { useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { 
-  User, 
   Bell, 
   Shield, 
   Palette, 
   Globe, 
-  Key,
-  Mail,
-  Phone,
-  Save,
-  X
+  Key
 } from "lucide-react";
 import styles from "../../styles/componentStyles/Settings.module.css";
 
-type TabType = "account" | "preferences" | "security" | "notifications";
+type TabType = "preferences" | "security" | "notifications";
 
 export default function Settings() {
   const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState<TabType>("account");
-  const [isEditing, setIsEditing] = useState(false);
+  const [activeTab, setActiveTab] = useState<TabType>("preferences");
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const tabs = [
-    { id: "account" as TabType, label: "Account", icon: <User size={18} /> },
     { id: "preferences" as TabType, label: "Preferences", icon: <Palette size={18} /> },
     { id: "security" as TabType, label: "Security", icon: <Shield size={18} /> },
     { id: "notifications" as TabType, label: "Notifications", icon: <Bell size={18} /> },
   ];
 
-  const handleSave = () => {
-    // Simulate save operation
-    setMessage({ type: 'success', text: 'Settings saved successfully!' });
-    setIsEditing(false);
-    setTimeout(() => setMessage(null), 3000);
-  };
-
-  const handleCancel = () => {
-    setIsEditing(false);
-    setMessage(null);
-  };
 
   if (!user) {
     return (
@@ -88,30 +70,9 @@ export default function Settings() {
             <h2 className={styles.contentTitle}>
               {tabs.find(tab => tab.id === activeTab)?.label}
             </h2>
-            {activeTab === "account" && (
-              <button
-                className={styles.editButton}
-                onClick={() => setIsEditing(!isEditing)}
-              >
-                {isEditing ? (
-                  <>
-                    <X size={16} />
-                    Cancel
-                  </>
-                ) : (
-                  <>
-                    <User size={16} />
-                    Edit
-                  </>
-                )}
-              </button>
-            )}
           </div>
 
           <div className={styles.settingsContent}>
-            {activeTab === "account" && (
-              <AccountSettings isEditing={isEditing} onSave={handleSave} onCancel={handleCancel} />
-            )}
             {activeTab === "preferences" && (
               <PreferencesSettings />
             )}
@@ -128,145 +89,6 @@ export default function Settings() {
   );
 }
 
-// Account Settings Component
-function AccountSettings({ isEditing, onSave, onCancel }: { 
-  isEditing: boolean; 
-  onSave: () => void; 
-  onCancel: () => void; 
-}) {
-  const { user } = useAuth();
-  const [formData, setFormData] = useState({
-    username: user?.username || "",
-    email: user?.email || "",
-    firstName: "",
-    lastName: "",
-    phone: "",
-    bio: "",
-  });
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-  };
-
-  return (
-    <div className={styles.settingsSection}>
-      <div className={styles.sectionHeader}>
-        <h3 className={styles.sectionTitle}>Personal Information</h3>
-        <p className={styles.sectionDescription}>Update your personal details and contact information</p>
-      </div>
-
-      <div className={styles.formGrid}>
-        <div className={styles.formGroup}>
-          <label className={styles.label}>
-            <User size={16} />
-            Username
-          </label>
-          <input
-            type="text"
-            name="username"
-            value={formData.username}
-            onChange={handleInputChange}
-            className={styles.input}
-            disabled={!isEditing}
-          />
-        </div>
-
-        <div className={styles.formGroup}>
-          <label className={styles.label}>
-            <Mail size={16} />
-            Email
-          </label>
-          <input
-            type="email"
-            name="email"
-            value={formData.email}
-            onChange={handleInputChange}
-            className={styles.input}
-            disabled={!isEditing}
-          />
-        </div>
-
-        <div className={styles.formGroup}>
-          <label className={styles.label}>
-            <User size={16} />
-            First Name
-          </label>
-          <input
-            type="text"
-            name="firstName"
-            value={formData.firstName}
-            onChange={handleInputChange}
-            className={styles.input}
-            disabled={!isEditing}
-            placeholder="Enter your first name"
-          />
-        </div>
-
-        <div className={styles.formGroup}>
-          <label className={styles.label}>
-            <User size={16} />
-            Last Name
-          </label>
-          <input
-            type="text"
-            name="lastName"
-            value={formData.lastName}
-            onChange={handleInputChange}
-            className={styles.input}
-            disabled={!isEditing}
-            placeholder="Enter your last name"
-          />
-        </div>
-
-        <div className={styles.formGroup}>
-          <label className={styles.label}>
-            <Phone size={16} />
-            Phone
-          </label>
-          <input
-            type="tel"
-            name="phone"
-            value={formData.phone}
-            onChange={handleInputChange}
-            className={styles.input}
-            disabled={!isEditing}
-            placeholder="Enter your phone number"
-          />
-        </div>
-      </div>
-
-      <div className={styles.formGroup}>
-        <label className={styles.label}>
-          <User size={16} />
-          Bio
-        </label>
-        <textarea
-          name="bio"
-          value={formData.bio}
-          onChange={handleInputChange}
-          className={styles.textarea}
-          disabled={!isEditing}
-          placeholder="Tell us about yourself..."
-          rows={4}
-        />
-      </div>
-
-      {isEditing && (
-        <div className={styles.actionButtons}>
-          <button className={styles.saveButton} onClick={onSave}>
-            <Save size={16} />
-            Save Changes
-          </button>
-          <button className={styles.cancelButton} onClick={onCancel}>
-            <X size={16} />
-            Cancel
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
 
 // Preferences Settings Component
 function PreferencesSettings() {

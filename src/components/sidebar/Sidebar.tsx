@@ -14,6 +14,7 @@ import {
   User,
   Menu,
   X,
+  ClipboardList,
 } from "lucide-react";
 import { JSX } from "react/jsx-runtime";
 
@@ -27,6 +28,7 @@ type SidebarProps = {
 const roleLinks: Record<Role, { label: string; href: string; icon: JSX.Element }[]> = {
   student: [
     { label: "Home", href: "/dashboard/student", icon: <Home size={18} /> },
+    { label: "Proposals", href: "/dashboard/student/proposals", icon: <ClipboardList size={18} /> },
     { label: "Projects", href: "/projects", icon: <Folder size={18} /> },
     { label: "Profile", href: "/profile", icon: <User size={18} /> },
     { label: "Settings", href: "/settings", icon: <Settings size={18} /> },
@@ -46,7 +48,6 @@ const roleLinks: Record<Role, { label: string; href: string; icon: JSX.Element }
   admin: [
     { label: "Admin Panel", href: "/dashboard/admin", icon: <Shield size={18} /> },
     { label: "User Management", href: "/admin/users", icon: <UserCog size={18} /> },
-    { label: "Profile", href: "/profile", icon: <User size={18} /> },
     { label: "Settings", href: "/settings", icon: <Settings size={18} /> },
   ],
 };

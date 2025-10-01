@@ -29,21 +29,12 @@ const roleSpecificRoutes = [
 
 export function middleware(req: NextRequest) {
   const url = req.nextUrl.clone();
-  const token = req.cookies.get("token")?.value;
-  const userCookie = req.cookies.get("user")?.value;
+  const token = req.cookies.get("auth_token")?.value;
+  const userCookie = req.cookies.get("user_data")?.value;
   const expiresAtStr = req.cookies.get("token_expires_at")?.value;
-
-  console.log('🔍 Middleware check for:', req.nextUrl.pathname);
-  console.log('🍪 Cookies found:', {
-    hasToken: !!token,
-    hasUser: !!userCookie,
-    hasExpiresAt: !!expiresAtStr,
-    allCookies: req.cookies.getAll().map(c => c.name)
-  });
 
   // If no token, redirect to login
   if (!token) {
-    console.log('❌ No token found, redirecting to login');
     return NextResponse.redirect(new URL("/login", req.url));
   }
 

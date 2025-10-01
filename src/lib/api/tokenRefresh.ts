@@ -22,7 +22,7 @@ export interface RefreshTokenResponse {
       id: string;
       username: string;
       email: string;
-      role: string;
+      role: "student" | "mentor" | "supervisor" | "admin";
       image?: string;
       googleId?: string;
     };

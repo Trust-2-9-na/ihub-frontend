@@ -2,11 +2,13 @@
 import React from "react";
 import DashboardLayout from "../../../layouts/DashboardLayout";
 import ProtectedRoute from "../../../guards/ProtectedRoute";
+import { useAuth } from "../../../context/AuthContext";
 import { FileText, BookOpen, Users, BarChart3, Clock, CheckCircle } from "lucide-react";
 import Link from "next/link";
 import styles from "../../../styles/pagesStyles/StudentDashboard.module.css";
 
 export default function StudentDashboard() {
+  const { user } = useAuth();
   const quickActions = [
     {
       title: "Submit Application",
@@ -17,10 +19,10 @@ export default function StudentDashboard() {
       status: "available"
     },
     {
-      title: "View Applications",
-      description: "Track your submitted applications",
+      title: "My Proposals",
+      description: "View and manage your submitted proposals",
       icon: BookOpen,
-      href: "/dashboard/student/applications",
+      href: "/dashboard/student/proposals",
       color: "green",
       status: "available"
     },
@@ -64,7 +66,7 @@ export default function StudentDashboard() {
           {/* Header */}
           <div className={styles.header}>
             <div>
-              <h1 className={styles.title}>Welcome back, Student!</h1>
+              <h1 className={styles.title}>Welcome back, {user?.username || 'Student'}!</h1>
               <p className={styles.subtitle}>
                 Manage your projects and applications from your dashboard
               </p>
