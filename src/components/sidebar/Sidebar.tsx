@@ -41,12 +41,14 @@ const roleLinks: Record<Role, { label: string; href: string; icon: JSX.Element }
   ],
   supervisor: [
     { label: "Overview", href: "/dashboard/supervisor", icon: <Home size={18} /> },
-    { label: "Manage Mentors", href: "/manage-mentors", icon: <Users size={18} /> },
+    { label: "Cohort Management", href: "/dashboard/supervisor/cohorts", icon: <Users size={18} /> },
+    { label: "Manage Mentors", href: "/manage-mentors", icon: <UserCog size={18} /> },
     { label: "Profile", href: "/profile", icon: <User size={18} /> },
     { label: "Settings", href: "/settings", icon: <Settings size={18} /> },
   ],
   admin: [
     { label: "Admin Panel", href: "/dashboard/admin", icon: <Shield size={18} /> },
+    { label: "Cohort Management", href: "/admin/cohorts", icon: <Users size={18} /> },
     { label: "User Management", href: "/admin/users", icon: <UserCog size={18} /> },
     { label: "Settings", href: "/settings", icon: <Settings size={18} /> },
   ],

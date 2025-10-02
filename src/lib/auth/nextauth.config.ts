@@ -21,7 +21,7 @@ export const authOptions: NextAuthOptions = {
 
         try {
           // Call your existing login API
-          const response = await fetch(`${process.env.NEXTAUTH_URL}/api/auth/login`, {
+          const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/login`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -77,7 +77,7 @@ export const authOptions: NextAuthOptions = {
       if (account?.provider === "google") {
         try {
           // Check if user exists in your database
-          const response = await fetch(`${process.env.NEXTAUTH_URL}/api/auth/google-user`, {
+          const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/google-user`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',

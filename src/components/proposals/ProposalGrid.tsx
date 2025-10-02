@@ -1,0 +1,17 @@
+import React from 'react';
+import { Proposal } from '../../types/proposal';
+import ProposalCard from './ProposalCard';
+
+interface ProposalGridProps {
+  proposals: Proposal[];
+}
+
+export default function ProposalGrid({ proposals }: ProposalGridProps) {
+  return (
+    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {proposals.map((proposal) => (
+        <ProposalCard key={proposal.id} proposal={proposal} />
+      ))}
+    </div>
+  );
+}

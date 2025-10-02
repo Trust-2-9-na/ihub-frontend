@@ -34,7 +34,13 @@ export default function CohortCard({ name, members, description, startDate, endD
           </div>
           <div>
             <span className="text-gray-500 text-xs">Start Date</span>
-            <p className="text-gray-900 font-medium text-sm">{startDate}</p>
+            <p className="text-gray-900 font-medium text-sm">
+              {new Date(startDate).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+              })}
+            </p>
           </div>
         </div>
 
@@ -47,7 +53,13 @@ export default function CohortCard({ name, members, description, startDate, endD
           </div>
           <div>
             <span className="text-gray-500 text-xs">End Date</span>
-            <p className="text-gray-900 font-medium text-sm">{endDate}</p>
+            <p className="text-gray-900 font-medium text-sm">
+              {new Date(endDate).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+              })}
+            </p>
           </div>
         </div>
       </div>

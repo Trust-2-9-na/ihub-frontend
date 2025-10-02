@@ -188,6 +188,12 @@ class TokenStorage {
    * Set secure cookie with proper attributes
    */
   private setSecureCookie(name: string, value: string, expiresAt: number): void {
+    // Check if we're on the client side
+    if (typeof window === 'undefined') {
+      console.log('🍪 Skipping cookie set on server side:', name);
+      return;
+    }
+
     const expires = new Date(expiresAt);
     const isProduction = process.env.NODE_ENV === 'production';
     const secureFlag = isProduction ? '; secure' : '';
@@ -200,6 +206,12 @@ class TokenStorage {
    * Get secure cookie value
    */
   private getSecureCookie(name: string): string | null {
+    // Check if we're on the client side
+    if (typeof window === 'undefined') {
+      console.log('🍪 Skipping cookie get on server side:', name);
+      return null;
+    }
+
     const nameEQ = name + "=";
     const ca = document.cookie.split(';');
     
@@ -220,6 +232,12 @@ class TokenStorage {
    * Delete cookie
    */
   private deleteCookie(name: string): void {
+    // Check if we're on the client side
+    if (typeof window === 'undefined') {
+      console.log('🍪 Skipping cookie delete on server side:', name);
+      return;
+    }
+
     document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
   }
 

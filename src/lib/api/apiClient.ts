@@ -26,10 +26,15 @@ class ApiClient {
   private refreshPromise: Promise<string | null> | null = null;
 
   constructor() {
-    this.baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || '';
+    this.baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:9000';
     // Ensure baseUrl doesn't end with /api to avoid double /api in URLs
     if (this.baseUrl.endsWith('/api')) {
       this.baseUrl = this.baseUrl.replace('/api', '');
+    }
+    
+    // Debug logging
+    if (process.env.NODE_ENV === 'development') {
+      console.log('🌐 API Base URL:', this.baseUrl);
     }
   }
 
@@ -109,12 +114,21 @@ class ApiClient {
         }
       }
 
-      const data = await response.json();
+      let data;
+      try {
+        data = await response.json();
+      } catch (jsonError) {
+        // If response is not JSON, create a basic error response
+        data = {
+          message: `Server error: ${response.status} ${response.statusText}`,
+          error: 'Invalid JSON response from server'
+        };
+      }
 
       return {
         success: response.ok,
         data: response.ok ? data : undefined,
-        message: data.message,
+        message: data.message || data.error || `HTTP ${response.status}: ${response.statusText}`,
         status: response.status
       };
 

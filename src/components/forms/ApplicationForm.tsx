@@ -6,17 +6,9 @@ import styles from "../../styles/componentStyles/ApplicationForm.module.css";
 
 interface ApplicationFormData {
   projectTitle: string;
-  projectDescription: string;
-  objectives: string;
-  methodology: string;
-  expectedOutcomes: string;
-  budget: string;
-  timeline: string;
-  teamMembers: string;
-  supervisor: string;
+  abstract: string;
   department: string;
   proposalFiles: File[];
-  supportingDocuments: File[];
 }
 
 interface ApplicationFormProps {
@@ -32,17 +24,9 @@ export default function ApplicationForm({
 }: ApplicationFormProps) {
   const [formData, setFormData] = useState<ApplicationFormData>({
     projectTitle: initialData.projectTitle || "",
-    projectDescription: initialData.projectDescription || "",
-    objectives: initialData.objectives || "",
-    methodology: initialData.methodology || "",
-    expectedOutcomes: initialData.expectedOutcomes || "",
-    budget: initialData.budget || "",
-    timeline: initialData.timeline || "",
-    teamMembers: initialData.teamMembers || "",
-    supervisor: initialData.supervisor || "",
+    abstract: initialData.abstract || "",
     department: initialData.department || "",
     proposalFiles: initialData.proposalFiles || [],
-    supportingDocuments: initialData.supportingDocuments || [],
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -58,7 +42,7 @@ export default function ApplicationForm({
     }
   };
 
-  const handleFilesChange = (files: File[], field: 'proposalFiles' | 'supportingDocuments') => {
+  const handleFilesChange = (files: File[], field: 'proposalFiles') => {
     setFormData(prev => ({ ...prev, [field]: files }));
     
     // Clear error when files are uploaded
@@ -74,26 +58,8 @@ export default function ApplicationForm({
     if (!formData.projectTitle.trim()) {
       newErrors.projectTitle = "Project title is required";
     }
-    if (!formData.projectDescription.trim()) {
-      newErrors.projectDescription = "Project description is required";
-    }
-    if (!formData.objectives.trim()) {
-      newErrors.objectives = "Project objectives are required";
-    }
-    if (!formData.methodology.trim()) {
-      newErrors.methodology = "Methodology is required";
-    }
-    if (!formData.expectedOutcomes.trim()) {
-      newErrors.expectedOutcomes = "Expected outcomes are required";
-    }
-    if (!formData.budget.trim()) {
-      newErrors.budget = "Budget information is required";
-    }
-    if (!formData.timeline.trim()) {
-      newErrors.timeline = "Project timeline is required";
-    }
-    if (!formData.supervisor.trim()) {
-      newErrors.supervisor = "Supervisor information is required";
+    if (!formData.abstract.trim()) {
+      newErrors.abstract = "Abstract is required";
     }
     if (!formData.department.trim()) {
       newErrors.department = "Department is required";
@@ -155,94 +121,17 @@ export default function ApplicationForm({
           </div>
           
           <FormField
-            label="Project Description"
-            name="projectDescription"
+            label="Abstract"
+            name="abstract"
             type="textarea"
-            placeholder="Provide a detailed description of your project..."
-            value={formData.projectDescription}
+            placeholder="Provide a concise summary of your project..."
+            value={formData.abstract}
             onChange={handleInputChange}
             required
           />
         </div>
 
-        {/* Project Details Section */}
-        <div className={styles.section}>
-          <h3 className={styles.sectionTitle}>Project Details</h3>
-          
-          <FormField
-            label="Objectives"
-            name="objectives"
-            type="textarea"
-            placeholder="What are the main objectives of this project?"
-            value={formData.objectives}
-            onChange={handleInputChange}
-            required
-          />
 
-          <FormField
-            label="Methodology"
-            name="methodology"
-            type="textarea"
-            placeholder="Describe the methodology and approach you will use..."
-            value={formData.methodology}
-            onChange={handleInputChange}
-            required
-          />
-
-          <FormField
-            label="Expected Outcomes"
-            name="expectedOutcomes"
-            type="textarea"
-            placeholder="What outcomes do you expect from this project?"
-            value={formData.expectedOutcomes}
-            onChange={handleInputChange}
-            required
-          />
-        </div>
-
-        {/* Project Planning Section */}
-        <div className={styles.section}>
-          <h3 className={styles.sectionTitle}>Project Planning</h3>
-          <div className={styles.formGrid}>
-            <FormField
-              label="Budget"
-              name="budget"
-              type="text"
-              placeholder="Estimated budget (e.g., $5,000)"
-              value={formData.budget}
-              onChange={handleInputChange}
-              required
-            />
-            <FormField
-              label="Timeline"
-              name="timeline"
-              type="text"
-              placeholder="Project duration (e.g., 6 months)"
-              value={formData.timeline}
-              onChange={handleInputChange}
-              required
-            />
-          </div>
-
-          <FormField
-            label="Team Members"
-            name="teamMembers"
-            type="textarea"
-            placeholder="List team members and their roles..."
-            value={formData.teamMembers}
-            onChange={handleInputChange}
-          />
-
-          <FormField
-            label="Supervisor"
-            name="supervisor"
-            type="text"
-            placeholder="Supervisor name and contact information"
-            value={formData.supervisor}
-            onChange={handleInputChange}
-            required
-          />
-        </div>
 
         {/* Document Upload Section */}
         <div className={styles.section}>
@@ -256,15 +145,6 @@ export default function ApplicationForm({
             onFilesChange={(files) => handleFilesChange(files, 'proposalFiles')}
             error={errors.proposalFiles}
             required
-          />
-
-          <FileUpload
-            label="Supporting Documents"
-            accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
-            maxSize={10}
-            multiple={true}
-            onFilesChange={(files) => handleFilesChange(files, 'supportingDocuments')}
-            error={errors.supportingDocuments}
           />
         </div>
 

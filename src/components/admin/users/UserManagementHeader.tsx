@@ -9,10 +9,13 @@ interface UserManagementHeaderProps {
 export default function UserManagementHeader({ onAddUser, onExportData }: UserManagementHeaderProps) {
   return (
     <div className="flex justify-between items-center">
+      
       <div>
         <h1 className="text-2xl font-bold text-gray-900">User Management</h1>
         <p className="text-gray-600">Manage all users, roles, and permissions</p>
       </div>
+
+
       <div className="flex gap-3">
         <button 
           onClick={onAddUser}
@@ -29,6 +32,7 @@ export default function UserManagementHeader({ onAddUser, onExportData }: UserMa
           Export Data
         </button>
       </div>
+
     </div>
   );
 }

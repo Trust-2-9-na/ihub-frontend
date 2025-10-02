@@ -7,17 +7,9 @@ import styles from "../../../styles/pagesStyles/ApplicationPage.module.css";
 
 interface ApplicationData {
   projectTitle: string;
-  projectDescription: string;
-  objectives: string;
-  methodology: string;
-  expectedOutcomes: string;
-  budget: string;
-  timeline: string;
-  teamMembers: string;
-  supervisor: string;
+  abstract: string;
   department: string;
   proposalFiles: File[];
-  supportingDocuments: File[];
   isDraft?: boolean;
 }
 
