@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import DashboardLayout from "../../../../layouts/DashboardLayout";
-import RoleRedirect from "../../../../guards/RoleRedirect";
+import DashboardLayout from "../../../layouts/DashboardLayout";
+import RoleRedirect from "../../../guards/RoleRedirect";
 import { 
   Clock, 
   CheckCircle, 
@@ -11,7 +11,7 @@ import {
   AlertCircle
 } from "lucide-react";
 import Link from "next/link";
-import styles from "../../../../styles/pagesStyles/StudentDashboard.module.css";
+import styles from "../../../styles/pagesStyles/StudentDashboard.module.css";
 
 interface StatusSummary {
   total: number;

@@ -27,11 +27,19 @@ export default function StudentDashboard() {
       status: "available"
     },
     {
-      title: "My Proposals",
-      description: "View and manage your submitted proposals",
+      title: "Submit Proposals",
+      description: "Submit your research proposals to available windows",
       icon: BookOpen,
       href: "/dashboard/student/proposals",
       color: "green",
+      status: "available"
+    },
+    {
+      title: "My Submissions",
+      description: "View your submitted proposals and their status",
+      icon: FileText,
+      href: "/dashboard/student/submitted-proposals",
+      color: "indigo",
       status: "available"
     },
     {

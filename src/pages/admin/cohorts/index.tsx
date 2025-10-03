@@ -9,6 +9,7 @@ import CohortFiltersComponent from '../../../components/admin/cohorts/CohortFilt
 import CohortTable from '../../../components/admin/cohorts/CohortTable';
 import CohortForm from '../../../components/admin/cohorts/CohortForm';
 import CohortDetailsModal from '../../../components/admin/cohorts/CohortDetailsModal';
+import CohortBulkActions from '../../../components/admin/cohorts/CohortBulkActions';
 import Toast from '../../../components/common/Toast';
 
 export default function AdminCohortsPage() {
@@ -17,6 +18,7 @@ export default function AdminCohortsPage() {
   const [editingCohort, setEditingCohort] = useState<Cohort | null>(null);
   const [selectedCohort, setSelectedCohort] = useState<Cohort | null>(null);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
+  const [selectedCohorts, setSelectedCohorts] = useState<string[]>([]);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
 
   const {
@@ -27,6 +29,7 @@ export default function AdminCohortsPage() {
     createCohort,
     updateCohort,
     deleteCohort,
+    deleteCohorts,
     refreshCohorts,
   } = useCohortManagement(filters);
 
@@ -52,8 +55,59 @@ export default function AdminCohortsPage() {
 
   const handleDeleteCohort = async (cohortId: string) => {
     if (window.confirm('Are you sure you want to delete this cohort?')) {
-      await deleteCohort(cohortId);
+      const success = await deleteCohort(cohortId);
+      if (success) {
+        setToast({ message: 'Cohort deleted successfully!', type: 'success' });
+      } else {
+        setToast({ message: 'Failed to delete cohort. Please try again.', type: 'error' });
+      }
     }
+  };
+
+  const handleDeleteSelectedCohorts = async (cohortIds: string[]) => {
+    let success = false;
+    
+    if (cohortIds.length === 1) {
+      // Use single delete for one cohort
+      console.log('🗑️ Using single delete for 1 cohort');
+      success = await deleteCohort(cohortIds[0]);
+    } else {
+      // Use bulk delete for multiple cohorts
+      console.log('🗑️ Using bulk delete for', cohortIds.length, 'cohorts');
+      success = await deleteCohorts(cohortIds);
+    }
+    
+    if (success) {
+      setToast({ 
+        message: `${cohortIds.length} cohort${cohortIds.length !== 1 ? 's' : ''} deleted successfully!`, 
+        type: 'success' 
+      });
+    } else {
+      setToast({ 
+        message: `Failed to delete ${cohortIds.length} cohort${cohortIds.length !== 1 ? 's' : ''}. Please try again.`, 
+        type: 'error' 
+      });
+    }
+  };
+
+  const handleSelectionChange = (cohortId: string, selected: boolean) => {
+    if (selected) {
+      setSelectedCohorts(prev => [...prev, cohortId]);
+    } else {
+      setSelectedCohorts(prev => prev.filter(id => id !== cohortId));
+    }
+  };
+
+  const handleSelectAll = (selected: boolean) => {
+    if (selected) {
+      setSelectedCohorts(cohorts.map(cohort => cohort.id));
+    } else {
+      setSelectedCohorts([]);
+    }
+  };
+
+  const handleClearSelection = () => {
+    setSelectedCohorts([]);
   };
 
   const handleViewDetails = (cohort: Cohort) => {
@@ -105,6 +159,15 @@ export default function AdminCohortsPage() {
             </div>
           )}
 
+          {/* Bulk Actions */}
+          <CohortBulkActions
+            selectedCohorts={selectedCohorts}
+            cohorts={cohorts}
+            onDeleteSelected={handleDeleteSelectedCohorts}
+            onClearSelection={handleClearSelection}
+            loading={loading}
+          />
+
           {/* Cohorts Table */}
           <CohortTable
             cohorts={cohorts}
@@ -112,6 +175,10 @@ export default function AdminCohortsPage() {
             onViewDetails={handleViewDetails}
             onEdit={handleEditCohort}
             onDelete={handleDeleteCohort}
+            selectedCohorts={selectedCohorts}
+            onSelectionChange={handleSelectionChange}
+            onSelectAll={handleSelectAll}
+            showSelection={true}
           />
 
           {/* Create/Edit Form Modal */}

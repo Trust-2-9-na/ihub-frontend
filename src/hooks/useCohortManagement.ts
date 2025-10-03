@@ -23,6 +23,7 @@ interface UseCohortManagementReturn {
   createCohort: (data: CreateCohortRequest) => Promise<boolean>;
   updateCohort: (cohortId: string, data: UpdateCohortRequest) => Promise<boolean>;
   deleteCohort: (cohortId: string) => Promise<boolean>;
+  deleteCohorts: (cohortIds: string[]) => Promise<boolean>;
   refreshCohorts: () => Promise<void>;
   getCohortById: (cohortId: string) => Promise<Cohort | null>;
 }
@@ -215,6 +216,88 @@ export function useCohortManagement(filters?: CohortFilters): UseCohortManagemen
     }
   }, [getApiClient, fetchCohorts, fetchStats, user?.role]);
 
+  // Delete multiple cohorts
+  const deleteCohorts = useCallback(async (cohortIds: string[]): Promise<boolean> => {
+    const api = getApiClient();
+    if (!api || !('deleteCohorts' in api)) {
+      setError('Delete cohorts not available for your role');
+      return false;
+    }
+
+    try {
+      setError(null);
+      console.log('🗑️ Deleting cohorts with IDs:', cohortIds);
+      
+      // Try bulk delete first
+      try {
+        console.log('🚀 Attempting bulk delete API...');
+        const response = await (api as any).deleteCohorts(cohortIds);
+        console.log('📥 Delete cohorts response:', response);
+        
+        if (response.success) {
+          console.log('✅ Cohorts deleted successfully via bulk API, refreshing data...');
+          await fetchCohorts(); // Refresh the list
+          if (user?.role === 'admin') {
+            await fetchStats(); // Refresh stats for admin
+          }
+          console.log('🎉 Cohort deletion completed successfully');
+          return true;
+        } else {
+          console.error('❌ Bulk delete API returned error:', response.message);
+          throw new Error(response.message || 'Bulk delete failed');
+        }
+      } catch (bulkError) {
+        console.warn('⚠️ Bulk delete failed, falling back to individual deletes:', bulkError);
+        
+        // Fallback to individual deletes using the API directly
+        let successCount = 0;
+        let errorCount = 0;
+        
+        for (const cohortId of cohortIds) {
+          try {
+            console.log(`🗑️ Deleting individual cohort: ${cohortId}`);
+            const response = await (api as any).deleteCohort(cohortId);
+            
+            if (response.success) {
+              console.log(`✅ Cohort ${cohortId} deleted successfully`);
+              successCount++;
+            } else {
+              console.error(`❌ Failed to delete cohort ${cohortId}:`, response.message);
+              errorCount++;
+            }
+          } catch (err) {
+            console.error(`💥 Error deleting cohort ${cohortId}:`, err);
+            errorCount++;
+          }
+        }
+        
+        // Refresh data after individual deletes
+        await fetchCohorts();
+        if (user?.role === 'admin') {
+          await fetchStats();
+        }
+        
+        if (errorCount === 0) {
+          console.log(`✅ All ${successCount} cohorts deleted successfully`);
+          return true;
+        } else if (successCount > 0) {
+          console.log(`⚠️ ${successCount} cohorts deleted, ${errorCount} failed`);
+          setError(`${successCount} cohorts deleted successfully, ${errorCount} failed`);
+          return true; // Partial success
+        } else {
+          const errorMsg = `All ${cohortIds.length} cohort deletions failed. Please check your backend server and try again.`;
+          console.error('❌', errorMsg);
+          throw new Error(errorMsg);
+        }
+      }
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'An error occurred';
+      console.error('💥 Cohort deletion error:', err);
+      setError(errorMessage);
+      return false;
+    }
+  }, [getApiClient, fetchCohorts, fetchStats, user?.role]);
+
   // Get cohort by ID
   const getCohortById = useCallback(async (cohortId: string): Promise<Cohort | null> => {
     const api = getApiClient();
@@ -255,6 +338,7 @@ export function useCohortManagement(filters?: CohortFilters): UseCohortManagemen
     createCohort,
     updateCohort,
     deleteCohort,
+    deleteCohorts,
     refreshCohorts,
     getCohortById,
   };

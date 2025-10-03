@@ -1,33 +1,81 @@
-export interface Proposal {
+export interface ProposalSubmission {
   id: string;
   title: string;
   description: string;
-  status: "pending" | "approved" | "rejected" | "draft";
-  submittedDate: string;
-  lastModified: string;
-  supervisor: string;
-  department: string;
+  objectives: string;
+  methodology: string;
+  expectedOutcomes: string;
+  budget: string;
+  timeline: string;
+  status: 'pending' | 'approved' | 'rejected' | 'draft';
+  submittedAt: string;
+  reviewedAt?: string;
+  reviewedBy?: string;
+  feedback?: string;
+  windowId: string;
+  windowTitle: string;
+  studentId: string;
+  studentName: string;
+  files?: ProposalFile[];
+  createdAt: string;
+  updatedAt: string;
 }
 
-export interface ProposalDetail extends Proposal {
+export interface ProposalFile {
+  id: string;
+  name: string;
+  url: string;
+  size: number;
+  type: string;
+  uploadedAt: string;
+}
+
+export interface CreateProposalSubmissionRequest {
+  title: string;
+  description: string;
+  objectives: string;
+  methodology: string;
+  expectedOutcomes: string;
+  budget: string;
+  timeline: string;
+  windowId: string;
+  files?: File[];
+}
+
+export interface UpdateProposalSubmissionRequest {
+  title?: string;
+  description?: string;
   objectives?: string;
   methodology?: string;
   expectedOutcomes?: string;
-  teamMembers?: string;
-  files?: Array<{
-    name: string;
-    size: string;
-    type: string;
-    url: string;
-  }>;
-  comments?: Array<{
-    id: string;
-    author: string;
-    date: string;
-    comment: string;
-    type: "feedback" | "approval" | "rejection";
-  }>;
+  budget?: string;
+  timeline?: string;
+  files?: File[];
 }
 
-export type ProposalStatus = Proposal["status"];
-export type ProposalFilter = "all" | ProposalStatus;
+export interface ProposalFilters {
+  status?: 'pending' | 'approved' | 'rejected' | 'draft';
+  windowId?: string;
+  search?: string;
+}
+
+export interface ProposalStats {
+  totalSubmissions: number;
+  pendingSubmissions: number;
+  approvedSubmissions: number;
+  rejectedSubmissions: number;
+  draftSubmissions: number;
+}
+
+export interface ProposalApiResponse<T = any> {
+  success: boolean;
+  data?: T;
+  message?: string;
+  status?: number;
+  pagination?: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}

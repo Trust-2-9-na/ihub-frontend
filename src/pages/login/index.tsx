@@ -228,12 +228,15 @@ export default function LoginPage() {
             </div>
 
             {/* Right Side - Image */}
-            <div className="hidden md:flex w-1/2 bg-purple-200 items-center justify-center">
+            <div className="hidden md:flex w-1/2 bg-blue-500 items-center justify-center">
               <img
-                src="/login-illustration.png"
+                src="/images/login-illustration-2.png"
                 alt="Login Illustration"
-                className="max-w-[80%] h-auto opacity-0 animate-fade-in"
-                onLoad={(e) => e.currentTarget.classList.remove("opacity-0")}
+                className="max-w-[98%] h-auto"
+                onError={(e) => {
+                  console.log('Image failed to load:', e.currentTarget.src);
+                  e.currentTarget.style.display = 'none';
+                }}
               />
             </div>
           </div>

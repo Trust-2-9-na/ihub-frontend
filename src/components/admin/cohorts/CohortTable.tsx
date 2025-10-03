@@ -7,6 +7,11 @@ interface CohortTableProps {
   onViewDetails: (cohort: Cohort) => void;
   onEdit: (cohort: Cohort) => void;
   onDelete: (cohortId: string) => void;
+  onManageWindows?: (cohort: Cohort) => void;
+  selectedCohorts?: string[];
+  onSelectionChange?: (cohortId: string, selected: boolean) => void;
+  onSelectAll?: (selected: boolean) => void;
+  showSelection?: boolean;
 }
 
 export default function CohortTable({ 
@@ -14,7 +19,12 @@ export default function CohortTable({
   loading = false, 
   onViewDetails, 
   onEdit, 
-  onDelete 
+  onDelete,
+  onManageWindows,
+  selectedCohorts = [],
+  onSelectionChange,
+  onSelectAll,
+  showSelection = false
 }: CohortTableProps) {
   const getStatusBadge = (status: string) => {
     const statusConfig = {
@@ -140,6 +150,19 @@ export default function CohortTable({
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gradient-to-r from-gray-50 to-gray-100">
               <tr>
+                {showSelection && (
+                  <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                    <div className="flex items-center space-x-2">
+                      <input
+                        type="checkbox"
+                        checked={cohorts.length > 0 && selectedCohorts.length === cohorts.length}
+                        onChange={(e) => onSelectAll?.(e.target.checked)}
+                        className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 focus:ring-2"
+                      />
+                      <span>Select</span>
+                    </div>
+                  </th>
+                )}
                 <th className="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
                   <div className="flex items-center space-x-2">
                     <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -202,6 +225,16 @@ export default function CohortTable({
             <tbody className="bg-white divide-y divide-gray-100">
               {cohorts.map((cohort, index) => (
                 <tr key={cohort.id} className={`hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 transition-all duration-200 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50/30'}`}>
+                  {showSelection && (
+                    <td className="px-6 py-5 whitespace-nowrap">
+                      <input
+                        type="checkbox"
+                        checked={selectedCohorts.includes(cohort.id)}
+                        onChange={(e) => onSelectionChange?.(cohort.id, e.target.checked)}
+                        className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 focus:ring-2"
+                      />
+                    </td>
+                  )}
                   <td className="px-6 py-5 whitespace-nowrap">
                     <div className="flex items-center space-x-3">
                       <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-lg flex items-center justify-center">
@@ -273,6 +306,17 @@ export default function CohortTable({
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                         </svg>
                       </button>
+                      {onManageWindows && (
+                        <button
+                          onClick={() => onManageWindows(cohort)}
+                          className="inline-flex items-center justify-center w-8 h-8 border border-green-200 rounded-lg text-green-700 bg-green-50 hover:bg-green-100 hover:border-green-300 transition-all duration-200 hover:shadow-sm"
+                          title="Manage Proposal Windows"
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                          </svg>
+                        </button>
+                      )}
                       <button
                         onClick={() => onDelete(cohort.id)}
                         className="inline-flex items-center justify-center w-8 h-8 border border-red-200 rounded-lg text-red-700 bg-red-50 hover:bg-red-100 hover:border-red-300 transition-all duration-200 hover:shadow-sm"

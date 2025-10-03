@@ -128,7 +128,7 @@ class ApiClient {
       return {
         success: response.ok,
         data: response.ok ? data : undefined,
-        message: data.message || data.error || `HTTP ${response.status}: ${response.statusText}`,
+        message: data?.message || data?.error || `HTTP ${response.status}: ${response.statusText}`,
         status: response.status
       };
 
