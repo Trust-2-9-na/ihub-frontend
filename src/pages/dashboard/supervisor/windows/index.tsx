@@ -3,12 +3,14 @@ import DashboardLayout from '../../../../layouts/DashboardLayout';
 import ProtectedRoute from '../../../../guards/ProtectedRoute';
 import { useWindowManagement } from '../../../../hooks/useWindowManagement';
 import { WindowFilters, ProposalWindow } from '../../../../types/window';
-import WindowManagementHeader from '../../../../components/supervisor/windows/WindowManagementHeader';
-import WindowFiltersComponent from '../../../../components/supervisor/windows/WindowFilters';
-import WindowTable from '../../../../components/supervisor/windows/WindowTable';
-import WindowForm from '../../../../components/supervisor/windows/WindowForm';
-import WindowDetailsModal from '../../../../components/supervisor/windows/WindowDetailsModal';
-import WindowBulkActions from '../../../../components/supervisor/windows/WindowBulkActions';
+import { 
+  WindowManagementHeader, 
+  WindowFilters as WindowFiltersComponent, 
+  WindowTable, 
+  WindowForm, 
+  WindowDetailsModal, 
+  WindowBulkActions 
+} from '../../../../sections/supervisor-proposals';
 import Toast from '../../../../components/common/Toast';
 
 export default function SupervisorWindowsPage() {

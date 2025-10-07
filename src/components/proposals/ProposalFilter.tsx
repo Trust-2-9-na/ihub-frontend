@@ -1,5 +1,5 @@
 import React from 'react';
-import { ProposalFilter } from '../../types/proposal';
+type ProposalFilter = 'all' | 'pending' | 'approved' | 'rejected' | 'draft';
 
 interface ProposalFilterProps {
   currentFilter: ProposalFilter;

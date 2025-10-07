@@ -40,7 +40,8 @@ export const useStudentProposalSubmissions = (filters: ProposalFilters = {}) => 
       
       if (response.success && response.data) {
         console.log('✅ Proposal submitted successfully:', response.data);
-        setProposals(prev => [response.data!, ...prev]);
+        // Refresh proposals to get the full ProposalSubmission object
+        await fetchProposals();
         return true;
       } else {
         console.error('❌ Failed to submit proposal:', response.message);

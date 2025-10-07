@@ -3,19 +3,18 @@ import DashboardLayout from '../../../../layouts/DashboardLayout';
 import ProtectedRoute from '../../../../guards/ProtectedRoute';
 import { useStudentProposals } from '../../../../hooks/useStudentProposals';
 import { ProposalWindow } from '../../../../types/window';
-import ProposalWindowCard from '../../../../components/student/proposals/ProposalWindowCard';
-import ProposalSubmissionForm from '../../../../components/student/proposals/ProposalSubmissionForm';
+import { studentProposalApi } from '../../../../lib/api/proposals';
+import { ProposalWindowCard, ProposalSubmissionForm } from '../../../../sections/student-proposals';
 import Toast from '../../../../components/common/Toast';
 
 interface ProposalSubmissionData {
   title: string;
-  description: string;
-  objectives: string;
-  methodology: string;
-  expectedOutcomes: string;
-  budget: string;
-  timeline: string;
-  files?: File[];
+  subfield: string;
+  abstract: string;
+  categories: string;
+  document_url: string;
+  window_id: number;
+  submit: boolean;
 }
 
 export default function StudentProposalsPage() {
@@ -39,22 +38,30 @@ export default function StudentProposalsPage() {
     if (!selectedWindow) return false;
 
     try {
-      // TODO: Implement actual proposal submission API call
       console.log('Submitting proposal for window:', selectedWindow.id);
       console.log('Proposal data:', data);
       
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      const response = await studentProposalApi.submitProposal(data);
       
-      setToast({ 
-        message: 'Proposal submitted successfully!', 
-        type: 'success' 
-      });
-      
-      setShowSubmissionForm(false);
-      setSelectedWindow(null);
-      
-      return true;
+      if (response.success && response.data) {
+        const action = data.submit ? 'submitted' : 'saved as draft';
+        setToast({ 
+          message: response.data.message || `Proposal ${action} successfully!`, 
+          type: 'success' 
+        });
+        
+        setShowSubmissionForm(false);
+        setSelectedWindow(null);
+        refreshWindows();
+        
+        return true;
+      } else {
+        setToast({ 
+          message: response.message || 'Failed to submit proposal. Please try again.', 
+          type: 'error' 
+        });
+        return false;
+      }
     } catch (error) {
       console.error('Error submitting proposal:', error);
       setToast({ 

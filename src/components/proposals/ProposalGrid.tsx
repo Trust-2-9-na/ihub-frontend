@@ -1,9 +1,9 @@
 import React from 'react';
-import { Proposal } from '../../types/proposal';
+import { ProposalSubmission } from '../../types/proposal';
 import ProposalCard from './ProposalCard';
 
 interface ProposalGridProps {
-  proposals: Proposal[];
+  proposals: ProposalSubmission[];
 }
 
 export default function ProposalGrid({ proposals }: ProposalGridProps) {

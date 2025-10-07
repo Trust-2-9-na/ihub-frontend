@@ -1,11 +1,11 @@
 import React from 'react';
 import Link from 'next/link';
 import { Eye, User, Building, Calendar } from 'lucide-react';
-import { Proposal } from '../../types/proposal';
+import { ProposalSubmission } from '../../types/proposal';
 import ProposalStatusBadge from './ProposalStatusBadge';
 
 interface ProposalCardProps {
-  proposal: Proposal;
+  proposal: ProposalSubmission;
 }
 
 export default function ProposalCard({ proposal }: ProposalCardProps) {
@@ -18,7 +18,7 @@ export default function ProposalCard({ proposal }: ProposalCardProps) {
             {proposal.title}
           </h3>
           <p className="text-sm text-gray-600 line-clamp-3">
-            {proposal.description}
+            {proposal.abstract}
           </p>
         </div>
       </div>
@@ -32,18 +32,18 @@ export default function ProposalCard({ proposal }: ProposalCardProps) {
       <div className="space-y-2 mb-4">
         <div className="flex items-center text-sm text-gray-600">
           <User size={14} className="mr-2" />
-          <span>{proposal.supervisor}</span>
+          <span>{proposal.reviewedBy || 'Not assigned'}</span>
         </div>
         <div className="flex items-center text-sm text-gray-600">
           <Building size={14} className="mr-2" />
-          <span>{proposal.department}</span>
+          <span>{proposal.subfield}</span>
         </div>
         <div className="flex items-center text-sm text-gray-600">
           <Calendar size={14} className="mr-2" />
           <span>
             {proposal.status === "draft" 
-              ? `Modified: ${new Date(proposal.lastModified).toLocaleDateString()}`
-              : `Submitted: ${new Date(proposal.submittedDate).toLocaleDateString()}`
+              ? `Modified: ${new Date(proposal.updatedAt).toLocaleDateString()}`
+              : `Submitted: ${new Date(proposal.submittedAt).toLocaleDateString()}`
             }
           </span>
         </div>

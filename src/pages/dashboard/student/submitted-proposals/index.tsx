@@ -3,8 +3,7 @@ import DashboardLayout from '../../../../layouts/DashboardLayout';
 import ProtectedRoute from '../../../../guards/ProtectedRoute';
 import { useStudentProposalSubmissions } from '../../../../hooks/useStudentProposalSubmissions';
 import { ProposalSubmission, ProposalFilters } from '../../../../types/proposal';
-import SubmittedProposalCard from '../../../../components/student/proposals/SubmittedProposalCard';
-import ProposalStats from '../../../../components/student/proposals/ProposalStats';
+import { SubmittedProposalCard, ProposalStats } from '../../../../sections/student-proposals';
 import Toast from '../../../../components/common/Toast';
 
 export default function SubmittedProposalsPage() {
@@ -50,19 +49,19 @@ export default function SubmittedProposalsPage() {
     }));
   };
 
-  // Group proposals by status
-  const pendingProposals = proposals.filter(p => p.status === 'pending');
-  const approvedProposals = proposals.filter(p => p.status === 'approved');
-  const rejectedProposals = proposals.filter(p => p.status === 'rejected');
-  const draftProposals = proposals.filter(p => p.status === 'draft');
+  // Filter out drafts and group proposals by status
+  const nonDraftProposals = proposals.filter(p => p.status !== 'draft');
+  const pendingProposals = nonDraftProposals.filter(p => p.status === 'pending');
+  const approvedProposals = nonDraftProposals.filter(p => p.status === 'approved');
+  const rejectedProposals = nonDraftProposals.filter(p => p.status === 'rejected');
 
-  // Calculate stats
+  // Calculate stats (excluding drafts)
   const stats = {
-    totalSubmissions: proposals.length,
+    totalSubmissions: nonDraftProposals.length,
     pendingSubmissions: pendingProposals.length,
     approvedSubmissions: approvedProposals.length,
     rejectedSubmissions: rejectedProposals.length,
-    draftSubmissions: draftProposals.length,
+    draftSubmissions: 0, // Drafts are managed separately
   };
 
   if (loading && proposals.length === 0) {
@@ -147,7 +146,6 @@ export default function SubmittedProposalsPage() {
                   <option value="pending">Pending</option>
                   <option value="approved">Approved</option>
                   <option value="rejected">Rejected</option>
-                  <option value="draft">Draft</option>
                 </select>
               </div>
 
@@ -198,23 +196,6 @@ export default function SubmittedProposalsPage() {
             </div>
           )}
 
-          {/* Draft Proposals */}
-          {draftProposals.length > 0 && (
-            <div>
-              <h2 className="text-lg font-semibold text-gray-900 mb-4">Draft Proposals</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {draftProposals.map((proposal) => (
-                  <SubmittedProposalCard
-                    key={proposal.id}
-                    proposal={proposal}
-                    onViewDetails={handleViewDetails}
-                    onEdit={handleEditProposal}
-                    onDelete={handleDeleteProposal}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
 
           {/* Pending Proposals */}
           {pendingProposals.length > 0 && (
@@ -265,7 +246,7 @@ export default function SubmittedProposalsPage() {
           )}
 
           {/* No Proposals */}
-          {proposals.length === 0 && !loading && (
+          {nonDraftProposals.length === 0 && !loading && (
             <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8 text-center">
               <svg
                 className="mx-auto h-12 w-12 text-gray-400"

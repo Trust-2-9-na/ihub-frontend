@@ -1,36 +1,51 @@
-import { apiClient, ApiResponse } from './apiClient';
+ import { apiClient, ApiResponse } from './apiClient';
 import { 
   ProposalSubmission, 
   CreateProposalSubmissionRequest, 
   UpdateProposalSubmissionRequest, 
   ProposalFilters, 
   ProposalStats,
-  ProposalApiResponse 
+  ProposalApiResponse,
+  ProposalSubmissionResponse
 } from '../../types/proposal';
 
 // Helper function to transform backend proposal data to frontend format
 const transformProposalData = (backendProposal: any): ProposalSubmission => {
   console.log('🔄 Transforming individual proposal:', backendProposal);
   
+  // Map status from API format to frontend format
+  const mapStatus = (apiStatus: string) => {
+    switch (apiStatus?.toLowerCase()) {
+      case 'submitted': return 'pending';
+      case 'draft': return 'draft';
+      case 'approved': return 'approved';
+      case 'rejected': return 'rejected';
+      default: return 'draft';
+    }
+  };
+  
   const transformed = {
     id: backendProposal.proposal_id?.toString() || backendProposal.id?.toString() || '',
     title: backendProposal.title || '',
-    description: backendProposal.description || '',
-    objectives: backendProposal.objectives || '',
-    methodology: backendProposal.methodology || '',
-    expectedOutcomes: backendProposal.expected_outcomes || backendProposal.expectedOutcomes || '',
-    budget: backendProposal.budget || '',
-    timeline: backendProposal.timeline || '',
-    status: backendProposal.status || 'draft',
-    submittedAt: backendProposal.submitted_at || backendProposal.submittedAt || '',
+    subfield: backendProposal.subfield || '',
+    abstract: backendProposal.abstract || '',
+    status: mapStatus(backendProposal.status),
+    submittedAt: backendProposal.created_at || backendProposal.submittedAt || '',
     reviewedAt: backendProposal.reviewed_at || backendProposal.reviewedAt,
     reviewedBy: backendProposal.reviewed_by || backendProposal.reviewedBy,
     feedback: backendProposal.feedback,
-    windowId: backendProposal.window_id?.toString() || backendProposal.windowId?.toString() || '',
-    windowTitle: backendProposal.window_title || backendProposal.windowTitle || '',
+    windowId: backendProposal.window?.id?.toString() || backendProposal.window_id?.toString() || '',
+    windowTitle: backendProposal.window?.title || backendProposal.window_title || '',
     studentId: backendProposal.student_id?.toString() || backendProposal.studentId?.toString() || '',
     studentName: backendProposal.student_name || backendProposal.studentName || '',
-    files: backendProposal.files || [],
+    files: backendProposal.document_url ? [{
+      id: '1',
+      name: backendProposal.document_url.split('/').pop() || 'document.pdf',
+      url: backendProposal.document_url,
+      size: 0,
+      type: 'application/pdf',
+      uploadedAt: backendProposal.created_at || ''
+    }] : [],
     createdAt: backendProposal.created_at || backendProposal.createdAt || '',
     updatedAt: backendProposal.updated_at || backendProposal.updatedAt || backendProposal.created_at || backendProposal.createdAt || '',
   };
@@ -43,8 +58,30 @@ const transformProposalData = (backendProposal: any): ProposalSubmission => {
 const transformProposalResponse = (response: any): ProposalApiResponse<ProposalSubmission[]> => {
   console.log('🔄 Transforming backend response:', response);
   
+  // Check if response.data is directly an array (your API format)
+  if (Array.isArray(response.data)) {
+    console.log('📊 Found proposals array directly in response.data:', response.data);
+    console.log('📊 Proposals array length:', response.data.length);
+    console.log('📊 First proposal:', response.data[0]);
+    
+    const transformedProposals = response.data.map((proposal: any, index: number) => {
+      console.log(`🔄 Transforming proposal ${index}:`, proposal);
+      return transformProposalData(proposal);
+    });
+    console.log('✨ Transformed proposals:', transformedProposals);
+    
+    const result = {
+      success: true,
+      data: transformedProposals,
+      message: 'Proposals retrieved successfully',
+      status: 200
+    };
+    
+    console.log('🎯 Final transformed response:', result);
+    return result;
+  }
   // Check if response.data has proposals (raw backend format)
-  if (response.data && response.data.proposals) {
+  else if (response.data && response.data.proposals) {
     // Backend returns { data: { proposals: [...] } }
     console.log('📊 Found proposals in response.data.proposals:', response.data.proposals);
     console.log('📊 Proposals array length:', response.data.proposals.length);
@@ -86,15 +123,6 @@ const transformProposalResponse = (response: any): ProposalApiResponse<ProposalS
     
     console.log('🎯 Final transformed response:', result);
     return result;
-  } else if (Array.isArray(response.data)) {
-    // Backend returns { data: [...] }
-    const transformedProposals = response.data.map(transformProposalData);
-    return {
-      success: true,
-      data: transformedProposals,
-      message: response.status || 'Proposals retrieved successfully',
-      status: response.status_code || 200
-    };
   } else {
     // Fallback for other formats
     return {
@@ -124,62 +152,28 @@ export const studentProposalApi = {
   },
 
   // POST /api/student/proposals - Submit new proposal
-  async submitProposal(data: CreateProposalSubmissionRequest): Promise<ProposalApiResponse<ProposalSubmission>> {
+  async submitProposal(data: CreateProposalSubmissionRequest): Promise<ProposalApiResponse<ProposalSubmissionResponse>> {
     console.log('🚀 Submitting proposal with data:', data);
     
-    // Transform frontend data to backend format
-    const backendData = {
-      title: data.title,
-      description: data.description,
-      objectives: data.objectives,
-      methodology: data.methodology,
-      expected_outcomes: data.expectedOutcomes,
-      budget: data.budget,
-      timeline: data.timeline,
-      window_id: data.windowId,
-      // Note: File uploads would need to be handled separately with FormData
-    };
-    
-    console.log('🔄 Transformed data for backend:', backendData);
-    
     try {
-      const response = await apiClient.post<any>('/api/student/proposals', backendData);
+      // The data is already in the correct format for the API
+      const response = await apiClient.post<ProposalSubmissionResponse>('/api/student/proposals', data);
       console.log('📥 Submit proposal response:', response);
       
-      // The apiClient wraps the response, so we need to check response.success first
       if (response.success && response.data) {
-        // Check if the backend response indicates success (status_code 201)
-        if (response.data.status_code === 201) {
-          // Transform the created proposal data from the response structure
-          const transformedProposal = transformProposalData(response.data.data);
-          console.log('✨ Transformed created proposal:', transformedProposal);
-          
-          return {
-            success: true,
-            data: transformedProposal,
-            message: response.data.status || 'Proposal submitted successfully',
-            status: response.data.status_code
-          };
-        }
-        
-        // If we have data but no explicit success indicator, still try to process it
-        if (response.data.data) {
-          const transformedProposal = transformProposalData(response.data.data);
-          console.log('✨ Transformed created proposal (fallback):', transformedProposal);
-          
-          return {
-            success: true,
-            data: transformedProposal,
-            message: response.data.status || 'Proposal submitted successfully',
-            status: response.data.status_code || 200
-          };
-        }
+        console.log('✅ Proposal submitted successfully:', response.data);
+        return {
+          success: true,
+          data: response.data,
+          message: response.data.message || 'Proposal submitted successfully',
+          status: response.status || 200
+        };
       }
-      
+
       return {
         success: false,
-        message: response.message || response.data?.status || 'Failed to submit proposal',
-        status: response.status || response.data?.status_code || 500
+        message: response.message || 'Failed to submit proposal',
+        status: response.status || 500
       };
     } catch (error) {
       console.error('❌ Error submitting proposal:', error);

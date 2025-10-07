@@ -1,0 +1,265 @@
+import { apiClient } from './apiClient';
+import { User, UserStats, UserFilters } from '../../types/user';
+
+// Helper function to transform backend user data to frontend format
+const transformUserData = (backendUser: any): User => {
+  console.log('🔄 Transforming individual user:', backendUser);
+  
+  const transformed = {
+    id: backendUser.user_id?.toString() || backendUser.id?.toString() || '',
+    username: backendUser.username || backendUser.user_name || '',
+    email: backendUser.email || backendUser.email_address || '',
+    role: backendUser.role || 'student',
+    firstName: backendUser.first_name || backendUser.firstName || '',
+    lastName: backendUser.last_name || backendUser.lastName || '',
+    phone: backendUser.phone || backendUser.phone_number || '',
+    department: backendUser.department || '',
+    school: backendUser.school || backendUser.institution || '',
+    program: backendUser.program || backendUser.study_program || '',
+    yearOfStudy: backendUser.year_of_study?.toString() || backendUser.yearOfStudy?.toString() || '',
+    organization: backendUser.organization || backendUser.company || '',
+    expertise: backendUser.expertise || backendUser.specialization || '',
+    yearsExp: backendUser.years_exp || backendUser.yearsOfExperience || 0,
+    status: backendUser.status || backendUser.account_status || 'active',
+    createdAt: backendUser.created_at || backendUser.createdAt || backendUser.registration_date || '',
+    lastLogin: backendUser.last_login || backendUser.lastLogin || backendUser.last_active || '',
+    image: backendUser.image || backendUser.avatar || backendUser.profile_picture || '',
+  };
+  
+  console.log('✨ Transformed user:', transformed);
+  return transformed;
+};
+
+// Helper function to transform backend response
+const transformUserResponse = (response: any, userType: string) => {
+  console.log(`🔄 Transforming ${userType} response:`, response);
+  
+  // Check if response.data has users (raw backend format)
+  if (response.data && response.data.users) {
+    console.log(`📊 Found users in response.data.users:`, response.data.users);
+    
+    const transformedUsers = response.data.users.map(transformUserData);
+    
+    return {
+      success: true,
+      data: transformedUsers,
+      message: response.data.message || `${userType} retrieved successfully`,
+      status: response.data.status_code || 200,
+      pagination: response.data.pagination
+    };
+  } else if (response.data && response.data.data && response.data.data.users) {
+    // API client wrapped the response, so backend data is nested
+    console.log(`📊 Found users in response.data.data.users:`, response.data.data.users);
+    
+    const transformedUsers = response.data.data.users.map(transformUserData);
+    
+    return {
+      success: true,
+      data: transformedUsers,
+      message: response.data.data.message || `${userType} retrieved successfully`,
+      status: response.data.data.status_code || 200,
+      pagination: response.data.data.pagination
+    };
+  } else if (response.data && Array.isArray(response.data)) {
+    // Direct array response
+    console.log(`📊 Found direct array of users:`, response.data);
+    
+    const transformedUsers = response.data.map(transformUserData);
+    
+    return {
+      success: true,
+      data: transformedUsers,
+      message: response.message || `${userType} retrieved successfully`,
+      status: response.status || 200
+    };
+  } else {
+    // Fallback for other formats
+    return {
+      success: response.success || false,
+      data: [],
+      message: response.message || response.status || 'Unknown response format',
+      status: response.status || response.status_code || 500
+    };
+  }
+};
+
+// Admin User Management APIs
+export const adminUserApi = {
+  // GET /api/admin/students - Get all students
+  async getStudents(filters?: UserFilters): Promise<{ success: boolean; data?: User[]; message?: string; status?: number }> {
+    const queryParams = new URLSearchParams();
+    if (filters) {
+      Object.entries(filters).forEach(([key, value]) => {
+        if (value !== undefined && value !== '' && value !== 'all') {
+          queryParams.append(key, value.toString());
+        }
+      });
+    }
+    const endpoint = `/api/admin/students${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+    const response = await apiClient.get<any>(endpoint);
+    return transformUserResponse(response, 'Students');
+  },
+
+  // GET /api/admin/supervisors - Get all supervisors
+  async getSupervisors(filters?: UserFilters): Promise<{ success: boolean; data?: User[]; message?: string; status?: number }> {
+    const queryParams = new URLSearchParams();
+    if (filters) {
+      Object.entries(filters).forEach(([key, value]) => {
+        if (value !== undefined && value !== '' && value !== 'all') {
+          queryParams.append(key, value.toString());
+        }
+      });
+    }
+    const endpoint = `/api/admin/supervisors${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+    const response = await apiClient.get<any>(endpoint);
+    return transformUserResponse(response, 'Supervisors');
+  },
+
+  // GET /api/admin/mentors - Get all mentors
+  async getMentors(filters?: UserFilters): Promise<{ success: boolean; data?: User[]; message?: string; status?: number }> {
+    const queryParams = new URLSearchParams();
+    if (filters) {
+      Object.entries(filters).forEach(([key, value]) => {
+        if (value !== undefined && value !== '' && value !== 'all') {
+          queryParams.append(key, value.toString());
+        }
+      });
+    }
+    const endpoint = `/api/admin/mentors${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+    const response = await apiClient.get<any>(endpoint);
+    return transformUserResponse(response, 'Mentors');
+  },
+
+  // GET /api/admin/users/stats - Get user statistics
+  async getUserStats(): Promise<{ success: boolean; data?: UserStats; message?: string; status?: number }> {
+    const response = await apiClient.get<any>('/api/admin/users/stats');
+    
+    if (response.success && response.data) {
+      return {
+        success: true,
+        data: response.data,
+        message: response.message || 'User statistics retrieved successfully',
+        status: response.status
+      };
+    }
+    
+    return response;
+  },
+
+  // PUT /api/admin/users/{id}/status - Update user status
+  async updateUserStatus(userId: string, status: 'active' | 'disabled' | 'pending'): Promise<{ success: boolean; message?: string; status?: number }> {
+    console.log('🚀 Updating user status:', { userId, status });
+    
+    try {
+      const response = await apiClient.put<any>(`/api/admin/users/${userId}/status`, { status });
+      console.log('📥 Update user status response:', response);
+      
+      return {
+        success: response.success,
+        message: response.message || 'User status updated successfully',
+        status: response.status || 200
+      };
+    } catch (error) {
+      console.error('❌ Error updating user status:', error);
+      return {
+        success: false,
+        message: error instanceof Error ? error.message : 'Failed to update user status',
+        status: 500
+      };
+    }
+  },
+
+  // DELETE /api/admin/users/{id} - Delete user
+  async deleteUser(userId: string): Promise<{ success: boolean; message?: string; status?: number }> {
+    console.log('🚀 Deleting user:', userId);
+    
+    try {
+      const response = await apiClient.delete<any>(`/api/admin/users/${userId}`);
+      console.log('📥 Delete user response:', response);
+      
+      return {
+        success: response.success,
+        message: response.message || 'User deleted successfully',
+        status: response.status || 200
+      };
+    } catch (error) {
+      console.error('❌ Error deleting user:', error);
+      return {
+        success: false,
+        message: error instanceof Error ? error.message : 'Failed to delete user',
+        status: 500
+      };
+    }
+  },
+
+  // POST /api/admin/users/{id}/reset-password - Reset user password
+  async resetUserPassword(userId: string): Promise<{ success: boolean; message?: string; status?: number }> {
+    console.log('🚀 Resetting user password:', userId);
+    
+    try {
+      const response = await apiClient.post<any>(`/api/admin/users/${userId}/reset-password`, {});
+      console.log('📥 Reset password response:', response);
+      
+      return {
+        success: response.success,
+        message: response.message || 'Password reset email sent successfully',
+        status: response.status || 200
+      };
+    } catch (error) {
+      console.error('❌ Error resetting password:', error);
+      return {
+        success: false,
+        message: error instanceof Error ? error.message : 'Failed to reset password',
+        status: 500
+      };
+    }
+  },
+
+  // GET /api/admin/users/{id} - Get user details
+  async getUserDetails(userId: string): Promise<{ success: boolean; data?: User; message?: string; status?: number }> {
+    const response = await apiClient.get<any>(`/api/admin/users/${userId}`);
+    
+    if (response.success && response.data) {
+      return {
+        success: true,
+        data: transformUserData(response.data),
+        message: response.message || 'User details retrieved successfully',
+        status: response.status
+      };
+    }
+    
+    return response;
+  },
+
+  // PUT /api/admin/users/{id} - Update user details
+  async updateUser(userId: string, userData: Partial<User>): Promise<{ success: boolean; data?: User; message?: string; status?: number }> {
+    console.log('🚀 Updating user:', { userId, userData });
+    
+    try {
+      const response = await apiClient.put<any>(`/api/admin/users/${userId}`, userData);
+      console.log('📥 Update user response:', response);
+      
+      if (response.success && response.data) {
+        return {
+          success: true,
+          data: transformUserData(response.data),
+          message: response.message || 'User updated successfully',
+          status: response.status || 200
+        };
+      }
+      
+      return {
+        success: false,
+        message: response.message || 'Failed to update user',
+        status: response.status || 500
+      };
+    } catch (error) {
+      console.error('❌ Error updating user:', error);
+      return {
+        success: false,
+        message: error instanceof Error ? error.message : 'Failed to update user',
+        status: 500
+      };
+    }
+  },
+};

@@ -5,6 +5,8 @@ import Image from "next/image";
 import { useAuth } from "../../context/AuthContext";
 import { useRouter } from "next/router";
 import logo from "../../assets/logo.png";
+import { NotificationDropdown } from "../../sections/notifications";
+import { useNotifications } from "../../hooks/useNotifications";
 
 
 interface NavbarProps {
@@ -16,6 +18,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
     const { user, logout } = useAuth();
     const router = useRouter();
     const dropdownRef = useRef<HTMLDivElement>(null);
+    const { notifications, unreadCount, markAsRead, markAsUnread, archiveNotification, deleteNotification, markAllAsRead } = useNotifications();
 
     const handleLogout = () => {
         logout();
@@ -35,6 +38,32 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
 
     const handleMessages = () => {
         router.push("/messages");
+    };
+
+    const handleViewAllNotifications = () => {
+        router.push("/notifications");
+    };
+
+    const handleNotificationAction = (notification: any) => {
+        if (notification.actionUrl) {
+            router.push(notification.actionUrl);
+        }
+    };
+
+    const handleMarkAsRead = (notification: any) => {
+        markAsRead(notification.id);
+    };
+
+    const handleMarkAsUnread = (notification: any) => {
+        markAsUnread(notification.id);
+    };
+
+    const handleArchive = (notification: any) => {
+        archiveNotification(notification.id);
+    };
+
+    const handleDelete = (notification: any) => {
+        deleteNotification(notification.id);
     };
 
     // Close dropdown when clicking outside
@@ -71,11 +100,17 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
             {user ? (
                 // Logged in user content
                 <div className={styles.icons}>
-                    <button className={styles.iconButton} aria-label="Notifications">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="24" height="24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                        </svg>
-                    </button>
+                    <NotificationDropdown
+                        notifications={notifications}
+                        unreadCount={unreadCount}
+                        onMarkAsRead={handleMarkAsRead}
+                        onMarkAsUnread={handleMarkAsUnread}
+                        onArchive={handleArchive}
+                        onDelete={handleDelete}
+                        onAction={handleNotificationAction}
+                        onMarkAllAsRead={markAllAsRead}
+                        onViewAll={handleViewAllNotifications}
+                    />
                     
                     <button 
                         className={styles.iconButton} 

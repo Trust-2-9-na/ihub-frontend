@@ -43,6 +43,14 @@ export default function StudentDashboard() {
       status: "available"
     },
     {
+      title: "My Drafts",
+      description: "Manage and submit your draft proposals",
+      icon: Clock,
+      href: "/dashboard/student/drafts",
+      color: "yellow",
+      status: "available"
+    },
+    {
       title: "My Projects",
       description: "Manage your approved projects",
       icon: BarChart3,

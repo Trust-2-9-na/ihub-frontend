@@ -1,12 +1,8 @@
 export interface ProposalSubmission {
   id: string;
   title: string;
-  description: string;
-  objectives: string;
-  methodology: string;
-  expectedOutcomes: string;
-  budget: string;
-  timeline: string;
+  subfield: string;
+  abstract: string;
   status: 'pending' | 'approved' | 'rejected' | 'draft';
   submittedAt: string;
   reviewedAt?: string;
@@ -32,24 +28,18 @@ export interface ProposalFile {
 
 export interface CreateProposalSubmissionRequest {
   title: string;
-  description: string;
-  objectives: string;
-  methodology: string;
-  expectedOutcomes: string;
-  budget: string;
-  timeline: string;
-  windowId: string;
-  files?: File[];
+  abstract: string;
+  subfield: string;
+  categories: string;
+  document_url: string;
+  window_id: number;
+  submit: boolean;
 }
 
 export interface UpdateProposalSubmissionRequest {
   title?: string;
-  description?: string;
-  objectives?: string;
-  methodology?: string;
-  expectedOutcomes?: string;
-  budget?: string;
-  timeline?: string;
+  subfield?: string;
+  abstract?: string;
   files?: File[];
 }
 
@@ -78,4 +68,11 @@ export interface ProposalApiResponse<T = any> {
     total: number;
     totalPages: number;
   };
+}
+
+export interface ProposalSubmissionResponse {
+  message: string;
+  proposal_id: number;
+  status: string;
+  title: string;
 }

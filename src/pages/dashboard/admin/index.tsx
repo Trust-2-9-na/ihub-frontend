@@ -1,19 +1,86 @@
 // admin/index.tsx
-import React from "react";
+import React, { useState } from "react";
 import DashboardLayout from "../../../layouts/DashboardLayout";
 import ProtectedRoute from "../../../guards/ProtectedRoute";
 import { useCohortManagement } from "../../../hooks/useCohortManagement";
+import { useAdminUsers } from "../../../hooks/useAdminUsers";
 import { useAuth } from "../../../context/AuthContext";
+import { UserFilters } from "../../../types/user";
 import Link from "next/link";
 import CohortList from "../../../components/cohort/CohortList";
+import { UserStats, UserGrid, UserFilters } from "../../../sections/admin-management";
+import Toast from "../../../components/common/Toast";
 
 export default function AdminDashboard() {
     const { user } = useAuth();
     const { cohorts, loading, error, stats } = useCohortManagement();
+    const { 
+        students, 
+        supervisors, 
+        mentors, 
+        stats: userStats, 
+        loading: usersLoading, 
+        error: usersError,
+        updateUserStatus,
+        deleteUser,
+        resetUserPassword,
+        refreshUsers
+    } = useAdminUsers();
 
+    const [userFilters, setUserFilters] = useState<UserFilters>({
+        searchTerm: '',
+        roleFilter: 'all',
+        statusFilter: 'all'
+    });
+    const [activeTab, setActiveTab] = useState<'overview' | 'students' | 'supervisors' | 'mentors'>('overview');
+    const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
 
     const handleViewCohortDetails = (cohort: any) => {
         console.log('Viewing cohort details:', cohort);
+    };
+
+    const handleUserFiltersChange = (filters: UserFilters) => {
+        setUserFilters(filters);
+        // The hook will automatically reload users when filters change
+    };
+
+    const handleClearUserFilters = () => {
+        setUserFilters({
+            searchTerm: '',
+            roleFilter: 'all',
+            statusFilter: 'all'
+        });
+    };
+
+    const handleUpdateUserStatus = async (userId: string, status: 'active' | 'disabled' | 'pending') => {
+        const result = await updateUserStatus(userId, status);
+        setToast({
+            message: result.message || (result.success ? 'User status updated successfully' : 'Failed to update user status'),
+            type: result.success ? 'success' : 'error'
+        });
+    };
+
+    const handleDeleteUser = async (userId: string) => {
+        if (window.confirm('Are you sure you want to delete this user? This action cannot be undone.')) {
+            const result = await deleteUser(userId);
+            setToast({
+                message: result.message || (result.success ? 'User deleted successfully' : 'Failed to delete user'),
+                type: result.success ? 'success' : 'error'
+            });
+        }
+    };
+
+    const handleResetPassword = async (userId: string) => {
+        const result = await resetUserPassword(userId);
+        setToast({
+            message: result.message || (result.success ? 'Password reset email sent' : 'Failed to send password reset email'),
+            type: result.success ? 'success' : 'error'
+        });
+    };
+
+    const handleViewUserDetails = (user: any) => {
+        console.log('Viewing user details:', user);
+        // TODO: Implement user details modal or page
     };
 
     return (
@@ -28,7 +95,16 @@ export default function AdminDashboard() {
                                 Welcome back, {user?.username || 'Admin'}! Manage your system from here.
                             </p>
                         </div>
-                        <div className="mt-4 sm:mt-0">
+                        <div className="mt-4 sm:mt-0 flex space-x-3">
+                            <button
+                                onClick={refreshUsers}
+                                className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                            >
+                                <svg className="-ml-1 mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                </svg>
+                                Refresh
+                            </button>
                             <Link
                                 href="/admin/cohorts"
                                 className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
@@ -41,8 +117,41 @@ export default function AdminDashboard() {
                         </div>
                     </div>
 
+                    {/* Navigation Tabs */}
+                    <div className="border-b border-gray-200">
+                        <nav className="-mb-px flex space-x-8">
+                            {[
+                                { id: 'overview', name: 'Overview', count: null },
+                                { id: 'students', name: 'Students', count: students.length },
+                                { id: 'supervisors', name: 'Supervisors', count: supervisors.length },
+                                { id: 'mentors', name: 'Mentors', count: mentors.length }
+                            ].map((tab) => (
+                                <button
+                                    key={tab.id}
+                                    onClick={() => setActiveTab(tab.id as any)}
+                                    className={`py-2 px-1 border-b-2 font-medium text-sm ${
+                                        activeTab === tab.id
+                                            ? 'border-blue-500 text-blue-600'
+                                            : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                                    }`}
+                                >
+                                    {tab.name}
+                                    {tab.count !== null && (
+                                        <span className={`ml-2 py-0.5 px-2 rounded-full text-xs ${
+                                            activeTab === tab.id
+                                                ? 'bg-blue-100 text-blue-600'
+                                                : 'bg-gray-100 text-gray-600'
+                                        }`}>
+                                            {tab.count}
+                                        </span>
+                                    )}
+                                </button>
+                            ))}
+                        </nav>
+                    </div>
+
                     {/* Error Display */}
-                    {error && (
+                    {(error || usersError) && (
                         <div className="bg-red-50 border border-red-200 rounded-lg p-4">
                             <div className="flex">
                                 <div className="flex-shrink-0">
@@ -53,35 +162,109 @@ export default function AdminDashboard() {
                                 <div className="ml-3">
                                     <h3 className="text-sm font-medium text-red-800">Error</h3>
                                     <div className="mt-2 text-sm text-red-700">
-                                        <p>{error}</p>
+                                        <p>{error || usersError}</p>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     )}
 
-                    {/* Cohort Overview */}
-                    <div className="bg-white shadow rounded-lg">
-                        <div className="px-4 py-5 sm:p-6">
-                            <div className="flex items-center justify-between mb-4">
-                                <h3 className="text-lg leading-6 font-medium text-gray-900">
-                                    Recent Cohorts
-                                </h3>
-                                <Link
-                                    href="/admin/cohorts"
-                                    className="text-sm font-medium text-blue-600 hover:text-blue-500"
-                                >
-                                    View all cohorts →
-                                </Link>
-                            </div>
+                    {/* Tab Content */}
+                    {activeTab === 'overview' && (
+                        <>
+                            {/* User Statistics */}
+                            {userStats && <UserStats stats={userStats} loading={usersLoading} />}
 
-                            <CohortList 
-                                cohorts={cohorts} 
-                                loading={loading} 
-                                onViewDetails={handleViewCohortDetails}
+                            {/* Cohort Overview */}
+                            <div className="bg-white shadow rounded-lg">
+                                <div className="px-4 py-5 sm:p-6">
+                                    <div className="flex items-center justify-between mb-4">
+                                        <h3 className="text-lg leading-6 font-medium text-gray-900">
+                                            Recent Cohorts
+                                        </h3>
+                                        <Link
+                                            href="/admin/cohorts"
+                                            className="text-sm font-medium text-blue-600 hover:text-blue-500"
+                                        >
+                                            View all cohorts →
+                                        </Link>
+                                    </div>
+
+                                    <CohortList 
+                                        cohorts={cohorts} 
+                                        loading={loading} 
+                                        onViewDetails={handleViewCohortDetails}
+                                    />
+                                </div>
+                            </div>
+                        </>
+                    )}
+
+                    {activeTab === 'students' && (
+                        <>
+                            <UserFilters
+                                filters={userFilters}
+                                onFiltersChange={handleUserFiltersChange}
+                                onClearFilters={handleClearUserFilters}
                             />
-                        </div>
-                    </div>
+                            <UserGrid
+                                users={students}
+                                loading={usersLoading}
+                                onUpdateStatus={handleUpdateUserStatus}
+                                onDelete={handleDeleteUser}
+                                onResetPassword={handleResetPassword}
+                                onViewDetails={handleViewUserDetails}
+                                emptyMessage="No students found"
+                            />
+                        </>
+                    )}
+
+                    {activeTab === 'supervisors' && (
+                        <>
+                            <UserFilters
+                                filters={userFilters}
+                                onFiltersChange={handleUserFiltersChange}
+                                onClearFilters={handleClearUserFilters}
+                            />
+                            <UserGrid
+                                users={supervisors}
+                                loading={usersLoading}
+                                onUpdateStatus={handleUpdateUserStatus}
+                                onDelete={handleDeleteUser}
+                                onResetPassword={handleResetPassword}
+                                onViewDetails={handleViewUserDetails}
+                                emptyMessage="No supervisors found"
+                            />
+                        </>
+                    )}
+
+                    {activeTab === 'mentors' && (
+                        <>
+                            <UserFilters
+                                filters={userFilters}
+                                onFiltersChange={handleUserFiltersChange}
+                                onClearFilters={handleClearUserFilters}
+                            />
+                            <UserGrid
+                                users={mentors}
+                                loading={usersLoading}
+                                onUpdateStatus={handleUpdateUserStatus}
+                                onDelete={handleDeleteUser}
+                                onResetPassword={handleResetPassword}
+                                onViewDetails={handleViewUserDetails}
+                                emptyMessage="No mentors found"
+                            />
+                        </>
+                    )}
+
+                    {/* Toast Notifications */}
+                    {toast && (
+                        <Toast
+                            message={toast.message}
+                            type={toast.type}
+                            onClose={() => setToast(null)}
+                        />
+                    )}
                 </div>
             </DashboardLayout>
         </ProtectedRoute>

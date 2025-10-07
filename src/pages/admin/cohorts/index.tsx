@@ -3,13 +3,15 @@ import DashboardLayout from '../../../layouts/DashboardLayout';
 import ProtectedRoute from '../../../guards/ProtectedRoute';
 import { useCohortManagement } from '../../../hooks/useCohortManagement';
 import { CohortFilters, Cohort } from '../../../types/cohort';
-import CohortManagementHeader from '../../../components/admin/cohorts/CohortManagementHeader';
-import CohortStats from '../../../components/admin/cohorts/CohortStats';
-import CohortFiltersComponent from '../../../components/admin/cohorts/CohortFilters';
-import CohortTable from '../../../components/admin/cohorts/CohortTable';
-import CohortForm from '../../../components/admin/cohorts/CohortForm';
-import CohortDetailsModal from '../../../components/admin/cohorts/CohortDetailsModal';
-import CohortBulkActions from '../../../components/admin/cohorts/CohortBulkActions';
+import { 
+  CohortManagementHeader, 
+  CohortStats, 
+  CohortFilters as CohortFiltersComponent, 
+  CohortTable, 
+  CohortForm, 
+  CohortDetailsModal, 
+  CohortBulkActions 
+} from '../../../sections/admin-management';
 import Toast from '../../../components/common/Toast';
 
 export default function AdminCohortsPage() {
