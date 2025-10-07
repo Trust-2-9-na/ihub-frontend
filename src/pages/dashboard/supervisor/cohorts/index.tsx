@@ -8,7 +8,6 @@ import {
   CohortManagementHeader, 
   CohortFilters as CohortFiltersComponent, 
   CohortTable, 
-  CohortForm, 
   CohortDetailsModal, 
   CohortBulkActions 
 } from '../../../../sections/admin-management';
@@ -17,8 +16,7 @@ import Toast from '../../../../components/common/Toast';
 export default function SupervisorCohortsPage() {
   const router = useRouter();
   const [filters, setFilters] = useState<CohortFilters>({});
-  const [showCreateForm, setShowCreateForm] = useState(false);
-  const [editingCohort, setEditingCohort] = useState<Cohort | null>(null);
+  // Removed create/edit functionality - only admins can create cohorts
   const [selectedCohort, setSelectedCohort] = useState<Cohort | null>(null);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [selectedCohorts, setSelectedCohorts] = useState<string[]>([]);
@@ -28,29 +26,12 @@ export default function SupervisorCohortsPage() {
     cohorts,
     loading,
     error,
-    createCohort,
-    updateCohort,
     deleteCohort,
     deleteCohorts,
     refreshCohorts,
   } = useCohortManagement(filters);
 
-  const handleCreateCohort = async (data: any) => {
-    const success = await createCohort(data);
-    if (success) {
-      setShowCreateForm(false);
-    }
-    return success;
-  };
-
-  const handleUpdateCohort = async (data: any) => {
-    if (!editingCohort) return false;
-    const success = await updateCohort(editingCohort.id, data);
-    if (success) {
-      setEditingCohort(null);
-    }
-    return success;
-  };
+  // Removed create/update handlers - only admins can create/edit cohorts
 
   const handleDeleteCohort = async (cohortId: string) => {
     if (window.confirm('Are you sure you want to delete this cohort?')) {
@@ -114,10 +95,7 @@ export default function SupervisorCohortsPage() {
     setShowDetailsModal(true);
   };
 
-  const handleEditCohort = (cohort: Cohort) => {
-    setEditingCohort(cohort);
-    setShowCreateForm(true);
-  };
+  // Removed edit handler - only admins can edit cohorts
 
   const handleManageWindows = (cohort: Cohort) => {
     // Navigate to windows page
@@ -130,9 +108,10 @@ export default function SupervisorCohortsPage() {
         <div className="space-y-6">
           {/* Header */}
           <CohortManagementHeader
-            onCreateNew={() => setShowCreateForm(true)}
+            onCreateNew={undefined}
             onRefresh={refreshCohorts}
             loading={loading}
+            showCreateButton={false}
           />
 
           {/* Filters */}
@@ -174,27 +153,17 @@ export default function SupervisorCohortsPage() {
             cohorts={cohorts}
             loading={loading}
             onViewDetails={handleViewDetails}
-            onEdit={handleEditCohort}
+            onEdit={undefined}
             onDelete={handleDeleteCohort}
             onManageWindows={handleManageWindows}
             selectedCohorts={selectedCohorts}
             onSelectionChange={handleSelectionChange}
             onSelectAll={handleSelectAll}
-            showSelection={true}
+            showSelection={false}
+            showEdit={false}
           />
 
-          {/* Create/Edit Form Modal */}
-          {showCreateForm && (
-            <CohortForm
-              cohort={editingCohort}
-              onSubmit={editingCohort ? handleUpdateCohort : handleCreateCohort}
-              onCancel={() => {
-                setShowCreateForm(false);
-                setEditingCohort(null);
-              }}
-              title={editingCohort ? 'Edit Cohort' : 'Create New Cohort'}
-            />
-          )}
+          {/* Create/Edit functionality removed - only admins can create/edit cohorts */}
 
           {/* Details Modal */}
           {showDetailsModal && selectedCohort && (
@@ -204,14 +173,12 @@ export default function SupervisorCohortsPage() {
                 setShowDetailsModal(false);
                 setSelectedCohort(null);
               }}
-              onEdit={() => {
-                setShowDetailsModal(false);
-                handleEditCohort(selectedCohort);
-              }}
+              onEdit={undefined}
               onDelete={() => {
                 setShowDetailsModal(false);
                 handleDeleteCohort(selectedCohort.id);
               }}
+              showEdit={false}
             />
           )}
 

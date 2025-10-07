@@ -99,83 +99,171 @@ export default function SupervisorProposalsPage() {
           {stats && <ProposalReviewStats stats={stats} loading={loading} />}
 
           {/* Filters */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <div>
-                <label htmlFor="search" className="block text-sm font-medium text-gray-700 mb-1">
-                  Search
-                </label>
-                <input
-                  type="text"
-                  id="search"
-                  value={filters.search || ''}
-                  onChange={(e) => handleFilterChange('search', e.target.value)}
-                  placeholder="Search by title or student..."
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                />
+          <div className="bg-white shadow-xl rounded-2xl border border-gray-100 overflow-hidden">
+            <div className="px-6 py-6">
+              <div className="flex items-center space-x-3 mb-6">
+                <div className="p-2 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg">
+                  <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.707A1 1 0 013 7V4z" />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-bold text-gray-900">
+                  Filter Proposal Reviews
+                </h3>
+              </div>
+              
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                {/* Search Filter */}
+                <div className="group">
+                  <label htmlFor="search" className="block text-sm font-semibold text-gray-700 mb-2">
+                    <div className="flex items-center space-x-2">
+                      <div className="p-1 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-md">
+                        <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                      </div>
+                      <span>Search Reviews</span>
+                    </div>
+                  </label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <svg className="h-5 w-5 text-gray-400 group-hover:text-gray-500 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                      </svg>
+                    </div>
+                    <input
+                      type="text"
+                      id="search"
+                      value={filters.search || ''}
+                      onChange={(e) => handleFilterChange('search', e.target.value)}
+                      placeholder="Search by title or student..."
+                      className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-blue-500 sm:text-sm transition-all duration-200 hover:shadow-md hover:border-gray-400 bg-white"
+                    />
+                  </div>
+                </div>
+
+                {/* Status Filter */}
+                <div className="group">
+                  <label htmlFor="status" className="block text-sm font-semibold text-gray-700 mb-2">
+                    <div className="flex items-center space-x-2">
+                      <div className="p-1 bg-gradient-to-r from-green-500 to-emerald-500 rounded-md">
+                        <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                      </div>
+                      <span>Status</span>
+                    </div>
+                  </label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <svg className="h-5 w-5 text-gray-400 group-hover:text-gray-500 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                    </div>
+                    <select
+                      id="status"
+                      value={filters.status || ''}
+                      onChange={(e) => handleFilterChange('status', e.target.value)}
+                      className="block w-full pl-10 pr-10 py-3 text-base border border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-blue-500 sm:text-sm transition-all duration-200 hover:shadow-md hover:border-gray-400 bg-white appearance-none cursor-pointer"
+                    >
+                      <option value="">All Statuses</option>
+                      <option value="pending">Pending</option>
+                      <option value="approved">Approved</option>
+                      <option value="rejected">Rejected</option>
+                    </select>
+                    <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                      <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Window Filter */}
+                <div className="group">
+                  <label htmlFor="windowId" className="block text-sm font-semibold text-gray-700 mb-2">
+                    <div className="flex items-center space-x-2">
+                      <div className="p-1 bg-gradient-to-r from-orange-500 to-red-500 rounded-md">
+                        <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                      </div>
+                      <span>Window</span>
+                    </div>
+                  </label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <svg className="h-5 w-5 text-gray-400 group-hover:text-gray-500 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                      </svg>
+                    </div>
+                    <select
+                      id="windowId"
+                      value={filters.windowId || ''}
+                      onChange={(e) => handleFilterChange('windowId', e.target.value)}
+                      className="block w-full pl-10 pr-10 py-3 text-base border border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-blue-500 sm:text-sm transition-all duration-200 hover:shadow-md hover:border-gray-400 bg-white appearance-none cursor-pointer"
+                    >
+                      <option value="">All Windows</option>
+                      {windows.map((window) => (
+                        <option key={window.windowId} value={window.windowId}>
+                          {window.windowTitle}
+                        </option>
+                      ))}
+                    </select>
+                    <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                      <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Date Filter */}
+                <div className="group">
+                  <label htmlFor="dateFrom" className="block text-sm font-semibold text-gray-700 mb-2">
+                    <div className="flex items-center space-x-2">
+                      <div className="p-1 bg-gradient-to-r from-purple-500 to-pink-500 rounded-md">
+                        <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                      </div>
+                      <span>From Date</span>
+                    </div>
+                  </label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <svg className="h-5 w-5 text-gray-400 group-hover:text-gray-500 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                      </svg>
+                    </div>
+                    <input
+                      type="date"
+                      id="dateFrom"
+                      value={filters.dateFrom || ''}
+                      onChange={(e) => handleFilterChange('dateFrom', e.target.value)}
+                      className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-blue-500 sm:text-sm transition-all duration-200 hover:shadow-md hover:border-gray-400 bg-white"
+                    />
+                  </div>
+                </div>
               </div>
 
-              <div>
-                <label htmlFor="status" className="block text-sm font-medium text-gray-700 mb-1">
-                  Status
-                </label>
-                <select
-                  id="status"
-                  value={filters.status || ''}
-                  onChange={(e) => handleFilterChange('status', e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                >
-                  <option value="">All Statuses</option>
-                  <option value="pending">Pending</option>
-                  <option value="approved">Approved</option>
-                  <option value="rejected">Rejected</option>
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="windowId" className="block text-sm font-medium text-gray-700 mb-1">
-                  Window
-                </label>
-                <select
-                  id="windowId"
-                  value={filters.windowId || ''}
-                  onChange={(e) => handleFilterChange('windowId', e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                >
-                  <option value="">All Windows</option>
-                  {windows.map((window) => (
-                    <option key={window.windowId} value={window.windowId}>
-                      {window.windowTitle}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="dateFrom" className="block text-sm font-medium text-gray-700 mb-1">
-                  From Date
-                </label>
-                <input
-                  type="date"
-                  id="dateFrom"
-                  value={filters.dateFrom || ''}
-                  onChange={(e) => handleFilterChange('dateFrom', e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                />
-              </div>
+              {/* Clear Filters Button */}
+              {(filters.search || filters.status || filters.windowId || filters.dateFrom || filters.dateTo) && (
+                <div className="mt-6 pt-4 border-t border-gray-200">
+                  <button
+                    onClick={() => setFilters({})}
+                    className="inline-flex items-center px-4 py-2.5 border border-gray-300 shadow-sm text-sm font-medium rounded-xl text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-200 hover:shadow-md hover:border-gray-400 transform hover:-translate-y-0.5"
+                  >
+                    <div className="p-1 bg-gradient-to-r from-red-500 to-pink-500 rounded-md mr-2">
+                      <svg className="h-3 w-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </div>
+                    Clear Filters
+                  </button>
+                </div>
+              )}
             </div>
-
-            {/* Clear Filters */}
-            {(filters.search || filters.status || filters.windowId || filters.dateFrom || filters.dateTo) && (
-              <div className="mt-4 pt-4 border-t border-gray-200">
-                <button
-                  onClick={() => setFilters({})}
-                  className="text-sm text-blue-600 hover:text-blue-800 font-medium"
-                >
-                  Clear all filters
-                </button>
-              </div>
-            )}
           </div>
 
           {/* Error Display */}
@@ -199,8 +287,18 @@ export default function SupervisorProposalsPage() {
 
           {/* Active Windows */}
           {activeWindows.length > 0 && (
-            <div>
-              <h2 className="text-lg font-semibold text-gray-900 mb-4">Active Submission Windows</h2>
+            <div className="mb-8">
+              <div className="flex items-center space-x-3 mb-6">
+                <div className="p-2 bg-gradient-to-r from-green-500 to-emerald-500 rounded-lg">
+                  <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <h2 className="text-xl font-bold text-gray-900">Active Submission Windows</h2>
+                <div className="flex items-center px-3 py-1 bg-gradient-to-r from-green-100 to-emerald-100 text-green-800 rounded-full text-sm font-semibold border border-green-200">
+                  {activeWindows.length} Active
+                </div>
+              </div>
               <div className="space-y-6">
                 {activeWindows.map((window) => (
                   <WindowProposalSection
@@ -216,8 +314,18 @@ export default function SupervisorProposalsPage() {
 
           {/* Upcoming Windows */}
           {upcomingWindows.length > 0 && (
-            <div>
-              <h2 className="text-lg font-semibold text-gray-900 mb-4">Upcoming Submission Windows</h2>
+            <div className="mb-8">
+              <div className="flex items-center space-x-3 mb-6">
+                <div className="p-2 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-lg">
+                  <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <h2 className="text-xl font-bold text-gray-900">Upcoming Submission Windows</h2>
+                <div className="flex items-center px-3 py-1 bg-gradient-to-r from-blue-100 to-indigo-100 text-blue-800 rounded-full text-sm font-semibold border border-blue-200">
+                  {upcomingWindows.length} Upcoming
+                </div>
+              </div>
               <div className="space-y-6">
                 {upcomingWindows.map((window) => (
                   <WindowProposalSection
@@ -233,8 +341,18 @@ export default function SupervisorProposalsPage() {
 
           {/* Expired Windows */}
           {expiredWindows.length > 0 && (
-            <div>
-              <h2 className="text-lg font-semibold text-gray-900 mb-4">Closed Submission Windows</h2>
+            <div className="mb-8">
+              <div className="flex items-center space-x-3 mb-6">
+                <div className="p-2 bg-gradient-to-r from-gray-500 to-slate-500 rounded-lg">
+                  <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </div>
+                <h2 className="text-xl font-bold text-gray-900">Closed Submission Windows</h2>
+                <div className="flex items-center px-3 py-1 bg-gradient-to-r from-gray-100 to-slate-100 text-gray-800 rounded-full text-sm font-semibold border border-gray-200">
+                  {expiredWindows.length} Closed
+                </div>
+              </div>
               <div className="space-y-6">
                 {expiredWindows.map((window) => (
                   <WindowProposalSection
@@ -250,23 +368,25 @@ export default function SupervisorProposalsPage() {
 
           {/* No Windows */}
           {windows.length === 0 && !loading && (
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8 text-center">
-              <svg
-                className="mx-auto h-12 w-12 text-gray-400"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                />
-              </svg>
-              <h3 className="mt-2 text-sm font-medium text-gray-900">No submission windows available</h3>
-              <p className="mt-1 text-sm text-gray-500">
-                There are currently no submission windows with proposals to review.
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-12 text-center">
+              <div className="w-16 h-16 bg-gradient-to-r from-gray-100 to-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg
+                  className="h-8 w-8 text-gray-400"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                  />
+                </svg>
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">No submission windows available</h3>
+              <p className="text-sm text-gray-500 max-w-md mx-auto">
+                There are currently no submission windows with proposals to review. Check back later or create new submission windows.
               </p>
             </div>
           )}

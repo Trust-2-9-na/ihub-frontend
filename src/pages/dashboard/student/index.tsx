@@ -14,8 +14,8 @@ export default function StudentDashboard() {
   const { cohorts, loading: cohortsLoading, error: cohortsError } = useCohortManagement();
 
   const handleViewCohortDetails = (cohort: any) => {
-    // Navigate to cohort details page or show modal
-    console.log('Viewing cohort details:', cohort);
+    // Navigate to cohort details page
+    window.location.href = `/dashboard/student/cohort/${cohort.id}`;
   };
   const quickActions = [
     {
@@ -65,6 +65,14 @@ export default function StudentDashboard() {
       href: "/dashboard/student/team",
       color: "orange",
       status: "coming-soon"
+    },
+    {
+      title: "Cohort Details",
+      description: "View your cohort members, mentors, and supervisors",
+      icon: Users,
+      href: "/dashboard/student/cohort/1", // This will be dynamic based on user's cohort
+      color: "teal",
+      status: "available"
     }
   ];
 

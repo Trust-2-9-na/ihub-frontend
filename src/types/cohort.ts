@@ -1,3 +1,16 @@
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  role: 'student' | 'mentor' | 'supervisor' | 'admin';
+  avatar?: string | null;
+  status: 'active' | 'inactive' | 'pending';
+  joinedAt: string;
+  specialization?: string;
+  experience?: string;
+  department?: string;
+}
+
 export interface Cohort {
   id: string;
   name: string;
@@ -6,13 +19,16 @@ export interface Cohort {
   endDate: string;
   maxMembers?: number;
   currentMembers?: number;
-  status: 'active' | 'inactive' | 'upcoming';
+  studentCount?: number;
+  status: 'active' | 'inactive' | 'upcoming' | 'completed';
   createdBy: string;
+  supervisorId?: string; // Keep for backward compatibility
+  supervisorIds?: string[]; // New field for multiple supervisors
+  supervisors?: User[]; // Populated supervisor objects
   createdAt: string;
   updatedAt: string;
   // Additional fields that might be needed
   mentorId?: string;
-  supervisorId?: string;
   department?: string;
   program?: string;
   tags?: string[];
@@ -44,6 +60,7 @@ export interface CreateCohortRequest {
   department?: string;
   program?: string;
   tags?: string[];
+  supervisorIds?: string[];
 }
 
 export interface UpdateCohortRequest {
@@ -56,6 +73,7 @@ export interface UpdateCohortRequest {
   department?: string;
   program?: string;
   tags?: string[];
+  supervisorIds?: string[];
 }
 
 export interface CohortFilters {
@@ -69,6 +87,17 @@ export interface CohortStats {
   completedCohorts: number;
   totalMembers: number;
   averageMembersPerCohort: number;
+}
+
+export interface CohortActivity {
+  id: string;
+  type: 'cohort_created' | 'cohort_updated' | 'supervisor_assigned' | 'supervisor_removed' | 'student_joined' | 'student_left' | 'member_added' | 'member_removed';
+  title: string;
+  description: string;
+  userId: string;
+  userName: string;
+  timestamp: string;
+  metadata?: Record<string, any>;
 }
 
 export interface CohortApiResponse<T = any> {

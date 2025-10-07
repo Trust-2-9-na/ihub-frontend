@@ -178,6 +178,15 @@ export function useUserManagement() {
     );
   };
 
+  // Clear all filters
+  const clearFilters = () => {
+    setFilters({
+      searchTerm: "",
+      roleFilter: "all",
+      statusFilter: "all"
+    });
+  };
+
   return {
     users,
     filteredUsers,
@@ -185,6 +194,7 @@ export function useUserManagement() {
     filters,
     userStats,
     setFilters,
+    clearFilters,
     toggleUserStatus,
     enableAllFiltered,
     disableAllFiltered

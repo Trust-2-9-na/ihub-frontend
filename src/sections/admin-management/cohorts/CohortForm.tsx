@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { Cohort, CreateCohortRequest, UpdateCohortRequest } from '../../../types/cohort';
-import styles from '../../../styles/componentStyles/Forms.module.css';
 
 interface CohortFormProps {
   cohort?: Cohort | null;
@@ -95,10 +94,10 @@ export default function CohortForm({ cohort, onSubmit, onCancel, title }: Cohort
   };
 
   return (
-    <div className="fixed inset-0 bg-gray-900 bg-opacity-50 overflow-y-auto h-full w-full z-50 backdrop-blur-sm">
-      <div className="relative top-20 mx-auto p-6 border w-11/12 md:w-2/3 lg:w-1/2 shadow-2xl rounded-2xl bg-white">
-        <div className="mt-3">
-          <div className="flex items-center justify-between mb-6">
+    <div className="fixed inset-0 bg-black bg-opacity-60 overflow-y-auto h-full w-full z-50 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="relative mx-auto w-full max-w-2xl shadow-2xl rounded-2xl bg-white border border-gray-200">
+        <div className="p-8">
+          <div className="flex items-center justify-between mb-8">
             <div className="flex items-center space-x-3">
               <div className="p-2 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-lg">
                 <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -117,20 +116,24 @@ export default function CohortForm({ cohort, onSubmit, onCancel, title }: Cohort
             </button>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-6">
             {/* Name */}
-            <div className={styles.field}>
-              <label htmlFor="name" className={styles.label}>
+            <div className="flex flex-col gap-3 relative">
+              <label htmlFor="name" className="text-sm font-semibold text-slate-800 tracking-wide">
                 Cohort Name *
               </label>
-              <div className={styles.inputWrapper}>
+              <div className="relative flex items-center">
                 <input
                   type="text"
                   id="name"
                   name="name"
                   value={formData.name}
                   onChange={handleChange}
-                  className={`${styles.input} ${errors.name ? 'border-red-400 focus:border-red-500' : ''}`}
+                  className={`w-full px-5 py-4 border rounded-xl text-base font-medium transition-all duration-300 bg-gradient-to-br from-white to-slate-50 shadow-sm text-slate-800 ${
+                    errors.name 
+                      ? 'border-red-400 focus:border-red-500 focus:ring-4 focus:ring-red-100' 
+                      : 'border-gray-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-100'
+                  } focus:outline-none focus:bg-white focus:shadow-lg focus:-translate-y-0.5`}
                   placeholder="Enter cohort name"
                 />
               </div>
@@ -145,8 +148,8 @@ export default function CohortForm({ cohort, onSubmit, onCancel, title }: Cohort
             </div>
 
             {/* Description */}
-            <div className={styles.field}>
-              <label htmlFor="description" className={styles.label}>
+            <div className="flex flex-col gap-3 relative">
+              <label htmlFor="description" className="text-sm font-semibold text-slate-800 tracking-wide">
                 Description *
               </label>
               <textarea
@@ -155,7 +158,11 @@ export default function CohortForm({ cohort, onSubmit, onCancel, title }: Cohort
                 rows={4}
                 value={formData.description}
                 onChange={handleChange}
-                className={`${styles.input} ${styles.textarea} ${errors.description ? 'border-red-400 focus:border-red-500' : ''}`}
+                className={`w-full px-5 py-4 border rounded-xl text-base font-medium transition-all duration-300 bg-gradient-to-br from-white to-slate-50 shadow-sm text-slate-800 min-h-[120px] resize-y leading-relaxed ${
+                  errors.description 
+                    ? 'border-red-400 focus:border-red-500 focus:ring-4 focus:ring-red-100' 
+                    : 'border-gray-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-100'
+                } focus:outline-none focus:bg-white focus:shadow-lg focus:-translate-y-0.5`}
                 placeholder="Enter cohort description"
               />
               {errors.description && (
@@ -170,18 +177,22 @@ export default function CohortForm({ cohort, onSubmit, onCancel, title }: Cohort
 
             {/* Date Range */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className={styles.field}>
-                <label htmlFor="startDate" className={styles.label}>
+              <div className="flex flex-col gap-3 relative">
+                <label htmlFor="startDate" className="text-sm font-semibold text-slate-800 tracking-wide">
                   Start Date *
                 </label>
-                <div className={styles.inputWrapper}>
+                <div className="relative flex items-center">
                   <input
                     type="date"
                     id="startDate"
                     name="startDate"
                     value={formData.startDate}
                     onChange={handleChange}
-                    className={`${styles.input} ${errors.startDate ? 'border-red-400 focus:border-red-500' : ''}`}
+                    className={`w-full px-5 py-4 border rounded-xl text-base font-medium transition-all duration-300 bg-gradient-to-br from-white to-slate-50 shadow-sm text-slate-800 ${
+                      errors.startDate 
+                        ? 'border-red-400 focus:border-red-500 focus:ring-4 focus:ring-red-100' 
+                        : 'border-gray-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-100'
+                    } focus:outline-none focus:bg-white focus:shadow-lg focus:-translate-y-0.5`}
                   />
                 </div>
                 {errors.startDate && (
@@ -194,18 +205,22 @@ export default function CohortForm({ cohort, onSubmit, onCancel, title }: Cohort
                 )}
               </div>
 
-              <div className={styles.field}>
-                <label htmlFor="endDate" className={styles.label}>
+              <div className="flex flex-col gap-3 relative">
+                <label htmlFor="endDate" className="text-sm font-semibold text-slate-800 tracking-wide">
                   End Date *
                 </label>
-                <div className={styles.inputWrapper}>
+                <div className="relative flex items-center">
                   <input
                     type="date"
                     id="endDate"
                     name="endDate"
                     value={formData.endDate}
                     onChange={handleChange}
-                    className={`${styles.input} ${errors.endDate ? 'border-red-400 focus:border-red-500' : ''}`}
+                    className={`w-full px-5 py-4 border rounded-xl text-base font-medium transition-all duration-300 bg-gradient-to-br from-white to-slate-50 shadow-sm text-slate-800 ${
+                      errors.endDate 
+                        ? 'border-red-400 focus:border-red-500 focus:ring-4 focus:ring-red-100' 
+                        : 'border-gray-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-100'
+                    } focus:outline-none focus:bg-white focus:shadow-lg focus:-translate-y-0.5`}
                   />
                 </div>
                 {errors.endDate && (
@@ -220,7 +235,7 @@ export default function CohortForm({ cohort, onSubmit, onCancel, title }: Cohort
             </div>
 
             {/* Form Actions */}
-            <div className="flex justify-end space-x-3 pt-6 border-t border-gray-200">
+            <div className="flex justify-end space-x-4 pt-8 border-t border-gray-200">
               <button
                 type="button"
                 onClick={onCancel}

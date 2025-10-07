@@ -46,6 +46,35 @@ export default function AdminCohortsPage() {
     return success;
   };
 
+  const handleAssignSupervisors = async (supervisorIds: string[]) => {
+    if (!selectedCohort) return false;
+    
+    try {
+      // Mock API call - replace with actual implementation
+      console.log(`Assigning supervisors ${supervisorIds.join(', ')} to cohort ${selectedCohort.id}`);
+      
+      // Simulate API delay
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      setToast({ 
+        message: `Successfully assigned ${supervisorIds.length} supervisor${supervisorIds.length !== 1 ? 's' : ''} to ${selectedCohort.name}`, 
+        type: 'success' 
+      });
+      
+      // Refresh cohorts to show updated data
+      refreshCohorts();
+      
+      return true;
+    } catch (error) {
+      console.error('Error assigning supervisors:', error);
+      setToast({ 
+        message: 'Failed to assign supervisors. Please try again.', 
+        type: 'error' 
+      });
+      return false;
+    }
+  };
+
   const handleUpdateCohort = async (data: any) => {
     if (!editingCohort) return false;
     const success = await updateCohort(editingCohort.id, data);
@@ -125,7 +154,8 @@ export default function AdminCohortsPage() {
   return (
     <ProtectedRoute allowedRoles={['admin']}>
       <DashboardLayout>
-        <div className="space-y-6">
+        <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
+          <div className="space-y-6 p-6">
           {/* Header */}
           <CohortManagementHeader
             onCreateNew={() => setShowCreateForm(true)}
@@ -212,6 +242,7 @@ export default function AdminCohortsPage() {
                 setShowDetailsModal(false);
                 handleDeleteCohort(selectedCohort.id);
               }}
+              onAssignSupervisors={handleAssignSupervisors}
             />
           )}
 
@@ -223,6 +254,7 @@ export default function AdminCohortsPage() {
               onClose={() => setToast(null)}
             />
           )}
+          </div>
         </div>
       </DashboardLayout>
     </ProtectedRoute>

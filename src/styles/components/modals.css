@@ -1,0 +1,415 @@
+/**
+ * Modal Component Styles
+ * Unified modal styling using design system
+ */
+
+@import '../design-system.css';
+
+/* Modal Overlay */
+.modal-overlay {
+  @apply fixed inset-0 bg-black bg-opacity-60 overflow-y-auto h-full w-full z-50 backdrop-blur-sm flex items-center justify-center p-4;
+}
+
+.modal-overlay-sm {
+  @apply p-2;
+}
+
+.modal-overlay-lg {
+  @apply p-8;
+}
+
+/* Modal Content */
+.modal-content {
+  @apply relative mx-auto w-full max-w-2xl shadow-2xl rounded-2xl bg-white border border-gray-200;
+}
+
+.modal-content-sm {
+  @apply max-w-sm;
+}
+
+.modal-content-md {
+  @apply max-w-2xl;
+}
+
+.modal-content-lg {
+  @apply max-w-4xl;
+}
+
+.modal-content-xl {
+  @apply max-w-6xl;
+}
+
+.modal-content-full {
+  @apply max-w-full h-full;
+}
+
+/* Modal Sections */
+.modal-header {
+  @apply flex items-center justify-between p-8 border-b border-gray-200;
+}
+
+.modal-header-compact {
+  @apply p-6;
+}
+
+.modal-header-spacious {
+  @apply p-10;
+}
+
+.modal-body {
+  @apply p-8;
+}
+
+.modal-body-compact {
+  @apply p-6;
+}
+
+.modal-body-spacious {
+  @apply p-10;
+}
+
+.modal-footer {
+  @apply flex justify-end space-x-4 pt-8 border-t border-gray-200 px-8 pb-8;
+}
+
+.modal-footer-compact {
+  @apply pt-6 px-6 pb-6;
+}
+
+.modal-footer-spacious {
+  @apply pt-10 px-10 pb-10;
+}
+
+/* Modal Title */
+.modal-title {
+  @apply text-2xl font-bold text-gray-900;
+}
+
+.modal-subtitle {
+  @apply text-sm text-gray-600 mt-1;
+}
+
+/* Modal Close Button */
+.modal-close {
+  @apply absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors duration-200;
+}
+
+.modal-close-icon {
+  @apply w-5 h-5;
+}
+
+/* Modal Actions */
+.modal-actions {
+  @apply flex justify-end space-x-4;
+}
+
+.modal-actions-left {
+  @apply flex justify-start space-x-4;
+}
+
+.modal-actions-center {
+  @apply flex justify-center space-x-4;
+}
+
+.modal-actions-between {
+  @apply flex justify-between items-center;
+}
+
+/* Modal Variants */
+.modal-confirm {
+  @apply text-center;
+}
+
+.modal-confirm .modal-body {
+  @apply text-center;
+}
+
+.modal-confirm .modal-actions {
+  @apply justify-center;
+}
+
+.modal-alert {
+  @apply border-l-4 border-red-500;
+}
+
+.modal-warning {
+  @apply border-l-4 border-amber-500;
+}
+
+.modal-success {
+  @apply border-l-4 border-green-500;
+}
+
+.modal-info {
+  @apply border-l-4 border-blue-500;
+}
+
+/* Modal Sizes */
+.modal-xs {
+  @apply max-w-xs;
+}
+
+.modal-sm {
+  @apply max-w-sm;
+}
+
+.modal-md {
+  @apply max-w-md;
+}
+
+.modal-lg {
+  @apply max-w-lg;
+}
+
+.modal-xl {
+  @apply max-w-xl;
+}
+
+.modal-2xl {
+  @apply max-w-2xl;
+}
+
+.modal-3xl {
+  @apply max-w-3xl;
+}
+
+.modal-4xl {
+  @apply max-w-4xl;
+}
+
+.modal-5xl {
+  @apply max-w-5xl;
+}
+
+.modal-6xl {
+  @apply max-w-6xl;
+}
+
+.modal-7xl {
+  @apply max-w-7xl;
+}
+
+/* Modal Animations */
+.modal-enter {
+  @apply opacity-0 scale-95;
+}
+
+.modal-enter-active {
+  @apply opacity-100 scale-100 transition-all duration-300 ease-out;
+}
+
+.modal-exit {
+  @apply opacity-100 scale-100;
+}
+
+.modal-exit-active {
+  @apply opacity-0 scale-95 transition-all duration-200 ease-in;
+}
+
+/* Modal Backdrop Animations */
+.modal-backdrop-enter {
+  @apply opacity-0;
+}
+
+.modal-backdrop-enter-active {
+  @apply opacity-100 transition-opacity duration-300;
+}
+
+.modal-backdrop-exit {
+  @apply opacity-100;
+}
+
+.modal-backdrop-exit-active {
+  @apply opacity-0 transition-opacity duration-200;
+}
+
+/* Modal Content Animations */
+.modal-content-enter {
+  @apply opacity-0 translate-y-4 scale-95;
+}
+
+.modal-content-enter-active {
+  @apply opacity-100 translate-y-0 scale-100 transition-all duration-300 ease-out;
+}
+
+.modal-content-exit {
+  @apply opacity-100 translate-y-0 scale-100;
+}
+
+.modal-content-exit-active {
+  @apply opacity-0 translate-y-4 scale-95 transition-all duration-200 ease-in;
+}
+
+/* Modal Loading State */
+.modal-loading {
+  @apply relative;
+}
+
+.modal-loading::before {
+  content: '';
+  @apply absolute inset-0 bg-white/50 rounded-2xl z-10;
+}
+
+.modal-loading .modal-body {
+  @apply opacity-50;
+}
+
+/* Modal Scrollable */
+.modal-scrollable .modal-body {
+  @apply max-h-96 overflow-y-auto;
+}
+
+.modal-scrollable-lg .modal-body {
+  @apply max-h-[32rem] overflow-y-auto;
+}
+
+.modal-scrollable-xl .modal-body {
+  @apply max-h-[40rem] overflow-y-auto;
+}
+
+/* Modal Form */
+.modal-form .modal-body {
+  @apply space-y-6;
+}
+
+.modal-form .form-group {
+  @apply mb-6;
+}
+
+/* Modal Confirmation */
+.modal-confirmation {
+  @apply text-center;
+}
+
+.modal-confirmation-icon {
+  @apply w-16 h-16 mx-auto mb-4 text-red-500;
+}
+
+.modal-confirmation-title {
+  @apply text-xl font-semibold text-gray-900 mb-2;
+}
+
+.modal-confirmation-message {
+  @apply text-sm text-gray-600 mb-6;
+}
+
+/* Modal Success */
+.modal-success .modal-confirmation-icon {
+  @apply text-green-500;
+}
+
+.modal-success .modal-confirmation-title {
+  @apply text-green-700;
+}
+
+/* Modal Warning */
+.modal-warning .modal-confirmation-icon {
+  @apply text-amber-500;
+}
+
+.modal-warning .modal-confirmation-title {
+  @apply text-amber-700;
+}
+
+/* Modal Info */
+.modal-info .modal-confirmation-icon {
+  @apply text-blue-500;
+}
+
+.modal-info .modal-confirmation-title {
+  @apply text-blue-700;
+}
+
+/* Modal Drawer */
+.modal-drawer {
+  @apply fixed inset-y-0 right-0 w-full max-w-md bg-white shadow-xl transform translate-x-full transition-transform duration-300 ease-in-out;
+}
+
+.modal-drawer.open {
+  @apply translate-x-0;
+}
+
+.modal-drawer-left {
+  @apply fixed inset-y-0 left-0 w-full max-w-md bg-white shadow-xl transform -translate-x-full transition-transform duration-300 ease-in-out;
+}
+
+.modal-drawer-left.open {
+  @apply translate-x-0;
+}
+
+/* Modal Bottom Sheet */
+.modal-bottom-sheet {
+  @apply fixed inset-x-0 bottom-0 bg-white rounded-t-2xl shadow-xl transform translate-y-full transition-transform duration-300 ease-in-out;
+}
+
+.modal-bottom-sheet.open {
+  @apply translate-y-0;
+}
+
+/* Modal Fullscreen */
+.modal-fullscreen {
+  @apply fixed inset-0 bg-white z-50;
+}
+
+.modal-fullscreen .modal-content {
+  @apply max-w-full h-full rounded-none;
+}
+
+/* Responsive Modal Styles */
+@media (max-width: 640px) {
+  .modal-content {
+    @apply mx-2 rounded-xl;
+  }
+  
+  .modal-header,
+  .modal-body,
+  .modal-footer {
+    @apply px-4 py-4;
+  }
+  
+  .modal-actions {
+    @apply flex-col space-y-2 space-x-0;
+  }
+  
+  .modal-actions .btn {
+    @apply w-full;
+  }
+  
+  .modal-drawer,
+  .modal-drawer-left {
+    @apply max-w-full;
+  }
+}
+
+/* Modal Accessibility */
+.modal-overlay:focus {
+  @apply outline-none;
+}
+
+.modal-content:focus {
+  @apply outline-none;
+}
+
+/* Modal Dark Mode Support */
+@media (prefers-color-scheme: dark) {
+  .modal-content {
+    @apply bg-gray-800 border-gray-700;
+  }
+  
+  .modal-title {
+    @apply text-white;
+  }
+  
+  .modal-subtitle {
+    @apply text-gray-300;
+  }
+  
+  .modal-header,
+  .modal-footer {
+    @apply border-gray-600;
+  }
+  
+  .modal-close {
+    @apply text-gray-400 hover:text-gray-200 hover:bg-gray-700;
+  }
+}

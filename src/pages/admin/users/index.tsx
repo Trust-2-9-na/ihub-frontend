@@ -2,11 +2,11 @@ import React from "react";
 import DashboardLayout from "../../../layouts/DashboardLayout";
 import RouteGuard from "../../../guards/RouteGuard";
 import { useUserManagement } from "../../../hooks/useUserManagement";
-import UserManagementHeader from "../../../components/admin/users/UserManagementHeader";
-import UserStats from "../../../components/admin/users/UserStats";
-import UserFilters from "../../../components/admin/users/UserFilters";
-import BulkActions from "../../../components/admin/users/BulkActions";
-import UserTable from "../../../components/admin/users/UserTable";
+import UserManagementHeader from "../../../sections/admin-management/users/UserManagementHeader";
+import UserStats from "../../../sections/admin-management/users/UserStats";
+import UserFilters from "../../../sections/admin-management/users/UserFilters";
+import BulkActions from "../../../sections/admin-management/users/BulkActions";
+import UserTable from "../../../sections/admin-management/users/UserTable";
 
 export default function AdminUsersPage() {
   const {
@@ -16,6 +16,7 @@ export default function AdminUsersPage() {
     filters,
     userStats,
     setFilters,
+    clearFilters,
     toggleUserStatus,
     enableAllFiltered,
     disableAllFiltered
@@ -67,6 +68,7 @@ export default function AdminUsersPage() {
           <UserFilters 
             filters={filters}
             onFiltersChange={setFilters}
+            onClearFilters={clearFilters}
           />
 
           <BulkActions 

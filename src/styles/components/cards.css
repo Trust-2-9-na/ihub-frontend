@@ -1,0 +1,349 @@
+/**
+ * Card Component Styles
+ * Unified card styling using design system
+ */
+
+@import '../design-system.css';
+
+/* Card Base */
+.card {
+  @apply bg-white shadow-xl rounded-2xl border border-gray-100 overflow-hidden;
+}
+
+.card-hover {
+  @apply transition-all duration-200 hover:shadow-2xl hover:-translate-y-1;
+}
+
+.card-interactive {
+  @apply cursor-pointer transition-all duration-200 hover:shadow-2xl hover:-translate-y-1 active:scale-95;
+}
+
+/* Card Variants */
+.card-elevated {
+  @apply shadow-2xl;
+}
+
+.card-flat {
+  @apply shadow-none border-2;
+}
+
+.card-outlined {
+  @apply shadow-none border-2 border-gray-200;
+}
+
+.card-glass {
+  @apply backdrop-blur-sm bg-white/80 border border-white/20;
+}
+
+.card-gradient {
+  @apply bg-gradient-to-br from-white to-gray-50;
+}
+
+/* Card Sections */
+.card-header {
+  @apply px-6 py-6 border-b border-gray-200;
+}
+
+.card-header-compact {
+  @apply px-4 py-4;
+}
+
+.card-header-spacious {
+  @apply px-8 py-8;
+}
+
+.card-body {
+  @apply px-6 py-6;
+}
+
+.card-body-compact {
+  @apply px-4 py-4;
+}
+
+.card-body-spacious {
+  @apply px-8 py-8;
+}
+
+.card-footer {
+  @apply px-6 py-4 border-t border-gray-200 bg-gray-50;
+}
+
+.card-footer-compact {
+  @apply px-4 py-3;
+}
+
+.card-footer-spacious {
+  @apply px-8 py-6;
+}
+
+/* Card Content */
+.card-title {
+  @apply text-xl font-bold text-gray-900 mb-2;
+}
+
+.card-subtitle {
+  @apply text-sm text-gray-600 mb-4;
+}
+
+.card-description {
+  @apply text-sm text-gray-700 leading-relaxed;
+}
+
+.card-meta {
+  @apply text-xs text-gray-500 mt-2;
+}
+
+/* Card Actions */
+.card-actions {
+  @apply flex items-center justify-between pt-4 border-t border-gray-200 mt-4;
+}
+
+.card-actions-left {
+  @apply flex items-center space-x-2;
+}
+
+.card-actions-right {
+  @apply flex items-center space-x-2;
+}
+
+.card-actions-center {
+  @apply flex items-center justify-center space-x-2;
+}
+
+/* Card Media */
+.card-media {
+  @apply w-full h-48 bg-gray-200 object-cover;
+}
+
+.card-media-square {
+  @apply aspect-square;
+}
+
+.card-media-wide {
+  @apply aspect-video;
+}
+
+.card-media-tall {
+  @apply aspect-[3/4];
+}
+
+/* Card Badges */
+.card-badge {
+  @apply absolute top-4 right-4 z-10;
+}
+
+.card-badge-left {
+  @apply absolute top-4 left-4 z-10;
+}
+
+/* Card Overlay */
+.card-overlay {
+  @apply absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center opacity-0 transition-opacity duration-200;
+}
+
+.card:hover .card-overlay {
+  @apply opacity-100;
+}
+
+/* Card Grid */
+.card-grid {
+  @apply grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3;
+}
+
+.card-grid-2 {
+  @apply grid grid-cols-1 gap-6 sm:grid-cols-2;
+}
+
+.card-grid-3 {
+  @apply grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3;
+}
+
+.card-grid-4 {
+  @apply grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4;
+}
+
+/* Card List */
+.card-list {
+  @apply space-y-4;
+}
+
+.card-list-item {
+  @apply card card-hover;
+}
+
+/* Card Stats */
+.card-stat {
+  @apply text-center p-6;
+}
+
+.card-stat-value {
+  @apply text-3xl font-bold text-gray-900 mb-1;
+}
+
+.card-stat-label {
+  @apply text-sm text-gray-600;
+}
+
+.card-stat-change {
+  @apply text-xs font-medium mt-1;
+}
+
+.card-stat-change.positive {
+  @apply text-green-600;
+}
+
+.card-stat-change.negative {
+  @apply text-red-600;
+}
+
+/* Card Profile */
+.card-profile {
+  @apply text-center;
+}
+
+.card-profile-avatar {
+  @apply w-16 h-16 rounded-full mx-auto mb-4 object-cover;
+}
+
+.card-profile-name {
+  @apply text-lg font-semibold text-gray-900 mb-1;
+}
+
+.card-profile-role {
+  @apply text-sm text-gray-600 mb-2;
+}
+
+.card-profile-bio {
+  @apply text-sm text-gray-700 leading-relaxed;
+}
+
+/* Card Pricing */
+.card-pricing {
+  @apply text-center relative;
+}
+
+.card-pricing-popular {
+  @apply ring-2 ring-blue-500;
+}
+
+.card-pricing-popular::before {
+  content: 'Most Popular';
+  @apply absolute -top-3 left-1/2 transform -translate-x-1/2 bg-blue-500 text-white text-xs font-medium px-3 py-1 rounded-full;
+}
+
+.card-pricing-price {
+  @apply text-4xl font-bold text-gray-900 mb-2;
+}
+
+.card-pricing-period {
+  @apply text-sm text-gray-600;
+}
+
+.card-pricing-features {
+  @apply space-y-2 mt-6;
+}
+
+.card-pricing-feature {
+  @apply flex items-center text-sm text-gray-700;
+}
+
+.card-pricing-feature-icon {
+  @apply w-4 h-4 text-green-500 mr-2;
+}
+
+/* Card Timeline */
+.card-timeline {
+  @apply relative pl-8;
+}
+
+.card-timeline::before {
+  content: '';
+  @apply absolute left-4 top-0 bottom-0 w-0.5 bg-gray-200;
+}
+
+.card-timeline-item {
+  @apply relative pb-8;
+}
+
+.card-timeline-item::before {
+  content: '';
+  @apply absolute left-[-1.75rem] top-2 w-3 h-3 bg-blue-500 rounded-full;
+}
+
+.card-timeline-item:last-child::before {
+  @apply bg-gray-300;
+}
+
+.card-timeline-content {
+  @apply card card-compact;
+}
+
+/* Card Loading */
+.card-loading {
+  @apply animate-pulse;
+}
+
+.card-loading .card-title {
+  @apply h-6 bg-gray-200 rounded mb-2;
+}
+
+.card-loading .card-description {
+  @apply h-4 bg-gray-200 rounded mb-2;
+}
+
+.card-loading .card-description:last-child {
+  @apply w-3/4;
+}
+
+/* Responsive Card Styles */
+@media (max-width: 640px) {
+  .card {
+    @apply rounded-xl;
+  }
+  
+  .card-header,
+  .card-body,
+  .card-footer {
+    @apply px-4 py-4;
+  }
+  
+  .card-grid {
+    @apply grid-cols-1;
+  }
+  
+  .card-actions {
+    @apply flex-col space-y-2 space-x-0;
+  }
+  
+  .card-actions .btn {
+    @apply w-full;
+  }
+}
+
+/* Card Accessibility */
+.card:focus {
+  @apply outline-none ring-2 ring-blue-500 ring-offset-2;
+}
+
+.card-interactive:focus {
+  @apply outline-none ring-2 ring-blue-500 ring-offset-2;
+}
+
+/* Card Dark Mode Support */
+@media (prefers-color-scheme: dark) {
+  .card {
+    @apply bg-gray-800 border-gray-700;
+  }
+  
+  .card-title {
+    @apply text-white;
+  }
+  
+  .card-description {
+    @apply text-gray-300;
+  }
+  
+  .card-footer {
+    @apply bg-gray-700 border-gray-600;
+  }
+}

@@ -1,0 +1,134 @@
+/**
+ * Button Component Styles
+ * Unified button styling using design system
+ */
+
+@import '../design-system.css';
+
+/* Button Base Styles */
+.btn {
+  @apply inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+/* Button Variants */
+.btn-primary {
+  @apply bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 focus:ring-blue-500 shadow-md hover:shadow-lg transform hover:-translate-y-0.5;
+}
+
+.btn-secondary {
+  @apply bg-white text-gray-700 border-gray-300 hover:bg-gray-50 focus:ring-blue-500 shadow-sm hover:shadow-md;
+}
+
+.btn-success {
+  @apply bg-gradient-to-r from-green-600 to-emerald-600 text-white hover:from-green-700 hover:to-emerald-700 focus:ring-green-500 shadow-md hover:shadow-lg;
+}
+
+.btn-warning {
+  @apply bg-gradient-to-r from-amber-600 to-orange-600 text-white hover:from-amber-700 hover:to-orange-700 focus:ring-amber-500 shadow-md hover:shadow-lg;
+}
+
+.btn-error {
+  @apply bg-gradient-to-r from-red-600 to-pink-600 text-white hover:from-red-700 hover:to-pink-700 focus:ring-red-500 shadow-md hover:shadow-lg;
+}
+
+.btn-ghost {
+  @apply bg-transparent text-gray-700 hover:bg-gray-100 focus:ring-gray-500;
+}
+
+.btn-outline {
+  @apply bg-transparent border-2 text-gray-700 border-gray-300 hover:bg-gray-50 focus:ring-gray-500;
+}
+
+/* Button Sizes */
+.btn-xs {
+  @apply px-2 py-1 text-xs;
+}
+
+.btn-sm {
+  @apply px-3 py-1.5 text-xs;
+}
+
+.btn-md {
+  @apply px-4 py-2 text-sm;
+}
+
+.btn-lg {
+  @apply px-6 py-3 text-base;
+}
+
+.btn-xl {
+  @apply px-8 py-4 text-lg;
+}
+
+/* Button States */
+.btn-loading {
+  @apply relative;
+}
+
+.btn-loading::before {
+  content: '';
+  @apply absolute inset-0 bg-white/20 rounded-lg;
+}
+
+.btn-loading .btn-content {
+  @apply opacity-50;
+}
+
+/* Icon Buttons */
+.btn-icon {
+  @apply p-2 rounded-lg;
+}
+
+.btn-icon-sm {
+  @apply p-1.5 rounded-md;
+}
+
+.btn-icon-lg {
+  @apply p-3 rounded-xl;
+}
+
+/* Button Groups */
+.btn-group {
+  @apply inline-flex rounded-lg overflow-hidden;
+}
+
+.btn-group .btn {
+  @apply rounded-none border-r-0;
+}
+
+.btn-group .btn:first-child {
+  @apply rounded-l-lg;
+}
+
+.btn-group .btn:last-child {
+  @apply rounded-r-lg border-r;
+}
+
+/* Floating Action Button */
+.fab {
+  @apply fixed bottom-6 right-6 w-14 h-14 rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 z-40;
+}
+
+/* Special Button Styles */
+.btn-gradient {
+  @apply bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 text-white hover:from-purple-700 hover:via-pink-700 hover:to-blue-700;
+}
+
+.btn-glass {
+  @apply backdrop-blur-sm bg-white/20 border border-white/30 text-white hover:bg-white/30;
+}
+
+/* Responsive Button Styles */
+@media (max-width: 640px) {
+  .btn-responsive {
+    @apply w-full justify-center;
+  }
+  
+  .btn-group {
+    @apply w-full;
+  }
+  
+  .btn-group .btn {
+    @apply flex-1;
+  }
+}
