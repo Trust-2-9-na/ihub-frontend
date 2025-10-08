@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Buttons } from '../buttons';
 import {
   PageLayout,
   SectionLayout,
@@ -158,7 +159,7 @@ export default function ComponentShowcase() {
               avatar: undefined
             }}
             actions={
-              <button className="btn btn-primary">Settings</button>
+              <Buttons variant="contained" color="add">Settings</Buttons>
             }
             stats={stats.slice(0, 2)}
           />
@@ -188,8 +189,8 @@ export default function ComponentShowcase() {
             ]}
             actions={
               <div className="flex space-x-2">
-                <button className="btn btn-secondary">Export</button>
-                <button className="btn btn-primary">Add User</button>
+                <Buttons variant="outlined" color="default">Export</Buttons>
+                <Buttons variant="contained" color="add">Add User</Buttons>
               </div>
             }
             stats={[
@@ -275,18 +276,17 @@ export default function ComponentShowcase() {
       >
         <div className="space-y-4">
           <div className="flex space-x-4">
-            <button
-              className="btn btn-primary"
+            <Buttons variant="contained" color="add"
               onClick={() => setLoading(!loading)}
             >
               {loading ? 'Stop Loading' : 'Start Loading'}
-            </button>
-            <button className="btn btn-secondary">
+            </Buttons>
+            <Buttons variant="outlined" color="default">
               Secondary Action
-            </button>
-            <button className="btn btn-outline">
+            </Buttons>
+            <Buttons variant="outlined" color="add">
               Outline Button
-            </button>
+            </Buttons>
           </div>
 
           {loading && (

@@ -1,219 +1,271 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
+import MentorStats from './MentorStats';
+import MentorTasks from './MentorTasks';
+import { Student, MentorTask } from '../../types/cohort';
 
+import { Buttons } from '../buttons';
 interface MentorDashboardProps {
-  mentor: {
-    name: string;
-    email: string;
-    specialization?: string;
-  };
-  stats: Array<{
-    label: string;
-    value: string | number;
-    change?: string;
-    changeType?: 'positive' | 'negative' | 'neutral';
-  }>;
-  mentees: Array<{
-    id: string;
-    name: string;
-    project: string;
-    progress: number;
-    lastMeeting: string;
-    status: 'active' | 'completed' | 'paused';
-  }>;
-  upcomingMeetings: Array<{
-    id: string;
-    mentee: string;
-    project: string;
-    date: string;
-    time: string;
-    type: 'one-on-one' | 'group' | 'review';
-  }>;
-  className?: string;
+  mentorId: string;
 }
 
-export default function MentorDashboard({
-  mentor,
-  stats,
-  mentees,
-  upcomingMeetings,
-  className = ''
-}: MentorDashboardProps) {
-  const getStatusBadge = (status: string) => {
-    const statusMap = {
-      active: 'badge-success',
-      completed: 'badge-info',
-      paused: 'badge-warning'
-    };
-    return statusMap[status as keyof typeof statusMap] || 'badge-neutral';
+export default function MentorDashboard({ mentorId }: MentorDashboardProps) {
+  const [assignedStudents, setAssignedStudents] = useState<Student[]>([]);
+  const [tasks, setTasks] = useState<MentorTask[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetchDashboardData();
+  }, [mentorId]);
+
+  const fetchDashboardData = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      // Mock data - replace with actual API calls
+      const mockStudents: Student[] = [
+        {
+          id: 'student-1',
+          name: 'Alice Johnson',
+          email: 'alice.johnson@student.edu',
+          role: 'student',
+          status: 'active',
+          joinedAt: '2024-01-15T00:00:00Z',
+          specialization: 'Computer Science',
+          experience: '2nd Year',
+          department: 'Computer Science',
+          cohortId: 'cohort-1',
+          progress: 75,
+          lastActivity: '2024-01-20T10:30:00Z',
+          currentProject: 'AI Chatbot Development',
+          nextMilestone: 'Complete API Integration',
+          mentorNotes: 'Making excellent progress on the backend implementation'
+        },
+        {
+          id: 'student-2',
+          name: 'Bob Smith',
+          email: 'bob.smith@student.edu',
+          role: 'student',
+          status: 'active',
+          joinedAt: '2024-01-16T00:00:00Z',
+          specialization: 'Data Science',
+          experience: '3rd Year',
+          department: 'Data Science',
+          cohortId: 'cohort-1',
+          progress: 60,
+          lastActivity: '2024-01-19T14:20:00Z',
+          currentProject: 'Machine Learning Pipeline',
+          nextMilestone: 'Data Preprocessing Complete',
+          mentorNotes: 'Needs help with feature engineering'
+        },
+        {
+          id: 'student-3',
+          name: 'Carol Davis',
+          email: 'carol.davis@student.edu',
+          role: 'student',
+          status: 'active',
+          joinedAt: '2024-01-17T00:00:00Z',
+          specialization: 'Software Engineering',
+          experience: '2nd Year',
+          department: 'Engineering',
+          cohortId: 'cohort-1',
+          progress: 90,
+          lastActivity: '2024-01-21T09:15:00Z',
+          currentProject: 'Mobile App Development',
+          nextMilestone: 'App Store Submission',
+          mentorNotes: 'Ready for final review and deployment'
+        },
+        {
+          id: 'student-4',
+          name: 'David Wilson',
+          email: 'david.wilson@student.edu',
+          role: 'student',
+          status: 'active',
+          joinedAt: '2024-01-18T00:00:00Z',
+          specialization: 'Machine Learning',
+          experience: '4th Year',
+          department: 'Computer Science',
+          cohortId: 'cohort-1',
+          progress: 45,
+          lastActivity: '2024-01-18T16:45:00Z',
+          currentProject: 'Deep Learning Research',
+          nextMilestone: 'Model Training Complete',
+          mentorNotes: 'Struggling with hyperparameter tuning'
+        }
+      ];
+
+      const mockTasks: MentorTask[] = [
+        {
+          id: 'task-1',
+          title: 'Review Alice\'s API Documentation',
+          description: 'Review and provide feedback on the API documentation for the chatbot project',
+          studentId: 'student-1',
+          studentName: 'Alice Johnson',
+          dueDate: '2024-01-25T17:00:00Z',
+          priority: 'high',
+          status: 'pending',
+          type: 'review',
+          createdAt: '2024-01-20T10:00:00Z'
+        },
+        {
+          id: 'task-2',
+          title: 'Help Bob with Feature Engineering',
+          description: 'Schedule a session to help Bob understand feature engineering techniques',
+          studentId: 'student-2',
+          studentName: 'Bob Smith',
+          dueDate: '2024-01-23T14:00:00Z',
+          priority: 'medium',
+          status: 'pending',
+          type: 'meeting',
+          createdAt: '2024-01-19T15:30:00Z'
+        },
+        {
+          id: 'task-3',
+          title: 'Final Review - Carol\'s Mobile App',
+          description: 'Conduct final review of Carol\'s mobile app before app store submission',
+          studentId: 'student-3',
+          studentName: 'Carol Davis',
+          dueDate: '2024-01-22T12:00:00Z',
+          priority: 'high',
+          status: 'in_progress',
+          type: 'review',
+          createdAt: '2024-01-21T09:00:00Z'
+        },
+        {
+          id: 'task-4',
+          title: 'Debug David\'s Model Performance',
+          description: 'Help David debug the poor performance of his deep learning model',
+          studentId: 'student-4',
+          studentName: 'David Wilson',
+          dueDate: '2024-01-24T16:00:00Z',
+          priority: 'high',
+          status: 'pending',
+          type: 'debugging',
+          createdAt: '2024-01-18T17:00:00Z'
+        }
+      ];
+
+      // Simulate API delay
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      setAssignedStudents(mockStudents);
+      setTasks(mockTasks);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to fetch dashboard data');
+      console.error('Error fetching dashboard data:', err);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const getMeetingTypeIcon = (type: string) => {
-    const iconMap = {
-      'one-on-one': (
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-        </svg>
-      ),
-      group: (
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-        </svg>
-      ),
-      review: (
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-      )
-    };
-    return iconMap[type as keyof typeof iconMap] || iconMap['one-on-one'];
+  const handleTaskUpdate = async (taskId: string, updates: Partial<MentorTask>) => {
+    setTasks(prev => prev.map(task => 
+      task.id === taskId ? { ...task, ...updates } : task
+    ));
   };
+
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <div className="animate-pulse">
+          <div className="h-8 bg-gray-200 rounded w-64 mb-4"></div>
+          <div className="h-4 bg-gray-200 rounded w-96 mb-6"></div>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2 space-y-6">
+              <div className="h-64 bg-gray-200 rounded-xl"></div>
+              <div className="h-64 bg-gray-200 rounded-xl"></div>
+            </div>
+            <div className="space-y-6">
+              <div className="h-48 bg-gray-200 rounded-xl"></div>
+              <div className="h-48 bg-gray-200 rounded-xl"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="text-center py-12">
+        <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+          <svg className="h-8 w-8 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+          </svg>
+        </div>
+        <h3 className="text-lg font-semibold text-gray-900 mb-2">Error Loading Dashboard</h3>
+        <p className="text-sm text-gray-500 mb-4">{error}</p>
+        <Buttons variant="contained" color="add"onClick={fetchDashboardData}
+          
+        >
+          Try Again
+        </Buttons>
+      </div>
+    );
+  }
 
   return (
-    <div className={`mentor-dashboard space-y-6 ${className}`}>
-      {/* Welcome Section */}
-      <div className="card p-6">
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
         <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 mb-2">
-              Welcome, {mentor.name}!
-            </h1>
-            <p className="text-gray-600">
-              {mentor.specialization ? `Specialization: ${mentor.specialization}` : 'Mentor Dashboard'}
-            </p>
-          </div>
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center">
-              <span className="text-white font-semibold text-sm">
-                {mentor.name.charAt(0).toUpperCase()}
-              </span>
+            <div className="p-2 bg-gradient-to-r from-green-500 to-emerald-500 rounded-lg">
+              <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+              </svg>
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">Mentor Dashboard</h1>
+              <p className="text-gray-600">Overview of your mentorship activities and tasks</p>
+            </div>
+          </div>
+          <div className="flex items-center space-x-4">
+            <div className="text-right">
+              <p className="text-sm text-gray-500">Assigned Students</p>
+              <Link 
+                href="/dashboard/mentor/students"
+                className="text-2xl font-bold text-blue-600 hover:text-blue-700 transition-colors"
+              >
+                {assignedStudents.length}
+              </Link>
+            </div>
+            <div className="text-right">
+              <p className="text-sm text-gray-500">Pending Tasks</p>
+              <p className="text-2xl font-bold text-orange-600">
+                {tasks.filter(task => task.status === 'pending').length}
+              </p>
+            </div>
+            <div className="text-right">
+              <p className="text-sm text-gray-500">Completed Tasks</p>
+              <p className="text-2xl font-bold text-green-600">
+                {tasks.filter(task => task.status === 'completed').length}
+              </p>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Stats Overview */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {stats.map((stat, index) => (
-          <div key={index} className="stats-card p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-600 mb-1">
-                  {stat.label}
-                </p>
-                <p className="text-3xl font-bold text-gray-900">
-                  {stat.value}
-                </p>
-                {stat.change && (
-                  <p className={`text-sm font-medium ${
-                    stat.changeType === 'positive' ? 'text-green-600' :
-                    stat.changeType === 'negative' ? 'text-red-600' :
-                    'text-gray-600'
-                  }`}>
-                    {stat.change}
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Mentees Overview */}
-        <div className="card">
-          <div className="card-header">
-            <h3 className="card-title">Your Mentees</h3>
-            <div className="card-actions">
-              <button className="btn btn-primary btn-sm">
-                View All
-              </button>
-            </div>
-          </div>
-          <div className="card-body">
-            <div className="space-y-4">
-              {mentees.map((mentee) => (
-                <div key={mentee.id} className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center space-x-3">
-                      <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full flex items-center justify-center">
-                        <span className="text-white font-semibold text-sm">
-                          {mentee.name.charAt(0).toUpperCase()}
-                        </span>
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium text-gray-900">
-                          {mentee.name}
-                        </p>
-                        <p className="text-xs text-gray-500">
-                          {mentee.project}
-                        </p>
-                      </div>
-                    </div>
-                    <span className={`badge ${getStatusBadge(mentee.status)}`}>
-                      {mentee.status.charAt(0).toUpperCase() + mentee.status.slice(1)}
-                    </span>
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between text-xs text-gray-600">
-                      <span>Progress</span>
-                      <span>{mentee.progress}%</span>
-                    </div>
-                    <div className="w-full bg-gray-200 rounded-full h-2">
-                      <div 
-                        className="bg-gradient-to-r from-green-500 to-emerald-500 h-2 rounded-full transition-all duration-300"
-                        style={{ width: `${mentee.progress}%` }}
-                      ></div>
-                    </div>
-                    <p className="text-xs text-gray-500">
-                      Last meeting: {mentee.lastMeeting}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+      {/* Main Content */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left Column - Tasks */}
+        <div className="lg:col-span-2 space-y-6">
+          {/* Tasks */}
+          <MentorTasks 
+            tasks={tasks}
+            onTaskUpdate={handleTaskUpdate}
+          />
         </div>
 
-        {/* Upcoming Meetings */}
-        <div className="card">
-          <div className="card-header">
-            <h3 className="card-title">Upcoming Meetings</h3>
-            <div className="card-actions">
-              <button className="btn btn-primary btn-sm">
-                Schedule
-              </button>
-            </div>
-          </div>
-          <div className="card-body">
-            <div className="space-y-4">
-              {upcomingMeetings.map((meeting) => (
-                <div key={meeting.id} className="flex items-center space-x-3 p-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
-                  <div className="flex-shrink-0 w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
-                    <div className="text-blue-600">
-                      {getMeetingTypeIcon(meeting.type)}
-                    </div>
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-900">
-                      {meeting.mentee}
-                    </p>
-                    <p className="text-xs text-gray-500">
-                      {meeting.project}
-                    </p>
-                    <div className="flex items-center space-x-2 mt-1">
-                      <span className="text-xs text-gray-500">
-                        {meeting.date} at {meeting.time}
-                      </span>
-                      <span className="text-xs text-blue-600 font-medium capitalize">
-                        {meeting.type.replace('-', ' ')}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+        {/* Right Column - Stats */}
+        <div className="space-y-6">
+          <MentorStats 
+            students={assignedStudents}
+            tasks={tasks}
+          />
         </div>
       </div>
     </div>

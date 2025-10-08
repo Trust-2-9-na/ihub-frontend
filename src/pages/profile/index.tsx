@@ -1,6 +1,6 @@
 import React from "react";
 import DashboardLayout from "../../layouts/DashboardLayout";
-import UserProfile from "../../components/profile/UserProfile";
+import UserProfile from "../../components/user/UserProfile";
 import RoleRedirect from "../../guards/RoleRedirect";
 
 export default function ProfilePage() {

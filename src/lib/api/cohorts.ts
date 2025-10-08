@@ -201,9 +201,27 @@ export const adminCohortApi = {
     return response;
   },
 
-  // DELETE /api/admin/cohorts/{cohort_id} - Delete single cohort (admin)
+  // DELETE /api/admin/cohorts - Delete single cohort (admin)
   async deleteCohort(cohortId: string): Promise<CohortApiResponse<void>> {
-    return apiClient.delete<void>(`/api/admin/cohorts/${cohortId}`);
+    console.log('🗑️ Deleting admin cohort with ID:', cohortId);
+    console.log('🌐 Making DELETE request to: /api/admin/cohorts');
+    
+    // Convert string ID to number
+    const numericId = parseInt(cohortId, 10);
+    console.log('📤 Request body:', { cohort_ids: [numericId] });
+    
+    try {
+      const response = await apiClient.request<any>('/api/admin/cohorts', {
+        method: 'DELETE',
+        body: { cohort_ids: [numericId] }
+      });
+      
+      console.log('📥 Delete cohort response:', response);
+      return response;
+    } catch (error) {
+      console.error('❌ Delete cohort error:', error);
+      throw error;
+    }
   },
 
   // DELETE /api/admin/cohorts - Delete multiple cohorts (admin)
@@ -232,6 +250,40 @@ export const adminCohortApi = {
   // GET /api/admin/cohorts/stats - Get cohort statistics (admin)
   async getCohortStats(): Promise<CohortApiResponse<CohortStats>> {
     return apiClient.get<CohortStats>('/api/admin/cohorts/stats');
+  },
+
+  // POST /api/admin/cohorts/{cohort_id}/supervisors - Assign supervisors to cohort (admin)
+  async assignSupervisors(cohortId: string, supervisorIds: string[]): Promise<CohortApiResponse<void>> {
+    console.log('👥 Assigning supervisors to cohort:', cohortId, supervisorIds);
+    
+    try {
+      const response = await apiClient.post<any>(`/api/admin/cohorts/${cohortId}/supervisors`, {
+        supervisor_ids: supervisorIds
+      });
+      
+      console.log('📥 Assign supervisors response:', response);
+      return response;
+    } catch (error) {
+      console.error('❌ Assign supervisors error:', error);
+      throw error;
+    }
+  },
+
+  // DELETE /api/admin/cohorts/{cohort_id}/supervisors - Remove supervisors from cohort (admin)
+  async removeSupervisors(cohortId: string, supervisorIds: string[]): Promise<CohortApiResponse<void>> {
+    console.log('👥 Removing supervisors from cohort:', cohortId, supervisorIds);
+    
+    try {
+      const response = await apiClient.delete<any>(`/api/admin/cohorts/${cohortId}/supervisors`, {
+        supervisor_ids: supervisorIds
+      });
+      
+      console.log('📥 Remove supervisors response:', response);
+      return response;
+    } catch (error) {
+      console.error('❌ Remove supervisors error:', error);
+      throw error;
+    }
   },
 };
 
@@ -324,9 +376,27 @@ export const supervisorCohortApi = {
     return response;
   },
 
-  // DELETE /api/supervisor/cohorts/{cohort_id} - Delete single cohort (supervisor)
+  // DELETE /api/supervisor/cohorts - Delete single cohort (supervisor)
   async deleteCohort(cohortId: string): Promise<CohortApiResponse<void>> {
-    return apiClient.delete<void>(`/api/supervisor/cohorts/${cohortId}`);
+    console.log('🗑️ Deleting supervisor cohort with ID:', cohortId);
+    console.log('🌐 Making DELETE request to: /api/supervisor/cohorts');
+    
+    // Convert string ID to number
+    const numericId = parseInt(cohortId, 10);
+    console.log('📤 Request body:', { cohort_ids: [numericId] });
+    
+    try {
+      const response = await apiClient.request<any>('/api/supervisor/cohorts', {
+        method: 'DELETE',
+        body: { cohort_ids: [numericId] }
+      });
+      
+      console.log('📥 Delete supervisor cohort response:', response);
+      return response;
+    } catch (error) {
+      console.error('❌ Delete supervisor cohort error:', error);
+      throw error;
+    }
   },
 
   // DELETE /api/supervisor/cohorts - Delete multiple cohorts (supervisor)

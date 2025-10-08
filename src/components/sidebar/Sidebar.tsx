@@ -15,9 +15,11 @@ import {
   Menu,
   X,
   ClipboardList,
+  Calendar,
 } from "lucide-react";
 import { JSX } from "react/jsx-runtime";
 
+import { Buttons } from '../buttons';
 type Role = "student" | "mentor" | "supervisor" | "admin";
 
 type SidebarProps = {
@@ -34,14 +36,16 @@ const roleLinks: Record<Role, { label: string; href: string; icon: JSX.Element }
     { label: "Settings", href: "/settings", icon: <Settings size={18} /> },
   ],
   mentor: [
-    { label: "Cohorts", href: "/dashboard/mentor", icon: <Users size={18} /> },
+    { label: "Dashboard", href: "/dashboard/mentor", icon: <Home size={18} /> },
+    { label: "Assigned Students", href: "/dashboard/mentor/students", icon: <Users size={18} /> },
     { label: "Reports", href: "/reports", icon: <FileText size={18} /> },
     { label: "Profile", href: "/profile", icon: <User size={18} /> },
     { label: "Settings", href: "/settings", icon: <Settings size={18} /> },
   ],
   supervisor: [
     { label: "Overview", href: "/dashboard/supervisor", icon: <Home size={18} /> },
-    { label: "Cohort Management", href: "/dashboard/supervisor/cohorts", icon: <Users size={18} /> },
+    { label: "My Cohorts", href: "/dashboard/supervisor/cohorts/view", icon: <Users size={18} /> },
+    { label: "Review & Feedback", href: "/dashboard/supervisor/review-feedback", icon: <FileText size={18} /> },
     { label: "Manage Mentors", href: "/manage-mentors", icon: <UserCog size={18} /> },
     { label: "Profile", href: "/profile", icon: <User size={18} /> },
     { label: "Settings", href: "/settings", icon: <Settings size={18} /> },
@@ -50,6 +54,7 @@ const roleLinks: Record<Role, { label: string; href: string; icon: JSX.Element }
     { label: "Admin Panel", href: "/dashboard/admin", icon: <Shield size={18} /> },
     { label: "Cohort Management", href: "/admin/cohorts", icon: <Users size={18} /> },
     { label: "User Management", href: "/admin/users", icon: <UserCog size={18} /> },
+    { label: "Submission Windows", href: "/dashboard/admin/submission-windows", icon: <Calendar size={18} /> },
     { label: "Settings", href: "/settings", icon: <Settings size={18} /> },
   ],
 };
@@ -90,13 +95,12 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         {/* Mobile Header */}
         <div className={styles.mobileHeader}>
           <div className={styles.title}>Dashboard</div>
-          <button 
-            className={styles.closeButton}
+          <Buttons className={styles.closeButton}
             onClick={onClose}
             aria-label="Close sidebar"
           >
             <X size={20} />
-          </button>
+          </Buttons>
         </div>
 
         {/* Desktop Title */}

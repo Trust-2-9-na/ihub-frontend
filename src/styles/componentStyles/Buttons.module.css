@@ -1,41 +1,345 @@
+/* Base Button Styles */
 .base {
-  padding: 0.5rem 1rem;
-  border-radius: 0.375rem;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
   font-weight: 600;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  border-radius: 0.5rem;
   outline: none;
-  transition: background 0.2s;
   border: none;
   cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transform: translateY(0);
+  overflow: hidden;
 }
 
-.primary {
-  background: #2563eb;
-  color: #fff;
+.base:focus {
+  outline: none;
 }
 
-.primary:hover {
-  background: #1d4ed8;
+.base:active {
+  transform: translateY(1px);
 }
 
-.secondary {
-  background: #e5e7eb;
-  color: #1f2937;
+/* Button Sizes */
+.small {
+  padding: 0.375rem 0.75rem;
+  font-size: 0.75rem;
+  min-height: 2rem;
 }
 
-.secondary:hover {
-  background: #d1d5db;
+.medium {
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  min-height: 2.5rem;
 }
 
-.cancle {
-  background: #dc2626;
-  color: #fff;
+.large {
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+  min-height: 3rem;
 }
 
-.cancle:hover {
-  background: #b91c1c;
+/* Full Width */
+.fullWidth {
+  width: 100%;
 }
 
-button:disabled {
+/* Disabled State */
+.disabled {
   opacity: 0.6;
   cursor: not-allowed;
+  transform: none !important;
+}
+
+.disabled:hover {
+  transform: none !important;
+}
+
+/* Loading State */
+.loading {
+  cursor: not-allowed;
+}
+
+.spinner {
+  width: 1rem;
+  height: 1rem;
+  animation: spin 1s linear infinite;
+}
+
+.spinnerCircle {
+  opacity: 0.25;
+}
+
+.spinnerPath {
+  opacity: 0.75;
+}
+
+.hidden {
+  opacity: 0;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Button Variants */
+
+/* Text Button */
+.text {
+  background: transparent;
+  color: inherit;
+  padding: 0.5rem 0.75rem;
+  min-height: auto;
+}
+
+.text:hover {
+  background: rgba(0, 0, 0, 0.04);
+  transform: translateY(-1px);
+}
+
+.text:active {
+  background: rgba(0, 0, 0, 0.08);
+  transform: translateY(0);
+}
+
+/* Contained Button */
+.contained {
+  background: #2563eb;
+  color: white;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+}
+
+.contained:hover {
+  background: #1d4ed8;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  transform: translateY(-2px);
+}
+
+.contained:active {
+  background: #1e40af;
+  transform: translateY(0);
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+}
+
+/* Outlined Button */
+.outlined {
+  background: transparent;
+  border: 2px solid #2563eb;
+  color: #2563eb;
+}
+
+.outlined:hover {
+  background: #2563eb;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.outlined:active {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  transform: translateY(0);
+}
+
+/* Color Variants */
+
+/* Success/Approve/Confirm - Green */
+.text-success {
+  color: #059669;
+}
+
+.text-success:hover {
+  background: rgba(5, 150, 105, 0.1);
+}
+
+.contained-success {
+  background: #059669;
+  color: white;
+}
+
+.contained-success:hover {
+  background: #047857;
+  transform: translateY(-2px);
+}
+
+.contained-success:active {
+  background: #065f46;
+}
+
+.outlined-success {
+  border-color: #059669;
+  color: #059669;
+}
+
+.outlined-success:hover {
+  background: #059669;
+  color: white;
+  transform: translateY(-2px);
+}
+
+.outlined-success:active {
+  background: #047857;
+  border-color: #047857;
+}
+
+/* Error/Cancel/Delete - Red */
+.text-error {
+  color: #dc2626;
+}
+
+.text-error:hover {
+  background: rgba(220, 38, 38, 0.1);
+}
+
+.contained-error {
+  background: #dc2626;
+  color: white;
+}
+
+.contained-error:hover {
+  background: #b91c1c;
+  transform: translateY(-2px);
+}
+
+.contained-error:active {
+  background: #991b1b;
+}
+
+.outlined-error {
+  border-color: #dc2626;
+  color: #dc2626;
+}
+
+.outlined-error:hover {
+  background: #dc2626;
+  color: white;
+  transform: translateY(-2px);
+}
+
+.outlined-error:active {
+  background: #b91c1c;
+  border-color: #b91c1c;
+}
+
+/* Add - Blue */
+.text-add {
+  color: #2563eb;
+}
+
+.text-add:hover {
+  background: rgba(37, 99, 235, 0.1);
+}
+
+.contained-add {
+  background: #2563eb;
+  color: white;
+}
+
+.contained-add:hover {
+  background: #1d4ed8;
+  transform: translateY(-2px);
+}
+
+.contained-add:active {
+  background: #1e40af;
+}
+
+.outlined-add {
+  border-color: #2563eb;
+  color: #2563eb;
+}
+
+.outlined-add:hover {
+  background: #2563eb;
+  color: white;
+  transform: translateY(-2px);
+}
+
+.outlined-add:active {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
+/* Default - Gray */
+.text-default {
+  color: #6b7280;
+}
+
+.text-default:hover {
+  background: rgba(107, 114, 128, 0.1);
+}
+
+.contained-default {
+  background: #6b7280;
+  color: white;
+}
+
+.contained-default:hover {
+  background: #4b5563;
+  transform: translateY(-2px);
+}
+
+.contained-default:active {
+  background: #374151;
+}
+
+.outlined-default {
+  border-color: #6b7280;
+  color: #6b7280;
+}
+
+.outlined-default:hover {
+  background: #6b7280;
+  color: white;
+  transform: translateY(-2px);
+}
+
+.outlined-default:active {
+  background: #4b5563;
+  border-color: #4b5563;
+}
+
+/* Hover Animations */
+.base::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.5s;
+}
+
+.base:hover::before {
+  left: 100%;
+}
+
+/* Ripple Effect */
+.base::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  transform: translate(-50%, -50%);
+  transition: width 0.3s, height 0.3s;
+}
+
+.base:active::after {
+  width: 300px;
+  height: 300px;
 }

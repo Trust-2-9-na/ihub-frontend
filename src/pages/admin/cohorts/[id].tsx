@@ -2,12 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import DashboardLayout from '../../../layouts/DashboardLayout';
 import ProtectedRoute from '../../../guards/ProtectedRoute';
-import CohortViewHeader from '../../../components/admin/CohortViewHeader';
-import CohortSupervisorManagement from '../../../components/admin/CohortSupervisorManagement';
-import CohortMembersList from '../../../components/admin/CohortMembersList';
-import CohortActivities from '../../../components/admin/CohortActivities';
+import CohortViewHeader from '../../../components/cohort/CohortViewHeader';
+import CohortSupervisorManagement from '../../../components/cohort/CohortSupervisorManagement';
+import CohortMembersList from '../../../components/cohort/CohortMembersList';
+import CohortActivities from '../../../components/cohort/CohortActivities';
+import { adminCohortApi } from '../../../lib/api/cohorts';
 import { Cohort, User, CohortActivity } from '../../../types/cohort';
 
+import { Buttons } from '../../../components/buttons';
 export default function AdminCohortViewPage() {
   const router = useRouter();
   const { id } = router.query;
@@ -82,16 +84,18 @@ export default function AdminCohortViewPage() {
     if (!cohort) return false;
     
     try {
-      // Mock API call - replace with actual implementation
       console.log(`Assigning supervisors ${supervisorIds.join(', ')} to cohort ${cohort.id}`);
       
-      // Simulate API delay
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      const response = await adminCohortApi.assignSupervisors(cohort.id, supervisorIds);
       
-      // Update local state
-      setCohort(prev => prev ? { ...prev, supervisorIds } : null);
-      
-      return true;
+      if (response.success) {
+        // Update local state
+        setCohort(prev => prev ? { ...prev, supervisorIds } : null);
+        return true;
+      } else {
+        console.error('Failed to assign supervisors:', response.message);
+        return false;
+      }
     } catch (error) {
       console.error('Error assigning supervisors:', error);
       return false;
@@ -137,12 +141,11 @@ export default function AdminCohortViewPage() {
             <p className="text-sm text-gray-500 mb-4">
               {error || 'Cohort not found'}
             </p>
-            <button
-              onClick={() => router.back()}
+            <Buttons onClick={() => router.back()}
               className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
             >
               Go Back
-            </button>
+            </Buttons>
           </div>
         </DashboardLayout>
       </ProtectedRoute>

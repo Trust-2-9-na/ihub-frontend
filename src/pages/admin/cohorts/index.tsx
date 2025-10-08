@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import DashboardLayout from '../../../layouts/DashboardLayout';
 import ProtectedRoute from '../../../guards/ProtectedRoute';
 import { useCohortManagement } from '../../../hooks/useCohortManagement';
+import { adminCohortApi } from '../../../lib/api/cohorts';
 import { CohortFilters, Cohort } from '../../../types/cohort';
 import { 
   CohortManagementHeader, 
@@ -50,21 +51,26 @@ export default function AdminCohortsPage() {
     if (!selectedCohort) return false;
     
     try {
-      // Mock API call - replace with actual implementation
       console.log(`Assigning supervisors ${supervisorIds.join(', ')} to cohort ${selectedCohort.id}`);
       
-      // Simulate API delay
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      const response = await adminCohortApi.assignSupervisors(selectedCohort.id, supervisorIds);
       
-      setToast({ 
-        message: `Successfully assigned ${supervisorIds.length} supervisor${supervisorIds.length !== 1 ? 's' : ''} to ${selectedCohort.name}`, 
-        type: 'success' 
-      });
-      
-      // Refresh cohorts to show updated data
-      refreshCohorts();
-      
-      return true;
+      if (response.success) {
+        setToast({ 
+          message: `Successfully assigned ${supervisorIds.length} supervisor${supervisorIds.length !== 1 ? 's' : ''} to ${selectedCohort.name}`, 
+          type: 'success' 
+        });
+        
+        // Refresh cohorts to show updated data
+        refreshCohorts();
+        return true;
+      } else {
+        setToast({ 
+          message: response.message || 'Failed to assign supervisors. Please try again.', 
+          type: 'error' 
+        });
+        return false;
+      }
     } catch (error) {
       console.error('Error assigning supervisors:', error);
       setToast({ 

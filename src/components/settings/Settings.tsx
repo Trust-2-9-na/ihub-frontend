@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import styles from "../../styles/componentStyles/Settings.module.css";
 
+import { Buttons } from '../buttons';
 type TabType = "preferences" | "security" | "notifications";
 
 export default function Settings() {
@@ -52,14 +53,13 @@ export default function Settings() {
         <div className={styles.sidebar}>
           <nav className={styles.tabList}>
             {tabs.map((tab) => (
-              <button
-                key={tab.id}
+              <Buttons key={tab.id}
                 className={`${styles.tab} ${activeTab === tab.id ? styles.activeTab : ''}`}
                 onClick={() => setActiveTab(tab.id)}
               >
                 <span className={styles.tabIcon}>{tab.icon}</span>
                 <span className={styles.tabLabel}>{tab.label}</span>
-              </button>
+              </Buttons>
             ))}
           </nav>
         </div>
@@ -252,14 +252,14 @@ function SecuritySettings() {
       </div>
 
       <div className={styles.securityActions}>
-        <button className={styles.changePasswordButton}>
+        <Buttons className={styles.changePasswordButton}>
           <Key size={16} />
           Change Password
-        </button>
-        <button className={styles.exportDataButton}>
+        </Buttons>
+        <Buttons className={styles.exportDataButton}>
           <Globe size={16} />
           Export Data
-        </button>
+        </Buttons>
       </div>
     </div>
   );

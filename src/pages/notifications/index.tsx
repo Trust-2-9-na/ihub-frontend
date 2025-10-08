@@ -3,9 +3,10 @@ import DashboardLayout from '../../layouts/DashboardLayout';
 import ProtectedRoute from '../../guards/ProtectedRoute';
 import { notificationApi } from '../../lib/api/notifications';
 import { Notification, NotificationFilters, NotificationStats } from '../../types/notification';
-import { NotificationCard, NotificationFilters, NotificationStats } from '../../sections/notifications';
+import { NotificationCard, NotificationFilters, NotificationStats } from '../../components/notification';
 import Toast from '../../components/common/Toast';
 
+import { Buttons } from '../../components/buttons';
 export default function NotificationsPage() {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [stats, setStats] = useState<NotificationStats | null>(null);
@@ -312,34 +313,30 @@ export default function NotificationsPage() {
                         {selectedNotifications.length} selected
                       </span>
                       <div className="flex space-x-1">
-                        <button
-                          onClick={() => handleBulkAction('mark_read')}
+                        <Buttons onClick={() => handleBulkAction('mark_read')}
                           className="px-3 py-1 text-sm bg-blue-100 text-blue-700 rounded hover:bg-blue-200"
                         >
                           Mark Read
-                        </button>
-                        <button
-                          onClick={() => handleBulkAction('archive')}
+                        </Buttons>
+                        <Buttons onClick={() => handleBulkAction('archive')}
                           className="px-3 py-1 text-sm bg-yellow-100 text-yellow-700 rounded hover:bg-yellow-200"
                         >
                           Archive
-                        </button>
-                        <button
-                          onClick={() => handleBulkAction('delete')}
+                        </Buttons>
+                        <Buttons onClick={() => handleBulkAction('delete')}
                           className="px-3 py-1 text-sm bg-red-100 text-red-700 rounded hover:bg-red-200"
                         >
                           Delete
-                        </button>
+                        </Buttons>
                       </div>
                     </div>
                   )}
                   
-                  <button
-                    onClick={handleMarkAllAsRead}
-                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  <Buttons variant="contained" color="add"onClick={handleMarkAllAsRead}
+                    
                   >
                     Mark All Read
-                  </button>
+                  </Buttons>
                 </div>
               </div>
             </div>
@@ -371,12 +368,11 @@ export default function NotificationsPage() {
                     </h3>
                   </div>
                   
-                  <button
-                    onClick={loadNotifications}
-                    className="text-sm text-blue-600 hover:text-blue-800 font-medium"
+                  <Buttons variant="text" color="add"onClick={loadNotifications}
+                    
                   >
                     Refresh
-                  </button>
+                  </Buttons>
                 </div>
               </div>
 
@@ -411,12 +407,11 @@ export default function NotificationsPage() {
                       }
                     </p>
                     {Object.keys(filters).length > 0 && (
-                      <button
-                        onClick={handleClearFilters}
-                        className="text-blue-600 hover:text-blue-800 font-medium"
+                      <Buttons variant="text" color="add"onClick={handleClearFilters}
+                        
                       >
                         Clear filters
-                      </button>
+                      </Buttons>
                     )}
                   </div>
                 ) : (

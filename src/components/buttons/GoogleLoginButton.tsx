@@ -6,6 +6,7 @@ import { getDashboardPath } from '../../lib/utils/dashboard';
 import Spinner from '../spinners/Spinners';
 import styles from '../../styles/componentStyles/GoogleLoginButton.module.css';
 
+import Buttons from './Buttons';
 interface GoogleLoginButtonProps {
   onSuccess?: () => void;
   onError?: (error: string) => void;
@@ -81,8 +82,7 @@ export default function GoogleLoginButton({
   ].filter(Boolean).join(' ');
 
   return (
-    <button
-      type="button"
+    <Buttons type="button"
       onClick={handleGoogleSignIn}
       disabled={loading || disabled}
       className={buttonClasses}
@@ -122,6 +122,6 @@ export default function GoogleLoginButton({
           <span>Continue with Google</span>
         </>
       )}
-    </button>
+    </Buttons>
   );
 }

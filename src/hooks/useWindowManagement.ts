@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { supervisorWindowApi } from '../lib/api/windows';
+import { adminWindowApi } from '../lib/api/adminWindows';
 import { ProposalWindow, WindowFilters, CreateProposalWindowRequest, UpdateProposalWindowRequest } from '../types/window';
 
 export const useWindowManagement = (filters: WindowFilters = {}) => {
@@ -13,7 +13,7 @@ export const useWindowManagement = (filters: WindowFilters = {}) => {
     
     try {
       console.log('🔄 Fetching windows with filters:', filters);
-      const response = await supervisorWindowApi.getWindows(filters);
+      const response = await adminWindowApi.getWindows(filters);
       
       if (response.success && response.data) {
         console.log('✅ Windows fetched successfully:', response.data);
@@ -36,7 +36,7 @@ export const useWindowManagement = (filters: WindowFilters = {}) => {
     
     try {
       console.log('🚀 Creating window with data:', data);
-      const response = await supervisorWindowApi.createWindow(data);
+      const response = await adminWindowApi.createWindow(data);
       
       if (response.success && response.data) {
         console.log('✅ Window created successfully:', response.data);
@@ -62,7 +62,7 @@ export const useWindowManagement = (filters: WindowFilters = {}) => {
     
     try {
       console.log('🔄 Updating window with data:', data);
-      const response = await supervisorWindowApi.updateWindow(windowId, data);
+      const response = await adminWindowApi.updateWindow(windowId, data);
       
       if (response.success && response.data) {
         console.log('✅ Window updated successfully:', response.data);
@@ -90,7 +90,7 @@ export const useWindowManagement = (filters: WindowFilters = {}) => {
     
     try {
       console.log('🗑️ Deleting window:', windowId);
-      const response = await supervisorWindowApi.deleteWindow(windowId);
+      const response = await adminWindowApi.deleteWindow(windowId);
       
       if (response.success) {
         console.log('✅ Window deleted successfully');
@@ -116,7 +116,7 @@ export const useWindowManagement = (filters: WindowFilters = {}) => {
     
     try {
       console.log('🗑️ Deleting multiple windows:', windowIds);
-      const response = await supervisorWindowApi.deleteWindows(windowIds);
+      const response = await adminWindowApi.deleteWindows(windowIds);
       
       if (response.success) {
         console.log('✅ Windows deleted successfully');

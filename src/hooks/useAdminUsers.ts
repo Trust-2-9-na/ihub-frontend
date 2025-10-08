@@ -3,12 +3,40 @@ import { adminUserApi } from '../lib/api/adminUsers';
 import { User, UserStats, UserFilters } from '../types/user';
 
 export function useAdminUsers() {
+  const [allUsers, setAllUsers] = useState<User[]>([]);
   const [students, setStudents] = useState<User[]>([]);
   const [supervisors, setSupervisors] = useState<User[]>([]);
   const [mentors, setMentors] = useState<User[]>([]);
   const [stats, setStats] = useState<UserStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const loadAllUsers = useCallback(async (filters?: UserFilters) => {
+    try {
+      console.log('🔄 Loading all users with filters:', filters);
+      const response = await adminUserApi.getAllUsers(filters);
+      
+      if (response.success && response.data) {
+        console.log('✅ All users loaded successfully:', response.data);
+        setAllUsers(response.data);
+        
+        // Separate users by role
+        const students = response.data.filter(user => user.role === 'student');
+        const supervisors = response.data.filter(user => user.role === 'supervisor');
+        const mentors = response.data.filter(user => user.role === 'mentor');
+        
+        setStudents(students);
+        setSupervisors(supervisors);
+        setMentors(mentors);
+      } else {
+        console.error('❌ Failed to load all users:', response.message);
+        setError(response.message || 'Failed to load users');
+      }
+    } catch (err) {
+      console.error('❌ Error loading all users:', err);
+      setError(err instanceof Error ? err.message : 'An error occurred while loading users');
+    }
+  }, []);
 
   const loadStudents = useCallback(async (filters?: UserFilters) => {
     try {
@@ -80,21 +108,19 @@ export function useAdminUsers() {
     }
   }, []);
 
-  const loadAllUsers = useCallback(async (filters?: UserFilters) => {
+  const loadAllUsersWithStats = useCallback(async (filters?: UserFilters) => {
     setLoading(true);
     setError(null);
     
     try {
       await Promise.all([
-        loadStudents(filters),
-        loadSupervisors(filters),
-        loadMentors(filters),
+        loadAllUsers(filters),
         loadStats()
       ]);
     } finally {
       setLoading(false);
     }
-  }, [loadStudents, loadSupervisors, loadMentors, loadStats]);
+  }, [loadAllUsers, loadStats]);
 
   const updateUserStatus = useCallback(async (userId: string, status: 'active' | 'disabled' | 'pending') => {
     try {
@@ -187,26 +213,28 @@ export function useAdminUsers() {
   }, []);
 
   const refreshUsers = useCallback(() => {
-    loadAllUsers();
-  }, [loadAllUsers]);
+    loadAllUsersWithStats();
+  }, [loadAllUsersWithStats]);
 
   // Load all users on mount
   useEffect(() => {
-    loadAllUsers();
-  }, [loadAllUsers]);
+    loadAllUsersWithStats();
+  }, [loadAllUsersWithStats]);
 
   return {
+    allUsers,
     students,
     supervisors,
     mentors,
     stats,
     loading,
     error,
+    loadAllUsers,
     loadStudents,
     loadSupervisors,
     loadMentors,
     loadStats,
-    loadAllUsers,
+    loadAllUsersWithStats,
     updateUserStatus,
     deleteUser,
     resetUserPassword,

@@ -1,89 +1,96 @@
-import React from "react";
-import DashboardLayout from "../../../layouts/DashboardLayout";
-import RouteGuard from "../../../guards/RouteGuard";
-import { useUserManagement } from "../../../hooks/useUserManagement";
-import UserManagementHeader from "../../../sections/admin-management/users/UserManagementHeader";
-import UserStats from "../../../sections/admin-management/users/UserStats";
-import UserFilters from "../../../sections/admin-management/users/UserFilters";
-import BulkActions from "../../../sections/admin-management/users/BulkActions";
-import UserTable from "../../../sections/admin-management/users/UserTable";
+import React, { useState } from 'react';
+import DashboardLayout from '../../../layouts/DashboardLayout';
+import RouteGuard from '../../../guards/RouteGuard';
+import { AdminUserManagementSection } from '../../../sections/admin';
+import { useUserManagement } from '../../../hooks/useUserManagement';
+import { User } from '../../../types/user';
+import Toast from '../../../components/common/Toast';
 
 export default function AdminUsersPage() {
   const {
     users,
     filteredUsers,
     loading,
+    error,
     filters,
     userStats,
     setFilters,
     clearFilters,
     toggleUserStatus,
-    enableAllFiltered,
-    disableAllFiltered
+    deleteUser,
+    refreshUsers,
   } = useUserManagement();
 
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+
   const handleAddUser = () => {
-    console.log("Add user functionality");
-    // TODO: Implement add user functionality
+    setShowAddModal(true);
+  };
+
+  const handleEditUser = (user: User) => {
+    setSelectedUser(user);
+    setShowEditModal(true);
+  };
+
+  const handleDeleteUser = async (user: User) => {
+    if (window.confirm(`Are you sure you want to delete ${user.username}?`)) {
+      const result = await deleteUser(user.id);
+      if (result.success) {
+        setToast({ message: 'User deleted successfully', type: 'success' });
+      } else {
+        setToast({ message: result.message || 'Failed to delete user', type: 'error' });
+      }
+    }
+  };
+
+  const handleToggleUserStatus = async (userId: string, currentStatus: string) => {
+    const newStatus = currentStatus === 'active' ? 'disabled' : 'active';
+    const result = await toggleUserStatus(userId, newStatus);
+    if (result.success) {
+      setToast({ message: `User ${newStatus === 'active' ? 'enabled' : 'disabled'} successfully`, type: 'success' });
+    } else {
+      setToast({ message: result.message || 'Failed to update user status', type: 'error' });
+    }
   };
 
   const handleExportData = () => {
-    console.log("Export data functionality");
-    // TODO: Implement export data functionality
+    setToast({ message: 'Export functionality coming soon', type: 'info' });
   };
 
-  const handleViewUser = (user: any) => {
-    console.log("View user:", user);
-    // TODO: Implement view user functionality
+  const handleRefresh = () => {
+    refreshUsers();
   };
-
-  const handleEditUser = (user: any) => {
-    console.log("Edit user:", user);
-    // TODO: Implement edit user functionality
-  };
-
-  if (loading) {
-    return (
-      <RouteGuard allowedRoles={["admin"]}>
-        <DashboardLayout>
-          <div className="flex items-center justify-center min-h-screen">
-            <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600"></div>
-          </div>
-        </DashboardLayout>
-      </RouteGuard>
-    );
-  }
 
   return (
     <RouteGuard allowedRoles={["admin"]}>
       <DashboardLayout>
-        <div className="space-y-6">
-          <UserManagementHeader 
-            onAddUser={handleAddUser}
-            onExportData={handleExportData}
-          />
+        <AdminUserManagementSection
+          users={filteredUsers}
+          loading={loading}
+          error={error}
+          stats={userStats}
+          filters={filters}
+          onFiltersChange={setFilters}
+          onClearFilters={clearFilters}
+          onAddUser={handleAddUser}
+          onEditUser={handleEditUser}
+          onDeleteUser={handleDeleteUser}
+          onToggleUserStatus={handleToggleUserStatus}
+          onExportData={handleExportData}
+          onRefresh={handleRefresh}
+        />
 
-          <UserStats stats={userStats} />
-
-          <UserFilters 
-            filters={filters}
-            onFiltersChange={setFilters}
-            onClearFilters={clearFilters}
+        {/* Toast Notifications */}
+        {toast && (
+          <Toast
+            message={toast.message}
+            type={toast.type}
+            onClose={() => setToast(null)}
           />
-
-          <BulkActions 
-            filteredUsers={filteredUsers}
-            onEnableAll={enableAllFiltered}
-            onDisableAll={disableAllFiltered}
-          />
-
-          <UserTable 
-            users={filteredUsers}
-            onViewUser={handleViewUser}
-            onEditUser={handleEditUser}
-            onToggleUserStatus={toggleUserStatus}
-          />
-        </div>
+        )}
       </DashboardLayout>
     </RouteGuard>
   );

@@ -198,20 +198,28 @@ export function useCohortManagement(filters?: CohortFilters): UseCohortManagemen
 
     try {
       setError(null);
+      console.log('🗑️ Deleting single cohort with ID:', cohortId);
       const response = await (api as any).deleteCohort(cohortId);
+      console.log('📥 Delete cohort response:', response);
       
       if (response.success) {
+        console.log('✅ Cohort deleted successfully, refreshing data...');
         await fetchCohorts(); // Refresh the list
         if (user?.role === 'admin') {
           await fetchStats(); // Refresh stats for admin
         }
+        console.log('🎉 Single cohort deletion completed successfully');
         return true;
       } else {
-        setError(response.message || 'Failed to delete cohort');
+        const errorMessage = response.message || 'Failed to delete cohort';
+        console.error('❌ Cohort deletion failed:', errorMessage, response);
+        setError(errorMessage);
         return false;
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'An error occurred');
+      const errorMessage = err instanceof Error ? err.message : 'An error occurred';
+      console.error('💥 Cohort deletion error:', err);
+      setError(errorMessage);
       return false;
     }
   }, [getApiClient, fetchCohorts, fetchStats, user?.role]);
@@ -228,67 +236,22 @@ export function useCohortManagement(filters?: CohortFilters): UseCohortManagemen
       setError(null);
       console.log('🗑️ Deleting cohorts with IDs:', cohortIds);
       
-      // Try bulk delete first
-      try {
-        console.log('🚀 Attempting bulk delete API...');
-        const response = await (api as any).deleteCohorts(cohortIds);
-        console.log('📥 Delete cohorts response:', response);
-        
-        if (response.success) {
-          console.log('✅ Cohorts deleted successfully via bulk API, refreshing data...');
-          await fetchCohorts(); // Refresh the list
-          if (user?.role === 'admin') {
-            await fetchStats(); // Refresh stats for admin
-          }
-          console.log('🎉 Cohort deletion completed successfully');
-          return true;
-        } else {
-          console.error('❌ Bulk delete API returned error:', response.message);
-          throw new Error(response.message || 'Bulk delete failed');
-        }
-      } catch (bulkError) {
-        console.warn('⚠️ Bulk delete failed, falling back to individual deletes:', bulkError);
-        
-        // Fallback to individual deletes using the API directly
-        let successCount = 0;
-        let errorCount = 0;
-        
-        for (const cohortId of cohortIds) {
-          try {
-            console.log(`🗑️ Deleting individual cohort: ${cohortId}`);
-            const response = await (api as any).deleteCohort(cohortId);
-            
-            if (response.success) {
-              console.log(`✅ Cohort ${cohortId} deleted successfully`);
-              successCount++;
-            } else {
-              console.error(`❌ Failed to delete cohort ${cohortId}:`, response.message);
-              errorCount++;
-            }
-          } catch (err) {
-            console.error(`💥 Error deleting cohort ${cohortId}:`, err);
-            errorCount++;
-          }
-        }
-        
-        // Refresh data after individual deletes
-        await fetchCohorts();
+      const response = await (api as any).deleteCohorts(cohortIds);
+      console.log('📥 Delete cohorts response:', response);
+      
+      if (response.success) {
+        console.log('✅ Cohorts deleted successfully, refreshing data...');
+        await fetchCohorts(); // Refresh the list
         if (user?.role === 'admin') {
-          await fetchStats();
+          await fetchStats(); // Refresh stats for admin
         }
-        
-        if (errorCount === 0) {
-          console.log(`✅ All ${successCount} cohorts deleted successfully`);
-          return true;
-        } else if (successCount > 0) {
-          console.log(`⚠️ ${successCount} cohorts deleted, ${errorCount} failed`);
-          setError(`${successCount} cohorts deleted successfully, ${errorCount} failed`);
-          return true; // Partial success
-        } else {
-          const errorMsg = `All ${cohortIds.length} cohort deletions failed. Please check your backend server and try again.`;
-          console.error('❌', errorMsg);
-          throw new Error(errorMsg);
-        }
+        console.log('🎉 Cohort deletion completed successfully');
+        return true;
+      } else {
+        const errorMessage = response.message || 'Failed to delete cohorts';
+        console.error('❌ Cohort deletion failed:', errorMessage, response);
+        setError(errorMessage);
+        return false;
       }
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'An error occurred';

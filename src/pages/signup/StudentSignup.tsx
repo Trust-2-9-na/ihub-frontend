@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import Navbar from "../../components/navbar/Navbar";
-import Button from "../../components/buttons/Buttons";
 import FormField from "../../components/forms/FormField"; 
 import Spinner from "../../components/spinners/Spinners";
 import GoogleLoginButton from "../../components/buttons/GoogleLoginButton";
@@ -10,7 +9,7 @@ import { useRouter } from "next/router";
 import { signupStudent } from "../../lib/api";
 import { useAuth } from "../../context/AuthContext";
 import { getDashboardPath } from "../../lib/utils/dashboard";
-
+import { Buttons } from '../../components/buttons';
 export default function StudentSignup() {
   const router = useRouter();
   const { login } = useAuth();
@@ -200,8 +199,7 @@ export default function StudentSignup() {
               )}
 
               <div className={styles.buttonContainer}>
-                <button
-                  type="submit"
+                <Buttons type="submit"
                   className={styles.signupButton}
                   disabled={loading}
                 >
@@ -213,7 +211,7 @@ export default function StudentSignup() {
                   ) : (
                     "Create Account"
                   )}
-                </button>
+                </Buttons>
 
                 <div className={styles.loginLink}>
                   <a href="/login">

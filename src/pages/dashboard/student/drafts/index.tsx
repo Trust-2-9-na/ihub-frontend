@@ -3,9 +3,10 @@ import DashboardLayout from '../../../../layouts/DashboardLayout';
 import ProtectedRoute from '../../../../guards/ProtectedRoute';
 import { useStudentProposalSubmissions } from '../../../../hooks/useStudentProposalSubmissions';
 import { ProposalSubmission, ProposalFilters } from '../../../../types/proposal';
-import { DraftProposalCard } from '../../../../sections/student-proposals';
+import { DraftProposalCard } from '../../../../components/proposal';
 import Toast from '../../../../components/common/Toast';
 
+import { Buttons } from '../../../../components/buttons';
 export default function DraftProposalsPage() {
   const [filters, setFilters] = useState<ProposalFilters>({ status: 'draft' });
   const [selectedProposal, setSelectedProposal] = useState<ProposalSubmission | null>(null);
@@ -91,8 +92,7 @@ export default function DraftProposalsPage() {
                   </svg>
                   Create New Proposal
                 </a>
-                <button
-                  onClick={refreshProposals}
+                <Buttons onClick={refreshProposals}
                   className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
                 >
                   <svg
@@ -109,7 +109,7 @@ export default function DraftProposalsPage() {
                     />
                   </svg>
                   Refresh
-                </button>
+                </Buttons>
               </div>
             </div>
           </div>
@@ -220,12 +220,11 @@ export default function DraftProposalsPage() {
             {/* Clear Filters */}
             {(filters.search || filters.windowId) && (
               <div className="mt-4 pt-4 border-t border-gray-200">
-                <button
-                  onClick={() => setFilters({ status: 'draft' })}
+                <Buttons onClick={() => setFilters({ status: 'draft' })}
                   className="text-sm text-blue-600 hover:text-blue-800 font-medium"
                 >
                   Clear all filters
-                </button>
+                </Buttons>
               </div>
             )}
           </div>

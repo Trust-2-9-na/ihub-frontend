@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ProposalReview } from '../../types/proposalReview';
 
+import { Buttons } from '../buttons';
 interface ReviewFeedbackFormProps {
   proposal: ProposalReview;
   onSubmit: (reviewData: ReviewFormData) => Promise<boolean>;
@@ -253,38 +254,34 @@ export default function ReviewFeedbackForm({
       <div className="px-6 py-4 border-t border-gray-200 bg-gray-50 flex items-center justify-between">
         <div className="flex items-center space-x-3">
           {currentStep > 1 && (
-            <button
-              onClick={handlePrevious}
+            <Buttons onClick={handlePrevious}
               className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-200"
             >
               Previous
-            </button>
+            </Buttons>
           )}
         </div>
         
         <div className="flex items-center space-x-3">
-          <button
-            onClick={onCancel}
+          <Buttons onClick={onCancel}
             className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition-all duration-200"
           >
             Cancel
-          </button>
+          </Buttons>
           
           {currentStep < totalSteps ? (
-            <button
-              onClick={handleNext}
+            <Buttons onClick={handleNext}
               className="px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg hover:from-blue-700 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-200 hover:shadow-md"
             >
               Next
-            </button>
+            </Buttons>
           ) : (
-            <button
-              onClick={handleSubmit}
+            <Buttons onClick={handleSubmit}
               disabled={loading}
               className="px-6 py-2 text-sm font-medium text-white bg-gradient-to-r from-green-600 to-emerald-600 rounded-lg hover:from-green-700 hover:to-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-all duration-200 hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? 'Submitting...' : 'Submit Review'}
-            </button>
+            </Buttons>
           )}
         </div>
       </div>
@@ -356,8 +353,7 @@ function DecisionStep({
           </label>
           <div className="flex items-center space-x-2">
             {[1, 2, 3, 4, 5].map((score) => (
-              <button
-                key={score}
+              <Buttons key={score}
                 type="button"
                 onClick={() => onInputChange('overallScore', score)}
                 className={`w-10 h-10 rounded-full border-2 flex items-center justify-center text-sm font-semibold transition-all duration-200 ${
@@ -367,7 +363,7 @@ function DecisionStep({
                 }`}
               >
                 {score}
-              </button>
+              </Buttons>
             ))}
             {formData.overallScore > 0 && (
               <span className={`ml-3 text-sm font-medium ${getScoreColor(formData.overallScore)}`}>
@@ -428,8 +424,7 @@ function CriteriaStep({
               
               <div className="flex items-center space-x-2">
                 {[1, 2, 3, 4, 5].map((score) => (
-                  <button
-                    key={score}
+                  <Buttons key={score}
                     type="button"
                     onClick={() => onCriteriaChange(criterion.key, score)}
                     className={`w-8 h-8 rounded-full border-2 flex items-center justify-center text-xs font-semibold transition-all duration-200 ${
@@ -439,7 +434,7 @@ function CriteriaStep({
                     }`}
                   >
                     {score}
-                  </button>
+                  </Buttons>
                 ))}
               </div>
               
@@ -554,15 +549,14 @@ function FeedbackStep({
               {formData.recommendations.map((rec, index) => (
                 <div key={index} className="flex items-center space-x-2 p-2 bg-blue-50 rounded-lg">
                   <span className="text-sm text-gray-700 flex-1">{rec}</span>
-                  <button
-                    type="button"
+                  <Buttons type="button"
                     onClick={() => onRecommendationRemove(index)}
                     className="p-1 text-red-600 hover:text-red-800 hover:bg-red-100 rounded"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                     </svg>
-                  </button>
+                  </Buttons>
                 </div>
               ))}
               
@@ -575,13 +569,12 @@ function FeedbackStep({
                   className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
                   onKeyPress={(e) => e.key === 'Enter' && handleAddRecommendation()}
                 />
-                <button
-                  type="button"
+                <Buttons variant="contained" color="add"type="button"
                   onClick={handleAddRecommendation}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                  
                 >
                   Add
-                </button>
+                </Buttons>
               </div>
             </div>
           </div>

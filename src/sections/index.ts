@@ -1,6 +1,8 @@
 // Main sections export
-export * from './student-proposals';
-export * from './supervisor-proposals';
-export * from './admin-management';
-export * from './messaging';
-export * from './notifications';
+export * from './common';
+
+// Role-based sections
+export * from './admin';
+export * from './supervisor';
+export * from './mentor';
+export * from './student';

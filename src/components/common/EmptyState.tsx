@@ -1,4 +1,5 @@
 import React from 'react';
+import { Buttons } from '../buttons';
 
 interface EmptyStateProps {
   icon?: React.ReactNode;
@@ -7,7 +8,8 @@ interface EmptyStateProps {
   action?: {
     label: string;
     onClick: () => void;
-    variant?: 'primary' | 'secondary' | 'outline';
+    variant?: 'text' | 'contained' | 'outlined';
+    color?: 'success' | 'error' | 'add' | 'default';
   };
   className?: string;
 }
@@ -25,15 +27,6 @@ export default function EmptyState({
     </svg>
   );
 
-  const getActionClasses = (variant: string = 'primary') => {
-    const variantMap = {
-      primary: 'btn btn-primary',
-      secondary: 'btn btn-secondary',
-      outline: 'btn btn-outline'
-    };
-    return variantMap[variant as keyof typeof variantMap] || variantMap.primary;
-  };
-
   return (
     <div className={`empty-state text-center py-12 ${className}`}>
       <div className="empty-state-icon mx-auto mb-4">
@@ -48,12 +41,13 @@ export default function EmptyState({
         </p>
       )}
       {action && (
-        <button
+        <Buttons
+          variant={action.variant || 'contained'}
+          color={action.color || 'add'}
           onClick={action.onClick}
-          className={`empty-state-action ${getActionClasses(action.variant)}`}
         >
           {action.label}
-        </button>
+        </Buttons>
       )}
     </div>
   );

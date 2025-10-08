@@ -4,9 +4,10 @@ import ProtectedRoute from '../../../../guards/ProtectedRoute';
 import { useStudentProposals } from '../../../../hooks/useStudentProposals';
 import { ProposalWindow } from '../../../../types/window';
 import { studentProposalApi } from '../../../../lib/api/proposals';
-import { ProposalWindowCard, ProposalSubmissionForm } from '../../../../sections/student-proposals';
+import { ProposalWindowCard, ProposalSubmissionForm } from '../../../../components/proposal';
 import Toast from '../../../../components/common/Toast';
 
+import { Buttons } from '../../../../components/buttons';
 interface ProposalSubmissionData {
   title: string;
   subfield: string;
@@ -107,8 +108,7 @@ export default function StudentProposalsPage() {
                   View and submit your research proposals
                 </p>
               </div>
-              <button
-                onClick={refreshWindows}
+              <Buttons onClick={refreshWindows}
                 className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
               >
                 <svg
@@ -125,7 +125,7 @@ export default function StudentProposalsPage() {
                   />
                 </svg>
                 Refresh
-              </button>
+              </Buttons>
             </div>
           </div>
 

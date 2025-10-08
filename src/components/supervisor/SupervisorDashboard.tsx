@@ -1,5 +1,6 @@
 import React from 'react';
 
+import { Buttons } from '../buttons';
 interface SupervisorDashboardProps {
   supervisor: {
     name: string;
@@ -117,9 +118,9 @@ export default function SupervisorDashboard({
           <div className="card-header">
             <h3 className="card-title">Your Cohorts</h3>
             <div className="card-actions">
-              <button className="btn btn-primary btn-sm">
+              <Buttons variant="contained" color="add">
                 View All
-              </button>
+              </Buttons>
             </div>
           </div>
           <div className="card-body">
@@ -155,9 +156,9 @@ export default function SupervisorDashboard({
           <div className="card-header">
             <h3 className="card-title">Recent Proposals</h3>
             <div className="card-actions">
-              <button className="btn btn-primary btn-sm">
+              <Buttons variant="contained" color="add">
                 View All
-              </button>
+              </Buttons>
             </div>
           </div>
           <div className="card-body">

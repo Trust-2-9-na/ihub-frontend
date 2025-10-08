@@ -1,110 +1,29 @@
-import { useState, useEffect } from "react";
-import { User, UserStats, UserFilters } from "../../types/user";
-
-// Mock data - replace with actual API calls
-const mockUsers: User[] = [
-  {
-    id: "1",
-    username: "john_doe",
-    email: "john.doe@university.edu",
-    role: "student",
-    firstName: "John",
-    lastName: "Doe",
-    phone: "+1-555-0123",
-    school: "University of Technology",
-    program: "Computer Science",
-    yearOfStudy: "3rd Year",
-    status: "active",
-    createdAt: "2023-09-15",
-    lastLogin: "2024-01-20"
-  },
-  {
-    id: "2",
-    username: "sarah_smith",
-    email: "sarah.smith@university.edu",
-    role: "mentor",
-    firstName: "Sarah",
-    lastName: "Smith",
-    phone: "+1-555-0124",
-    department: "Computer Science",
-    organization: "Tech Corp",
-    expertise: "Machine Learning",
-    yearsExp: 8,
-    status: "active",
-    createdAt: "2023-08-20",
-    lastLogin: "2024-01-19"
-  },
-  {
-    id: "3",
-    username: "mike_johnson",
-    email: "mike.johnson@university.edu",
-    role: "supervisor",
-    firstName: "Mike",
-    lastName: "Johnson",
-    phone: "+1-555-0125",
-    department: "Engineering",
-    organization: "University of Technology",
-    expertise: "Software Engineering",
-    yearsExp: 15,
-    status: "active",
-    createdAt: "2023-07-10",
-    lastLogin: "2024-01-18"
-  },
-  {
-    id: "4",
-    username: "alex_wilson",
-    email: "alex.wilson@university.edu",
-    role: "student",
-    firstName: "Alex",
-    lastName: "Wilson",
-    phone: "+1-555-0126",
-    school: "University of Technology",
-    program: "Data Science",
-    yearOfStudy: "2nd Year",
-    status: "pending",
-    createdAt: "2024-01-15",
-    lastLogin: "2024-01-15"
-  },
-  {
-    id: "5",
-    username: "emma_brown",
-    email: "emma.brown@university.edu",
-    role: "mentor",
-    firstName: "Emma",
-    lastName: "Brown",
-    phone: "+1-555-0127",
-    department: "Data Science",
-    organization: "DataCorp",
-    expertise: "Data Analytics",
-    yearsExp: 6,
-    status: "disabled",
-    createdAt: "2023-06-05",
-    lastLogin: "2023-12-10"
-  }
-];
+import { useState, useEffect, useCallback } from "react";
+import { useAdminUsers } from "./useAdminUsers";
+import { User, UserStats, UserFilters } from "../types/user";
 
 export function useUserManagement() {
-  const [users, setUsers] = useState<User[]>([]);
+  const {
+    allUsers,
+    loading: apiLoading,
+    error: apiError,
+    loadAllUsers,
+    updateUserStatus,
+    deleteUser,
+    resetUserPassword,
+    refreshUsers
+  } = useAdminUsers();
+
   const [filteredUsers, setFilteredUsers] = useState<User[]>([]);
-  const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState<UserFilters>({
     searchTerm: "",
     roleFilter: "all",
     statusFilter: "all"
   });
 
-  // Load users
-  useEffect(() => {
-    setTimeout(() => {
-      setUsers(mockUsers);
-      setFilteredUsers(mockUsers);
-      setLoading(false);
-    }, 1000);
-  }, []);
-
   // Filter users based on search term and filters
   useEffect(() => {
-    let filtered = users;
+    let filtered = allUsers;
 
     // Search filter
     if (filters.searchTerm) {
@@ -127,76 +46,166 @@ export function useUserManagement() {
     }
 
     setFilteredUsers(filtered);
-  }, [users, filters]);
+  }, [allUsers, filters]);
 
-  // Calculate user statistics
+  // Calculate user statistics from filtered data
   const userStats: UserStats = {
-    total: users.length,
-    students: users.filter(u => u.role === "student").length,
-    mentors: users.filter(u => u.role === "mentor").length,
-    supervisors: users.filter(u => u.role === "supervisor").length,
-    active: users.filter(u => u.status === "active").length,
-    pending: users.filter(u => u.status === "pending").length,
-    disabled: users.filter(u => u.status === "disabled").length,
+    total: allUsers.length,
+    students: allUsers.filter(u => u.role === "student").length,
+    mentors: allUsers.filter(u => u.role === "mentor").length,
+    supervisors: allUsers.filter(u => u.role === "supervisor").length,
+    active: allUsers.filter(u => u.status === "active").length,
+    pending: allUsers.filter(u => u.status === "pending").length,
+    disabled: allUsers.filter(u => u.status === "disabled").length,
   };
 
   // Toggle user status
-  const toggleUserStatus = (userId: string, currentStatus: string) => {
+  const toggleUserStatus = useCallback(async (userId: string, currentStatus: string) => {
     const newStatus = currentStatus === "active" ? "disabled" : "active";
     
-    setUsers(prevUsers => 
-      prevUsers.map(user => 
-        user.id === userId 
-          ? { ...user, status: newStatus as "active" | "disabled" | "pending" }
-          : user
-      )
-    );
-    
-    // Here you would typically make an API call to update the user status
-    console.log(`User ${userId} status changed to ${newStatus}`);
-  };
+    try {
+      const result = await updateUserStatus(userId, newStatus as "active" | "disabled" | "pending");
+      
+      if (result.success) {
+        console.log(`User ${userId} status changed to ${newStatus}`);
+        return { success: true, message: result.message };
+      } else {
+        console.error(`Failed to update user ${userId} status:`, result.message);
+        return { success: false, message: result.message };
+      }
+    } catch (error) {
+      console.error(`Error updating user ${userId} status:`, error);
+      return { 
+        success: false, 
+        message: error instanceof Error ? error.message : 'Failed to update user status' 
+      };
+    }
+  }, [updateUserStatus]);
 
   // Bulk enable all filtered users
-  const enableAllFiltered = () => {
-    setUsers(prevUsers => 
-      prevUsers.map(user => 
-        filteredUsers.some(fu => fu.id === user.id) 
-          ? { ...user, status: "active" as "active" | "disabled" | "pending" }
-          : user
-      )
+  const enableAllFiltered = useCallback(async () => {
+    const promises = filteredUsers.map(user => 
+      updateUserStatus(user.id, "active")
     );
-  };
+    
+    try {
+      const results = await Promise.all(promises);
+      const successCount = results.filter(r => r.success).length;
+      const failCount = results.length - successCount;
+      
+      console.log(`Enabled ${successCount} users, ${failCount} failed`);
+      return { 
+        success: successCount > 0, 
+        message: `Enabled ${successCount} users${failCount > 0 ? `, ${failCount} failed` : ''}` 
+      };
+    } catch (error) {
+      console.error('Error enabling users:', error);
+      return { 
+        success: false, 
+        message: error instanceof Error ? error.message : 'Failed to enable users' 
+      };
+    }
+  }, [filteredUsers, updateUserStatus]);
 
   // Bulk disable all filtered users
-  const disableAllFiltered = () => {
-    setUsers(prevUsers => 
-      prevUsers.map(user => 
-        filteredUsers.some(fu => fu.id === user.id) 
-          ? { ...user, status: "disabled" as "active" | "disabled" | "pending" }
-          : user
-      )
+  const disableAllFiltered = useCallback(async () => {
+    const promises = filteredUsers.map(user => 
+      updateUserStatus(user.id, "disabled")
     );
-  };
+    
+    try {
+      const results = await Promise.all(promises);
+      const successCount = results.filter(r => r.success).length;
+      const failCount = results.length - successCount;
+      
+      console.log(`Disabled ${successCount} users, ${failCount} failed`);
+      return { 
+        success: successCount > 0, 
+        message: `Disabled ${successCount} users${failCount > 0 ? `, ${failCount} failed` : ''}` 
+      };
+    } catch (error) {
+      console.error('Error disabling users:', error);
+      return { 
+        success: false, 
+        message: error instanceof Error ? error.message : 'Failed to disable users' 
+      };
+    }
+  }, [filteredUsers, updateUserStatus]);
+
+  // Delete user
+  const handleDeleteUser = useCallback(async (userId: string) => {
+    try {
+      const result = await deleteUser(userId);
+      
+      if (result.success) {
+        console.log(`User ${userId} deleted successfully`);
+        return { success: true, message: result.message };
+      } else {
+        console.error(`Failed to delete user ${userId}:`, result.message);
+        return { success: false, message: result.message };
+      }
+    } catch (error) {
+      console.error(`Error deleting user ${userId}:`, error);
+      return { 
+        success: false, 
+        message: error instanceof Error ? error.message : 'Failed to delete user' 
+      };
+    }
+  }, [deleteUser]);
+
+  // Reset user password
+  const handleResetPassword = useCallback(async (userId: string) => {
+    try {
+      const result = await resetUserPassword(userId);
+      
+      if (result.success) {
+        console.log(`Password reset for user ${userId}`);
+        return { success: true, message: result.message };
+      } else {
+        console.error(`Failed to reset password for user ${userId}:`, result.message);
+        return { success: false, message: result.message };
+      }
+    } catch (error) {
+      console.error(`Error resetting password for user ${userId}:`, error);
+      return { 
+        success: false, 
+        message: error instanceof Error ? error.message : 'Failed to reset password' 
+      };
+    }
+  }, [resetUserPassword]);
 
   // Clear all filters
-  const clearFilters = () => {
+  const clearFilters = useCallback(() => {
     setFilters({
       searchTerm: "",
       roleFilter: "all",
       statusFilter: "all"
     });
-  };
+  }, []);
+
+  // Load users with filters
+  const loadUsersWithFilters = useCallback(async (newFilters?: UserFilters) => {
+    if (newFilters) {
+      setFilters(newFilters);
+    }
+    await loadAllUsers(newFilters || filters);
+  }, [loadAllUsers, filters]);
 
   return {
-    users,
+    users: allUsers,
     filteredUsers,
-    loading,
+    loading: apiLoading,
+    error: apiError,
     filters,
     userStats,
     setFilters,
     clearFilters,
     toggleUserStatus,
     enableAllFiltered,
-    disableAllFiltered
+    disableAllFiltered,
+    deleteUser: handleDeleteUser,
+    resetPassword: handleResetPassword,
+    refreshUsers,
+    loadUsersWithFilters
   };
 }

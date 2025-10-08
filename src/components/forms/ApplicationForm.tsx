@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Save, Send, AlertCircle, CheckCircle } from "lucide-react";
 import FormField from "./FormField";
 import FileUpload from "./FileUpload";
+import { Buttons } from "../buttons";
 import styles from "../../styles/componentStyles/ApplicationForm.module.css";
 
 interface ApplicationFormData {
@@ -165,33 +166,27 @@ export default function ApplicationForm({
 
         {/* Action Buttons */}
         <div className={styles.actionButtons}>
-          <button
+          <Buttons
             type="button"
+            variant="outlined"
+            color="default"
             onClick={(e) => handleSubmit(e, true)}
-            className={styles.draftButton}
             disabled={loading}
           >
             <Save size={16} />
             Save as Draft
-          </button>
+          </Buttons>
           
-          <button
+          <Buttons
             type="submit"
-            className={styles.submitButton}
+            variant="contained"
+            color="success"
             disabled={loading}
+            loading={loading}
           >
-            {loading ? (
-              <>
-                <div className={styles.spinner} />
-                Submitting...
-              </>
-            ) : (
-              <>
-                <Send size={16} />
-                Submit Application
-              </>
-            )}
-          </button>
+            <Send size={16} />
+            Submit Application
+          </Buttons>
         </div>
       </form>
     </div>

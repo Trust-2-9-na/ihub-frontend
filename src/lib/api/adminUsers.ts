@@ -5,25 +5,30 @@ import { User, UserStats, UserFilters } from '../../types/user';
 const transformUserData = (backendUser: any): User => {
   console.log('🔄 Transforming individual user:', backendUser);
   
+  // Handle the actual API response format
+  const profile = backendUser.profile || {};
+  const supervisorProfile = backendUser.supervisor_profile || {};
+  const isActive = backendUser.is_active !== undefined ? backendUser.is_active : true;
+  
   const transformed = {
-    id: backendUser.user_id?.toString() || backendUser.id?.toString() || '',
-    username: backendUser.username || backendUser.user_name || '',
-    email: backendUser.email || backendUser.email_address || '',
-    role: backendUser.role || 'student',
-    firstName: backendUser.first_name || backendUser.firstName || '',
-    lastName: backendUser.last_name || backendUser.lastName || '',
-    phone: backendUser.phone || backendUser.phone_number || '',
-    department: backendUser.department || '',
-    school: backendUser.school || backendUser.institution || '',
-    program: backendUser.program || backendUser.study_program || '',
-    yearOfStudy: backendUser.year_of_study?.toString() || backendUser.yearOfStudy?.toString() || '',
-    organization: backendUser.organization || backendUser.company || '',
-    expertise: backendUser.expertise || backendUser.specialization || '',
-    yearsExp: backendUser.years_exp || backendUser.yearsOfExperience || 0,
-    status: backendUser.status || backendUser.account_status || 'active',
+    id: backendUser.user_uuid || backendUser.user_id?.toString() || backendUser.id?.toString() || '',
+    username: backendUser.username || '',
+    email: backendUser.email || '',
+    role: backendUser.role?.toLowerCase() || 'supervisor', // Default to supervisor for supervisor API
+    firstName: profile.first_name || '',
+    lastName: profile.last_name || '',
+    phone: profile.phone || '',
+    department: supervisorProfile.department || profile.department || '',
+    school: profile.school || profile.institution || '',
+    program: profile.program || profile.study_program || '',
+    yearOfStudy: profile.year_of_study?.toString() || profile.yearOfStudy?.toString() || '',
+    organization: supervisorProfile.organization || profile.organization || profile.company || '',
+    expertise: supervisorProfile.expertise || profile.expertise || profile.specialization || '',
+    yearsExp: supervisorProfile.years_exp || profile.years_exp || profile.yearsOfExperience || 0,
+    status: isActive ? 'active' : 'disabled',
     createdAt: backendUser.created_at || backendUser.createdAt || backendUser.registration_date || '',
     lastLogin: backendUser.last_login || backendUser.lastLogin || backendUser.last_active || '',
-    image: backendUser.image || backendUser.avatar || backendUser.profile_picture || '',
+    image: profile.image || profile.avatar || profile.profile_picture || '',
   };
   
   console.log('✨ Transformed user:', transformed);
@@ -34,8 +39,8 @@ const transformUserData = (backendUser: any): User => {
 const transformUserResponse = (response: any, userType: string) => {
   console.log(`🔄 Transforming ${userType} response:`, response);
   
-  // Check if response.data has users (raw backend format)
-  if (response.data && response.data.users) {
+  // Check if response.data has users (actual API format)
+  if (response.data && response.data.users && Array.isArray(response.data.users)) {
     console.log(`📊 Found users in response.data.users:`, response.data.users);
     
     const transformedUsers = response.data.users.map(transformUserData);
@@ -43,9 +48,35 @@ const transformUserResponse = (response: any, userType: string) => {
     return {
       success: true,
       data: transformedUsers,
-      message: response.data.message || `${userType} retrieved successfully`,
+      message: response.data.status || `${userType} retrieved successfully`,
       status: response.data.status_code || 200,
       pagination: response.data.pagination
+    };
+  } else if (response.data && response.data.supervisors && Array.isArray(response.data.supervisors)) {
+    // Handle supervisor-specific API response format
+    console.log(`📊 Found supervisors in response.data.supervisors:`, response.data.supervisors);
+    
+    const transformedUsers = response.data.supervisors.map(transformUserData);
+    
+    return {
+      success: true,
+      data: transformedUsers,
+      message: response.data.status || `${userType} retrieved successfully`,
+      status: response.data.status_code || 200,
+      pagination: response.data.pagination
+    };
+  } else if (response.data && response.data.data && response.data.data.supervisors && Array.isArray(response.data.data.supervisors)) {
+    // API client wrapped the response, so backend data is nested
+    console.log(`📊 Found supervisors in response.data.data.supervisors:`, response.data.data.supervisors);
+    
+    const transformedUsers = response.data.data.supervisors.map(transformUserData);
+    
+    return {
+      success: true,
+      data: transformedUsers,
+      message: response.data.data.status || `${userType} retrieved successfully`,
+      status: response.data.data.status_code || 200,
+      pagination: response.data.data.pagination
     };
   } else if (response.data && response.data.data && response.data.data.users) {
     // API client wrapped the response, so backend data is nested
@@ -56,7 +87,7 @@ const transformUserResponse = (response: any, userType: string) => {
     return {
       success: true,
       data: transformedUsers,
-      message: response.data.data.message || `${userType} retrieved successfully`,
+      message: response.data.data.status || `${userType} retrieved successfully`,
       status: response.data.data.status_code || 200,
       pagination: response.data.data.pagination
     };
@@ -74,6 +105,11 @@ const transformUserResponse = (response: any, userType: string) => {
     };
   } else {
     // Fallback for other formats
+    console.log(`⚠️ Unknown response format:`, response);
+    console.log(`⚠️ Response keys:`, Object.keys(response));
+    if (response.data) {
+      console.log(`⚠️ Response.data keys:`, Object.keys(response.data));
+    }
     return {
       success: response.success || false,
       data: [],
@@ -85,6 +121,21 @@ const transformUserResponse = (response: any, userType: string) => {
 
 // Admin User Management APIs
 export const adminUserApi = {
+  // GET /api/admin/users - Get all users
+  async getAllUsers(filters?: UserFilters): Promise<{ success: boolean; data?: User[]; message?: string; status?: number }> {
+    const queryParams = new URLSearchParams();
+    if (filters) {
+      Object.entries(filters).forEach(([key, value]) => {
+        if (value !== undefined && value !== '' && value !== 'all') {
+          queryParams.append(key, value.toString());
+        }
+      });
+    }
+    const endpoint = `/api/admin/users${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+    const response = await apiClient.get<any>(endpoint);
+    return transformUserResponse(response, 'Users');
+  },
+
   // GET /api/admin/students - Get all students
   async getStudents(filters?: UserFilters): Promise<{ success: boolean; data?: User[]; message?: string; status?: number }> {
     const queryParams = new URLSearchParams();

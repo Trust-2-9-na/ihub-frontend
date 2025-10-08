@@ -2,6 +2,7 @@ import React from 'react';
 import { Cohort } from '../../types/cohort';
 import { useRouter } from 'next/router';
 
+import { Buttons } from '../buttons';
 interface CohortDetailHeaderProps {
   cohort: Cohort;
 }
@@ -31,15 +32,14 @@ export default function CohortDetailHeader({ cohort }: CohortDetailHeaderProps) 
       <div className="flex items-start justify-between mb-6">
         <div className="flex-1">
           <div className="flex items-center space-x-3 mb-3">
-            <button
-              onClick={() => router.back()}
+            <Buttons onClick={() => router.back()}
               className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
               title="Go back"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
               </svg>
-            </button>
+            </Buttons>
             <h1 className="text-2xl font-bold text-gray-900">{cohort.name}</h1>
             <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold border ${getStatusColor(cohort.status)}`}>
               {cohort.status.charAt(0).toUpperCase() + cohort.status.slice(1)}

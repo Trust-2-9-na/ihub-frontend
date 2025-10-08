@@ -11,6 +11,15 @@ export interface User {
   department?: string;
 }
 
+export interface Student extends User {
+  cohortId?: string;
+  progress?: number;
+  lastActivity?: string;
+  currentProject?: string;
+  nextMilestone?: string;
+  mentorNotes?: string;
+}
+
 export interface Cohort {
   id: string;
   name: string;
@@ -98,6 +107,20 @@ export interface CohortActivity {
   userName: string;
   timestamp: string;
   metadata?: Record<string, any>;
+}
+
+export interface MentorTask {
+  id: string;
+  title: string;
+  description: string;
+  studentId: string;
+  studentName: string;
+  dueDate: string;
+  priority: 'low' | 'medium' | 'high';
+  status: 'pending' | 'in_progress' | 'completed';
+  type: 'review' | 'meeting' | 'debugging' | 'other';
+  createdAt: string;
+  completedAt?: string;
 }
 
 export interface CohortApiResponse<T = any> {

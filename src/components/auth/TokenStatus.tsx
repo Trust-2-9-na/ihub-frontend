@@ -7,6 +7,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { Clock, Shield, AlertTriangle, CheckCircle } from 'lucide-react';
 
+import { Buttons } from '../buttons';
 interface TokenStatusProps {
   showDetails?: boolean;
   className?: string;
@@ -127,13 +128,12 @@ export default function TokenStatus({ showDetails = false, className = '' }: Tok
             />
           </div>
 
-          <button
-            onClick={handleRefreshToken}
+          <Buttons variant="contained" color="add"onClick={handleRefreshToken}
             disabled={isRefreshing}
-            className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            
           >
             {isRefreshing ? 'Refreshing...' : 'Refresh Session'}
-          </button>
+          </Buttons>
         </div>
       )}
 
@@ -142,12 +142,11 @@ export default function TokenStatus({ showDetails = false, className = '' }: Tok
           <p className="text-sm text-gray-600 mb-3">
             Your session has expired. Please log in again.
           </p>
-          <button
-            onClick={() => window.location.href = '/login'}
+          <Buttons onClick={() => window.location.href = '/login'}
             className="bg-red-600 text-white py-2 px-4 rounded-md hover:bg-red-700 transition-colors"
           >
             Go to Login
-          </button>
+          </Buttons>
         </div>
       )}
     </div>

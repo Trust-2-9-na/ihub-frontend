@@ -1,6 +1,7 @@
 import React from 'react';
 import { Cohort } from '../../types/cohort';
 
+import { Buttons } from '../buttons';
 interface CohortInfoProps {
   cohort: Cohort;
 }
@@ -124,15 +125,15 @@ export default function CohortInfo({ cohort }: CohortInfoProps) {
         <div>
           <h3 className="text-sm font-medium text-gray-700 mb-3">Quick Actions</h3>
           <div className="space-y-2">
-            <button className="w-full px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
+            <Buttons variant="contained" color="add">
               View Assignments
-            </button>
-            <button className="w-full px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors">
+            </Buttons>
+            <Buttons className="w-full px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors">
               Download Resources
-            </button>
-            <button className="w-full px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors">
+            </Buttons>
+            <Buttons className="w-full px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors">
               View Calendar
-            </button>
+            </Buttons>
           </div>
         </div>
       </div>

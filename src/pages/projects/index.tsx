@@ -2,6 +2,7 @@ import React from "react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import RouteGuard from "../../guards/RouteGuard";
 
+import { Buttons } from '../../components/buttons';
 export default function ProjectsPage() {
   return (
     <RouteGuard allowedRoles={["student"]}>
@@ -20,9 +21,9 @@ export default function ProjectsPage() {
             </div>
             <h3 className="text-lg font-medium text-gray-900 mb-2">No projects yet</h3>
             <p className="text-gray-500 mb-4">Start your first innovation project to get started.</p>
-            <button className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors">
+            <Buttons variant="contained" color="add">
               Create New Project
-            </button>
+            </Buttons>
           </div>
         </div>
       </DashboardLayout>

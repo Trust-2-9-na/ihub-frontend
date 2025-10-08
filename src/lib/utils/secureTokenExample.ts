@@ -7,6 +7,7 @@ import { apiClient } from '../api/apiClient';
 import { tokenStorage } from './tokenStorage';
 import { useAuth } from '../../context/AuthContext';
 
+import { Buttons } from '../../components/buttons';
 // Example 1: Making API calls with automatic token management
 export async function exampleApiCalls() {
   try {
@@ -116,9 +117,9 @@ export function ExampleComponent() {
       <p>Token Valid: {isTokenValid() ? 'Yes' : 'No'}</p>
       <p>Time until expiry: {getTimeUntilExpiry()}ms</p>
       
-      <button onClick={handleApiCall}>Make API Call</button>
-      <button onClick={handleManualRefresh}>Refresh Token</button>
-      <button onClick={handleLogout}>Logout</button>
+      <Buttons onClick={handleApiCall}>Make API Call</Buttons>
+      <Buttons onClick={handleManualRefresh}>Refresh Token</Buttons>
+      <Buttons onClick={handleLogout}>Logout</Buttons>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Eye, EyeOff } from "lucide-react"; 
+import { Buttons } from "../buttons";
 import styles from "../../styles/componentStyles/Forms.module.css";
 
 type FormFieldProps = {
@@ -53,14 +54,17 @@ export default function FormField({
 
           {/* Password toggle button */}
           {type === "password" && (
-            <button
+            <Buttons
               type="button"
-              className={styles.toggleButton}
+              variant="text"
+              color="default"
+              size="small"
               onClick={togglePassword}
+              className="!p-1 !min-h-auto"
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-            </button>
+            </Buttons>
           )}
         </div>
       )}

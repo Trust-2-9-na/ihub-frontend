@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import Navbar from "../../components/navbar/Navbar";
-import Button from "../../components/buttons/Buttons";
 import FormField from "../../components/forms/FormField"; 
 import Spinner from "../../components/spinners/Spinners";
 import GoogleLoginButton from "../../components/buttons/GoogleLoginButton";
@@ -9,6 +8,7 @@ import clsx from "clsx";
 import { useRouter } from "next/router";
 import { signupMentor } from "../../lib/api";
 
+import { Buttons } from '../../components/buttons';
 export default function MentorSignup() {
   const router = useRouter();
 
@@ -198,8 +198,7 @@ export default function MentorSignup() {
               )}
 
               <div className={styles.buttonContainer}>
-                <button
-                  type="submit"
+                <Buttons type="submit"
                   className={styles.signupButton}
                   disabled={loading}
                 >
@@ -211,7 +210,7 @@ export default function MentorSignup() {
                   ) : (
                     "Create Account"
                   )}
-                </button>
+                </Buttons>
 
                 <div className={styles.loginLink}>
                   <a href="/login">

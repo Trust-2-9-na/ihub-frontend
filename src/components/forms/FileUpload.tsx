@@ -1,5 +1,6 @@
 import React, { useState, useRef } from "react";
 import { Upload, File, X, CheckCircle } from "lucide-react";
+import { Buttons } from "../buttons";
 import styles from "../../styles/componentStyles/Forms.module.css";
 
 interface FileUploadProps {
@@ -147,13 +148,16 @@ export default function FileUpload({
                   <span className={styles.fileSize}>{formatFileSize(file.size)}</span>
                 </div>
               </div>
-              <button
+              <Buttons
                 type="button"
+                variant="text"
+                color="error"
+                size="small"
                 onClick={() => removeFile(index)}
-                className={styles.removeFile}
+                className="!p-1 !min-h-auto"
               >
                 <X size={16} />
-              </button>
+              </Buttons>
             </div>
           ))}
         </div>

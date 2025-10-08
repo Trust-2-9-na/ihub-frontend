@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ProposalReview } from '../../types/proposalReview';
 
+import { Buttons } from '../buttons';
 interface SimpleReviewFormProps {
   proposal: ProposalReview;
   onSubmit: (reviewData: SimpleReviewData) => Promise<boolean>;
@@ -163,8 +164,7 @@ export default function SimpleReviewForm({
           </label>
           <div className="flex items-center space-x-2">
             {[1, 2, 3, 4, 5].map((score) => (
-              <button
-                key={score}
+              <Buttons key={score}
                 type="button"
                 onClick={() => handleInputChange('score', score)}
                 className={`w-10 h-10 rounded-full border-2 flex items-center justify-center text-sm font-semibold transition-all duration-200 ${
@@ -174,7 +174,7 @@ export default function SimpleReviewForm({
                 }`}
               >
                 {score}
-              </button>
+              </Buttons>
             ))}
             {formData.score > 0 && (
               <span className={`ml-3 text-sm font-medium ${getScoreColor(formData.score)}`}>
@@ -220,20 +220,18 @@ export default function SimpleReviewForm({
 
         {/* Actions */}
         <div className="flex items-center justify-end space-x-3 pt-4 border-t border-gray-200">
-          <button
-            type="button"
+          <Buttons type="button"
             onClick={onCancel}
             className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition-all duration-200"
           >
             Cancel
-          </button>
-          <button
-            type="submit"
+          </Buttons>
+          <Buttons type="submit"
             disabled={loading}
             className="px-6 py-2 text-sm font-medium text-white bg-gradient-to-r from-green-600 to-emerald-600 rounded-lg hover:from-green-700 hover:to-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-all duration-200 hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? 'Submitting...' : 'Submit Review'}
-          </button>
+          </Buttons>
         </div>
       </form>
     </div>

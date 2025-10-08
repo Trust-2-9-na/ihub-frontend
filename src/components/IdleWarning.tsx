@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import styles from '../styles/componentStyles/IdleWarning.module.css';
+import { Buttons } from './buttons';
 
 interface IdleWarningProps {
   isVisible: boolean;
@@ -52,18 +53,20 @@ export default function IdleWarning({
           <span className={styles.countdown}>{displayTime}</span> seconds.
         </p>
         <div className={styles.buttons}>
-          <button 
-            className={styles.stayButton} 
+          <Buttons 
+            variant="contained"
+            color="success"
             onClick={onStayLoggedIn}
           >
             Stay Logged In
-          </button>
-          <button 
-            className={styles.logoutButton} 
+          </Buttons>
+          <Buttons 
+            variant="outlined"
+            color="error"
             onClick={onLogout}
           >
             Logout Now
-          </button>
+          </Buttons>
         </div>
       </div>
     </div>
