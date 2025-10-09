@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Cohort, User } from '../../types/cohort';
-import SupervisorAssignmentModal from './SupervisorAssignmentModal';
+import SupervisorAssignmentModal from '../modals/cohort/SupervisorAssignmentModal';
 
 import { Buttons } from '../buttons';
 interface CohortSupervisorManagementProps {

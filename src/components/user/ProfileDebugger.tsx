@@ -4,7 +4,6 @@
  */
 
 import React, { useState } from 'react';
-import { debugProfileAPI } from '../../lib/utils/debugProfileAPI';
 import { useAuth } from '../../context/AuthContext';
 
 import { Buttons } from '../buttons';
@@ -20,36 +19,31 @@ export default function ProfileDebugger() {
     try {
       console.log('🚀 Starting Profile API Debug...');
       
-      // Check environment
-      const env = debugProfileAPI.checkEnvironment();
-      console.log('Environment:', env);
+      // Basic debug information
+      const debugInfo = {
+        user: user ? {
+          id: user.id,
+          username: user.username,
+          role: user.role,
+          email: user.email
+        } : null,
+        timestamp: new Date().toISOString(),
+        environment: {
+          nodeEnv: process.env.NODE_ENV,
+          apiUrl: process.env.NEXT_PUBLIC_API_URL || 'Not set'
+        },
+        localStorage: {
+          token: localStorage.getItem('token') ? 'Present' : 'Not found',
+          refreshToken: localStorage.getItem('refreshToken') ? 'Present' : 'Not found'
+        }
+      };
       
-      // Test endpoints
-      const endpoints = await debugProfileAPI.testEndpoints();
-      console.log('Endpoints:', endpoints);
-      
-      // Test connectivity
-      const connectivity = await debugProfileAPI.testConnectivity();
-      console.log('Connectivity:', connectivity);
-      
-      // Test actual API call if user is logged in
-      let apiTest = null;
-      if (user) {
-        apiTest = await debugProfileAPI.testProfileCall(user.role);
-        console.log('API Test:', apiTest);
-      }
-      
-      setDebugResults({
-        environment: env,
-        endpoints,
-        connectivity,
-        apiTest,
-        timestamp: new Date().toISOString()
-      });
+      console.log('Debug Info:', debugInfo);
+      setDebugResults(debugInfo);
       
     } catch (error) {
       console.error('Debug Error:', error);
-      setDebugResults({ error: error.message });
+      setDebugResults({ error: error instanceof Error ? error.message : 'Unknown error' });
     } finally {
       setIsLoading(false);
     }

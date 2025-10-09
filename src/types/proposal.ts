@@ -1,3 +1,35 @@
+export type ProposalStatus = 'pending' | 'approved' | 'rejected' | 'draft';
+
+export interface ProposalDetail {
+  id: string;
+  title: string;
+  description: string;
+  status: ProposalStatus;
+  submittedDate: string;
+  lastModified: string;
+  supervisor: string;
+  department: string;
+  budget: string;
+  timeline: string;
+  objectives?: string;
+  methodology?: string;
+  expectedOutcomes?: string;
+  teamMembers?: string;
+  files?: Array<{
+    name: string;
+    size: string;
+    type: string;
+    url: string;
+  }>;
+  comments?: Array<{
+    id: string;
+    author: string;
+    date: string;
+    comment: string;
+    type: string;
+  }>;
+}
+
 export interface ProposalSubmission {
   id: string;
   title: string;

@@ -21,23 +21,21 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
   return (
     <div className={styles.container}>
-      {/* Navbar at the top */}
       <header>
         <Navbar />
       </header>
 
-      {/* Main content area: sidebar + page content */}
       <div className={styles.mainContent}>
-        {/* Sidebar */}
+
         <Sidebar isOpen={sidebarOpen} onClose={closeSidebar} />
 
-        {/* Main content */}
         <main className={styles.content}>
           {children}
         </main>
+
       </div>
 
-      {/* Sticky Sidebar Toggle Button */}
+     
       <SidebarToggle 
         onClick={toggleSidebar} 
         isVisible={!sidebarOpen} 

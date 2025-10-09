@@ -1,6 +1,6 @@
 import React from 'react';
 import { User } from '../../../types/user';
-import UserCard from './UserCard';
+import UserCard from '../cards/Users/UserCard';
 
 interface UserGridProps {
   users: User[];

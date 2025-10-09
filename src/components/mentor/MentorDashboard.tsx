@@ -4,7 +4,7 @@ import MentorStats from './MentorStats';
 import MentorTasks from './MentorTasks';
 import { Student, MentorTask } from '../../types/cohort';
 
-import { Buttons } from '../buttons';
+import { Buttons } from '../../buttons';
 interface MentorDashboardProps {
   mentorId: string;
 }

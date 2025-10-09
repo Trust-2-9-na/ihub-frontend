@@ -54,17 +54,14 @@ export default function FormField({
 
           {/* Password toggle button */}
           {type === "password" && (
-            <Buttons
+            <button
               type="button"
-              variant="text"
-              color="default"
-              size="small"
               onClick={togglePassword}
-              className="!p-1 !min-h-auto"
+              className={styles.toggleButton}
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-            </Buttons>
+            </button>
           )}
         </div>
       )}

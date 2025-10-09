@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { DataManagementSection, TableSection } from '../common';
 import { User } from '../../types/user';
-import { UserCard, UserFilters, UserStats, BulkActions } from '../../components/user';
+import { UserCard, BulkActions } from '../../components/user';
+import { UserStats } from '../Stats/Users';
+import { UserFilters } from '../Filter/Users';
 
 import { Buttons } from '../../components/buttons';
 interface AdminUserManagementSectionProps {

@@ -1,16 +1,16 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/router";
-import DashboardLayout from "../../../layouts/DashboardLayout";
-import RoleRedirect from "../../../guards/RoleRedirect";
+import DashboardLayout from "../../../../layouts/DashboardLayout";
+import RoleRedirect from "../../../../guards/RoleRedirect";
 import { FileText, ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import { ProposalDetail } from "../../../types/proposal";
-import ProposalDetailHeader from "../../../../components/proposals/ProposalDetailHeader";
-import ProposalDetailCard from "../../../../components/proposals/ProposalDetailCard";
-import ProposalStatusCard from "../../../../components/proposals/ProposalStatusCard";
-import ProposalInfoCard from "../../../../components/proposals/ProposalInfoCard";
-import ProposalCommentsCard from "../../../../components/proposals/ProposalCommentsCard";
-import ProposalFilesCard from "../../../../components/proposals/ProposalFilesCard";
+import { ProposalDetail } from "../../../../types/proposal";
+import ProposalDetailHeader from "../../../../sections/header/proposal/ProposalDetailHeader";
+import ProposalDetailCard from "../../../../components/cards/proposal/ProposalDetailCard";
+import ProposalStatusCard from "../../../../components/cards/proposal/ProposalStatusCard";
+import ProposalInfoCard from "../../../../components/cards/proposal/ProposalInfoCard";
+import ProposalCommentsCard from "../../../../components/cards/proposal/ProposalCommentsCard";
+import ProposalFilesCard from "../../../../components/cards/proposal/ProposalFilesCard";
 import LoadingSpinner from "../../../../components/common/LoadingSpinner";
 import styles from "../../../styles/pagesStyles/StudentDashboard.module.css";
 

@@ -3,7 +3,8 @@ import DashboardLayout from '../../../../layouts/DashboardLayout';
 import ProtectedRoute from '../../../../guards/ProtectedRoute';
 import { useStudentProposalSubmissions } from '../../../../hooks/useStudentProposalSubmissions';
 import { ProposalSubmission, ProposalFilters } from '../../../../types/proposal';
-import { SubmittedProposalCard, ProposalStats } from '../../../../components/proposal';
+import { SubmittedProposalCard } from '../../../../components/proposal';
+import { ProposalStats } from '../../../../sections/Stats/proposal';
 import Toast from '../../../../components/common/Toast';
 
 import { Buttons } from '../../../../components/buttons';

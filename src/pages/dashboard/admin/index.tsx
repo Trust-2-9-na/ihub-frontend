@@ -8,7 +8,13 @@ import { useAuth } from "../../../context/AuthContext";
 import { UserFilters } from "../../../types/user";
 import Link from "next/link";
 import CohortList from "../../../components/cohort/CohortList";
-import { UserStats, UserGrid, UserFilters } from "../../../sections/admin-management";
+import { UserGrid } from "../../../components/user";
+import { UserStats } from "../../../sections/Stats/Users";
+import { UserFilters as UserFiltersComponent } from "../../../sections/Filter/Users";
+import AdminCreationForm from "../../../components/modals/admin/AdminCreationForm";
+import PrivilegeManagementModal from "../../../components/modals/admin/PrivilegeManagementModal";
+import PrivilegeGuard from "../../../components/guards/PrivilegeGuard";
+import AdminActivityLogViewer from "../../../components/admin/AdminActivityLogViewer";
 import Toast from "../../../components/common/Toast";
 
 import { Buttons } from '../../../components/buttons';
@@ -33,8 +39,13 @@ export default function AdminDashboard() {
         roleFilter: 'all',
         statusFilter: 'all'
     });
-    const [activeTab, setActiveTab] = useState<'overview' | 'students' | 'supervisors' | 'mentors'>('overview');
+    const [activeTab, setActiveTab] = useState<'overview' | 'students' | 'supervisors' | 'mentors' | 'admins'>('overview');
     const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
+    
+    // Admin management state
+    const [showCreateAdmin, setShowCreateAdmin] = useState(false);
+    const [showPrivilegeModal, setShowPrivilegeModal] = useState(false);
+    const [selectedAdmin, setSelectedAdmin] = useState<any>(null);
 
     const handleViewCohortDetails = (cohort: any) => {
         console.log('Viewing cohort details:', cohort);
@@ -82,6 +93,26 @@ export default function AdminDashboard() {
     const handleViewUserDetails = (user: any) => {
         console.log('Viewing user details:', user);
         // TODO: Implement user details modal or page
+    };
+
+    // Admin management handlers
+    const handleCreateAdmin = () => {
+        setShowCreateAdmin(true);
+    };
+
+    const handleManagePrivileges = (admin: any) => {
+        setSelectedAdmin(admin);
+        setShowPrivilegeModal(true);
+    };
+
+    const handleAdminCreated = (admin: any) => {
+        console.log('Admin created:', admin);
+        refreshUsers(); // Refresh the user list
+    };
+
+    const handlePrivilegesUpdated = (adminId: string, privileges: any[]) => {
+        console.log('Privileges updated for admin:', adminId, privileges);
+        refreshUsers(); // Refresh the user list
     };
 
     return (
@@ -133,7 +164,8 @@ export default function AdminDashboard() {
                                 { id: 'overview', name: 'Overview', count: null },
                                 { id: 'students', name: 'Students', count: students.length },
                                 { id: 'supervisors', name: 'Supervisors', count: supervisors.length },
-                                { id: 'mentors', name: 'Mentors', count: mentors.length }
+                                { id: 'mentors', name: 'Mentors', count: mentors.length },
+                                { id: 'admins', name: 'Admins', count: null }
                             ].map((tab) => (
                                 <Buttons key={tab.id}
                                     onClick={() => setActiveTab(tab.id as any)}
@@ -205,12 +237,17 @@ export default function AdminDashboard() {
                                     />
                                 </div>
                             </div>
+
+                            {/* Admin Activity Log */}
+                            <PrivilegeGuard privilegeId="analytics_view">
+                                <AdminActivityLogViewer limit={20} />
+                            </PrivilegeGuard>
                         </>
                     )}
 
                     {activeTab === 'students' && (
                         <>
-                            <UserFilters
+                            <UserFiltersComponent
                                 filters={userFilters}
                                 onFiltersChange={handleUserFiltersChange}
                                 onClearFilters={handleClearUserFilters}
@@ -229,7 +266,7 @@ export default function AdminDashboard() {
 
                     {activeTab === 'supervisors' && (
                         <>
-                            <UserFilters
+                            <UserFiltersComponent
                                 filters={userFilters}
                                 onFiltersChange={handleUserFiltersChange}
                                 onClearFilters={handleClearUserFilters}
@@ -248,7 +285,7 @@ export default function AdminDashboard() {
 
                     {activeTab === 'mentors' && (
                         <>
-                            <UserFilters
+                            <UserFiltersComponent
                                 filters={userFilters}
                                 onFiltersChange={handleUserFiltersChange}
                                 onClearFilters={handleClearUserFilters}
@@ -265,6 +302,130 @@ export default function AdminDashboard() {
                         </>
                     )}
 
+                    {activeTab === 'admins' && (
+                        <>
+                            <div className="bg-white shadow rounded-lg">
+                                <div className="px-4 py-5 sm:p-6">
+                                    <div className="flex items-center justify-between mb-4">
+                                        <h3 className="text-lg leading-6 font-medium text-gray-900">
+                                            Admin Management
+                                        </h3>
+                                        <PrivilegeGuard privilegeId="admin_create">
+                                            <Buttons
+                                                onClick={handleCreateAdmin}
+                                                className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                                            >
+                                                <svg className="-ml-1 mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                                                </svg>
+                                                Create Admin
+                                            </Buttons>
+                                        </PrivilegeGuard>
+                                    </div>
+
+                                    {/* Admin Users Table */}
+                                    <div className="overflow-x-auto">
+                                        <table className="min-w-full divide-y divide-gray-200">
+                                            <thead className="bg-gray-50">
+                                                <tr>
+                                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                        Admin
+                                                    </th>
+                                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                        Type
+                                                    </th>
+                                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                        Status
+                                                    </th>
+                                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                        Created
+                                                    </th>
+                                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                        Last Login
+                                                    </th>
+                                                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                                        Actions
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className="bg-white divide-y divide-gray-200">
+                                                {students.filter(u => u.role === 'admin').map((admin) => (
+                                                    <tr key={admin.id}>
+                                                        <td className="px-6 py-4 whitespace-nowrap">
+                                                            <div className="flex items-center">
+                                                                <div className="flex-shrink-0 h-10 w-10">
+                                                                    <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center">
+                                                                        <span className="text-sm font-medium text-blue-600">
+                                                                            {admin.firstName.charAt(0)}{admin.lastName.charAt(0)}
+                                                                        </span>
+                                                                    </div>
+                                                                </div>
+                                                                <div className="ml-4">
+                                                                    <div className="text-sm font-medium text-gray-900">
+                                                                        {admin.firstName} {admin.lastName}
+                                                                    </div>
+                                                                    <div className="text-sm text-gray-500">
+                                                                        {admin.email}
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </td>
+                                                        <td className="px-6 py-4 whitespace-nowrap">
+                                                            <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                                                                admin.adminType === 'SystemAdmin' 
+                                                                    ? 'bg-purple-100 text-purple-800' 
+                                                                    : 'bg-blue-100 text-blue-800'
+                                                            }`}>
+                                                                {admin.adminType || 'OpsAdmin'}
+                                                            </span>
+                                                        </td>
+                                                        <td className="px-6 py-4 whitespace-nowrap">
+                                                            <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                                                                admin.status === 'active' 
+                                                                    ? 'bg-green-100 text-green-800' 
+                                                                    : admin.status === 'disabled'
+                                                                    ? 'bg-red-100 text-red-800'
+                                                                    : 'bg-yellow-100 text-yellow-800'
+                                                            }`}>
+                                                                {admin.status}
+                                                            </span>
+                                                        </td>
+                                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                            {new Date(admin.createdAt).toLocaleDateString()}
+                                                        </td>
+                                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                            {admin.lastLogin ? new Date(admin.lastLogin).toLocaleDateString() : 'Never'}
+                                                        </td>
+                                                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                                            <div className="flex justify-end space-x-2">
+                                                                <PrivilegeGuard privilegeId="admin_privileges">
+                                                                    <Buttons
+                                                                        onClick={() => handleManagePrivileges(admin)}
+                                                                        className="text-blue-600 hover:text-blue-900"
+                                                                    >
+                                                                        Manage Privileges
+                                                                    </Buttons>
+                                                                </PrivilegeGuard>
+                                                                <PrivilegeGuard privilegeId="user_update">
+                                                                    <Buttons
+                                                                        onClick={() => handleUpdateUserStatus(admin.id, admin.status === 'active' ? 'disabled' : 'active')}
+                                                                        className={admin.status === 'active' ? 'text-red-600 hover:text-red-900' : 'text-green-600 hover:text-green-900'}
+                                                                    >
+                                                                        {admin.status === 'active' ? 'Disable' : 'Enable'}
+                                                                    </Buttons>
+                                                                </PrivilegeGuard>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </>
+                    )}
+
                     {/* Toast Notifications */}
                     {toast && (
                         <Toast
@@ -273,6 +434,20 @@ export default function AdminDashboard() {
                             onClose={() => setToast(null)}
                         />
                     )}
+
+                    {/* Admin Management Modals */}
+                    <AdminCreationForm
+                        isOpen={showCreateAdmin}
+                        onClose={() => setShowCreateAdmin(false)}
+                        onAdminCreated={handleAdminCreated}
+                    />
+
+                    <PrivilegeManagementModal
+                        isOpen={showPrivilegeModal}
+                        onClose={() => setShowPrivilegeModal(false)}
+                        admin={selectedAdmin}
+                        onPrivilegesUpdated={handlePrivilegesUpdated}
+                    />
                 </div>
             </DashboardLayout>
         </ProtectedRoute>

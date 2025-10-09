@@ -3,7 +3,7 @@ import DashboardLayout from '../../layouts/DashboardLayout';
 import ProtectedRoute from '../../guards/ProtectedRoute';
 import { messageApi } from '../../lib/api/messages';
 import { Conversation, Message } from '../../types/message';
-import { ConversationList, ChatInterface } from '../../sections/messaging';
+import { ConversationList, ChatInterface } from '../../components/messaging';
 import Toast from '../../components/common/Toast';
 
 import { Buttons } from '../../components/buttons';

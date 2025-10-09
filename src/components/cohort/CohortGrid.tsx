@@ -1,6 +1,6 @@
 import React from 'react';
-import CohortCard from './CohortCard';
-import CohortCardSkeleton from './CohortCardSkeleton';
+import CohortCard from '../cards/cohort/CohortCard';
+import CohortCardSkeleton from '../cards/cohort/CohortCardSkeleton';
 
 interface Cohort {
   id: string;

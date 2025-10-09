@@ -7,7 +7,7 @@ import CohortAnalytics from "../../components/analytics/CohortAnalytics";
 import StudentAnalytics from "../../components/analytics/StudentAnalytics";
 import ProjectAnalytics from "../../components/analytics/ProjectAnalytics";
 import MentorAnalytics from "../../components/analytics/MentorAnalytics";
-import ReportFilters from "../../components/analytics/ReportFilters";
+import ReportFilters from "../../sections/Filter/proposal/ReportFilters";
 import ReportExport from "../../components/analytics/ReportExport";
 import Toast from "../../components/common/Toast";
 

@@ -1,3 +1,9 @@
+// Card Components (Centralized)
+export * from './cards';
+
+// Modal Components (Centralized)
+export * from './modals';
+
 // Feature-based Components
 export * from './cohort';
 export * from './user';
@@ -5,6 +11,7 @@ export * from './proposal';
 export * from './mentor';
 export * from './notification';
 export * from './messaging';
+export * from './supervisor';
 
 // Layout Components
 export { default as PageLayout } from './layout/PageLayout';

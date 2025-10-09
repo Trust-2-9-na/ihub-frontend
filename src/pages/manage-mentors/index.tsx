@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from "react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import RouteGuard from "../../guards/RouteGuard";
-import MentorManagementHeader from "../../components/supervisor/MentorManagementHeader";
-import MentorStats from "../../components/supervisor/MentorStats";
-import MentorFilters from "../../components/supervisor/MentorFilters";
+import MentorManagementHeader from "../../sections/header/Users/MentorManagementHeader";
+import MentorStats from "../../sections/Stats/Users/MentorStats";
+import MentorFilters from "../../sections/Filter/Users/MentorFilters";
 import MentorGrid from "../../components/supervisor/MentorGrid";
-import MentorAssignmentModal from "../../components/supervisor/MentorAssignmentModal";
-import MentorPerformanceModal from "../../components/supervisor/MentorPerformanceModal";
+import MentorAssignmentModal from "../../components/modals/supervisor/MentorAssignmentModal";
+import MentorPerformanceModal from "../../components/modals/supervisor/MentorPerformanceModal";
 import Toast from "../../components/common/Toast";
 
 interface Mentor {

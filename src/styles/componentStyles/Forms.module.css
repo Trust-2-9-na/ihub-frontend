@@ -18,6 +18,10 @@
   align-items: center;
 }
 
+.inputWrapper .input {
+  padding-right: 3rem; /* Make space for the eye icon */
+}
+
 .input {
   width: 100%;
   padding: 1rem 1.25rem;

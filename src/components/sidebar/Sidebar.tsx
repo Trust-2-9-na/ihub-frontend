@@ -3,6 +3,7 @@ import styles from "../../styles/componentStyles/Sidebar.module.css";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useAuth } from "../../context/AuthContext";
+import PrivilegeGuard from "../guards/PrivilegeGuard";
 import {
   Home,
   Folder,
@@ -27,7 +28,14 @@ type SidebarProps = {
   onClose?: () => void;
 };
 
-const roleLinks: Record<Role, { label: string; href: string; icon: JSX.Element }[]> = {
+interface LinkItem {
+  label: string;
+  href: string;
+  icon: JSX.Element;
+  privilege?: string;
+}
+
+const roleLinks: Record<Role, LinkItem[]> = {
   student: [
     { label: "Home", href: "/dashboard/student", icon: <Home size={18} /> },
     { label: "Proposals", href: "/dashboard/student/proposals", icon: <ClipboardList size={18} /> },
@@ -52,9 +60,9 @@ const roleLinks: Record<Role, { label: string; href: string; icon: JSX.Element }
   ],
   admin: [
     { label: "Admin Panel", href: "/dashboard/admin", icon: <Shield size={18} /> },
-    { label: "Cohort Management", href: "/admin/cohorts", icon: <Users size={18} /> },
-    { label: "User Management", href: "/admin/users", icon: <UserCog size={18} /> },
-    { label: "Submission Windows", href: "/dashboard/admin/submission-windows", icon: <Calendar size={18} /> },
+    { label: "Cohort Management", href: "/admin/cohorts", icon: <Users size={18} />, privilege: "cohort_read" },
+    { label: "User Management", href: "/admin/users", icon: <UserCog size={18} />, privilege: "user_read" },
+    { label: "Submission Windows", href: "/dashboard/admin/submission-windows", icon: <Calendar size={18} />, privilege: "submission_windows" },
     { label: "Settings", href: "/settings", icon: <Settings size={18} /> },
   ],
 };
@@ -108,18 +116,32 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
 
         {/* Navigation Links */}
         <nav className={styles.nav}>
-          {links.map(({ label, href, icon }) => (
-            <Link key={href} href={href} onClick={handleLinkClick}>
-              <span
-                className={`${styles.link} ${
-                  currentPath === href ? styles.active : ""
-                }`}
-              >
-                <span className={styles.icon}>{icon}</span>
-                <span className={styles.label}>{label}</span>
-              </span>
-            </Link>
-          ))}
+          {links.map(({ label, href, icon, privilege }) => {
+            const linkElement = (
+              <Link key={href} href={href} onClick={handleLinkClick}>
+                <span
+                  className={`${styles.link} ${
+                    currentPath === href ? styles.active : ""
+                  }`}
+                >
+                  <span className={styles.icon}>{icon}</span>
+                  <span className={styles.label}>{label}</span>
+                </span>
+              </Link>
+            );
+
+            // If privilege is specified, wrap with PrivilegeGuard
+            if (privilege && userRole === 'admin') {
+              return (
+                <PrivilegeGuard key={href} privilegeId={privilege}>
+                  {linkElement}
+                </PrivilegeGuard>
+              );
+            }
+
+            // Otherwise, render normally
+            return linkElement;
+          })}
         </nav>
 
         {/* User Info */}

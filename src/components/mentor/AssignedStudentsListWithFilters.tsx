@@ -4,7 +4,7 @@ import StudentFilters from './StudentFilters';
 import StudentGridView from './StudentGridView';
 import StudentListView from './StudentListView';
 
-import { Buttons } from '../buttons';
+import { Buttons } from '../../buttons';
 interface AssignedStudentsListWithFiltersProps {
   students: Student[];
   onStudentUpdate: (studentId: string, updates: Partial<Student>) => void;

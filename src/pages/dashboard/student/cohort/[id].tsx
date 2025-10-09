@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import DashboardLayout from '../../../../layouts/DashboardLayout';
 import ProtectedRoute from '../../../../guards/ProtectedRoute';
-import CohortDetailHeader from '../../../../components/student/CohortDetailHeader';
+import CohortDetailHeader from '../../../../sections/header/cohort/CohortDetailHeader';
 import CohortMembers from '../../../../components/student/CohortMembers';
 import CohortMentors from '../../../../components/student/CohortMentors';
 import CohortSupervisors from '../../../../components/student/CohortSupervisors';

@@ -5,12 +5,12 @@ import { useProposalReview } from '../../../../hooks/useProposalReview';
 import { ProposalReviewFilters, ReviewDecision, ProposalReview } from '../../../../types/proposalReview';
 import Toast from '../../../../components/common/Toast';
 import { 
-  ReviewFormHeader, 
-  ReviewFormStats, 
-  ReviewFormFilters, 
   ReviewFormTable, 
   ReviewFormModal 
 } from '../../../../components/proposal';
+import { ReviewFormFilters } from '../../../../sections/Filter/proposal-review';
+import { ReviewFormHeader } from '../../../../sections/header/proposal-review';
+import { ReviewFormStats } from '../../../../sections/Stats/proposal-review';
 
 export default function ReviewFeedbackPage() {
   const [filters, setFilters] = useState<ProposalReviewFilters>({});

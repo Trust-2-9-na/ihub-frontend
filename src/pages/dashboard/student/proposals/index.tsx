@@ -4,7 +4,8 @@ import ProtectedRoute from '../../../../guards/ProtectedRoute';
 import { useStudentProposals } from '../../../../hooks/useStudentProposals';
 import { ProposalWindow } from '../../../../types/window';
 import { studentProposalApi } from '../../../../lib/api/proposals';
-import { ProposalWindowCard, ProposalSubmissionForm } from '../../../../components/proposal';
+import { ProposalWindowCard } from '../../../../components/cards/window';
+import { ProposalSubmissionForm } from '../../../../components/proposal';
 import Toast from '../../../../components/common/Toast';
 
 import { Buttons } from '../../../../components/buttons';

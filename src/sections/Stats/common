@@ -1,0 +1,49 @@
+import React from 'react';
+import { DataCard } from '../../components/ui';
+import styles from './StatsSection.module.css';
+
+interface StatItem {
+  title: string;
+  value: string | number;
+  subtitle?: string;
+  icon?: React.ReactNode;
+  trend?: {
+    value: number;
+    isPositive: boolean;
+  };
+  onClick?: () => void;
+}
+
+interface StatsSectionProps {
+  title?: string;
+  stats: StatItem[];
+  className?: string;
+  columns?: 2 | 3 | 4;
+}
+
+export default function StatsSection({
+  title,
+  stats,
+  className = '',
+  columns = 4
+}: StatsSectionProps) {
+  return (
+    <div className={`${styles.statsSection} ${className}`}>
+      {title && <h2 className={styles.title}>{title}</h2>}
+      
+      <div className={`${styles.grid} ${styles[`grid-${columns}`]}`}>
+        {stats.map((stat, index) => (
+          <DataCard
+            key={index}
+            title={stat.title}
+            value={stat.value}
+            subtitle={stat.subtitle}
+            icon={stat.icon}
+            trend={stat.trend}
+            onClick={stat.onClick}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}

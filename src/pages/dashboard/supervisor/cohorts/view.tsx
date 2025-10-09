@@ -3,7 +3,7 @@ import DashboardLayout from '../../../../layouts/DashboardLayout';
 import ProtectedRoute from '../../../../guards/ProtectedRoute';
 import { useCohortManagement } from '../../../../hooks/useCohortManagement';
 import { CohortFilters, Cohort } from '../../../../types/cohort';
-import { CohortFilters as CohortFiltersComponent } from '../../../../components/cohort';
+import { CohortFilters as CohortFiltersComponent } from '../../../../sections/Filter/cohort';
 import { CohortTable, CohortDetailsModal } from '../../../../components/cohort';
 import Toast from '../../../../components/common/Toast';
 

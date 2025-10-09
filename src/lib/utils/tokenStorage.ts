@@ -199,7 +199,20 @@ class TokenStorage {
     const secureFlag = isProduction ? '; secure' : '';
     const cookieString = `${name}=${value}; expires=${expires.toUTCString()}; path=/; samesite=lax${secureFlag}`;
     document.cookie = cookieString;
+    
+    console.log('🍪 Cookie details:', {
+      name,
+      value: value.substring(0, 20) + '...',
+      expires: expires.toUTCString(),
+      expiresAt,
+      now: new Date().toUTCString(),
+      isExpired: expiresAt <= Date.now()
+    });
     console.log('🍪 Setting cookie:', name, '=', value.substring(0, 20) + '...');
+    
+    // Verify cookie was set
+    const verifyCookie = this.getSecureCookie(name);
+    console.log('🍪 Cookie verification:', name, '=', verifyCookie ? 'SET' : 'NOT SET');
   }
 
   /**

@@ -25,10 +25,13 @@ const transformUserData = (backendUser: any): User => {
     organization: supervisorProfile.organization || profile.organization || profile.company || '',
     expertise: supervisorProfile.expertise || profile.expertise || profile.specialization || '',
     yearsExp: supervisorProfile.years_exp || profile.years_exp || profile.yearsOfExperience || 0,
-    status: isActive ? 'active' : 'disabled',
+    status: (isActive ? 'active' : 'disabled') as 'active' | 'disabled' | 'pending', // Explicitly cast to union type
     createdAt: backendUser.created_at || backendUser.createdAt || backendUser.registration_date || '',
     lastLogin: backendUser.last_login || backendUser.lastLogin || backendUser.last_active || '',
     image: profile.image || profile.avatar || profile.profile_picture || '',
+    adminType: backendUser.admin_type || undefined, // Added adminType
+    privileges: backendUser.privileges || undefined, // Added privileges
+    createdBy: backendUser.created_by || undefined, // Added createdBy
   };
   
   console.log('✨ Transformed user:', transformed);
@@ -312,5 +315,76 @@ export const adminUserApi = {
         status: 500
       };
     }
+  },
+
+  // PUT /api/admin/users/{id}/privileges - Update admin privileges
+  async updateAdminPrivileges(userId: string, privileges: any[]): Promise<{ success: boolean; message?: string; status?: number }> {
+    console.log('🚀 Updating admin privileges:', { userId, privileges });
+    
+    try {
+      const response = await apiClient.put<any>(`/api/admin/users/${userId}/privileges`, { privileges });
+      console.log('📥 Update admin privileges response:', response);
+      
+      return {
+        success: response.success,
+        message: response.message || 'Admin privileges updated successfully',
+        status: response.status || 200
+      };
+    } catch (error) {
+      console.error('❌ Error updating admin privileges:', error);
+      return {
+        success: false,
+        message: error instanceof Error ? error.message : 'Failed to update admin privileges',
+        status: 500
+      };
+    }
+  },
+
+  // POST /api/admin/users/create-admin - Create new admin account
+  async createAdmin(adminData: any): Promise<{ success: boolean; data?: any; message?: string; status?: number }> {
+    console.log('🚀 Creating admin:', adminData);
+    
+    try {
+      const response = await apiClient.post<any>('/api/admin/users/create-admin', adminData);
+      console.log('📥 Create admin response:', response);
+      
+      if (response.success && response.data) {
+        return {
+          success: true,
+          data: transformUserData(response.data),
+          message: response.message || 'Admin created successfully',
+          status: response.status || 200
+        };
+      }
+      
+      return {
+        success: false,
+        message: response.message || 'Failed to create admin',
+        status: response.status || 500
+      };
+    } catch (error) {
+      console.error('❌ Error creating admin:', error);
+      return {
+        success: false,
+        message: error instanceof Error ? error.message : 'Failed to create admin',
+        status: 500
+      };
+    }
+  },
+
+  // GET /api/admin/users/{id}/hierarchy - Get admin hierarchy
+  async getAdminHierarchy(userId: string): Promise<{ success: boolean; data?: any; message?: string; status?: number }> {
+    const response = await apiClient.get<any>(`/api/admin/users/${userId}/hierarchy`);
+    
+    if (response.success && response.data) {
+      return {
+        success: true,
+        data: response.data,
+        message: response.message || 'Admin hierarchy retrieved successfully',
+        status: response.status
+      };
+    }
+    
+    return response;
   },
 };

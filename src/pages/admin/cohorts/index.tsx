@@ -5,14 +5,14 @@ import { useCohortManagement } from '../../../hooks/useCohortManagement';
 import { adminCohortApi } from '../../../lib/api/cohorts';
 import { CohortFilters, Cohort } from '../../../types/cohort';
 import { 
-  CohortManagementHeader, 
-  CohortStats, 
-  CohortFilters as CohortFiltersComponent, 
   CohortTable, 
   CohortForm, 
   CohortDetailsModal, 
   CohortBulkActions 
-} from '../../../sections/admin-management';
+} from '../../../components/cohort';
+import { CohortManagementHeader } from '../../../sections/header/cohort';
+import { CohortStats } from '../../../sections/Stats/cohort';
+import { CohortFilters as CohortFiltersComponent } from '../../../sections/Filter/cohort';
 import Toast from '../../../components/common/Toast';
 
 export default function AdminCohortsPage() {

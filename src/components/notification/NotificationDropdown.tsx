@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Notification } from '../../types/notification';
-import NotificationCard from './NotificationCard';
+import NotificationCard from '../cards/notifications/NotificationCard';
 
 import { Buttons } from '../buttons';
 interface NotificationDropdownProps {

@@ -14,6 +14,7 @@ type ButtonProps = {
   size?: "small" | "medium" | "large";
   fullWidth?: boolean;
   loading?: boolean;
+  title?: string;
 };
 
 export default function Buttons({
@@ -27,6 +28,7 @@ export default function Buttons({
   size = "medium",
   fullWidth = false,
   loading = false,
+  title,
 }: ButtonProps) {
   const baseClasses = [
     styles.base,
@@ -44,6 +46,7 @@ export default function Buttons({
       onClick={onClick}
       disabled={disabled || loading}
       className={baseClasses}
+      title={title}
     >
       {loading && (
         <svg

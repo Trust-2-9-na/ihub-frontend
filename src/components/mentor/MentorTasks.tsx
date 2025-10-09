@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { MentorTask } from '../../types/cohort';
 
-import { Buttons } from '../buttons';
+import { Buttons } from '../../buttons';
 interface MentorTasksProps {
   tasks: MentorTask[];
   onTaskUpdate: (taskId: string, updates: Partial<MentorTask>) => void;

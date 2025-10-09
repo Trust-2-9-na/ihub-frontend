@@ -3,12 +3,9 @@ import { useAuth } from "../../context/AuthContext";
 import { useRouter } from "next/router";
 import React, { useState } from "react";
 import Navbar from "../../components/navbar/Navbar";
-import Button from "../../components/buttons/Buttons";
+import { Buttons } from "../../components/buttons";
 import FormField from "../../components/forms/FormField";
-import Spinner from "../../components/spinners/Spinners";
 import GoogleLoginButton from "../../components/buttons/GoogleLoginButton";
-import styles from "../../styles/pagesStyles/Login.module.css";
-import clsx from "clsx";
 import { login as apiLogin } from "../../lib/api";
 import { getDashboardPath } from "../../lib/utils/dashboard";
 import { decodeJWT, extractUserFromJWT, getJWTExpirationTime } from "../../lib/utils/jwtDecoder";
@@ -121,123 +118,144 @@ export default function LoginPage() {
   }
 
   return (
-    <div
-      className={`${styles.container} min-h-screen bg-purple-100 flex flex-col`}
-    >
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
       <Navbar />
 
-      <div className="flex flex-1 flex-col items-center justify-center px-4">
-        <div className="w-full max-w-4xl text-center mb-6">
-          <h1 className="text-4xl font-bold text-brand mt-2">Innovation Hub</h1>
+      <div className="flex flex-1 flex-col items-center justify-center px-4 py-8">
+        {/* Header */}
+        <div className="w-full max-w-6xl text-center mb-8">
+          <h1 className="text-5xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-2">
+            Innovation Hub
+          </h1>
+          <p className="text-lg text-gray-600">Welcome, Please sign in to your account</p>
         </div>
-        <div className="flex w-full max-w-4xl bg-white rounded-lg shadow-xl overflow-hidden">
-          <div className="flex flex-1">
-            {/* Left Side - Form */}
-            <div
-              className={`${styles.center} w-full md:w-1/2 flex items-center justify-center p-8 bg-[#D7D7DA]`}
-            >
-              <form
-                onSubmit={handleLogin}
-                className={`${styles.form} w-full max-w-md animate-fade-in space-y-6`}
-              >
-                <h2
-                  className={`${styles.heading} text-3xl font-bold text-blue-700`}
+
+        {/* Main Content */}
+        <div className="w-full max-w-6xl">
+          <div className="bg-white rounded-2xl shadow-2xl overflow-hidden border border-gray-100">
+            <div className="flex flex-col lg:flex-row min-h-[600px]">
+              {/* Left Side - Form */}
+              <div className="flex-1 flex items-center justify-center p-8 lg:p-12 bg-gradient-to-br from-gray-50 to-blue-50">
+                <form
+                  onSubmit={handleLogin}
+                  className="w-full max-w-md space-y-6"
                 >
-                  Login
-                </h2>
-
-                <FormField
-                  label="Email"
-                  name="email"
-                  type="email"
-                  placeholder="Enter your email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-
-                <FormField
-                  label="Password"
-                  name="password"
-                  type="password"
-                  placeholder="Enter your password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-
-                {error && (
-                  <div className="text-red-600 text-sm text-center bg-red-50 p-3 rounded-md border border-red-200">
-                    {error}
+                  {/* Form Header */}
+                  <div className="text-center mb-8">
+                    <h2 className="text-4xl font-bold text-blue-600 mb-2">
+                      Sign In
+                    </h2>
+                    <p className="text-gray-600">Enter your credentials to access your account</p>
                   </div>
-                )}
 
-                {googleError && (
-                  <div className="text-red-600 text-sm text-center bg-red-50 p-3 rounded-md border border-red-200">
-                    {googleError}
+                  {/* Form Fields */}
+                  <div className="space-y-5">
+                    <FormField
+                      label="Email Address"
+                      name="email"
+                      type="email"
+                      placeholder="Enter your email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                    />
+
+                    <FormField
+                      label="Password"
+                      name="password"
+                      type="password"
+                      placeholder="Enter your password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                    />
                   </div>
-                )}
 
-                <Button
-                  type="submit"
-                  variant="primary"
-                  className={clsx(
-                    "w-full mt-4 transition flex items-center justify-center gap-2",
-                    loading
-                      ? "opacity-50 cursor-not-allowed"
-                      : "hover:scale-[1.02] active:scale-[0.98]",
-                    styles.loginButton
+                  {/* Error Messages */}
+                  {error && (
+                    <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+                      <div className="flex items-center">
+                        <svg className="w-5 h-5 text-red-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                        </svg>
+                        <span className="text-red-800 text-sm font-medium">{error}</span>
+                      </div>
+                    </div>
                   )}
-                  disabled={loading}
-                >
-                  {loading ? (
-                    <>
-                      <Spinner size={20} color="white" />
-                      Logging in...
-                    </>
-                  ) : (
-                    "Login"
-                  )}
-                </Button>
 
-                <div className={`${styles.linkRow} text-center`}>
-                  <a
-                    href="/signup"
-                    className={`${styles.link} text-blue-600 hover:underline text-sm`}
+                  {googleError && (
+                    <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+                      <div className="flex items-center">
+                        <svg className="w-5 h-5 text-red-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                        </svg>
+                        <span className="text-red-800 text-sm font-medium">{googleError}</span>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Login Button */}
+                  <Buttons
+                    type="submit"
+                    variant="contained"
+                    color="add"
+                    size="large"
+                    fullWidth
+                    loading={loading}
+                    className="mt-6"
                   >
-                    Don't have an account? Sign up
-                  </a>
-                </div>
+                    {loading ? "Signing in..." : "Sign In"}
+                  </Buttons>
 
-                {/* Divider */}
-                <div className="relative my-6">
-                  <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-gray-300" />
+                  {/* Sign Up Link */}
+                  <div className="text-center pt-4">
+                    <p className="text-gray-600 text-sm">
+                      Don&apos;t have an account?{" "}
+                      <a
+                        href="/signup"
+                        className="text-blue-600 hover:text-blue-700 font-medium hover:underline transition-colors"
+                      >
+                        Create one here
+                      </a>
+                    </p>
                   </div>
-                  <div className="relative flex justify-center text-sm">
-                    <span className="px-2 bg-[#D7D7DA] text-gray-500">Or continue with Google</span>
+
+                  {/* Divider */}
+                  <div className="relative my-8">
+                    <div className="absolute inset-0 flex items-center">
+                      <div className="w-full border-t border-gray-200" />
+                    </div>
+                    <div className="relative flex justify-center text-sm">
+                      <span className="px-4 bg-white text-gray-500 font-medium">Or continue with</span>
+                    </div>
                   </div>
+
+                  {/* Google Login Button */}
+                  <GoogleLoginButton
+                    onSuccess={handleGoogleSuccess}
+                    onError={handleGoogleError}
+                    className="w-full"
+                    size="lg"
+                  />
+                </form>
+              </div>
+
+              {/* Right Side - Illustration */}
+              <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-blue-500 to-indigo-600 items-center justify-center p-8">
+                <div className="text-center text-white">
+                  <img
+                    src="/images/login-illustration-2.png"
+                    alt="Login Illustration"
+                    className="max-w-full h-auto mb-6 drop-shadow-lg"
+                    onError={(e) => {
+                      console.log('Image failed to load:', e.currentTarget.src);
+                      e.currentTarget.style.display = 'none';
+                    }}
+                  />
+                  <h3 className="text-2xl font-bold mb-4">Welcome to Innovation Hub</h3>
+                  <p className="text-blue-100 text-lg leading-relaxed">
+                    Connect, collaborate, and innovate with students, mentors, and supervisors in our dynamic learning environment.
+                  </p>
                 </div>
-
-                {/* Google Login Button */}
-                <GoogleLoginButton
-                  onSuccess={handleGoogleSuccess}
-                  onError={handleGoogleError}
-                  className="w-full"
-                  size="lg"
-                />
-              </form>
-            </div>
-
-            {/* Right Side - Image */}
-            <div className="hidden md:flex w-1/2 bg-blue-500 items-center justify-center">
-              <img
-                src="/images/login-illustration-2.png"
-                alt="Login Illustration"
-                className="max-w-[98%] h-auto"
-                onError={(e) => {
-                  console.log('Image failed to load:', e.currentTarget.src);
-                  e.currentTarget.style.display = 'none';
-                }}
-              />
+              </div>
             </div>
           </div>
         </div>

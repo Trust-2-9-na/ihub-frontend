@@ -61,7 +61,16 @@ export function getJWTExpirationTime(token: string): number | null {
   const payload = decodeJWT(token);
   if (!payload) return null;
   
-  return payload.exp * 1000; // Convert to milliseconds
+  const expirationTime = payload.exp * 1000; // Convert to milliseconds
+  console.log('🕒 JWT Expiration Debug:', {
+    exp: payload.exp,
+    expirationTime,
+    now: Date.now(),
+    isExpired: expirationTime <= Date.now(),
+    timeUntilExpiry: expirationTime - Date.now()
+  });
+  
+  return expirationTime;
 }
 
 /**
