@@ -142,7 +142,7 @@ export default function TokenStatus({ showDetails = false, className = '' }: Tok
           <p className="text-sm text-gray-600 mb-3">
             Your session has expired. Please log in again.
           </p>
-          <Buttons onClick={() => window.location.href = '/login'}
+          <Buttons onClick={() => window.location.href = '/auth/login'}
             className="bg-red-600 text-white py-2 px-4 rounded-md hover:bg-red-700 transition-colors"
           >
             Go to Login

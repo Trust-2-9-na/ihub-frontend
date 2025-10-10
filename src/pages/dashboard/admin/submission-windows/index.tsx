@@ -3,14 +3,13 @@ import DashboardLayout from '../../../../layouts/DashboardLayout';
 import ProtectedRoute from '../../../../guards/ProtectedRoute';
 import { useWindowManagement } from '../../../../hooks/useWindowManagement';
 import { WindowFilters, ProposalWindow } from '../../../../types/window';
+import { WindowManagementHeader } from '../../../../sections/header/window';
+import { WindowFilters as WindowFiltersComponent } from '../../../../sections/Filter/window';
 import { 
-  WindowManagementHeader, 
-  WindowFilters as WindowFiltersComponent, 
   WindowTable, 
   WindowForm, 
-  WindowDetailsModal, 
   WindowBulkActions 
-} from '../../../../sections/admin-management/submission-windows';
+} from '../../../../components/proposal/windows';
 import Toast from '../../../../components/common/Toast';
 
 export default function AdminSubmissionWindowsPage() {
@@ -195,18 +194,61 @@ export default function AdminSubmissionWindowsPage() {
 
             {/* Details Modal */}
             {showDetailsModal && selectedWindow && (
-              <WindowDetailsModal
-                window={selectedWindow}
-                onClose={handleCloseDetails}
-                onEdit={() => {
-                  setShowDetailsModal(false);
-                  handleEditWindow(selectedWindow);
-                }}
-                onDelete={() => {
-                  setShowDetailsModal(false);
-                  handleDeleteWindow(selectedWindow.id);
-                }}
-              />
+              <div className="fixed inset-0 bg-gray-900 bg-opacity-50 overflow-y-auto h-full w-full z-50 backdrop-blur-sm">
+                <div className="relative top-20 mx-auto p-6 border w-11/12 md:w-2/3 lg:w-1/2 shadow-2xl rounded-2xl bg-white">
+                  <div className="flex items-center justify-between mb-6">
+                    <h3 className="text-xl font-bold text-gray-900">Window Details</h3>
+                    <button
+                      onClick={handleCloseDetails}
+                      className="text-gray-400 hover:text-gray-600 transition-colors duration-200 p-2 hover:bg-gray-100 rounded-lg"
+                    >
+                      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                  </div>
+                  
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700">Title</label>
+                      <p className="mt-1 text-sm text-gray-900">{selectedWindow.title}</p>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700">Start Date</label>
+                      <p className="mt-1 text-sm text-gray-900">{selectedWindow.startDate}</p>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700">Deadline</label>
+                      <p className="mt-1 text-sm text-gray-900">{selectedWindow.deadline}</p>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700">Status</label>
+                      <p className="mt-1 text-sm text-gray-900">{selectedWindow.status}</p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex justify-end space-x-3 mt-6">
+                    <button
+                      onClick={() => {
+                        setShowDetailsModal(false);
+                        handleEditWindow(selectedWindow);
+                      }}
+                      className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      onClick={() => {
+                        setShowDetailsModal(false);
+                        handleDeleteWindow(selectedWindow.id);
+                      }}
+                      className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors duration-200"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              </div>
             )}
 
             {/* Toast Notifications */}

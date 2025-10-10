@@ -7,8 +7,9 @@ import styles from "../../../styles/pagesStyles/ApplicationPage.module.css";
 
 interface ApplicationData {
   projectTitle: string;
-  abstract: string;
   department: string;
+  subfield: string;
+  category: string;
   proposalFiles: File[];
   isDraft?: boolean;
 }
@@ -88,23 +89,77 @@ export default function StudentApplication() {
           )}
 
           {/* Application Form */}
-          <ApplicationForm
-            onSubmit={handleSubmit}
-            loading={isSubmitting}
-          />
+          <div className="bg-white rounded-lg shadow p-6">
+            <h2 className="text-xl font-semibold mb-4">Project Application Form</h2>
+            <p className="text-gray-600 mb-4">Form is being loaded...</p>
+
+            
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700">Project Title</label>
+                <input type="text" className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2" placeholder="Enter project title" />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700">Department</label>
+                <input type="text" className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2" placeholder="Enter department" />
+              </div>
+
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700">Subfield</label>
+                <input type="text" className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2" placeholder="Enter subfield" />
+              </div>
+
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700">Category</label>
+                <select className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2">
+                  <option value="">Select a category</option>
+                  <option value="research">Research</option>
+                  <option value="development">Development</option>
+                  <option value="innovation">Innovation</option>
+                  <option value="entrepreneurship">Entrepreneurship</option>
+                  <option value="social-impact">Social Impact</option>
+                  <option value="technology">Technology</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700">Proposal Document</label>
+                <input type="file" className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2" accept=".pdf,.doc,.docx" multiple />
+              </div>
+
+
+              <div className="flex space-x-3">
+                <button className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+                  Save as Draft
+                </button>
+                <button className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700">
+                  Submit Application
+                </button>
+              </div>
+            </div>
+          </div>
 
           {/* Help Section */}
           <div className={styles.helpSection}>
             <h3 className={styles.helpTitle}>Need Help?</h3>
+
             <div className={styles.helpContent}>
+
               <div className={styles.helpItem}>
                 <h4>Application Guidelines</h4>
                 <p>Review our comprehensive guide for writing effective project proposals.</p>
               </div>
+
               <div className={styles.helpItem}>
                 <h4>Document Requirements</h4>
                 <p>Ensure all required documents are uploaded in the correct format.</p>
               </div>
+
               <div className={styles.helpItem}>
                 <h4>Contact Support</h4>
                 <p>Get assistance from our support team if you have any questions.</p>

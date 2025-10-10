@@ -1,14 +1,15 @@
 "use client";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../../context/AuthContext";
 import { useRouter } from "next/router";
+import Link from "next/link";
 import React, { useState } from "react";
-import Navbar from "../../components/navbar/Navbar";
-import { Buttons } from "../../components/buttons";
-import FormField from "../../components/forms/FormField";
-import GoogleLoginButton from "../../components/buttons/GoogleLoginButton";
-import { login as apiLogin } from "../../lib/api";
-import { getDashboardPath } from "../../lib/utils/dashboard";
-import { decodeJWT, extractUserFromJWT, getJWTExpirationTime } from "../../lib/utils/jwtDecoder";
+import Navbar from "../../../components/navbar/Navbar";
+import { Buttons } from "../../../components/buttons";
+import FormField from "../../../components/forms/FormField";
+import GoogleLoginButton from "../../../components/buttons/GoogleLoginButton";
+import { login as apiLogin } from "../../../lib/api";
+import { getDashboardPath } from "../../../lib/utils/dashboard";
+import { decodeJWT, extractUserFromJWT, getJWTExpirationTime } from "../../../lib/utils/jwtDecoder";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -88,6 +89,7 @@ export default function LoginPage() {
         username: email.split('@')[0], // Use email prefix as username
         email: email,
         role: data.role.toLowerCase() as "student" | "mentor" | "supervisor" | "admin",
+        adminType: userInfo.adminType as "SystemAdmin" | "OpsAdmin" | undefined,
         image: undefined,
         googleId: undefined
       };
@@ -105,7 +107,7 @@ export default function LoginPage() {
       console.log("Login successful:", data);
 
       // Redirect to role-specific dashboard
-      const redirectPath = getDashboardPath(data.role.toLowerCase() as "student" | "mentor" | "supervisor" | "admin");
+      const redirectPath = getDashboardPath(data.role.toLowerCase() as "student" | "mentor" | "supervisor" | "admin", user.adminType);
       setTimeout(() => {
         router.push(redirectPath);
       }, 100); // 100ms delay
@@ -209,12 +211,12 @@ export default function LoginPage() {
                   <div className="text-center pt-4">
                     <p className="text-gray-600 text-sm">
                       Don&apos;t have an account?{" "}
-                      <a
-                        href="/signup"
+                      <Link
+                        href="/auth/signup"
                         className="text-blue-600 hover:text-blue-700 font-medium hover:underline transition-colors"
                       >
                         Create one here
-                      </a>
+                      </Link>
                     </p>
                   </div>
 

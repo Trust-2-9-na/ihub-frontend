@@ -56,7 +56,7 @@ export default function GoogleLoginButton({
         await login(tokenData);
 
         // Redirect to appropriate dashboard
-        const redirectPath = getDashboardPath(result.user.role as "student" | "mentor" | "supervisor" | "admin" || "student");
+        const redirectPath = getDashboardPath(result.user.role as "student" | "mentor" | "supervisor" | "admin" || "student", result.user.adminType);
         router.push(redirectPath);
         
         onSuccess?.();

@@ -23,7 +23,7 @@ export default function ProtectedRoute({ children, allowedRoles }: { children: R
   }
 
   if (!user || (allowedRoles && !allowedRoles.includes(user.role!))) {
-    if (typeof window !== "undefined") router.replace("/login");
+    if (typeof window !== "undefined") router.replace("/auth/login");
     return (
       <div className="flex items-center justify-center min-h-screen bg-gray-50">
         <div className="text-center">

@@ -18,14 +18,14 @@ export default function StudentDashboard() {
     window.location.href = `/dashboard/student/cohort/${cohort.id}`;
   };
   const quickActions = [
-    {
+    /*{
       title: "Submit Application",
       description: "Submit your project proposal for review",
       icon: FileText,
       href: "/dashboard/student/application",
       color: "blue",
       status: "available"
-    },
+    },*/
     {
       title: "Submit Proposals",
       description: "Submit your research proposals to available windows",
@@ -54,7 +54,7 @@ export default function StudentDashboard() {
       title: "My Projects",
       description: "Manage your approved projects",
       icon: BarChart3,
-      href: "/dashboard/student/projects",
+      href: "/projects",
       color: "purple",
       status: "coming-soon"
     },

@@ -1,5 +1,5 @@
 import React from 'react';
-import { StudentFilters as StudentFiltersType } from './AssignedStudentsListWithFilters';
+import { StudentFilters as StudentFiltersType } from '../../../components/mentor/AssignedStudentsListWithFilters';
 
 import { Buttons } from '../../../components/buttons';
 interface StudentFiltersProps {

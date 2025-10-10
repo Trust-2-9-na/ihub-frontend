@@ -27,7 +27,7 @@ export default function DashboardGuard({
 
     // If no user or token, redirect to login
     if (!user || !token) {
-      router.replace("/login");
+      router.replace("/auth/login");
       return;
     }
 

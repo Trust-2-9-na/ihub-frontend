@@ -13,7 +13,7 @@ export default function HomePage() {
   // Auto-redirect logged-in users to their dashboard
   useEffect(() => {
     if (user) {
-      const dashboardPath = getDashboardPath(user.role);
+      const dashboardPath = getDashboardPath(user.role, user.adminType);
       router.replace(dashboardPath);
     }
   }, [user, router]);
@@ -46,30 +46,17 @@ export default function HomePage() {
             Collaborate, learn, and grow with cohorts of innovators.
           </p>
 
-          {/* Show login/signup buttons only when user is not logged in */}
+          
           <div className={styles.buttonRow}>
-            <Link href="/login">
+            <Link href="/auth/login">
               <span>
-                {/* Use your Buttons component here if you want consistent styling */}
                 Login
               </span>
             </Link>
 
-            <Link href="/signup/StudentSignup">
+            <Link href="/auth/signup">
               <span>
-                Student
-              </span>
-            </Link>
-
-            <Link href="/signup/MentorSignup">
-              <span>
-                Mentor
-              </span>
-            </Link>
-
-            <Link href="/signup/SupervisorSignup">
-              <span>
-                Supervisor
+                Sign Up
               </span>
             </Link>
           </div>
@@ -77,7 +64,7 @@ export default function HomePage() {
       </main>
 
       <footer className={styles.footer}>
-        © {new Date().getFullYear()} Innovation Hub. All rights reserved.
+        © {new Date().getFullYear()} Innovation Hub. Powered by Infratel.
       </footer>
     </div>
   );

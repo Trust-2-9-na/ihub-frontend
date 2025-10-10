@@ -1,95 +1,124 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import DashboardLayout from '../../../../layouts/DashboardLayout';
 import ProtectedRoute from '../../../../guards/ProtectedRoute';
-import { useStudentProposals } from '../../../../hooks/useStudentProposals';
-import { ProposalWindow } from '../../../../types/window';
-import { studentProposalApi } from '../../../../lib/api/proposals';
-import { ProposalWindowCard } from '../../../../components/cards/window';
-import { ProposalSubmissionForm } from '../../../../components/proposal';
-import Toast from '../../../../components/common/Toast';
-
+import ApplicationForm from '../../../../components/forms/ApplicationForm';
 import { Buttons } from '../../../../components/buttons';
-interface ProposalSubmissionData {
-  title: string;
+
+interface ProposalData {
+  projectTitle: string;
+  department: string;
   subfield: string;
-  abstract: string;
-  categories: string;
-  document_url: string;
-  window_id: number;
-  submit: boolean;
+  category: string;
+  proposalFiles: File[];
+  isDraft?: boolean;
 }
 
-export default function StudentProposalsPage() {
-  const [selectedWindow, setSelectedWindow] = useState<ProposalWindow | null>(null);
-  const [showSubmissionForm, setShowSubmissionForm] = useState(false);
-  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
+export default function StudentProposals() {
+  const [proposals, setProposals] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const {
-    windows,
-    loading,
-    error,
-    refreshWindows,
-  } = useStudentProposals();
+  useEffect(() => {
+    // Simulate loading proposals
+    const loadProposals = async () => {
+      try {
+        setLoading(true);
+        // Simulate API call
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        
+        // Mock data for now
+        const mockProposals = [
+          {
+            id: 1,
+            title: "AI-Powered Learning System",
+            status: "draft",
+            submittedAt: null,
+            window: "Fall 2024",
+            department: "Computer Science",
+            subfield: "Machine Learning",
+            category: "research"
+          },
+          {
+            id: 2,
+            title: "Mobile App for Campus Navigation",
+            status: "submitted",
+            submittedAt: "2024-01-15",
+            window: "Spring 2024",
+            department: "Software Engineering",
+            subfield: "Mobile Development",
+            category: "development"
+          }
+        ];
+        
+        setProposals(mockProposals);
+        setError(null);
+      } catch (err) {
+        setError('Failed to load proposals');
+        console.error('Error loading proposals:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  const handleSubmitProposal = (window: ProposalWindow) => {
-    setSelectedWindow(window);
-    setShowSubmissionForm(true);
+    loadProposals();
+  }, []);
+
+  const handleCreateProposal = () => {
+    setShowCreateForm(true);
   };
 
-  const handleSubmitProposalData = async (data: ProposalSubmissionData): Promise<boolean> => {
-    if (!selectedWindow) return false;
-
+  const handleSubmitProposal = async (data: ProposalData) => {
+    setIsSubmitting(true);
     try {
-      console.log('Submitting proposal for window:', selectedWindow.id);
-      console.log('Proposal data:', data);
+      // Simulate API call
+      await new Promise(resolve => setTimeout(resolve, 2000));
       
-      const response = await studentProposalApi.submitProposal(data);
+      // Add the new proposal to the list
+      const newProposal = {
+        id: Date.now(), // Simple ID generation
+        title: data.projectTitle,
+        status: data.isDraft ? 'draft' : 'submitted',
+        submittedAt: data.isDraft ? null : new Date().toISOString(),
+        window: 'Fall 2024',
+        department: data.department,
+        subfield: data.subfield,
+        category: data.category
+      };
       
-      if (response.success && response.data) {
-        const action = data.submit ? 'submitted' : 'saved as draft';
-        setToast({ 
-          message: response.data.message || `Proposal ${action} successfully!`, 
-          type: 'success' 
-        });
-        
-        setShowSubmissionForm(false);
-        setSelectedWindow(null);
-        refreshWindows();
-        
-        return true;
-      } else {
-        setToast({ 
-          message: response.message || 'Failed to submit proposal. Please try again.', 
-          type: 'error' 
-        });
-        return false;
-      }
-    } catch (error) {
-      console.error('Error submitting proposal:', error);
-      setToast({ 
-        message: 'Failed to submit proposal. Please try again.', 
-        type: 'error' 
-      });
-      return false;
+      setProposals(prev => [newProposal, ...prev]);
+      setShowCreateForm(false);
+      
+      console.log('Proposal submitted:', data);
+    } catch (err) {
+      console.error('Error submitting proposal:', err);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
-  const handleCancelSubmission = () => {
-    setShowSubmissionForm(false);
-    setSelectedWindow(null);
+  const handleEditProposal = (proposalId: number) => {
+    console.log('Edit proposal:', proposalId);
+    // TODO: Implement edit proposal functionality
   };
 
-  const activeWindows = windows.filter(window => window.status === 'active');
-  const upcomingWindows = windows.filter(window => window.status === 'upcoming');
-  const expiredWindows = windows.filter(window => window.status === 'expired');
+  const handleSubmitExistingProposal = (proposalId: number) => {
+    console.log('Submit proposal:', proposalId);
+    // TODO: Implement submit proposal functionality
+  };
 
   if (loading) {
     return (
       <ProtectedRoute allowedRoles={['student']}>
         <DashboardLayout>
-          <div className="flex items-center justify-center h-64">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-            <span className="ml-2 text-gray-600">Loading proposal windows...</span>
+          <div className="p-6">
+            <div className="flex items-center justify-center h-64">
+              <div className="text-center">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+                <p className="mt-2 text-gray-600">Loading proposals...</p>
+              </div>
+            </div>
           </div>
         </DashboardLayout>
       </ProtectedRoute>
@@ -99,40 +128,35 @@ export default function StudentProposalsPage() {
   return (
     <ProtectedRoute allowedRoles={['student']}>
       <DashboardLayout>
-        <div className="space-y-6">
+        <div className="p-6">
           {/* Header */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900">Proposal Submissions</h1>
-                <p className="mt-1 text-sm text-gray-600">
-                  View and submit your research proposals
-                </p>
-              </div>
-              <Buttons onClick={refreshWindows}
-                className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-              >
-                <svg
-                  className="-ml-1 mr-2 h-4 w-4"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                  />
-                </svg>
-                Refresh
-              </Buttons>
-            </div>
+          <div className="mb-6">
+            <h1 className="text-2xl font-bold text-gray-900">My Proposals</h1>
+            <p className="text-gray-600 mt-1">Manage your research proposals</p>
           </div>
 
-          {/* Error Display */}
+          {/* Create Proposal Form */}
+          {showCreateForm && (
+            <div className="mb-8 bg-white rounded-lg shadow p-6">
+              <div className="flex justify-between items-center mb-4">
+                <h2 className="text-xl font-semibold">Create New Proposal</h2>
+                <Buttons
+                  onClick={() => setShowCreateForm(false)}
+                  className="text-gray-500 hover:text-gray-700"
+                >
+                  Cancel
+                </Buttons>
+              </div>
+              <ApplicationForm
+                onSubmit={handleSubmitProposal}
+                loading={isSubmitting}
+              />
+            </div>
+          )}
+
+          {/* Error State */}
           {error && (
-            <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+            <div className="mb-6 bg-red-50 border border-red-200 rounded-lg p-4">
               <div className="flex">
                 <div className="flex-shrink-0">
                   <svg className="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
@@ -149,94 +173,12 @@ export default function StudentProposalsPage() {
             </div>
           )}
 
-          {/* Active Windows */}
-          {activeWindows.length > 0 && (
-            <div>
-              <h2 className="text-lg font-semibold text-gray-900 mb-4">Active Submission Windows</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {activeWindows.map((window) => (
-                  <ProposalWindowCard
-                    key={window.id}
-                    window={window}
-                    onSubmitProposal={handleSubmitProposal}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
+          {/* Actions */}
+          
 
-          {/* Upcoming Windows */}
-          {upcomingWindows.length > 0 && (
-            <div>
-              <h2 className="text-lg font-semibold text-gray-900 mb-4">Upcoming Submission Windows</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {upcomingWindows.map((window) => (
-                  <ProposalWindowCard
-                    key={window.id}
-                    window={window}
-                    onSubmitProposal={handleSubmitProposal}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
 
-          {/* Expired Windows */}
-          {expiredWindows.length > 0 && (
-            <div>
-              <h2 className="text-lg font-semibold text-gray-900 mb-4">Closed Submission Windows</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {expiredWindows.map((window) => (
-                  <ProposalWindowCard
-                    key={window.id}
-                    window={window}
-                    onSubmitProposal={handleSubmitProposal}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* No Windows */}
-          {windows.length === 0 && !loading && (
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8 text-center">
-              <svg
-                className="mx-auto h-12 w-12 text-gray-400"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                />
-              </svg>
-              <h3 className="mt-2 text-sm font-medium text-gray-900">No proposal windows available</h3>
-              <p className="mt-1 text-sm text-gray-500">
-                There are currently no proposal submission windows open.
-              </p>
-            </div>
-          )}
-
-          {/* Proposal Submission Form Modal */}
-          {showSubmissionForm && selectedWindow && (
-            <ProposalSubmissionForm
-              window={selectedWindow}
-              onSubmit={handleSubmitProposalData}
-              onCancel={handleCancelSubmission}
-            />
-          )}
-
-          {/* Toast Notifications */}
-          {toast && (
-            <Toast
-              message={toast.message}
-              type={toast.type}
-              onClose={() => setToast(null)}
-            />
-          )}
+          {/* Proposals List */}
+          
         </div>
       </DashboardLayout>
     </ProtectedRoute>

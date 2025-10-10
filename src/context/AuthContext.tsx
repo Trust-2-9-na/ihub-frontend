@@ -9,6 +9,7 @@ export interface User {
   username: string;
   email: string;
   role: "student" | "mentor" | "supervisor" | "admin";
+  adminType?: "SystemAdmin" | "OpsAdmin"; // Add adminType for admin users
   image?: string;
   googleId?: string;
   // Profile fields

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Student } from '../../types/cohort';
 
-import { Buttons } from '../../buttons';
+import { Buttons } from '../buttons';
 interface AssignedStudentsListProps {
   students: Student[];
   onStudentUpdate: (studentId: string, updates: Partial<Student>) => void;

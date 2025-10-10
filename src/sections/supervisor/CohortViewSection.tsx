@@ -1,7 +1,8 @@
 import React from 'react';
 import { DataManagementSection, TableSection } from '../common';
 import { Cohort } from '../../types/cohort';
-import { CohortStats, CohortFilters } from '../../components/cohort';
+import CohortStats from '../Stats/cohort/CohortStats';
+import CohortFilters from '../Filter/cohort/CohortFilters';
 
 import { Buttons } from '../../components/buttons';
 interface SupervisorCohortViewSectionProps {

@@ -12,6 +12,7 @@ export interface TokenData {
     username: string;
     email: string;
     role: "student" | "mentor" | "supervisor" | "admin";
+    adminType?: "SystemAdmin" | "OpsAdmin"; // Add adminType for admin users
     image?: string;
     googleId?: string;
   };
@@ -194,25 +195,34 @@ class TokenStorage {
       return;
     }
 
-    const expires = new Date(expiresAt);
-    const isProduction = process.env.NODE_ENV === 'production';
-    const secureFlag = isProduction ? '; secure' : '';
-    const cookieString = `${name}=${value}; expires=${expires.toUTCString()}; path=/; samesite=lax${secureFlag}`;
-    document.cookie = cookieString;
-    
-    console.log('🍪 Cookie details:', {
-      name,
-      value: value.substring(0, 20) + '...',
-      expires: expires.toUTCString(),
-      expiresAt,
-      now: new Date().toUTCString(),
-      isExpired: expiresAt <= Date.now()
-    });
-    console.log('🍪 Setting cookie:', name, '=', value.substring(0, 20) + '...');
-    
-    // Verify cookie was set
-    const verifyCookie = this.getSecureCookie(name);
-    console.log('🍪 Cookie verification:', name, '=', verifyCookie ? 'SET' : 'NOT SET');
+    try {
+      const expires = new Date(expiresAt);
+      const isProduction = process.env.NODE_ENV === 'production';
+      const secureFlag = isProduction ? '; secure' : '';
+      
+      // Escape the value to prevent security issues
+      const escapedValue = encodeURIComponent(value);
+      const cookieString = `${name}=${escapedValue}; expires=${expires.toUTCString()}; path=/; samesite=lax${secureFlag}`;
+      
+      document.cookie = cookieString;
+      
+      console.log('🍪 Cookie details:', {
+        name,
+        value: value.substring(0, 20) + '...',
+        expires: expires.toUTCString(),
+        expiresAt,
+        now: new Date().toUTCString(),
+        isExpired: expiresAt <= Date.now()
+      });
+      console.log('🍪 Setting cookie:', name, '=', value.substring(0, 20) + '...');
+      
+      // Verify cookie was set
+      const verifyCookie = this.getSecureCookie(name);
+      console.log('🍪 Cookie verification:', name, '=', verifyCookie ? 'SET' : 'NOT SET');
+    } catch (error) {
+      console.error('🍪 Error setting cookie:', error);
+      throw new Error(`Failed to set cookie: ${name}`);
+    }
   }
 
   /**
@@ -225,20 +235,26 @@ class TokenStorage {
       return null;
     }
 
-    const nameEQ = name + "=";
-    const ca = document.cookie.split(';');
-    
-    for (let i = 0; i < ca.length; i++) {
-      let c = ca[i];
-      while (c.charAt(0) === ' ') c = c.substring(1, c.length);
-      if (c.indexOf(nameEQ) === 0) {
-        const value = c.substring(nameEQ.length, c.length);
-        console.log('🍪 Getting cookie:', name, '=', value.substring(0, 20) + '...');
-        return value;
+    try {
+      const nameEQ = name + "=";
+      const ca = document.cookie.split(';');
+      
+      for (let i = 0; i < ca.length; i++) {
+        let c = ca[i];
+        while (c.charAt(0) === ' ') c = c.substring(1, c.length);
+        if (c.indexOf(nameEQ) === 0) {
+          const value = c.substring(nameEQ.length, c.length);
+          console.log('🍪 Getting cookie:', name, '=', value.substring(0, 20) + '...');
+          // Decode the URL-encoded value
+          return decodeURIComponent(value);
+        }
       }
+      console.log('🍪 Cookie not found:', name);
+      return null;
+    } catch (error) {
+      console.error('🍪 Error reading cookie:', error);
+      return null;
     }
-    console.log('🍪 Cookie not found:', name);
-    return null;
   }
 
   /**

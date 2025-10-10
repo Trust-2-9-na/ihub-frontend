@@ -11,7 +11,6 @@ import {
   AlertCircle
 } from "lucide-react";
 import Link from "next/link";
-import styles from "../../../styles/pagesStyles/StudentDashboard.module.css";
 
 interface StatusSummary {
   total: number;
@@ -164,20 +163,22 @@ export default function ProposalsStatus() {
   return (
     <RoleRedirect allowedRoles={["student"]}>
       <DashboardLayout>
-        <div className={styles.container}>
+        <div className="min-h-screen bg-gray-50 p-6">
           {/* Header */}
-          <div className={styles.header}>
-            <div>
-              <h1 className={styles.title}>Proposal Status Overview</h1>
-              <p className={styles.subtitle}>
-                Track the status of your submitted proposals
-              </p>
-            </div>
-            <div className={styles.headerActions}>
-              <Link href="/dashboard/student/application" className={styles.primaryButton}>
-                <FileText size={20} />
-                New Proposal
-              </Link>
+          <div className="mb-8">
+            <div className="flex justify-between items-center">
+              <div>
+                <h1 className="text-3xl font-bold text-gray-900">Proposal Status Overview</h1>
+                <p className="text-gray-600 mt-2">
+                  Track the status of your submitted proposals
+                </p>
+              </div>
+              <div className="flex space-x-3">
+                <Link href="/dashboard/student/application" className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2">
+                  <FileText size={20} />
+                  <span>New Proposal</span>
+                </Link>
+              </div>
             </div>
           </div>
 

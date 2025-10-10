@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import MentorStats from './MentorStats';
+import MentorStats from '../../sections/Stats/Users/MentorTaskStats';
 import MentorTasks from './MentorTasks';
 import { Student, MentorTask } from '../../types/cohort';
 
-import { Buttons } from '../../buttons';
+import { Buttons } from '../buttons';
 interface MentorDashboardProps {
   mentorId: string;
 }

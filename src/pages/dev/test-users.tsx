@@ -1,8 +1,8 @@
 import React from 'react';
-import { useUserManagement } from '../hooks/useUserManagement';
-import { UserFilters } from '../types/user';
+import { useUserManagement } from '../../hooks/useUserManagement';
+import { UserFilters } from '../../types/user';
 
-import { Buttons } from '../components/buttons';
+import { Buttons } from '../../components/buttons';
 export default function TestUsersPage() {
   const {
     filteredUsers,

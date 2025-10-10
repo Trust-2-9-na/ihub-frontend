@@ -12,7 +12,6 @@ import ProposalInfoCard from "../../../../components/cards/proposal/ProposalInfo
 import ProposalCommentsCard from "../../../../components/cards/proposal/ProposalCommentsCard";
 import ProposalFilesCard from "../../../../components/cards/proposal/ProposalFilesCard";
 import LoadingSpinner from "../../../../components/common/LoadingSpinner";
-import styles from "../../../styles/pagesStyles/StudentDashboard.module.css";
 
 export default function ProposalDetails() {
   const router = useRouter();
@@ -92,9 +91,9 @@ export default function ProposalDetails() {
             <p className="text-gray-600 mb-6">
               The proposal you're looking for doesn't exist or has been removed.
             </p>
-            <Link href="/dashboard/student/proposals" className={styles.primaryButton}>
+            <Link href="/dashboard/student/proposals" className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2">
               <ArrowLeft size={20} />
-              Back to Proposals
+              <span>Back to Proposals</span>
             </Link>
           </div>
         </DashboardLayout>
@@ -105,7 +104,7 @@ export default function ProposalDetails() {
   return (
     <RoleRedirect allowedRoles={["student"]}>
       <DashboardLayout>
-        <div className={styles.container}>
+        <div className="min-h-screen bg-gray-50 p-6">
           <ProposalDetailHeader proposal={proposal} />
 
           <div className="grid gap-6 lg:grid-cols-3">

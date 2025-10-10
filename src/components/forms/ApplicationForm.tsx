@@ -7,9 +7,11 @@ import styles from "../../styles/componentStyles/ApplicationForm.module.css";
 
 interface ApplicationFormData {
   projectTitle: string;
-  abstract: string;
   department: string;
+  subfield: string;
+  category: string;
   proposalFiles: File[];
+  isDraft?: boolean;
 }
 
 interface ApplicationFormProps {
@@ -25,15 +27,16 @@ export default function ApplicationForm({
 }: ApplicationFormProps) {
   const [formData, setFormData] = useState<ApplicationFormData>({
     projectTitle: initialData.projectTitle || "",
-    abstract: initialData.abstract || "",
     department: initialData.department || "",
+    subfield: initialData.subfield || "",
+    category: initialData.category || "",
     proposalFiles: initialData.proposalFiles || [],
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isDraft, setIsDraft] = useState(false);
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
     
@@ -59,11 +62,14 @@ export default function ApplicationForm({
     if (!formData.projectTitle.trim()) {
       newErrors.projectTitle = "Project title is required";
     }
-    if (!formData.abstract.trim()) {
-      newErrors.abstract = "Abstract is required";
-    }
     if (!formData.department.trim()) {
       newErrors.department = "Department is required";
+    }
+    if (!formData.subfield.trim()) {
+      newErrors.subfield = "Subfield is required";
+    }
+    if (!formData.category.trim()) {
+      newErrors.category = "Category is required";
     }
     if (formData.proposalFiles.length === 0) {
       newErrors.proposalFiles = "At least one proposal file is required";
@@ -90,7 +96,7 @@ export default function ApplicationForm({
   return (
     <div className={styles.container}>
       <div className={styles.header}>
-        <h2 className={styles.title}>Project Application Form</h2>
+        <h2 className={styles.title}>Proposal Application Form</h2>
         <p className={styles.subtitle}>
           Submit your project proposal for review and approval
         </p>
@@ -110,14 +116,35 @@ export default function ApplicationForm({
               onChange={handleInputChange}
               required
             />
+          
             <FormField
-              label="Department"
-              name="department"
+              label="Subfield"
+              name="subfield"
               type="text"
-              placeholder="Enter your department"
-              value={formData.department}
+              placeholder="Enter the subfield of your project"
+              value={formData.subfield}
               onChange={handleInputChange}
               required
+            />
+
+            <FormField
+              label="Category"
+              name="category"
+              type="select"
+              placeholder="Select project category"
+              value={formData.category}
+              onChange={handleInputChange}
+              required
+              options={[
+                { value: "", label: "Select a category" },
+                { value: "research", label: "Research" },
+                { value: "development", label: "Development" },
+                { value: "innovation", label: "Innovation" },
+                { value: "entrepreneurship", label: "Entrepreneurship" },
+                { value: "social-impact", label: "Social Impact" },
+                { value: "technology", label: "Technology" },
+                { value: "other", label: "Other" }
+              ]}
             />
           </div>
           
@@ -125,13 +152,13 @@ export default function ApplicationForm({
             label="Abstract"
             name="abstract"
             type="textarea"
-            placeholder="Provide a concise summary of your project..."
+            placeholder="Enter your abstract"
             value={formData.abstract}
             onChange={handleInputChange}
             required
           />
         </div>
-
+        
 
 
         {/* Document Upload Section */}
@@ -170,7 +197,10 @@ export default function ApplicationForm({
             type="button"
             variant="outlined"
             color="default"
-            onClick={(e) => handleSubmit(e, true)}
+            onClick={() => {
+              const fakeEvent = { preventDefault: () => {} } as React.FormEvent;
+              handleSubmit(fakeEvent, true);
+            }}
             disabled={loading}
           >
             <Save size={16} />

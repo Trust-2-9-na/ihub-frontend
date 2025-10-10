@@ -1,26 +1,24 @@
 import React, { useState } from "react";
-import Navbar from "../../components/navbar/Navbar";
-import FormField from "../../components/forms/FormField"; 
-import Spinner from "../../components/spinners/Spinners";
-import GoogleLoginButton from "../../components/buttons/GoogleLoginButton";
-import styles from "../../styles/pagesStyles/Signup.module.css";
+import Navbar from "../../../../components/navbar/Navbar";
+import FormField from "../../../../components/forms/FormField"; 
+import Spinner from "../../../../components/spinners/Spinners";
+import GoogleLoginButton from "../../../../components/buttons/GoogleLoginButton";
+import styles from "../../../../styles/pagesStyles/Signup.module.css";
 import clsx from "clsx";
 import { useRouter } from "next/router";
-import { signupStudent } from "../../lib/api";
-import { useAuth } from "../../context/AuthContext";
-import { getDashboardPath } from "../../lib/utils/dashboard";
-import { Buttons } from '../../components/buttons';
-export default function StudentSignup() {
+import { signupSupervisor } from "../../../../lib/api";
+
+import { Buttons } from "../../../../components/buttons";
+export default function SupervisorSignup() {
   const router = useRouter();
-  const { login } = useAuth();
 
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [school, setSchool] = useState("");
-  const [program, setProgram] = useState("");
-  const [yearOfStudy, setYearOfStudy] = useState("");
   const [department, setDepartment] = useState("");
+  const [organization, setOrganization] = useState("");
+  const [expertise, setExpertise] = useState("");
+  const [yearsOfExperience, setYearsOfExperience] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [googleError, setGoogleError] = useState<string | null>(null);
@@ -42,7 +40,7 @@ export default function StudentSignup() {
     setGoogleError(null);
 
     // Basic validation
-    if (!username || !email || !password || !school || !program || !yearOfStudy || !department) {
+    if (!username || !email || !password || !department || !organization || !expertise || !yearsOfExperience) {
       setError("Please fill in all fields");
       setLoading(false);
       return;
@@ -61,15 +59,15 @@ export default function StudentSignup() {
     }
 
     try {
-      const response = await signupStudent({
+      const response = await signupSupervisor({
         username,
         email,
         password,
-        school,
-        program,
-        yearOfStudy,
         department,
-        role: "student"
+        organization,
+        expertise,
+        yearsOfExperience,
+        role: "supervisor"
       });
 
       // Handle the actual backend response structure
@@ -81,14 +79,14 @@ export default function StudentSignup() {
         throw new Error("Invalid response from server");
       }
 
-      console.log("Student signup successful:", data);
+      console.log("Supervisor signup successful:", data);
 
       // Show success message and redirect to login
-      alert(`Student account created successfully! Please login with your credentials.`);
+      alert(`Supervisor account created successfully! Please login with your credentials.`);
       
       // Redirect to login page
       setTimeout(() => {
-        router.push("/login");
+        router.push("/auth/login");
       }, 1000);
 
     } catch (err: any) {
@@ -97,6 +95,7 @@ export default function StudentSignup() {
       setLoading(false);
     }
   }
+       
 
   return (
     <div className={styles.container}>
@@ -104,13 +103,13 @@ export default function StudentSignup() {
 
       <div className={styles.header}>
         <h1 className={styles.title}>Innovation Hub</h1>
-        <p className={styles.subtitle}>Student Registration</p>
+        <p className={styles.subtitle}>Supervisor Registration</p>
       </div>
 
       <div className={styles.mainContent}>
         <div className={styles.card}>
           <div className={styles.cardHeader}>
-            <h2 className={styles.cardTitle}>Create Student Account</h2>
+            <h2 className={styles.cardTitle}>Create Supervisor Account</h2>
           </div>
           
           <div className={styles.formContainer}>
@@ -144,39 +143,39 @@ export default function StudentSignup() {
                   />
 
                   <FormField
-                    label="School"
-                    name="school"
-                    type="text"
-                    placeholder="Enter your school"
-                    value={school}
-                    onChange={(e) => setSchool(e.target.value)}
-                  />
-
-                  <FormField
-                    label="Program"
-                    name="program"
-                    type="text"
-                    placeholder="Enter your program"
-                    value={program}
-                    onChange={(e) => setProgram(e.target.value)}
-                  />
-
-                  <FormField
-                    label="Year of Study"
-                    name="yearOfStudy"
-                    type="text"
-                    placeholder="e.g. 2nd Year"
-                    value={yearOfStudy}
-                    onChange={(e) => setYearOfStudy(e.target.value)}
-                  />
-
-                  <FormField
                     label="Department"
                     name="department"
                     type="text"
                     placeholder="Enter your department"
                     value={department}
                     onChange={(e) => setDepartment(e.target.value)}
+                  />
+
+                  <FormField
+                    label="Organization"
+                    name="organization"
+                    type="text"
+                    placeholder="Enter your organization"
+                    value={organization}
+                    onChange={(e) => setOrganization(e.target.value)}
+                  />
+
+                  <FormField
+                    label="Expertise"
+                    name="expertise"
+                    type="text"
+                    placeholder="e.g. Web Development, Data Science"
+                    value={expertise}
+                    onChange={(e) => setExpertise(e.target.value)}
+                  />
+
+                  <FormField
+                    label="Years of Experience"
+                    name="yearsOfExperience"
+                    type="text"
+                    placeholder="Enter your years of experience"
+                    value={yearsOfExperience}
+                    onChange={(e) => setYearsOfExperience(e.target.value)}
                   />
               </div>
 
@@ -214,7 +213,7 @@ export default function StudentSignup() {
                 </Buttons>
 
                 <div className={styles.loginLink}>
-                  <a href="/login">
+                  <a href="/auth/login">
                     Already have an account? Login
                   </a>
                 </div>

@@ -1,6 +1,7 @@
 // src/middleware.ts
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { decodeJWTPayload } from "../lib/utils/jwtDecoder";
 
 type Role = "student" | "mentor" | "supervisor" | "admin";
 
@@ -8,6 +9,8 @@ type Role = "student" | "mentor" | "supervisor" | "admin";
 const protectedRoutes: { [key: string]: Role[] } = {
   "/dashboard": ["student", "mentor", "supervisor", "admin"],
   "/dashboard/admin": ["admin"],
+  "/dashboard/admin/system": ["admin"],
+  "/dashboard/admin/operations": ["admin"],
   "/dashboard/mentor": ["mentor"],
   "/dashboard/student": ["student"],
   "/dashboard/supervisor": ["supervisor"],
@@ -16,8 +19,8 @@ const protectedRoutes: { [key: string]: Role[] } = {
   "/projects": ["student"],
   "/reports": ["mentor"],
   "/manage-mentors": ["supervisor"],
-  "/admin/users": ["admin"],
-  "/admin/cohorts": ["admin"],
+  "/dashboard/admin/users": ["admin"],
+  "/dashboard/admin/cohorts": ["admin"],
   "/messages": ["student", "mentor", "supervisor", "admin"],
   "/notifications": ["student", "mentor", "supervisor", "admin"],
   
@@ -55,19 +58,19 @@ export function middleware(req: NextRequest) {
   const userCookie = req.cookies.get("user")?.value;
   const expiresAtStr = req.cookies.get("token_expires_at")?.value;
 
-  console.log('🔍 Middleware Debug:', {
-    pathname: req.nextUrl.pathname,
-    hasToken: !!token,
-    hasUserCookie: !!userCookie,
-    hasExpiresAt: !!expiresAtStr,
-    allCookies: req.cookies.getAll().map(c => c.name),
-    isStudentRoute: req.nextUrl.pathname.includes('/student/'),
-    isProposalRoute: req.nextUrl.pathname.includes('/proposals')
-  });
+  // Debug logging (can be removed in production)
+  if (process.env.NODE_ENV === 'development') {
+    console.log('🔍 Middleware Debug:', {
+      pathname: req.nextUrl.pathname,
+      hasToken: !!token,
+      hasUserCookie: !!userCookie,
+      hasExpiresAt: !!expiresAtStr
+    });
+  }
 
   // If no token, redirect to login
   if (!token) {
-    return NextResponse.redirect(new URL("/login", req.url));
+    return NextResponse.redirect(new URL("/auth/login", req.url));
   }
 
   // Check if token is expired
@@ -77,31 +80,40 @@ export function middleware(req: NextRequest) {
       const now = Date.now();
       if (expiresAt <= now) {
         // Token is expired, redirect to login
-        return NextResponse.redirect(new URL("/login", req.url));
+        return NextResponse.redirect(new URL("/auth/login", req.url));
       }
     } catch {
       // Invalid expiration data, redirect to login
-      return NextResponse.redirect(new URL("/login", req.url));
+      return NextResponse.redirect(new URL("/auth/login", req.url));
     }
   }
 
-  // Get user role from cookie (since we're storing user data in cookies)
+  // Get user role and adminType from cookie (since we're storing user data in cookies)
   let role: Role | undefined;
+  let adminType: string | undefined;
   try {
     if (userCookie) {
       const user = JSON.parse(userCookie);
       role = user.role;
-      console.log('👤 User role from cookie:', role, 'User data:', { id: user.id, username: user.username, role: user.role });
+      adminType = user.adminType;
+      console.log('👤 User role from cookie:', role, 'AdminType:', adminType, 'User data:', { id: user.id, username: user.username, role: user.role, adminType: user.adminType });
     } else {
       // Fallback: try to decode token (if it contains role info)
-      const payload = JSON.parse(Buffer.from(token.split(".")[1], "base64").toString());
-      role = payload.role;
-      console.log('👤 User role from token:', role, 'Token payload:', payload);
+      console.log('🔍 Attempting to decode token:', token.substring(0, 20) + '...');
+      const parsedPayload = decodeJWTPayload(token);
+      if (!parsedPayload) {
+        console.error('❌ Failed to decode token payload');
+        throw new Error('Invalid token format');
+      }
+      
+      role = parsedPayload.role;
+      adminType = parsedPayload.admin_type;
+      console.log('👤 User role from token:', role, 'AdminType:', adminType, 'Token payload:', parsedPayload);
     }
   } catch (error) {
     console.error('❌ Error extracting role:', error);
     // Invalid token or user data, redirect to login
-    return NextResponse.redirect(new URL("/login", req.url));
+    return NextResponse.redirect(new URL("/auth/login", req.url));
   }
 
   // Handle role-specific dashboard routes
@@ -115,30 +127,80 @@ export function middleware(req: NextRequest) {
     }
   }
 
-  // Check route permissions
-  for (const path in protectedRoutes) {
-    if (req.nextUrl.pathname.startsWith(path)) {
-      console.log('🛡️ Checking route permission:', {
-        path,
-        userRole: role,
-        allowedRoles: protectedRoutes[path],
-        hasPermission: protectedRoutes[path].includes(role!),
-        isStudentAccessingProposal: role === 'student' && req.nextUrl.pathname.includes('/proposals')
-      });
-      
-      if (!protectedRoutes[path].includes(role!)) {
-        console.log('❌ Access denied, redirecting to dashboard');
-        // User doesn't have permission, redirect to their dashboard
-        const userDashboard = `/dashboard/${role}`;
-        return NextResponse.redirect(new URL(userDashboard, req.url));
+  // Handle admin-specific dashboard routes
+  if (role === 'admin') {
+    // If accessing /dashboard/admin, redirect based on adminType
+    if (req.nextUrl.pathname === '/dashboard/admin') {
+      if (adminType === 'SystemAdmin') {
+        return NextResponse.redirect(new URL('/dashboard/admin/system', req.url));
+      } else if (adminType === 'OpsAdmin') {
+        return NextResponse.redirect(new URL('/dashboard/admin/operations', req.url));
+      } else {
+        // Default to operations admin if adminType not specified
+        return NextResponse.redirect(new URL('/dashboard/admin/operations', req.url));
+      }
+    }
+    
+    // Check admin-specific route permissions
+    if (req.nextUrl.pathname.startsWith('/dashboard/admin/system')) {
+      if (adminType !== 'SystemAdmin') {
+        // Non-system admin trying to access system admin routes
+        return NextResponse.redirect(new URL('/dashboard/admin/operations', req.url));
       }
     }
   }
 
+  // Check route permissions
+  for (const path in protectedRoutes) {
+    if (req.nextUrl.pathname.startsWith(path)) {
+        // Debug logging for route permission checks
+        if (process.env.NODE_ENV === 'development') {
+          console.log('🛡️ Checking route permission:', {
+            path,
+            userRole: role,
+            allowedRoles: protectedRoutes[path],
+            hasPermission: protectedRoutes[path].includes(role!)
+          });
+        }
+      
+      if (!protectedRoutes[path].includes(role!)) {
+        if (process.env.NODE_ENV === 'development') {
+          console.log('❌ Access denied, redirecting to dashboard');
+        }
+        // User doesn't have permission, redirect to their dashboard
+        const userDashboard = `/dashboard/${role}`;
+        return NextResponse.redirect(new URL(userDashboard, req.url));
+      } else {
+        if (process.env.NODE_ENV === 'development') {
+          console.log('✅ Access granted for path:', path);
+        }
+        return NextResponse.next();
+      }
+    }
+  }
+  
+  // If no route matched, log it
+  if (process.env.NODE_ENV === 'development') {
+    console.log('⚠️ No protected route matched for:', req.nextUrl.pathname);
+  }
+
   // Handle root dashboard redirect
   if (req.nextUrl.pathname === "/dashboard") {
-    const userDashboard = `/dashboard/${role}`;
-    return NextResponse.redirect(new URL(userDashboard, req.url));
+    if (role === 'admin') {
+      // For admin users, redirect based on adminType
+      if (adminType === 'SystemAdmin') {
+        return NextResponse.redirect(new URL('/dashboard/admin/system', req.url));
+      } else if (adminType === 'OpsAdmin') {
+        return NextResponse.redirect(new URL('/dashboard/admin/operations', req.url));
+      } else {
+        // Default to operations admin if adminType not specified
+        return NextResponse.redirect(new URL('/dashboard/admin/operations', req.url));
+      }
+    } else {
+      // For non-admin users, redirect to role-specific dashboard
+      const userDashboard = `/dashboard/${role}`;
+      return NextResponse.redirect(new URL(userDashboard, req.url));
+    }
   }
 
   return NextResponse.next();

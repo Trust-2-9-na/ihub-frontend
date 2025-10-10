@@ -17,7 +17,7 @@ export default function RouteGuard({
   allowedRoles, 
   requireAuth = true,
   redirectTo,
-  fallbackRoute = "/login" 
+  fallbackRoute = "/auth/login" 
 }: RouteGuardProps) {
   const { user, token, isLoading } = useAuth();
   const router = useRouter();

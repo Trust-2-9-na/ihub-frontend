@@ -1,10 +1,10 @@
 import React, { useState, useMemo } from 'react';
 import { Student } from '../../types/cohort';
-import StudentFilters from './StudentFilters';
+import StudentFilters from '../../sections/Filter/Users/StudentFilters';
 import StudentGridView from './StudentGridView';
 import StudentListView from './StudentListView';
 
-import { Buttons } from '../../buttons';
+import { Buttons } from '../buttons';
 interface AssignedStudentsListWithFiltersProps {
   students: Student[];
   onStudentUpdate: (studentId: string, updates: Partial<Student>) => void;

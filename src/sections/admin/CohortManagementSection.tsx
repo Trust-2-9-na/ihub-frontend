@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { DataManagementSection, TableSection } from '../common';
 import { Cohort } from '../../types/cohort';
-import { CohortStats, CohortFilters, CohortBulkActions } from '../../components/cohort';
+import CohortStats from '../Stats/cohort/CohortStats';
+import CohortFilters from '../Filter/cohort/CohortFilters';
+import { CohortBulkActions } from '../../components/cohort';
 
 import { Buttons } from '../../components/buttons';
 interface AdminCohortManagementSectionProps {

@@ -60,8 +60,8 @@ const roleLinks: Record<Role, LinkItem[]> = {
   ],
   admin: [
     { label: "Admin Panel", href: "/dashboard/admin", icon: <Shield size={18} /> },
-    { label: "Cohort Management", href: "/admin/cohorts", icon: <Users size={18} />, privilege: "cohort_read" },
-    { label: "User Management", href: "/admin/users", icon: <UserCog size={18} />, privilege: "user_read" },
+    { label: "Cohort Management", href: "/dashboard/admin/cohorts", icon: <Users size={18} />, privilege: "cohort_read" },
+    { label: "User Management", href: "/dashboard/admin/users", icon: <UserCog size={18} />, privilege: "user_read" },
     { label: "Submission Windows", href: "/dashboard/admin/submission-windows", icon: <Calendar size={18} />, privilege: "submission_windows" },
     { label: "Settings", href: "/settings", icon: <Settings size={18} /> },
   ],

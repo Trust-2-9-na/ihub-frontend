@@ -34,6 +34,8 @@ export interface ProposalSubmission {
   id: string;
   title: string;
   subfield: string;
+  department: string;
+  category: string;
   abstract: string;
   status: 'pending' | 'approved' | 'rejected' | 'draft';
   submittedAt: string;
