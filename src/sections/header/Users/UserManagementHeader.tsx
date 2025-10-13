@@ -1,7 +1,7 @@
 import React from "react";
 import { UserPlus, Download } from "lucide-react";
 
-import { Buttons } from '../../../components/buttons';
+import { Buttons } from '../../../components/buttons/index';
 interface UserManagementHeaderProps {
   onAddUser: () => void;
   onExportData: () => void;

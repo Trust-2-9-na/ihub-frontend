@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { CohortActivity } from '../../types/cohort';
 
-import { Buttons } from '../buttons';
+import { Buttons } from '../buttons/index';
 interface CohortActivitiesProps {
   cohortId: string;
 }

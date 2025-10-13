@@ -3,7 +3,7 @@ import { Conversation, Message } from '../../types/message';
 import MessageBubble from './MessageBubble';
 import MessageInput from './MessageInput';
 
-import { Buttons } from '../buttons';
+import { Buttons } from '../buttons/index';
 interface ChatInterfaceProps {
   conversation: Conversation;
   messages: Message[];

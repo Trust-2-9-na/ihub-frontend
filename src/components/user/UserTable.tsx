@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { User } from "../../../types/user";
 
-import { Buttons } from '../buttons';
+import { Buttons } from '../buttons/index';
 interface UserTableProps {
   users: User[];
   onViewUser: (user: User) => void;

@@ -1,7 +1,7 @@
 import React from 'react';
 import { UserFilters } from '../../../types/user';
 
-import { Buttons } from '../../../components/buttons';
+import { Buttons } from '../../../components/buttons/index';
 interface UserFiltersProps {
   filters: UserFilters;
   onFiltersChange: (filters: UserFilters) => void;

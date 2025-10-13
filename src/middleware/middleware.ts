@@ -7,7 +7,7 @@ type Role = "student" | "mentor" | "supervisor" | "admin";
 
 // Define routes that require auth and their allowed roles
 const protectedRoutes: { [key: string]: Role[] } = {
-  "/dashboard": ["student", "mentor", "supervisor", "admin"],
+  // Note: /dashboard is handled explicitly below, not in this object
   "/dashboard/admin": ["admin"],
   "/dashboard/admin/system": ["admin"],
   "/dashboard/admin/operations": ["admin"],
@@ -19,8 +19,6 @@ const protectedRoutes: { [key: string]: Role[] } = {
   "/projects": ["student"],
   "/reports": ["mentor"],
   "/manage-mentors": ["supervisor"],
-  "/dashboard/admin/users": ["admin"],
-  "/dashboard/admin/cohorts": ["admin"],
   "/messages": ["student", "mentor", "supervisor", "admin"],
   "/notifications": ["student", "mentor", "supervisor", "admin"],
   
@@ -42,6 +40,17 @@ const protectedRoutes: { [key: string]: Role[] } = {
   
   // Admin-specific routes
   "/dashboard/admin/submission-windows": ["admin"],
+  
+  // System Admin routes
+  "/dashboard/admin/system/users": ["admin"],
+  "/dashboard/admin/system/cohorts": ["admin"],
+  "/dashboard/admin/system/submission-windows": ["admin"],
+  
+  // Operations Admin routes
+  "/dashboard/admin/operations/users": ["admin"],
+  "/dashboard/admin/operations/cohorts": ["admin"],
+  "/dashboard/admin/operations/proposals": ["admin"],
+  "/dashboard/admin/operations/submission-windows": ["admin"],
 };
 
 // Routes that should redirect to role-specific dashboards
@@ -110,32 +119,53 @@ export function middleware(req: NextRequest) {
       adminType = parsedPayload.admin_type;
       console.log('👤 User role from token:', role, 'AdminType:', adminType, 'Token payload:', parsedPayload);
     }
+
+    // Normalize role to handle case variations and different role formats
+    if (role) {
+      const normalizedRole = role.toLowerCase();
+      if (normalizedRole === 'systemadmin' || normalizedRole === 'opsadmin') {
+        role = 'admin';
+        // Set adminType based on the original role if it wasn't already set
+        if (!adminType) {
+          adminType = normalizedRole === 'systemadmin' ? 'SystemAdmin' : 'OpsAdmin';
+        }
+      } else if (['student', 'mentor', 'supervisor', 'admin'].includes(normalizedRole)) {
+        role = normalizedRole as Role;
+      } else {
+        console.error('❌ Invalid role:', role);
+        throw new Error('Invalid user role');
+      }
+    }
+
+    console.log('🔄 Normalized role:', role, 'AdminType:', adminType);
   } catch (error) {
     console.error('❌ Error extracting role:', error);
     // Invalid token or user data, redirect to login
     return NextResponse.redirect(new URL("/auth/login", req.url));
   }
 
-  // Handle role-specific dashboard routes
-  if (roleSpecificRoutes.includes(req.nextUrl.pathname)) {
-    const requiredRole = req.nextUrl.pathname.split("/")[2] as Role;
-    
-    if (role !== requiredRole) {
-      // Redirect to user's appropriate dashboard
-      const userDashboard = `/dashboard/${role}`;
-      return NextResponse.redirect(new URL(userDashboard, req.url));
-    }
-  }
-
-  // Handle admin-specific dashboard routes
+  // Handle admin-specific dashboard routes FIRST (before general route checks)
   if (role === 'admin') {
     // If accessing /dashboard/admin, redirect based on adminType
     if (req.nextUrl.pathname === '/dashboard/admin') {
+      if (process.env.NODE_ENV === 'development') {
+        console.log('🔄 Admin accessing /dashboard/admin, adminType:', adminType);
+      }
+      
       if (adminType === 'SystemAdmin') {
+        if (process.env.NODE_ENV === 'development') {
+          console.log('👑 Redirecting SystemAdmin to /dashboard/admin/system');
+        }
         return NextResponse.redirect(new URL('/dashboard/admin/system', req.url));
       } else if (adminType === 'OpsAdmin') {
+        if (process.env.NODE_ENV === 'development') {
+          console.log('👑 Redirecting OpsAdmin to /dashboard/admin/operations');
+        }
         return NextResponse.redirect(new URL('/dashboard/admin/operations', req.url));
       } else {
+        if (process.env.NODE_ENV === 'development') {
+          console.log('👑 AdminType not specified, defaulting to operations admin');
+        }
         // Default to operations admin if adminType not specified
         return NextResponse.redirect(new URL('/dashboard/admin/operations', req.url));
       }
@@ -147,6 +177,17 @@ export function middleware(req: NextRequest) {
         // Non-system admin trying to access system admin routes
         return NextResponse.redirect(new URL('/dashboard/admin/operations', req.url));
       }
+    }
+  }
+
+  // Handle role-specific dashboard routes
+  if (roleSpecificRoutes.includes(req.nextUrl.pathname)) {
+    const requiredRole = req.nextUrl.pathname.split("/")[2] as Role;
+    
+    if (role !== requiredRole) {
+      // Redirect to user's appropriate dashboard
+      const userDashboard = `/dashboard/${role}`;
+      return NextResponse.redirect(new URL(userDashboard, req.url));
     }
   }
 
@@ -186,20 +227,45 @@ export function middleware(req: NextRequest) {
 
   // Handle root dashboard redirect
   if (req.nextUrl.pathname === "/dashboard") {
+    if (process.env.NODE_ENV === 'development') {
+      console.log('🏠 Handling /dashboard redirect for role:', role, 'adminType:', adminType);
+      console.log('🏠 User cookie data:', userCookie ? JSON.parse(userCookie) : 'No user cookie');
+    }
+    
     if (role === 'admin') {
       // For admin users, redirect based on adminType
+      let adminDashboard = '/dashboard/admin/operations'; // Default to operations
+      
       if (adminType === 'SystemAdmin') {
-        return NextResponse.redirect(new URL('/dashboard/admin/system', req.url));
+        adminDashboard = '/dashboard/admin/system';
+        console.log('👑 SystemAdmin detected, redirecting to system dashboard');
       } else if (adminType === 'OpsAdmin') {
-        return NextResponse.redirect(new URL('/dashboard/admin/operations', req.url));
+        adminDashboard = '/dashboard/admin/operations';
+        console.log('👑 OpsAdmin detected, redirecting to operations dashboard');
       } else {
-        // Default to operations admin if adminType not specified
-        return NextResponse.redirect(new URL('/dashboard/admin/operations', req.url));
+        // If adminType is not set, try to infer from username or other data
+        console.log('⚠️ AdminType not set, defaulting to operations admin');
+        console.log('⚠️ Available user data:', userCookie ? JSON.parse(userCookie) : 'No user data');
       }
+      
+      if (process.env.NODE_ENV === 'development') {
+        console.log('👑 Final redirect URL:', adminDashboard);
+      }
+      
+      const redirectUrl = new URL(adminDashboard, req.url);
+      console.log('🔄 Redirecting to:', redirectUrl.toString());
+      return NextResponse.redirect(redirectUrl);
     } else {
       // For non-admin users, redirect to role-specific dashboard
       const userDashboard = `/dashboard/${role}`;
-      return NextResponse.redirect(new URL(userDashboard, req.url));
+      
+      if (process.env.NODE_ENV === 'development') {
+        console.log('👤 Redirecting user to:', userDashboard);
+      }
+      
+      const redirectUrl = new URL(userDashboard, req.url);
+      console.log('🔄 Redirecting to:', redirectUrl.toString());
+      return NextResponse.redirect(redirectUrl);
     }
   }
 
@@ -208,6 +274,7 @@ export function middleware(req: NextRequest) {
 
 export const config = {
   matcher: [
+    "/dashboard",
     "/dashboard/:path*",
     "/profile/:path*",
     "/settings/:path*",

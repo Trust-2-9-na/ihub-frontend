@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from '../context/AuthContext';
 import { useRouter } from "next/router";
 
 type Role = "student" | "mentor" | "supervisor" | "admin";
@@ -31,7 +31,7 @@ export default function RouteGuard({
 
     // If authentication is required but user is not logged in
     if (requireAuth && (!user || !token)) {
-      router.replace(fallbackRoute);
+      window.location.href = fallbackRoute;
       return;
     }
 
@@ -44,16 +44,16 @@ export default function RouteGuard({
     if (!allowedRoles.includes(user?.role as Role)) {
       // If specific redirect is provided, use it
       if (redirectTo) {
-        router.replace(redirectTo);
+        window.location.href = redirectTo;
         return;
       }
 
       // Otherwise, redirect to user's role-based dashboard
       if (user) {
         const roleDashboard = `/dashboard/${user.role.toLowerCase()}`;
-        router.replace(roleDashboard);
+        window.location.href = roleDashboard;
       } else {
-        router.replace(fallbackRoute);
+        window.location.href = fallbackRoute;
       }
       return;
     }

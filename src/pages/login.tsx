@@ -5,8 +5,10 @@ export default function LoginRedirect() {
   const router = useRouter();
 
   useEffect(() => {
-    router.replace('/auth/login');
-  }, [router]);
+    if (typeof window !== 'undefined') {
+      window.location.href = '/auth/login';
+    }
+  }, []);
 
   return (
     <div className="min-h-screen flex items-center justify-center">

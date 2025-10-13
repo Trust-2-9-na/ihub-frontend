@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import styles from '../styles/componentStyles/IdleWarning.module.css';
-import { Buttons } from './buttons';
+import { Buttons } from './buttons/index';
 
 interface IdleWarningProps {
   isVisible: boolean;

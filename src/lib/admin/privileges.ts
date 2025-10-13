@@ -214,18 +214,29 @@ export const ADMIN_PRIVILEGE_SETS: AdminPrivilegeSet[] = [
   {
     id: 'system_admin_full',
     name: 'System Admin (Full Access)',
-    description: 'Complete system access with all privileges',
-    privileges: ADMIN_PRIVILEGES,
+    description: 'Complete system access with all privileges - manages user accounts, read-only cohorts and submission windows',
+    privileges: ADMIN_PRIVILEGES.filter(p => 
+      // System Admin: User management (CRUD), read-only cohorts, read-only submission windows
+      p.category === 'user_management' ||
+      p.id === 'cohort_read' ||
+      p.id === 'submission_windows' ||
+      p.category === 'admin_management' ||
+      p.category === 'system_settings' ||
+      p.category === 'analytics' ||
+      p.category === 'notifications'
+    ),
     isDefault: true
   },
   {
     id: 'ops_admin_standard',
     name: 'Operations Admin (Standard)',
-    description: 'Standard operations admin with core privileges',
+    description: 'Operations admin with full cohort and proposal management privileges',
     privileges: ADMIN_PRIVILEGES.filter(p => 
-      p.category === 'user_management' ||
+      // Operations Admin: Full cohort management, proposal management, submission windows management, view users
       p.category === 'cohort_management' ||
       p.category === 'proposal_management' ||
+      p.id === 'submission_windows' ||
+      p.id === 'user_read' ||
       p.id === 'analytics_view' ||
       p.id === 'notifications_send'
     ),
@@ -236,9 +247,10 @@ export const ADMIN_PRIVILEGE_SETS: AdminPrivilegeSet[] = [
     name: 'Operations Admin (Limited)',
     description: 'Limited operations admin with basic privileges',
     privileges: ADMIN_PRIVILEGES.filter(p => 
-      p.category === 'user_management' && p.id !== 'user_delete' ||
       p.category === 'cohort_management' && p.id !== 'cohort_delete' ||
       p.category === 'proposal_management' ||
+      p.id === 'submission_windows' ||
+      p.id === 'user_read' ||
       p.id === 'analytics_view'
     ),
     isDefault: false

@@ -1,8 +1,8 @@
 import React from "react";
-import DashboardLayout from "../../layouts/DashboardLayout";
-import RouteGuard from "../../guards/RouteGuard";
+import DashboardLayout from '../../layouts/DashboardLayout';
+import RouteGuard from '../../guards/RouteGuard';
 
-import { Buttons } from '../../components/buttons';
+import { Buttons } from '../../components/buttons/index';
 export default function ProjectsPage() {
   return (
     <RouteGuard allowedRoles={["student"]}>

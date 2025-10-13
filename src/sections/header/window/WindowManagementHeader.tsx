@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Buttons } from '../../../components/buttons';
+import { Buttons } from '../../../components/buttons/index';
 interface WindowManagementHeaderProps {
   onCreateNew: () => void;
   onRefresh: () => void;

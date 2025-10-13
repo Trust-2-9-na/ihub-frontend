@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Cohort } from '../../../types/cohort';
 import SupervisorAssignmentModal from './SupervisorAssignmentModal';
 
-import { Buttons } from '../../buttons';
+import { Buttons } from '../../buttons/index';
 interface CohortDetailsModalProps {
   cohort: Cohort;
   onClose: () => void;

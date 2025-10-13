@@ -4,7 +4,7 @@ import { Cohort } from '../../types/cohort';
 import CohortStats from '../Stats/cohort/CohortStats';
 import CohortFilters from '../Filter/cohort/CohortFilters';
 
-import { Buttons } from '../../components/buttons';
+import { Buttons } from '../../components/buttons/index';
 interface SupervisorCohortViewSectionProps {
   cohorts: Cohort[];
   loading: boolean;

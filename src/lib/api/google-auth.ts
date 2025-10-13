@@ -6,6 +6,7 @@ export interface GoogleUser {
   name: string;
   image?: string;
   role?: string;
+  adminType?: string;
 }
 
 export interface GoogleAuthResponse {
@@ -40,6 +41,7 @@ export const googleSignIn = async (): Promise<GoogleAuthResponse> => {
             name: session.user.name || "",
             image: session.user.image,
             role: session.user.role,
+            adminType: session.user.adminType,
           },
           token: session.accessToken as string,
         };

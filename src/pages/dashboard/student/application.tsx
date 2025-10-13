@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import DashboardLayout from "../../../layouts/DashboardLayout";
-import ProtectedRoute from "../../../guards/ProtectedRoute";
+import DashboardLayout from '../../../layouts/DashboardLayout';
+import ProtectedRoute from '../../../guards/ProtectedRoute';
 import ApplicationForm from "../../../components/forms/ApplicationForm";
 import { CheckCircle, AlertCircle, FileText, Clock } from "lucide-react";
 import styles from "../../../styles/pagesStyles/ApplicationPage.module.css";

@@ -1,7 +1,7 @@
 import React from 'react';
 import { WindowFilters } from '../../../types/window';
 
-import { Buttons } from '../../../components/buttons';
+import { Buttons } from '../../../components/buttons/index';
 interface WindowFiltersComponentProps {
   filters: WindowFilters;
   onFiltersChange: (filters: WindowFilters) => void;

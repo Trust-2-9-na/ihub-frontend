@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Cohort, CreateCohortRequest, UpdateCohortRequest } from '../../../types/cohort';
 
-import { Buttons } from '../buttons';
+import { Buttons } from '../buttons/index';
 interface CohortFormProps {
   cohort?: Cohort | null;
   onSubmit: (data: CreateCohortRequest | UpdateCohortRequest) => Promise<boolean>;

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Student, MentorTask } from '../../types/cohort';
 
-import { Buttons } from '../../../components/buttons';
+import { Buttons } from '../../../components/buttons/index';
 interface MentorStatsProps {
   students: Student[];
   tasks: MentorTask[];

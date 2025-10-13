@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Save, Send, AlertCircle, CheckCircle } from "lucide-react";
 import FormField from "./FormField";
 import FileUpload from "./FileUpload";
-import { Buttons } from "../buttons";
+import { Buttons } from '../buttons/index';
 import styles from "../../styles/componentStyles/ApplicationForm.module.css";
 
 interface ApplicationFormData {

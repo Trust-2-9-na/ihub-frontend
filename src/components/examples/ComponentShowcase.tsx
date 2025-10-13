@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Buttons } from '../buttons';
+import { Buttons } from '../buttons/index';
 import {
   PageLayout,
   SectionLayout,

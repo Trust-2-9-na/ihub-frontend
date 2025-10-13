@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Message } from '../../types/message';
 
-import { Buttons } from '../buttons';
+import { Buttons } from '../buttons/index';
 interface MessageNotificationProps {
   message: Message;
   onClose: () => void;

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { User } from '../../../types/user';
-import { Buttons } from '../../buttons';
+import { Buttons } from '../../buttons/index';
+import { getRoleColor, getRoleBackgroundColor, getStatusColor } from '../../../theme';
 
 interface UserCardProps {
   user: User;
@@ -8,6 +9,7 @@ interface UserCardProps {
   onDelete?: (userId: string) => void;
   onResetPassword?: (userId: string) => void;
   onViewDetails?: (user: User) => void;
+  adminType?: 'SystemAdmin' | 'OpsAdmin';
 }
 
 export default function UserCard({ 
@@ -15,7 +17,8 @@ export default function UserCard({
   onUpdateStatus,
   onDelete,
   onResetPassword,
-  onViewDetails
+  onViewDetails,
+  adminType
 }: UserCardProps) {
   const [showActions, setShowActions] = useState(false);
 
@@ -28,31 +31,31 @@ export default function UserCard({
     });
   };
 
-  const getStatusColor = (status: string) => {
+  const getStatusColorClass = (status: string) => {
     switch (status) {
       case 'active':
-        return 'bg-green-100 text-green-800';
+        return 'bg-user-status-active-bg text-user-status-active';
       case 'pending':
-        return 'bg-yellow-100 text-yellow-800';
+        return 'bg-user-status-pending-bg text-user-status-pending';
       case 'disabled':
-        return 'bg-red-100 text-red-800';
+        return 'bg-user-status-disabled-bg text-user-status-disabled';
       default:
-        return 'bg-gray-100 text-gray-800';
+        return 'bg-secondary-100 text-secondary-800';
     }
   };
 
-  const getRoleColor = (role: string) => {
+  const getRoleColorClass = (role: string) => {
     switch (role) {
       case 'student':
-        return 'bg-blue-100 text-blue-800';
+        return 'bg-roles-student-bg text-roles-student';
       case 'supervisor':
-        return 'bg-purple-100 text-purple-800';
+        return 'bg-roles-supervisor-bg text-roles-supervisor';
       case 'mentor':
-        return 'bg-orange-100 text-orange-800';
+        return 'bg-roles-mentor-bg text-roles-mentor';
       case 'admin':
-        return 'bg-red-100 text-red-800';
+        return 'bg-roles-admin-bg text-roles-admin';
       default:
-        return 'bg-gray-100 text-gray-800';
+        return 'bg-secondary-100 text-secondary-800';
     }
   };
 

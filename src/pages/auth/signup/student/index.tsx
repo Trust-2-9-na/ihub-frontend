@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import Navbar from "../../../../components/navbar/Navbar";
+import Navbar from '../../../../components/navbar/Navbar';
 import FormField from "../../../../components/forms/FormField"; 
 import Spinner from "../../../../components/spinners/Spinners";
 import GoogleLoginButton from "../../../../components/buttons/GoogleLoginButton";
@@ -7,9 +7,9 @@ import styles from "../../../../styles/pagesStyles/Signup.module.css";
 import clsx from "clsx";
 import { useRouter } from "next/router";
 import { signupStudent } from "../../../../lib/api";
-import { useAuth } from "../../../../context/AuthContext";
+import { useAuth } from '../../../../context/AuthContext.tsx';
 import { getDashboardPath } from "../../../../lib/utils/dashboard";
-import { Buttons } from "../../../../components/buttons";
+import { Buttons } from '../../../../components/buttons/index';
 export default function StudentSignup() {
   const router = useRouter();
   const { login } = useAuth();

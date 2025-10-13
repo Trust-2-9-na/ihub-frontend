@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from '../context/AuthContext';
 import { useRouter } from "next/router";
 
 type Role = "student" | "mentor" | "supervisor" | "admin";
@@ -27,7 +27,7 @@ export default function DashboardGuard({
 
     // If no user or token, redirect to login
     if (!user || !token) {
-      router.replace("/auth/login");
+      window.location.href = "/auth/login";
       return;
     }
 
@@ -35,13 +35,13 @@ export default function DashboardGuard({
     if (requiredRole && user.role !== requiredRole) {
       // Redirect to user's appropriate dashboard
       const userDashboard = `/dashboard/${user.role.toLowerCase()}`;
-      router.replace(userDashboard);
+      window.location.href = userDashboard;
       return;
     }
 
     // If custom redirect is provided, use it
     if (redirectTo) {
-      router.replace(redirectTo);
+      window.location.href = redirectTo;
       return;
     }
   }, [user, token, requiredRole, redirectTo, router, isLoading]);

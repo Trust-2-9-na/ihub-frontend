@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { User } from '../../types/cohort';
 
-import { Buttons } from '../buttons';
+import { Buttons } from '../buttons/index';
 interface SupervisorSelectorProps {
   selectedSupervisorIds: string[];
   onSelectionChange: (supervisorIds: string[]) => void;

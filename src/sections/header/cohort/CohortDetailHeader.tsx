@@ -2,7 +2,7 @@ import React from 'react';
 import { Cohort } from '../../types/cohort';
 import { useRouter } from 'next/router';
 
-import { Buttons } from '../../../components/buttons';
+import { Buttons } from '../../../components/buttons/index';
 interface CohortDetailHeaderProps {
   cohort: Cohort;
 }

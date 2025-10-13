@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from '../context/AuthContext';
 import { useRouter } from "next/router";
 
 type Role = "student" | "mentor" | "supervisor" | "admin";
@@ -29,7 +29,7 @@ export default function RoleRedirect({
 
     // If no user or token after loading is complete, redirect to login
     if (!user || !token) {
-      router.replace(fallbackRoute);
+      window.location.href = fallbackRoute;
       return;
     }
 
@@ -42,13 +42,13 @@ export default function RoleRedirect({
     if (!allowedRoles.includes(user.role as Role)) {
       // If specific redirect is provided, use it
       if (redirectTo) {
-        router.replace(redirectTo);
+        window.location.href = redirectTo;
         return;
       }
 
       // Otherwise, redirect to user's role-based dashboard
       const roleDashboard = `/dashboard/${user.role.toLowerCase()}`;
-      router.replace(roleDashboard);
+      window.location.href = roleDashboard;
       return;
     }
   }, [user, token, isLoading, allowedRoles, redirectTo, fallbackRoute, router]);

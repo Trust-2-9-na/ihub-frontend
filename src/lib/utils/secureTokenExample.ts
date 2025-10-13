@@ -7,7 +7,7 @@ import { apiClient } from '../api/apiClient';
 import { tokenStorage } from './tokenStorage';
 import { useAuth } from '../../context/AuthContext';
 
-import { Buttons } from '../../components/buttons';
+import { Buttons } from '../../components/buttons/index';
 // Example 1: Making API calls with automatic token management
 export async function exampleApiCalls() {
   try {

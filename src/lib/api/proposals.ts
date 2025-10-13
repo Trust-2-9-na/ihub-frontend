@@ -234,8 +234,14 @@ export const studentProposalApi = {
     return apiClient.delete<void>(`/api/student/proposals/${proposalId}`);
   },
 
-  // GET /api/student/proposals/stats - Get proposal statistics
+  // GET /api/student/proposals/stats - Get proposal statistics - NOT IMPLEMENTED IN BACKEND
   async getProposalStats(): Promise<ProposalApiResponse<ProposalStats>> {
-    return apiClient.get<ProposalStats>('/api/student/proposals/stats');
+    console.log('⚠️ Student proposal stats not implemented in backend');
+    
+    return {
+      success: false,
+      message: 'Student proposal stats not implemented in backend',
+      status: 501
+    };
   },
 };

@@ -28,7 +28,9 @@ export const useIdleTimeout = ({ timeout, onIdle }: UseIdleTimeoutProps) => {
       if (timeSinceLastActivity >= timeout) {
         console.log('User has been idle for 15 minutes. Logging out...');
         logout();
-        router.push('/');
+        if (typeof window !== 'undefined') {
+          window.location.href = '/';
+        }
         onIdle?.();
       }
     }, timeout);

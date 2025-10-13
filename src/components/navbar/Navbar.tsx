@@ -2,14 +2,14 @@ import React, { useState, useEffect, useRef } from "react";
 import styles from "../../styles/componentStyles/Navbar.module.css";
 import Link from "next/link";
 import Image from "next/image";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from '../../context/AuthContext';
 import { useRouter } from "next/router";
 import logo from "../../assets/logo.png";
 import { NotificationDropdown } from "../notification";
 import { useNotifications } from "../../hooks/useNotifications";
 
 
-import { Buttons } from '../buttons';
+import { Buttons } from '../buttons/index';
 interface NavbarProps {
   onMenuClick?: () => void;
 }
@@ -23,31 +23,41 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
 
     const handleLogout = () => {
         logout();
-        router.push("/");
+        if (typeof window !== 'undefined') {
+            window.location.href = "/";
+        }
         setUserDropdownOpen(false);
     };
 
     const handleSettings = () => {
-        router.push("/settings");
+        if (typeof window !== 'undefined') {
+            window.location.href = "/settings";
+        }
         setUserDropdownOpen(false);
     };
 
     const handleProfile = () => {
-        router.push("/profile");
+        if (typeof window !== 'undefined') {
+            window.location.href = "/profile";
+        }
         setUserDropdownOpen(false);
     };
 
     const handleMessages = () => {
-        router.push("/messages");
+        if (typeof window !== 'undefined') {
+            window.location.href = "/messages";
+        }
     };
 
     const handleViewAllNotifications = () => {
-        router.push("/notifications");
+        if (typeof window !== 'undefined') {
+            window.location.href = "/notifications";
+        }
     };
 
     const handleNotificationAction = (notification: any) => {
-        if (notification.actionUrl) {
-            router.push(notification.actionUrl);
+        if (notification.actionUrl && typeof window !== 'undefined') {
+            window.location.href = notification.actionUrl;
         }
     };
 
@@ -154,7 +164,9 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
                                 <div className="md:hidden">
                                     <Buttons className={styles.userDropdownItem}
                                         onClick={() => {
-                                            router.push(`/dashboard/${user.role.toLowerCase()}`);
+                                            if (typeof window !== 'undefined') {
+                                                window.location.href = `/dashboard/${user.role.toLowerCase()}`;
+                                            }
                                             setUserDropdownOpen(false);
                                         }}
                                     >
@@ -169,7 +181,9 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
                                     {user.role === 'student' && (
                                         <Buttons className={styles.userDropdownItem}
                                             onClick={() => {
-                                                router.push('/projects');
+                                                if (typeof window !== 'undefined') {
+                                                    window.location.href = '/projects';
+                                                }
                                                 setUserDropdownOpen(false);
                                             }}
                                         >
@@ -183,7 +197,9 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
                                     {user.role === 'mentor' && (
                                         <Buttons className={styles.userDropdownItem}
                                             onClick={() => {
-                                                router.push('/reports');
+                                                if (typeof window !== 'undefined') {
+                                                    window.location.href = '/reports';
+                                                }
                                                 setUserDropdownOpen(false);
                                             }}
                                         >
@@ -197,7 +213,9 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
                                     {user.role === 'supervisor' && (
                                         <Buttons className={styles.userDropdownItem}
                                             onClick={() => {
-                                                router.push('/manage-mentors');
+                                                if (typeof window !== 'undefined') {
+                                                    window.location.href = '/manage-mentors';
+                                                }
                                                 setUserDropdownOpen(false);
                                             }}
                                         >
@@ -212,10 +230,12 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
                                         <Buttons className={styles.userDropdownItem}
                                             onClick={() => {
                                                 // Redirect to appropriate admin dashboard based on admin type
-                                                if (user.adminType === 'SystemAdmin') {
-                                                    router.push('/dashboard/admin/system');
-                                                } else {
-                                                    router.push('/dashboard/admin/operations');
+                                                if (typeof window !== 'undefined') {
+                                                    if (user.adminType === 'SystemAdmin') {
+                                                        window.location.href = '/dashboard/admin/system';
+                                                    } else {
+                                                        window.location.href = '/dashboard/admin/operations';
+                                                    }
                                                 }
                                                 setUserDropdownOpen(false);
                                             }}

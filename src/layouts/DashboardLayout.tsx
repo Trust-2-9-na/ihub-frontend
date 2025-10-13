@@ -1,7 +1,7 @@
 import React, { ReactNode, useState } from "react";
-import Navbar from "../components/navbar/Navbar";
-import Sidebar from "../components/sidebar/Sidebar";
-import SidebarToggle from "../components/sidebar/SidebarToggle";
+import Navbar from '../components/navbar/Navbar';
+import Sidebar from '../components/sidebar/Sidebar';
+import SidebarToggle from '../components/sidebar/SidebarToggle';
 import styles from "../styles/componentStyles/DashboardLayout.module.css";
 
 interface DashboardLayoutProps {

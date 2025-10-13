@@ -1,6 +1,6 @@
 import React, { useState, useRef } from "react";
 import { Upload, File, X, CheckCircle } from "lucide-react";
-import { Buttons } from "../buttons";
+import { Buttons } from '../buttons/index';
 import styles from "../../styles/componentStyles/Forms.module.css";
 
 interface FileUploadProps {

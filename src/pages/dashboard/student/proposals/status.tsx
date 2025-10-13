@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import DashboardLayout from "../../../layouts/DashboardLayout";
-import RoleRedirect from "../../../guards/RoleRedirect";
+import DashboardLayout from '../../../../layouts/DashboardLayout.tsx';
+import RoleRedirect from '../../../../guards/RoleRedirect';
 import { 
   Clock, 
   CheckCircle, 

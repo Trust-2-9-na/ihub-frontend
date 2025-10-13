@@ -1,8 +1,8 @@
 import React, { useEffect } from "react";
-import Navbar from "../components/navbar/Navbar";
+import Navbar from '../components/navbar/Navbar';
 import Link from "next/link";
 import styles from "../styles/pagesStyles/Home.module.css";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from '../context/AuthContext';
 import { useRouter } from "next/router";
 import { getDashboardPath } from "../lib/utils/dashboard";
 
@@ -12,11 +12,11 @@ export default function HomePage() {
 
   // Auto-redirect logged-in users to their dashboard
   useEffect(() => {
-    if (user) {
+    if (user && typeof window !== 'undefined') {
       const dashboardPath = getDashboardPath(user.role, user.adminType);
-      router.replace(dashboardPath);
+      window.location.href = dashboardPath;
     }
-  }, [user, router]);
+  }, [user]);
 
   // Show loading state while redirecting
   if (user) {

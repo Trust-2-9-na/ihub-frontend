@@ -21,7 +21,9 @@ export function useCohortNavigation() {
   const router = useRouter();
 
   const navigateToCohort = (cohortId: string) => {
-    router.push(`/dashboard/student/cohort/${cohortId}`);
+    if (typeof window !== 'undefined') {
+      window.location.href = `/dashboard/student/cohort/${cohortId}`;
+    }
   };
 
   return { navigateToCohort };

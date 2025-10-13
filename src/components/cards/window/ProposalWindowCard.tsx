@@ -1,7 +1,7 @@
 import React from 'react';
 import { ProposalWindow } from '../../../types/window';
 
-import { Buttons } from '../../buttons';
+import { Buttons } from '../../buttons/index';
 interface ProposalWindowCardProps {
   window: ProposalWindow;
   onSubmitProposal: (window: ProposalWindow) => void;

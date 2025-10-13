@@ -5,7 +5,7 @@ import { UserCard, BulkActions } from '../../components/user';
 import { UserStats } from '../Stats/Users';
 import { UserFilters } from '../Filter/Users';
 
-import { Buttons } from '../../components/buttons';
+import { Buttons } from '../../components/buttons/index';
 interface AdminUserManagementSectionProps {
   users: User[];
   loading: boolean;

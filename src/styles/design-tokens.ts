@@ -1,42 +1,9 @@
 /**
  * Design System Tokens
- * TypeScript definitions for design system values
+ * TypeScript definitions for design system values (non-color tokens)
  */
 
 export const designTokens = {
-  colors: {
-    primary: {
-      50: '#EFF6FF',
-      100: '#DBEAFE',
-      200: '#BFDBFE',
-      300: '#93C5FD',
-      400: '#60A5FA',
-      500: '#3B82F6',
-      600: '#2563EB',
-      700: '#1D4ED8',
-      800: '#1E40AF',
-      900: '#1E3A8A',
-      950: '#172554',
-    },
-    secondary: {
-      50: '#F8FAFC',
-      100: '#F1F5F9',
-      200: '#E2E8F0',
-      300: '#CBD5E1',
-      400: '#94A3B8',
-      500: '#64748B',
-      600: '#475569',
-      700: '#334155',
-      800: '#1E293B',
-      900: '#0F172A',
-    },
-    status: {
-      success: '#22C55E',
-      warning: '#F59E0B',
-      error: '#EF4444',
-      info: '#3B82F6',
-    },
-  },
   typography: {
     fontFamily: {
       sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
@@ -224,22 +191,7 @@ export const componentClasses = {
 
 export type ComponentClasses = typeof componentClasses;
 
-// Utility functions
-export const getColor = (path: string): string => {
-  const keys = path.split('.');
-  let result: any = designTokens.colors;
-  
-  for (const key of keys) {
-    result = result[key];
-    if (result === undefined) {
-      console.warn(`Color path "${path}" not found`);
-      return designTokens.colors.primary[600]; // Fallback to brand color
-    }
-  }
-  
-  return result;
-};
-
+// Utility functions for non-color design tokens
 export const getSpacing = (size: keyof typeof designTokens.spacing): string => {
   return designTokens.spacing[size];
 };
@@ -250,55 +202,6 @@ export const getFontSize = (size: keyof typeof designTokens.typography.fontSize)
 
 export const getShadow = (size: keyof typeof designTokens.shadows): string => {
   return designTokens.shadows[size];
-};
-
-// CSS Custom Properties generator
-export const generateCSSVariables = (): string => {
-  const variables: string[] = [];
-  
-  // Color variables
-  Object.entries(designTokens.colors.primary).forEach(([key, value]) => {
-    variables.push(`--color-primary-${key}: ${value};`);
-  });
-  
-  Object.entries(designTokens.colors.secondary).forEach(([key, value]) => {
-    variables.push(`--color-secondary-${key}: ${value};`);
-  });
-  
-  Object.entries(designTokens.colors.status).forEach(([key, value]) => {
-    variables.push(`--color-${key}: ${value};`);
-  });
-  
-  // Typography variables
-  variables.push(`--font-family-sans: ${designTokens.typography.fontFamily.sans.join(', ')};`);
-  variables.push(`--font-family-mono: ${designTokens.typography.fontFamily.mono.join(', ')};`);
-  
-  // Spacing variables
-  Object.entries(designTokens.spacing).forEach(([key, value]) => {
-    variables.push(`--space-${key}: ${value};`);
-  });
-  
-  // Border radius variables
-  Object.entries(designTokens.borderRadius).forEach(([key, value]) => {
-    variables.push(`--radius-${key}: ${value};`);
-  });
-  
-  // Shadow variables
-  Object.entries(designTokens.shadows).forEach(([key, value]) => {
-    variables.push(`--shadow-${key}: ${value};`);
-  });
-  
-  // Transition variables
-  Object.entries(designTokens.transitions).forEach(([key, value]) => {
-    variables.push(`--transition-${key}: ${value};`);
-  });
-  
-  // Z-index variables
-  Object.entries(designTokens.zIndex).forEach(([key, value]) => {
-    variables.push(`--z-${key}: ${value};`);
-  });
-  
-  return `:root {\n  ${variables.join('\n  ')}\n}`;
 };
 
 // Export default

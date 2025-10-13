@@ -52,77 +52,32 @@ const transformUserResponse = (response: any, userType: string) => {
       success: true,
       data: transformedUsers,
       message: response.data.status || `${userType} retrieved successfully`,
-      status: response.data.status_code || 200,
-      pagination: response.data.pagination
-    };
-  } else if (response.data && response.data.supervisors && Array.isArray(response.data.supervisors)) {
-    // Handle supervisor-specific API response format
-    console.log(`📊 Found supervisors in response.data.supervisors:`, response.data.supervisors);
-    
-    const transformedUsers = response.data.supervisors.map(transformUserData);
-    
-    return {
-      success: true,
-      data: transformedUsers,
-      message: response.data.status || `${userType} retrieved successfully`,
-      status: response.data.status_code || 200,
-      pagination: response.data.pagination
-    };
-  } else if (response.data && response.data.data && response.data.data.supervisors && Array.isArray(response.data.data.supervisors)) {
-    // API client wrapped the response, so backend data is nested
-    console.log(`📊 Found supervisors in response.data.data.supervisors:`, response.data.data.supervisors);
-    
-    const transformedUsers = response.data.data.supervisors.map(transformUserData);
-    
-    return {
-      success: true,
-      data: transformedUsers,
-      message: response.data.data.status || `${userType} retrieved successfully`,
-      status: response.data.data.status_code || 200,
-      pagination: response.data.data.pagination
-    };
-  } else if (response.data && response.data.data && response.data.data.users) {
-    // API client wrapped the response, so backend data is nested
-    console.log(`📊 Found users in response.data.data.users:`, response.data.data.users);
-    
-    const transformedUsers = response.data.data.users.map(transformUserData);
-    
-    return {
-      success: true,
-      data: transformedUsers,
-      message: response.data.data.status || `${userType} retrieved successfully`,
-      status: response.data.data.status_code || 200,
-      pagination: response.data.data.pagination
+      status: response.data.status_code || 200
     };
   } else if (response.data && Array.isArray(response.data)) {
     // Direct array response
-    console.log(`📊 Found direct array of users:`, response.data);
+    console.log(`📊 Found direct array in response.data:`, response.data);
     
     const transformedUsers = response.data.map(transformUserData);
     
     return {
       success: true,
       data: transformedUsers,
-      message: response.message || `${userType} retrieved successfully`,
-      status: response.status || 200
+      message: response.status || `${userType} retrieved successfully`,
+      status: response.status_code || 200
     };
   } else {
     // Fallback for other formats
-    console.log(`⚠️ Unknown response format:`, response);
-    console.log(`⚠️ Response keys:`, Object.keys(response));
-    if (response.data) {
-      console.log(`⚠️ Response.data keys:`, Object.keys(response.data));
-    }
     return {
       success: response.success || false,
-      data: [],
+      data: response.data ? [transformUserData(response.data)] : [],
       message: response.message || response.status || 'Unknown response format',
       status: response.status || response.status_code || 500
     };
   }
 };
 
-// Admin User Management APIs
+// Admin User Management APIs - UPDATED TO MATCH BACKEND
 export const adminUserApi = {
   // GET /api/admin/users - Get all users
   async getAllUsers(filters?: UserFilters): Promise<{ success: boolean; data?: User[]; message?: string; status?: number }> {
@@ -184,28 +139,56 @@ export const adminUserApi = {
     return transformUserResponse(response, 'Mentors');
   },
 
-  // GET /api/admin/users/stats - Get user statistics
+  // GET /api/admin/users/stats - Calculate stats from existing users data
   async getUserStats(): Promise<{ success: boolean; data?: UserStats; message?: string; status?: number }> {
-    const response = await apiClient.get<any>('/api/admin/users/stats');
-    
-    if (response.success && response.data) {
+    try {
+      // Get all users and calculate stats
+      const usersResponse = await this.getAllUsers();
+      if (usersResponse.success && usersResponse.data) {
+        const users = usersResponse.data;
+        const stats: UserStats = {
+          totalUsers: users.length,
+          activeUsers: users.filter(u => u.status === 'active').length,
+          disabledUsers: users.filter(u => u.status === 'disabled').length,
+          pendingUsers: users.filter(u => u.status === 'pending').length,
+          students: users.filter(u => u.role === 'student').length,
+          supervisors: users.filter(u => u.role === 'supervisor').length,
+          mentors: users.filter(u => u.role === 'mentor').length,
+          admins: users.filter(u => u.role === 'admin').length,
+        };
+        
+        return {
+          success: true,
+          data: stats,
+          message: 'User statistics calculated successfully',
+          status: 200
+        };
+      }
+      
       return {
-        success: true,
-        data: response.data,
-        message: response.message || 'User statistics retrieved successfully',
-        status: response.status
+        success: false,
+        message: 'Failed to calculate user statistics',
+        status: 500
+      };
+    } catch (error) {
+      console.error('❌ Error calculating user stats:', error);
+      return {
+        success: false,
+        message: error instanceof Error ? error.message : 'Failed to calculate user statistics',
+        status: 500
       };
     }
-    
-    return response;
   },
 
-  // PUT /api/admin/users/{id}/status - Update user status
+  // PATCH /api/admin/users/{uuid}/status - Update user status (matches backend)
   async updateUserStatus(userId: string, status: 'active' | 'disabled' | 'pending'): Promise<{ success: boolean; message?: string; status?: number }> {
     console.log('🚀 Updating user status:', { userId, status });
     
     try {
-      const response = await apiClient.put<any>(`/api/admin/users/${userId}/status`, { status });
+      const response = await apiClient.request<any>(`/api/admin/users/${userId}/status`, {
+        method: 'PATCH',
+        body: { status }
+      });
       console.log('📥 Update user status response:', response);
       
       return {
@@ -223,168 +206,80 @@ export const adminUserApi = {
     }
   },
 
-  // DELETE /api/admin/users/{id} - Delete user
+  // DELETE /api/admin/users/{id} - Delete user (NOT IMPLEMENTED IN BACKEND)
   async deleteUser(userId: string): Promise<{ success: boolean; message?: string; status?: number }> {
-    console.log('🚀 Deleting user:', userId);
+    console.log('⚠️ User deletion not implemented in backend:', userId);
     
-    try {
-      const response = await apiClient.delete<any>(`/api/admin/users/${userId}`);
-      console.log('📥 Delete user response:', response);
-      
-      return {
-        success: response.success,
-        message: response.message || 'User deleted successfully',
-        status: response.status || 200
-      };
-    } catch (error) {
-      console.error('❌ Error deleting user:', error);
-      return {
-        success: false,
-        message: error instanceof Error ? error.message : 'Failed to delete user',
-        status: 500
-      };
-    }
+    return {
+      success: false,
+      message: 'User deletion not implemented in backend',
+      status: 501
+    };
   },
 
-  // POST /api/admin/users/{id}/reset-password - Reset user password
+  // POST /api/admin/users/{id}/reset-password - Reset user password (NOT IMPLEMENTED IN BACKEND)
   async resetUserPassword(userId: string): Promise<{ success: boolean; message?: string; status?: number }> {
-    console.log('🚀 Resetting user password:', userId);
+    console.log('⚠️ Password reset not implemented in backend:', userId);
     
-    try {
-      const response = await apiClient.post<any>(`/api/admin/users/${userId}/reset-password`, {});
-      console.log('📥 Reset password response:', response);
-      
-      return {
-        success: response.success,
-        message: response.message || 'Password reset email sent successfully',
-        status: response.status || 200
-      };
-    } catch (error) {
-      console.error('❌ Error resetting password:', error);
-      return {
-        success: false,
-        message: error instanceof Error ? error.message : 'Failed to reset password',
-        status: 500
-      };
-    }
+    return {
+      success: false,
+      message: 'Password reset not implemented in backend',
+      status: 501
+    };
   },
 
-  // GET /api/admin/users/{id} - Get user details
-  async getUserDetails(userId: string): Promise<{ success: boolean; data?: User; message?: string; status?: number }> {
-    const response = await apiClient.get<any>(`/api/admin/users/${userId}`);
+  // GET /api/admin/users/{id} - Get user details (NOT IMPLEMENTED IN BACKEND)
+  async getUserById(userId: string): Promise<{ success: boolean; data?: User; message?: string; status?: number }> {
+    console.log('⚠️ Get user by ID not implemented in backend:', userId);
     
-    if (response.success && response.data) {
-      return {
-        success: true,
-        data: transformUserData(response.data),
-        message: response.message || 'User details retrieved successfully',
-        status: response.status
-      };
-    }
-    
-    return response;
+    return {
+      success: false,
+      message: 'Get user by ID not implemented in backend',
+      status: 501
+    };
   },
 
-  // PUT /api/admin/users/{id} - Update user details
+  // PUT /api/admin/users/{id} - Update user details (NOT IMPLEMENTED IN BACKEND)
   async updateUser(userId: string, userData: Partial<User>): Promise<{ success: boolean; data?: User; message?: string; status?: number }> {
-    console.log('🚀 Updating user:', { userId, userData });
+    console.log('⚠️ Update user not implemented in backend:', { userId, userData });
     
-    try {
-      const response = await apiClient.put<any>(`/api/admin/users/${userId}`, userData);
-      console.log('📥 Update user response:', response);
-      
-      if (response.success && response.data) {
-        return {
-          success: true,
-          data: transformUserData(response.data),
-          message: response.message || 'User updated successfully',
-          status: response.status || 200
-        };
-      }
-      
-      return {
-        success: false,
-        message: response.message || 'Failed to update user',
-        status: response.status || 500
-      };
-    } catch (error) {
-      console.error('❌ Error updating user:', error);
-      return {
-        success: false,
-        message: error instanceof Error ? error.message : 'Failed to update user',
-        status: 500
-      };
-    }
+    return {
+      success: false,
+      message: 'Update user not implemented in backend',
+      status: 501
+    };
   },
 
-  // PUT /api/admin/users/{id}/privileges - Update admin privileges
+  // PUT /api/admin/users/{id}/privileges - Update admin privileges (NOT IMPLEMENTED IN BACKEND)
   async updateAdminPrivileges(userId: string, privileges: any[]): Promise<{ success: boolean; message?: string; status?: number }> {
-    console.log('🚀 Updating admin privileges:', { userId, privileges });
+    console.log('⚠️ Admin privileges update not implemented in backend:', { userId, privileges });
     
-    try {
-      const response = await apiClient.put<any>(`/api/admin/users/${userId}/privileges`, { privileges });
-      console.log('📥 Update admin privileges response:', response);
-      
-      return {
-        success: response.success,
-        message: response.message || 'Admin privileges updated successfully',
-        status: response.status || 200
-      };
-    } catch (error) {
-      console.error('❌ Error updating admin privileges:', error);
-      return {
-        success: false,
-        message: error instanceof Error ? error.message : 'Failed to update admin privileges',
-        status: 500
-      };
-    }
+    return {
+      success: false,
+      message: 'Admin privileges update not implemented in backend',
+      status: 501
+    };
   },
 
-  // POST /api/admin/users/create-admin - Create new admin account
+  // POST /api/admin/users/create-admin - Create new admin account (NOT IMPLEMENTED IN BACKEND)
   async createAdmin(adminData: any): Promise<{ success: boolean; data?: any; message?: string; status?: number }> {
-    console.log('🚀 Creating admin:', adminData);
+    console.log('⚠️ Admin creation not implemented in backend:', adminData);
     
-    try {
-      const response = await apiClient.post<any>('/api/admin/users/create-admin', adminData);
-      console.log('📥 Create admin response:', response);
-      
-      if (response.success && response.data) {
-        return {
-          success: true,
-          data: transformUserData(response.data),
-          message: response.message || 'Admin created successfully',
-          status: response.status || 200
-        };
-      }
-      
-      return {
-        success: false,
-        message: response.message || 'Failed to create admin',
-        status: response.status || 500
-      };
-    } catch (error) {
-      console.error('❌ Error creating admin:', error);
-      return {
-        success: false,
-        message: error instanceof Error ? error.message : 'Failed to create admin',
-        status: 500
-      };
-    }
+    return {
+      success: false,
+      message: 'Admin creation not implemented in backend',
+      status: 501
+    };
   },
 
-  // GET /api/admin/users/{id}/hierarchy - Get admin hierarchy
+  // GET /api/admin/users/{id}/hierarchy - Get admin hierarchy (NOT IMPLEMENTED IN BACKEND)
   async getAdminHierarchy(userId: string): Promise<{ success: boolean; data?: any; message?: string; status?: number }> {
-    const response = await apiClient.get<any>(`/api/admin/users/${userId}/hierarchy`);
+    console.log('⚠️ Admin hierarchy not implemented in backend:', userId);
     
-    if (response.success && response.data) {
-      return {
-        success: true,
-        data: response.data,
-        message: response.message || 'Admin hierarchy retrieved successfully',
-        status: response.status
-      };
-    }
-    
-    return response;
+    return {
+      success: false,
+      message: 'Admin hierarchy not implemented in backend',
+      status: 501
+    };
   },
 };

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import Navbar from "../../../../components/navbar/Navbar";
+import Navbar from '../../../../components/navbar/Navbar';
 import FormField from "../../../../components/forms/FormField"; 
 import Spinner from "../../../../components/spinners/Spinners";
 import GoogleLoginButton from "../../../../components/buttons/GoogleLoginButton";
@@ -8,7 +8,7 @@ import clsx from "clsx";
 import { useRouter } from "next/router";
 import { signupSupervisor } from "../../../../lib/api";
 
-import { Buttons } from "../../../../components/buttons";
+import { Buttons } from '../../../../components/buttons/index';
 export default function SupervisorSignup() {
   const router = useRouter();
 

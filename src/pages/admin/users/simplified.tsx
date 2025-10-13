@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import DashboardLayout from '../../../layouts/DashboardLayout';
 import RouteGuard from '../../../guards/RouteGuard';
-import { UserManagementSection } from '../../../sections/admin-management/UserManagementSection';
+import { AdminUserManagementSection } from '../../../sections/admin';
 import { useUserManagement } from '../../../hooks/useUserManagement';
 import { User } from '../../../types/user';
 import Toast from '../../../components/common/Toast';
@@ -68,7 +68,7 @@ export default function SimplifiedUserManagementPage() {
   return (
     <RouteGuard allowedRoles={["admin"]}>
       <DashboardLayout>
-        <UserManagementSection
+        <AdminUserManagementSection
           users={filteredUsers}
           loading={loading}
           error={error}

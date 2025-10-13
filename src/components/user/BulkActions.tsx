@@ -1,7 +1,7 @@
 import React from "react";
 import { User } from "../../../types/user";
 
-import { Buttons } from '../buttons';
+import { Buttons } from '../buttons/index';
 interface BulkActionsProps {
   filteredUsers: User[];
   onEnableAll: () => void;

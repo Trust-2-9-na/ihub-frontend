@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 
-import { Buttons } from '../buttons';
+import { Buttons } from '../buttons/index';
 interface MessageInputProps {
   onSendMessage: (content: string, type: 'text' | 'file' | 'image') => void;
   onTyping?: () => void;

@@ -16,6 +16,7 @@ export * from './supervisor';
 // Layout Components
 export { default as PageLayout } from './layout/PageLayout';
 export { default as SectionLayout } from './layout/SectionLayout';
+export { default as SectionComponent } from './common/SectionComponent';
 export { default as GridLayout } from './layout/GridLayout';
 
 // Dashboard Components
@@ -29,3 +30,4 @@ export { default as LoadingState } from './common/LoadingState';
 export { default as StatusBadge } from './common/StatusBadge';
 export { default as LoadingSpinner } from './common/LoadingSpinner';
 export { default as Toast } from './common/Toast';
+export { default as SectionSkeleton, HeaderSkeleton, StatsSkeleton, TableSkeleton, CardsSkeleton, ContentSkeleton } from './common/SectionSkeleton';

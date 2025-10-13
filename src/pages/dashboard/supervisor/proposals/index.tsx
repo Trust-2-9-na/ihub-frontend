@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
-import DashboardLayout from '../../../../layouts/DashboardLayout';
-import ProtectedRoute from '../../../../guards/ProtectedRoute';
+import DashboardLayout from '../../../../layouts/DashboardLayout.tsx';
+import ProtectedRoute from '../../../../guards/ProtectedRoute.tsx';
 import { useProposalReview } from '../../../../hooks/useProposalReview';
 import { ProposalReviewFilters, ReviewDecision } from '../../../../types/proposalReview';
 import { WindowProposalSection } from '../../../../components/proposal';
 import { ProposalReviewStats } from '../../../../sections/supervisor-proposals';
-import Toast from '../../../../components/common/Toast';
+import Toast from '../../../../components/common/Toast.tsx';
 
-import { Buttons } from '../../../../components/buttons';
+import { Buttons } from '../../../../components/buttons/index';
 export default function SupervisorProposalsPage() {
   const [filters, setFilters] = useState<ProposalReviewFilters>({});
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);

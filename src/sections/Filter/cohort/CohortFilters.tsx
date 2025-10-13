@@ -1,7 +1,7 @@
 import React from 'react';
 import { CohortFilters as CohortFiltersType } from '../../../types/cohort';
 
-import { Buttons } from '../../../components/buttons';
+import { Buttons } from '../../../components/buttons/index';
 interface CohortFiltersProps {
   filters: CohortFiltersType;
   onFiltersChange: (filters: CohortFiltersType) => void;

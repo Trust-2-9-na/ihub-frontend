@@ -2,7 +2,7 @@ import React from "react";
 import { Menu } from "lucide-react";
 import styles from "../../styles/componentStyles/SidebarToggle.module.css";
 
-import { Buttons } from '../buttons';
+import { Buttons } from '../buttons/index';
 interface SidebarToggleProps {
   onClick: () => void;
   isVisible: boolean;

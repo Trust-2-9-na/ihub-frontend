@@ -16,5 +16,9 @@ export * from './header';
 // Role-based sections
 export * from './admin';
 export * from './supervisor';
+export * from './student';
 export * from './student-proposals';
 export * from './supervisor-proposals';
+
+// Cohort sections
+export * from './cohort';

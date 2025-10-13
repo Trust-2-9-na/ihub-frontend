@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 
-import { Buttons } from '../../buttons';
+import { Buttons } from '../../buttons/index';
 interface Mentor {
   id: string;
   name: string;

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { AdminActivityLog } from '../../types/user';
 import { adminActivityLogger } from '../../lib/admin/activityLogger';
-import { Buttons } from '../buttons';
+import { Buttons } from '../buttons/index';
 
 interface AdminActivityLogViewerProps {
   adminId?: string; // If provided, shows logs for specific admin

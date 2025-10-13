@@ -247,43 +247,37 @@ export const adminCohortApi = {
     }
   },
 
-  // GET /api/admin/cohorts/stats - Get cohort statistics (admin)
+  // GET /api/admin/cohorts/stats - Get cohort statistics (admin) - NOT IMPLEMENTED IN BACKEND
   async getCohortStats(): Promise<CohortApiResponse<CohortStats>> {
-    return apiClient.get<CohortStats>('/api/admin/cohorts/stats');
+    console.log('⚠️ Cohort stats not implemented in backend');
+    
+    return {
+      success: false,
+      message: 'Cohort stats not implemented in backend',
+      status: 501
+    };
   },
 
-  // POST /api/admin/cohorts/{cohort_id}/supervisors - Assign supervisors to cohort (admin)
+  // POST /api/admin/cohorts/{cohort_id}/supervisors - Assign supervisors to cohort (admin) - NOT IMPLEMENTED IN BACKEND
   async assignSupervisors(cohortId: string, supervisorIds: string[]): Promise<CohortApiResponse<void>> {
-    console.log('👥 Assigning supervisors to cohort:', cohortId, supervisorIds);
+    console.log('⚠️ Assign supervisors not implemented in backend:', { cohortId, supervisorIds });
     
-    try {
-      const response = await apiClient.post<any>(`/api/admin/cohorts/${cohortId}/supervisors`, {
-        supervisor_ids: supervisorIds
-      });
-      
-      console.log('📥 Assign supervisors response:', response);
-      return response;
-    } catch (error) {
-      console.error('❌ Assign supervisors error:', error);
-      throw error;
-    }
+    return {
+      success: false,
+      message: 'Assign supervisors not implemented in backend',
+      status: 501
+    };
   },
 
-  // DELETE /api/admin/cohorts/{cohort_id}/supervisors - Remove supervisors from cohort (admin)
+  // DELETE /api/admin/cohorts/{cohort_id}/supervisors - Remove supervisors from cohort (admin) - NOT IMPLEMENTED IN BACKEND
   async removeSupervisors(cohortId: string, supervisorIds: string[]): Promise<CohortApiResponse<void>> {
-    console.log('👥 Removing supervisors from cohort:', cohortId, supervisorIds);
+    console.log('⚠️ Remove supervisors not implemented in backend:', { cohortId, supervisorIds });
     
-    try {
-      const response = await apiClient.delete<any>(`/api/admin/cohorts/${cohortId}/supervisors`, {
-        supervisor_ids: supervisorIds
-      });
-      
-      console.log('📥 Remove supervisors response:', response);
-      return response;
-    } catch (error) {
-      console.error('❌ Remove supervisors error:', error);
-      throw error;
-    }
+    return {
+      success: false,
+      message: 'Remove supervisors not implemented in backend',
+      status: 501
+    };
   },
 };
 
@@ -304,122 +298,59 @@ export const supervisorCohortApi = {
     return transformCohortResponse(response);
   },
 
-  // POST /api/supervisor/cohorts - Create new cohort (supervisor)
+  // POST /api/supervisor/cohorts - Create new cohort (supervisor) - NOT IMPLEMENTED IN BACKEND
   async createCohort(data: CreateCohortRequest): Promise<CohortApiResponse<Cohort>> {
-    console.log('🚀 Creating supervisor cohort with data:', data);
+    console.log('⚠️ Supervisor cohort creation not implemented in backend:', data);
     
-    // Transform frontend data to backend format
-    const backendData = {
-      name: data.name,
-      description: data.description,
-      start_date: data.startDate,
-      end_date: data.endDate,
-      max_members: data.maxMembers,
-      department: data.department,
-      program: data.program,
-      tags: data.tags
+    return {
+      success: false,
+      message: 'Supervisor cohort creation not implemented in backend',
+      status: 501
     };
-    
-    console.log('🔄 Transformed supervisor data for backend:', backendData);
-    const response = await apiClient.post<any>('/api/supervisor/cohorts', backendData);
-    console.log('📥 Create supervisor cohort response:', response);
-    
-    if (response.success && response.data) {
-      // Transform the created cohort data
-      const transformedCohort = transformCohortData(response.data);
-      console.log('✨ Transformed created supervisor cohort:', transformedCohort);
-      
-      return {
-        success: true,
-        data: transformedCohort,
-        message: response.message || 'Cohort created successfully',
-        status: response.status
-      };
-    }
-    
-    return response;
   },
 
-  // GET /api/supervisor/cohorts/{cohort_id} - Get specific cohort (supervisor)
+  // GET /api/supervisor/cohorts/{cohort_id} - Get specific cohort (supervisor) - NOT IMPLEMENTED IN BACKEND
   async getCohortById(cohortId: string): Promise<CohortApiResponse<Cohort>> {
-    return apiClient.get<Cohort>(`/api/supervisor/cohorts/${cohortId}`);
+    console.log('⚠️ Get supervisor cohort by ID not implemented in backend:', cohortId);
+    
+    return {
+      success: false,
+      message: 'Get supervisor cohort by ID not implemented in backend',
+      status: 501
+    };
   },
 
-  // PUT /api/supervisor/cohorts/{cohort_id} - Update cohort (supervisor)
+  // PUT /api/supervisor/cohorts/{cohort_id} - Update cohort (supervisor) - NOT IMPLEMENTED IN BACKEND
   async updateCohort(cohortId: string, data: UpdateCohortRequest): Promise<CohortApiResponse<Cohort>> {
-    console.log('🔄 Updating supervisor cohort with data:', data);
+    console.log('⚠️ Update supervisor cohort not implemented in backend:', { cohortId, data });
     
-    // Transform frontend data to backend format
-    const backendData: any = {};
-    if (data.name !== undefined) backendData.name = data.name;
-    if (data.description !== undefined) backendData.description = data.description;
-    if (data.startDate !== undefined) backendData.start_date = data.startDate;
-    if (data.endDate !== undefined) backendData.end_date = data.endDate;
-    if (data.maxMembers !== undefined) backendData.max_members = data.maxMembers;
-    if (data.department !== undefined) backendData.department = data.department;
-    if (data.program !== undefined) backendData.program = data.program;
-    if (data.tags !== undefined) backendData.tags = data.tags;
-    
-    console.log('🔄 Transformed supervisor update data for backend:', backendData);
-    const response = await apiClient.put<any>(`/api/supervisor/cohorts/${cohortId}`, backendData);
-    
-    if (response.success && response.data) {
-      const transformedCohort = transformCohortData(response.data);
-      return {
-        success: true,
-        data: transformedCohort,
-        message: response.message || 'Cohort updated successfully',
-        status: response.status
-      };
-    }
-    
-    return response;
+    return {
+      success: false,
+      message: 'Update supervisor cohort not implemented in backend',
+      status: 501
+    };
   },
 
-  // DELETE /api/supervisor/cohorts - Delete single cohort (supervisor)
+  // DELETE /api/supervisor/cohorts - Delete single cohort (supervisor) - NOT IMPLEMENTED IN BACKEND
   async deleteCohort(cohortId: string): Promise<CohortApiResponse<void>> {
-    console.log('🗑️ Deleting supervisor cohort with ID:', cohortId);
-    console.log('🌐 Making DELETE request to: /api/supervisor/cohorts');
+    console.log('⚠️ Delete supervisor cohort not implemented in backend:', cohortId);
     
-    // Convert string ID to number
-    const numericId = parseInt(cohortId, 10);
-    console.log('📤 Request body:', { cohort_ids: [numericId] });
-    
-    try {
-      const response = await apiClient.request<any>('/api/supervisor/cohorts', {
-        method: 'DELETE',
-        body: { cohort_ids: [numericId] }
-      });
-      
-      console.log('📥 Delete supervisor cohort response:', response);
-      return response;
-    } catch (error) {
-      console.error('❌ Delete supervisor cohort error:', error);
-      throw error;
-    }
+    return {
+      success: false,
+      message: 'Delete supervisor cohort not implemented in backend',
+      status: 501
+    };
   },
 
-  // DELETE /api/supervisor/cohorts - Delete multiple cohorts (supervisor)
+  // DELETE /api/supervisor/cohorts - Delete multiple cohorts (supervisor) - NOT IMPLEMENTED IN BACKEND
   async deleteCohorts(cohortIds: string[]): Promise<CohortApiResponse<any>> {
-    console.log('🗑️ Deleting supervisor cohorts with IDs:', cohortIds);
-    console.log('🌐 Making DELETE request to: /api/supervisor/cohorts');
+    console.log('⚠️ Delete supervisor cohorts not implemented in backend:', cohortIds);
     
-    // Convert string IDs to numbers
-    const numericIds = cohortIds.map(id => parseInt(id, 10));
-    console.log('📤 Request body:', { cohort_ids: numericIds });
-    
-    try {
-      const response = await apiClient.request<any>('/api/supervisor/cohorts', {
-        method: 'DELETE',
-        body: { cohort_ids: numericIds }
-      });
-      
-      console.log('📥 Delete supervisor cohorts response:', response);
-      return response;
-    } catch (error) {
-      console.error('❌ Delete supervisor cohorts error:', error);
-      throw error;
-    }
+    return {
+      success: false,
+      message: 'Delete supervisor cohorts not implemented in backend',
+      status: 501
+    };
   },
 };
 

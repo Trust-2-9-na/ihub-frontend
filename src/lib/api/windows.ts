@@ -127,142 +127,73 @@ export const supervisorWindowApi = {
     return transformWindowResponse(response);
   },
 
-  // POST /api/supervisor/submission-windows - Create new proposal window (supervisor)
+  // POST /api/supervisor/submission-windows - Create new proposal window (supervisor) - NOT IMPLEMENTED IN BACKEND
   async createWindow(data: CreateProposalWindowRequest): Promise<WindowApiResponse<ProposalWindow>> {
-    console.log('🚀 Creating proposal window with data:', data);
+    console.log('⚠️ Supervisor window creation not implemented in backend:', data);
     
-    // Transform frontend data to backend format
-    const backendData = {
-      title: data.title,
-      start_date: data.startDate,
-      deadline: data.deadline,
+    return {
+      success: false,
+      data: undefined,
+      message: 'Supervisor window creation not implemented in backend',
+      status: 501
     };
-    
-    console.log('🔄 Transformed data for backend:', backendData);
-    
-    try {
-      const response = await apiClient.post<any>('/api/supervisor/submission-windows', backendData);
-      console.log('📥 Create window response:', response);
-      
-      // The apiClient wraps the response, so we need to check response.success first
-      if (response.success && response.data) {
-        // Check if the backend response indicates success (status_code 201)
-        if (response.data.status_code === 201) {
-          // Transform the created window data from the response structure
-          const transformedWindow = transformWindowData(response.data.data);
-          console.log('✨ Transformed created window:', transformedWindow);
-          
-          return {
-            success: true,
-            data: transformedWindow,
-            message: response.data.status || 'Proposal window created successfully',
-            status: response.data.status_code
-          };
-        }
-        
-        // If we have data but no explicit success indicator, still try to process it
-        if (response.data.data) {
-          const transformedWindow = transformWindowData(response.data.data);
-          console.log('✨ Transformed created window (fallback):', transformedWindow);
-          
-          return {
-            success: true,
-            data: transformedWindow,
-            message: response.data.status || 'Proposal window created successfully',
-            status: response.data.status_code || 200
-          };
-        }
-      }
-      
-      return {
-        success: false,
-        message: response.message || response.data?.status || 'Failed to create proposal window',
-        status: response.status || response.data?.status_code || 500
-      };
-    } catch (error) {
-      console.error('❌ Error creating window:', error);
-      return {
-        success: false,
-        message: error instanceof Error ? error.message : 'Failed to create proposal window',
-        status: 500
-      };
-    }
   },
 
-  // GET /api/supervisor/submission-windows/{window_id} - Get specific window (supervisor)
+  // GET /api/supervisor/submission-windows/{window_id} - Get specific window (supervisor) - NOT IMPLEMENTED IN BACKEND
   async getWindowById(windowId: string): Promise<WindowApiResponse<ProposalWindow>> {
-    const response = await apiClient.get<any>(`/api/supervisor/submission-windows/${windowId}`);
-    if (response.data) {
-      return {
-        success: response.success,
-        data: transformWindowData(response.data),
-        message: response.message,
-        status: response.status
-      };
-    }
-    return response;
+    console.log('⚠️ Get supervisor window by ID not implemented in backend:', windowId);
+    
+    return {
+      success: false,
+      data: undefined,
+      message: 'Get supervisor window by ID not implemented in backend',
+      status: 501
+    };
   },
 
-  // PUT /api/supervisor/submission-windows/{window_id} - Update window (supervisor)
+  // PUT /api/supervisor/submission-windows/{window_id} - Update window (supervisor) - NOT IMPLEMENTED IN BACKEND
   async updateWindow(windowId: string, data: UpdateProposalWindowRequest): Promise<WindowApiResponse<ProposalWindow>> {
-    console.log('🔄 Updating proposal window with data:', data);
+    console.log('⚠️ Update supervisor window not implemented in backend:', { windowId, data });
     
-    // Transform frontend data to backend format
-    const backendData: any = {};
-    if (data.title !== undefined) backendData.title = data.title;
-    if (data.startDate !== undefined) backendData.start_date = data.startDate;
-    if (data.deadline !== undefined) backendData.deadline = data.deadline;
-    if (data.status !== undefined) backendData.status = data.status;
-    if (data.description !== undefined) backendData.description = data.description;
-    if (data.maxSubmissions !== undefined) backendData.max_submissions = data.maxSubmissions;
-    
-    console.log('🔄 Transformed update data for backend:', backendData);
-    const response = await apiClient.put<any>(`/api/supervisor/submission-windows/${windowId}`, backendData);
-    
-    if (response.success && response.data) {
-      const transformedWindow = transformWindowData(response.data);
-      return {
-        success: true,
-        data: transformedWindow,
-        message: response.message || 'Proposal window updated successfully',
-        status: response.status
-      };
-    }
-    
-    return response;
+    return {
+      success: false,
+      data: undefined,
+      message: 'Update supervisor window not implemented in backend',
+      status: 501
+    };
   },
 
-  // DELETE /api/supervisor/submission-windows/{window_id} - Delete single window (supervisor)
+  // DELETE /api/supervisor/submission-windows/{window_id} - Delete single window (supervisor) - NOT IMPLEMENTED IN BACKEND
   async deleteWindow(windowId: string): Promise<WindowApiResponse<void>> {
-    return apiClient.delete<void>(`/api/supervisor/submission-windows/${windowId}`);
+    console.log('⚠️ Delete supervisor window not implemented in backend:', windowId);
+    
+    return {
+      success: false,
+      message: 'Delete supervisor window not implemented in backend',
+      status: 501
+    };
   },
 
-  // DELETE /api/supervisor/submission-windows - Delete multiple windows (supervisor)
+  // DELETE /api/supervisor/submission-windows - Delete multiple windows (supervisor) - NOT IMPLEMENTED IN BACKEND
   async deleteWindows(windowIds: string[]): Promise<WindowApiResponse<any>> {
-    console.log('🗑️ Deleting proposal windows with IDs:', windowIds);
-    console.log('🌐 Making DELETE request to: /api/supervisor/submission-windows');
+    console.log('⚠️ Delete supervisor windows not implemented in backend:', windowIds);
     
-    // Convert string IDs to numbers
-    const numericIds = windowIds.map(id => parseInt(id, 10));
-    console.log('📤 Request body:', { window_ids: numericIds });
-    
-    try {
-      const response = await apiClient.request<any>('/api/supervisor/submission-windows', {
-        method: 'DELETE',
-        body: { window_ids: numericIds }
-      });
-      
-      console.log('📥 Delete windows response:', response);
-      return response;
-    } catch (error) {
-      console.error('❌ Delete windows error:', error);
-      throw error;
-    }
+    return {
+      success: false,
+      message: 'Delete supervisor windows not implemented in backend',
+      status: 501
+    };
   },
 
-  // GET /api/supervisor/submission-windows/stats - Get window statistics (supervisor)
+  // GET /api/supervisor/submission-windows/stats - Get window statistics (supervisor) - NOT IMPLEMENTED IN BACKEND
   async getWindowStats(): Promise<WindowApiResponse<WindowStats>> {
-    return apiClient.get<WindowStats>('/api/supervisor/submission-windows/stats');
+    console.log('⚠️ Supervisor window stats not implemented in backend');
+    
+    return {
+      success: false,
+      message: 'Supervisor window stats not implemented in backend',
+      status: 501
+    };
   },
 };
 

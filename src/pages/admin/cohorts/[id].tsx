@@ -2,14 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import DashboardLayout from '../../../layouts/DashboardLayout';
 import ProtectedRoute from '../../../guards/ProtectedRoute';
-import CohortViewHeader from '../../../components/cohort/CohortViewHeader';
+import CohortViewHeader from '../../../sections/header/cohort/CohortViewHeader';
 import CohortSupervisorManagement from '../../../components/cohort/CohortSupervisorManagement';
 import CohortMembersList from '../../../components/cohort/CohortMembersList';
 import CohortActivities from '../../../components/cohort/CohortActivities';
 import { adminCohortApi } from '../../../lib/api/cohorts';
 import { Cohort, User, CohortActivity } from '../../../types/cohort';
 
-import { Buttons } from '../../../components/buttons';
+import { Buttons } from '../../../components/buttons/index';
 export default function AdminCohortViewPage() {
   const router = useRouter();
   const { id } = router.query;

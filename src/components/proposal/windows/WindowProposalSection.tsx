@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { WindowWithProposals, ReviewDecision } from '../../types/proposalReview';
 import ProposalReviewCard from '../../cards/proposal-review/ProposalReviewCard';
 
-import { Buttons } from '../../buttons';
+import { Buttons } from '../../buttons/index';
 interface WindowProposalSectionProps {
   window: WindowWithProposals;
   onReview: (proposalId: string, decision: ReviewDecision) => Promise<boolean>;

@@ -94,6 +94,32 @@ src/pages/
     └── test-users.tsx
 ```
 
+
+
+
+├── admin/
+│   ├── operations/
+│   │   ├── submission-window/  
+│   │   ├── cohorts/
+│   │   ├── proposals/ 
+│   │   ├── users/
+│   │   └── index.tsx
+│   │
+│   ├── system/
+│   │   ├── submission-window/  
+│   │   ├── cohorts/
+│   │   ├── users/
+│   │   └── index.tsx
+
+
+
+
+
+
+
+
+
+
 ## Key Changes Made
 
 ### ✅ **Removed app/ Folder**

@@ -1,7 +1,7 @@
 import React from 'react';
 import { StudentFilters as StudentFiltersType } from '../../../components/mentor/AssignedStudentsListWithFilters';
 
-import { Buttons } from '../../../components/buttons';
+import { Buttons } from '../../../components/buttons/index';
 interface StudentFiltersProps {
   filters: StudentFiltersType;
   specializations: string[];

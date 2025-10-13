@@ -1,5 +1,5 @@
 // guards/ProtectedRoute.tsx
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from '../context/AuthContext';
 import { useRouter } from "next/router";
 import React from "react";
 
@@ -23,7 +23,10 @@ export default function ProtectedRoute({ children, allowedRoles }: { children: R
   }
 
   if (!user || (allowedRoles && !allowedRoles.includes(user.role!))) {
-    if (typeof window !== "undefined") router.replace("/auth/login");
+    if (typeof window !== "undefined") {
+      // Use window.location.href for secure redirects
+      window.location.href = "/auth/login";
+    }
     return (
       <div className="flex items-center justify-center min-h-screen bg-gray-50">
         <div className="text-center">

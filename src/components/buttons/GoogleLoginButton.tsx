@@ -57,7 +57,9 @@ export default function GoogleLoginButton({
 
         // Redirect to appropriate dashboard
         const redirectPath = getDashboardPath(result.user.role as "student" | "mentor" | "supervisor" | "admin" || "student", result.user.adminType);
-        router.push(redirectPath);
+        if (typeof window !== 'undefined') {
+          window.location.href = redirectPath;
+        }
         
         onSuccess?.();
       } else {

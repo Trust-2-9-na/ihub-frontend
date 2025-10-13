@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Cohort, User } from '../../types/cohort';
 import SupervisorAssignmentModal from '../modals/cohort/SupervisorAssignmentModal';
 
-import { Buttons } from '../buttons';
+import { Buttons } from '../buttons/index';
 interface CohortSupervisorManagementProps {
   cohort: Cohort;
   onSupervisorAssignment: (supervisorIds: string[]) => Promise<boolean>;

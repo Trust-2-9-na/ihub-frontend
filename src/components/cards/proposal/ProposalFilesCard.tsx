@@ -2,7 +2,7 @@ import React from 'react';
 import { FileText, Download } from 'lucide-react';
 import { ProposalDetail } from '../../types/proposal';
 
-import { Buttons } from '../../buttons';
+import { Buttons } from '../../buttons/index';
 interface ProposalFilesCardProps {
   proposal: ProposalDetail;
 }

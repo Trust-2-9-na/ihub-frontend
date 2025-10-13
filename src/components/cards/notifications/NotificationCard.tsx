@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Notification } from '../../types/notification';
+import { Buttons } from '../../buttons/index';
+import { getPriorityColor, getStatusColor } from '../../../theme';
 
-import { Buttons } from '../../buttons';
 interface NotificationCardProps {
   notification: Notification;
   onMarkAsRead?: (notification: Notification) => void;
@@ -97,31 +98,31 @@ export default function NotificationCard({
     }
   };
 
-  const getPriorityColor = (priority: string) => {
+  const getPriorityColorClass = (priority: string) => {
     switch (priority) {
       case 'urgent':
-        return 'border-l-red-500 bg-red-50';
+        return 'border-l-priority-urgent bg-priority-urgent-bg';
       case 'high':
-        return 'border-l-orange-500 bg-orange-50';
+        return 'border-l-priority-high bg-priority-high-bg';
       case 'medium':
-        return 'border-l-blue-500 bg-blue-50';
+        return 'border-l-priority-medium bg-priority-medium-bg';
       case 'low':
-        return 'border-l-gray-500 bg-gray-50';
+        return 'border-l-priority-low bg-priority-low-bg';
       default:
-        return 'border-l-blue-500 bg-blue-50';
+        return 'border-l-priority-medium bg-priority-medium-bg';
     }
   };
 
-  const getStatusColor = (status: string) => {
+  const getStatusColorClass = (status: string) => {
     switch (status) {
       case 'unread':
-        return 'bg-blue-100 text-blue-800';
+        return 'bg-notification-unread-bg text-notification-unread';
       case 'read':
-        return 'bg-gray-100 text-gray-800';
+        return 'bg-notification-read-bg text-notification-read';
       case 'archived':
-        return 'bg-yellow-100 text-yellow-800';
+        return 'bg-notification-archived-bg text-notification-archived';
       default:
-        return 'bg-gray-100 text-gray-800';
+        return 'bg-notification-read-bg text-notification-read';
     }
   };
 
@@ -137,7 +138,7 @@ export default function NotificationCard({
     <div 
       className={`relative border-l-4 rounded-lg shadow-sm transition-all duration-200 hover:shadow-md ${
         compact ? 'p-3' : 'p-4'
-      } ${getPriorityColor(notification.priority)} ${
+      } ${getPriorityColorClass(notification.priority)} ${
         notification.status === 'unread' ? 'ring-2 ring-blue-200' : ''
       } ${isExpired ? 'opacity-60' : ''}`}
       onMouseEnter={() => setShowActionsMenu(true)}
@@ -159,7 +160,7 @@ export default function NotificationCard({
               </h4>
               
               {/* Status Badge */}
-              <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${getStatusColor(notification.status)}`}>
+              <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${getStatusColorClass(notification.status)}`}>
                 {notification.status}
               </span>
               

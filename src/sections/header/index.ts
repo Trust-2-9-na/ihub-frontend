@@ -7,3 +7,5 @@ export * from './proposal';
 export * from './review';
 export * from './proposal-review';
 export * from './Users';
+export * from './student';
+export * from './supervisor';

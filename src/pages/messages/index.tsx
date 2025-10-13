@@ -6,7 +6,7 @@ import { Conversation, Message } from '../../types/message';
 import { ConversationList, ChatInterface } from '../../components/messaging';
 import Toast from '../../components/common/Toast';
 
-import { Buttons } from '../../components/buttons';
+import { Buttons } from '../../components/buttons/index';
 export default function MessagesPage() {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [selectedConversation, setSelectedConversation] = useState<Conversation | null>(null);

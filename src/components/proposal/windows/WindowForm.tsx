@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ProposalWindow, CreateProposalWindowRequest, UpdateProposalWindowRequest } from '../../types/window';
 import styles from '../../../styles/componentStyles/Forms.module.css';
 
-import { Buttons } from '../../buttons';
+import { Buttons } from '../../buttons/index';
 interface WindowFormProps {
   window?: ProposalWindow | null;
   onSubmit: (data: CreateProposalWindowRequest | UpdateProposalWindowRequest) => Promise<boolean>;

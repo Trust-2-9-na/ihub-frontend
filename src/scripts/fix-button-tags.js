@@ -1,4 +1,4 @@
-import { Buttons } from '../components/buttons';
+import { Buttons } from '../components/buttons/index';
 const fs = require('fs');
 const path = require('path');
 

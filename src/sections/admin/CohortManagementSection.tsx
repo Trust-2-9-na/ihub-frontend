@@ -5,7 +5,7 @@ import CohortStats from '../Stats/cohort/CohortStats';
 import CohortFilters from '../Filter/cohort/CohortFilters';
 import { CohortBulkActions } from '../../components/cohort';
 
-import { Buttons } from '../../components/buttons';
+import { Buttons } from '../../components/buttons/index';
 interface AdminCohortManagementSectionProps {
   cohorts: Cohort[];
   loading: boolean;

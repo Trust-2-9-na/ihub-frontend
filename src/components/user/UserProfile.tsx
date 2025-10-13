@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from "react";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from '../../context/AuthContext';
 import { User, Mail, Shield, Calendar, Edit3, Save, X, AlertCircle, CheckCircle, GraduationCap, Building, Award } from "lucide-react";
 import { updateUserProfile, getUserProfile, ProfileUpdateData, StudentProfileData, MentorProfileData, SupervisorProfileData } from "../../lib/api/profile";
 import styles from "../../styles/componentStyles/UserProfile.module.css";
 
-import { Buttons } from '../buttons';
+import { Buttons } from '../buttons/index';
 export default function UserProfile() {
   const { user, token } = useAuth();
   const [isEditing, setIsEditing] = useState(false);

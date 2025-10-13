@@ -4,7 +4,7 @@ import { ProposalReview, ReviewDecision } from '../../../types/proposalReview';
 import SimpleReviewForm from '../../../components/supervisor/SimpleReviewForm';
 import AdvancedReviewForm from '../../../components/supervisor/AdvancedReviewForm';
 
-import { Buttons } from '../../buttons';
+import { Buttons } from '../../buttons/index';
 interface ReviewFormModalProps {
   isOpen: boolean;
   onClose: () => void;

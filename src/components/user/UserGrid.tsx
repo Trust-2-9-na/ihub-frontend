@@ -10,6 +10,7 @@ interface UserGridProps {
   onResetPassword?: (userId: string) => void;
   onViewDetails?: (user: User) => void;
   emptyMessage?: string;
+  adminType?: 'SystemAdmin' | 'OpsAdmin';
 }
 
 export default function UserGrid({ 
@@ -19,7 +20,8 @@ export default function UserGrid({
   onDelete,
   onResetPassword,
   onViewDetails,
-  emptyMessage = "No users found"
+  emptyMessage = "No users found",
+  adminType
 }: UserGridProps) {
   if (loading) {
     return (
@@ -66,10 +68,11 @@ export default function UserGrid({
         <UserCard
           key={user.id}
           user={user}
-          onUpdateStatus={onUpdateStatus}
-          onDelete={onDelete}
-          onResetPassword={onResetPassword}
+          onUpdateStatus={adminType === 'SystemAdmin' ? onUpdateStatus : undefined}
+          onDelete={adminType === 'SystemAdmin' ? onDelete : undefined}
+          onResetPassword={adminType === 'SystemAdmin' ? onResetPassword : undefined}
           onViewDetails={onViewDetails}
+          adminType={adminType}
         />
       ))}
     </div>

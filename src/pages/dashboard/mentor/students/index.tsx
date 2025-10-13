@@ -1,18 +1,32 @@
 import React, { useState, useEffect } from 'react';
 import DashboardLayout from '../../../../layouts/DashboardLayout';
 import ProtectedRoute from '../../../../guards/ProtectedRoute';
-import AssignedStudentsListWithFilters from '../../../../components/mentor/AssignedStudentsListWithFilters';
 import { Student } from '../../../../types/cohort';
+import Header from '../../../../sections/assigned-students/Header';
+import Filters from '../../../../sections/assigned-students/Filters';
+import StudentsTable from '../../../../sections/assigned-students/StudentsTable';
+import NotesModal from '../../../../components/modals/mentor/NotesModal';
 
-import { Buttons } from '../../../../components/buttons';
 export default function AssignedStudentsPage() {
   const [students, setStudents] = useState<Student[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
+  const [showNotesModal, setShowNotesModal] = useState(false);
+  const [newNote, setNewNote] = useState('');
+  const [showFilters, setShowFilters] = useState(false);
+  const [filteredStudents, setFilteredStudents] = useState<Student[]>([]);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [specializationFilter, setSpecializationFilter] = useState<string>('all');
 
   useEffect(() => {
     fetchAssignedStudents();
   }, []);
+
+  useEffect(() => {
+    applyFilters();
+  }, [students, searchTerm, statusFilter, specializationFilter]);
 
   const fetchAssignedStudents = async () => {
     try {
@@ -137,6 +151,31 @@ export default function AssignedStudentsPage() {
     }
   };
 
+  const applyFilters = () => {
+    let filtered = [...students];
+
+    // Search filter
+    if (searchTerm) {
+      filtered = filtered.filter(student =>
+        student.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        student.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        student.specialization?.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+
+    // Status filter
+    if (statusFilter !== 'all') {
+      filtered = filtered.filter(student => student.status === statusFilter);
+    }
+
+    // Specialization filter
+    if (specializationFilter !== 'all') {
+      filtered = filtered.filter(student => student.specialization === specializationFilter);
+    }
+
+    setFilteredStudents(filtered);
+  };
+
   const handleStudentUpdate = async (studentId: string, updates: Partial<Student>) => {
     setStudents(prev => prev.map(student => 
       student.id === studentId ? { ...student, ...updates } : student
@@ -146,6 +185,41 @@ export default function AssignedStudentsPage() {
   const handleRefresh = () => {
     fetchAssignedStudents();
   };
+
+  const handleAddNote = () => {
+    if (selectedStudent && newNote.trim()) {
+      handleStudentUpdate(selectedStudent.id, {
+        mentorNotes: newNote.trim()
+      });
+      setNewNote('');
+      setShowNotesModal(false);
+      setSelectedStudent(null);
+    }
+  };
+
+  const handleScheduleMeeting = (student: Student) => {
+    // In a real app, this would open a calendar/scheduling interface
+    console.log(`Schedule meeting with ${student.name}`);
+  };
+
+  const handleSendMessage = (student: Student) => {
+    // In a real app, this would open a messaging interface
+    console.log(`Send message to ${student.name}`);
+  };
+
+  const handleOpenNotesModal = (student: Student) => {
+    setSelectedStudent(student);
+    setNewNote(student.mentorNotes || '');
+    setShowNotesModal(true);
+  };
+
+  const clearFilters = () => {
+    setSearchTerm('');
+    setStatusFilter('all');
+    setSpecializationFilter('all');
+  };
+
+  const hasActiveFilters = Boolean(searchTerm) || statusFilter !== 'all' || specializationFilter !== 'all';
 
   if (loading) {
     return (
@@ -175,11 +249,12 @@ export default function AssignedStudentsPage() {
             </div>
             <h3 className="text-lg font-semibold text-gray-900 mb-2">Error Loading Students</h3>
             <p className="text-sm text-gray-500 mb-4">{error}</p>
-            <Buttons variant="contained" color="add"onClick={handleRefresh}
-              
+            <button
+              onClick={handleRefresh}
+              className="inline-flex items-center px-4 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-200"
             >
               Try Again
-            </Buttons>
+            </button>
           </div>
         </DashboardLayout>
       </ProtectedRoute>
@@ -190,42 +265,45 @@ export default function AssignedStudentsPage() {
     <ProtectedRoute allowedRoles={['mentor']}>
       <DashboardLayout>
         <div className="space-y-6">
-          {/* Page Header */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-3">
-                <div className="p-2 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-lg">
-                  <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
-                  </svg>
-                </div>
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">Assigned Students</h1>
-                  <p className="text-gray-600">Manage and support your assigned students</p>
-                </div>
-              </div>
-              
-              <div className="flex items-center space-x-4">
-                <Buttons onClick={handleRefresh}
-                  className="inline-flex items-center px-3 py-1.5 border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-200"
-                >
-                  <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                  </svg>
-                  Refresh
-                </Buttons>
-              </div>
-            </div>
-          </div>
-
-          {/* Students List with Filters */}
-          <AssignedStudentsListWithFilters 
-            students={students}
-            onStudentUpdate={handleStudentUpdate}
-            loading={loading}
+          <Header 
+            onRefresh={handleRefresh}
+            onToggleFilters={() => setShowFilters(!showFilters)}
+            showFilters={showFilters}
+            hasActiveFilters={hasActiveFilters}
           />
+          
+          <Filters 
+            searchTerm={searchTerm}
+            statusFilter={statusFilter}
+            specializationFilter={specializationFilter}
+            hasActiveFilters={hasActiveFilters}
+            onSearchChange={setSearchTerm}
+            onStatusChange={setStatusFilter}
+            onSpecializationChange={setSpecializationFilter}
+            onClearFilters={clearFilters}
+          />
+
+          <StudentsTable 
+            students={filteredStudents}
+            hasActiveFilters={hasActiveFilters}
+            onClearFilters={clearFilters}
+            onStudentUpdate={handleStudentUpdate}
+            onScheduleMeeting={handleScheduleMeeting}
+            onSendMessage={handleSendMessage}
+            onOpenNotesModal={handleOpenNotesModal}
+          />
+
+          <NotesModal 
+            isOpen={showNotesModal}
+            student={selectedStudent}
+            note={newNote}
+            onNoteChange={setNewNote}
+            onSave={handleAddNote}
+            onClose={() => setShowNotesModal(false)}
+          />
+
         </div>
       </DashboardLayout>
     </ProtectedRoute>
   );
-}
+};

@@ -1,8 +1,169 @@
-const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+import { apiClient } from './apiClient';
+import { 
+  UsersApiResponse, 
+  StudentsApiResponse, 
+  SupervisorsApiResponse, 
+  MentorsApiResponse,
+  User 
+} from '../../types/user';
 
-export async function getUserProfile(userId: string) {
-  const res = await fetch(`${BASE_URL}/users/${userId}`);
+/**
+ * Get all users from the admin API
+ */
+export async function getAllUsers(): Promise<UsersApiResponse> {
+  console.log('🔗 Fetching all users from /api/admin/users');
+  const response = await apiClient.get<UsersApiResponse>('/api/admin/users');
+  
+  console.log('📥 Users API Response:', {
+    success: response.success,
+    status: response.status,
+    message: response.message,
+    hasData: !!response.data
+  });
+  
+  if (response.success && response.data) {
+    console.log('📊 Raw Users Data:', response.data);
+    if (response.data.data && response.data.data.users && response.data.data.users.length > 0) {
+      console.log('👤 First User Sample:', response.data.data.users[0]);
+    }
+  }
+  
+  if (!response.success) {
+    // Handle authentication errors specifically
+    if (response.status === 401 || response.status === 403) {
+      const errorMessage = `Authentication required. Please log in to access user data. (Status: ${response.status})`;
+      console.error('❌ Users API Authentication Error:', errorMessage);
+      throw new Error(errorMessage);
+    }
+    
+    const errorMessage = `Failed to fetch users: ${response.message || 'Unknown error'} (Status: ${response.status})`;
+    console.error('❌ Users API Error:', errorMessage);
+    throw new Error(errorMessage);
+  }
+  
+  return response.data!;
+}
 
-  if (!res.ok) throw new Error("Failed to fetch user profile");
-  return res.json(); // { id, name, email, role, ... }
+/**
+ * Get all students from the admin API
+ */
+export async function getAllStudents(): Promise<StudentsApiResponse> {
+  console.log('🔗 Fetching all students from /api/admin/students');
+  const response = await apiClient.get<StudentsApiResponse>('/api/admin/students');
+  
+  console.log('📥 Students API Response:', {
+    success: response.success,
+    status: response.status,
+    message: response.message,
+    hasData: !!response.data
+  });
+  
+  if (!response.success) {
+    // Handle authentication errors specifically
+    if (response.status === 401 || response.status === 403) {
+      const errorMessage = `Authentication required. Please log in to access student data. (Status: ${response.status})`;
+      console.error('❌ Students API Authentication Error:', errorMessage);
+      throw new Error(errorMessage);
+    }
+    
+    const errorMessage = `Failed to fetch students: ${response.message || 'Unknown error'} (Status: ${response.status})`;
+    console.error('❌ Students API Error:', errorMessage);
+    throw new Error(errorMessage);
+  }
+  
+  return response.data!;
+}
+
+/**
+ * Get all supervisors from the admin API
+ */
+export async function getAllSupervisors(): Promise<SupervisorsApiResponse> {
+  const response = await apiClient.get<SupervisorsApiResponse>('/api/admin/supervisors');
+  
+  if (!response.success) {
+    // Handle authentication errors specifically
+    if (response.status === 401 || response.status === 403) {
+      const errorMessage = `Authentication required. Please log in to access supervisor data. (Status: ${response.status})`;
+      console.error('❌ Supervisors API Authentication Error:', errorMessage);
+      throw new Error(errorMessage);
+    }
+    
+    throw new Error(response.message || 'Failed to fetch supervisors');
+  }
+  
+  return response.data!;
+}
+
+/**
+ * Get all mentors from the admin API
+ */
+export async function getAllMentors(): Promise<MentorsApiResponse> {
+  const response = await apiClient.get<MentorsApiResponse>('/api/admin/mentors');
+  
+  if (!response.success) {
+    // Handle authentication errors specifically
+    if (response.status === 401 || response.status === 403) {
+      const errorMessage = `Authentication required. Please log in to access mentor data. (Status: ${response.status})`;
+      console.error('❌ Mentors API Authentication Error:', errorMessage);
+      throw new Error(errorMessage);
+    }
+    
+    throw new Error(response.message || 'Failed to fetch mentors');
+  }
+  
+  return response.data!;
+}
+
+/**
+ * Get user profile by ID (legacy function for compatibility)
+ */
+export async function getUserProfile(userId: string): Promise<User> {
+  const response = await apiClient.get<User>(`/api/users/${userId}`);
+  
+  if (!response.success) {
+    throw new Error(response.message || 'Failed to fetch user profile');
+  }
+  
+  return response.data!;
+}
+
+/**
+ * Transform API user data to legacy format for compatibility
+ */
+export function transformUserToLegacyFormat(user: User): any {
+  // Add safety checks for undefined/null values
+  const safeRole = user.role || 'unknown';
+  const safeProfile = user.profile || { first_name: '', last_name: '' };
+  
+  console.log('🔄 Transforming user:', {
+    user_id: user.user_id,
+    username: user.username,
+    role: user.role,
+    hasProfile: !!user.profile,
+    profileKeys: user.profile ? Object.keys(user.profile) : []
+  });
+
+  return {
+    id: user.user_uuid,
+    firstName: safeProfile.first_name || '',
+    lastName: safeProfile.last_name || '',
+    email: user.email || '',
+    username: user.username || '',
+    role: safeRole.toLowerCase(),
+    status: user.is_active ? 'active' : 'disabled',
+    phone: safeProfile.phone || '',
+    department: user.student_profile?.school || user.mentor_profile?.department || user.supervisor_profile?.department || '',
+    school: user.student_profile?.school || '',
+    program: user.student_profile?.program || '',
+    yearOfStudy: user.student_profile?.year_of_study || '',
+    organization: user.mentor_profile?.organization || user.supervisor_profile?.organization || '',
+    expertise: user.mentor_profile?.expertise || user.supervisor_profile?.expertise || '',
+    yearsExp: user.mentor_profile?.years_exp || user.supervisor_profile?.years_exp || 0,
+    createdAt: new Date().toISOString(), // API doesn't provide this
+    lastLogin: null, // API doesn't provide this
+    image: null, // API doesn't provide this
+    adminType: safeRole === 'SystemAdmin' ? 'SystemAdmin' : safeRole === 'OpsAdmin' ? 'OpsAdmin' : undefined,
+    privileges: [], // Would need separate API call
+    createdBy: undefined // API doesn't provide this
+  };
 }

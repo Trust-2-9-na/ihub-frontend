@@ -114,37 +114,37 @@ export default function ReviewFormStats({ stats }: ReviewFormStatsProps) {
         </div>
         
         {/* Main Stats */}
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 mb-8">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
           {statCards.map((card, index) => (
             <div 
               key={card.title} 
-              className={`group relative ${card.bgColor} rounded-2xl p-6 border border-gray-100 hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 hover:scale-105 overflow-hidden`}
+              className={`group relative ${card.bgColor} rounded-lg p-4 border border-gray-100 hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 overflow-hidden`}
               style={{ animationDelay: `${index * 100}ms` }}
             >
               {/* Card background decoration */}
-              <div className="absolute top-0 right-0 w-16 h-16 bg-white/20 rounded-full -translate-y-8 translate-x-8"></div>
-              <div className="absolute bottom-0 left-0 w-12 h-12 bg-white/10 rounded-full translate-y-6 -translate-x-6"></div>
+              <div className="absolute top-0 right-0 w-8 h-8 bg-white/20 rounded-full -translate-y-4 translate-x-4"></div>
+              <div className="absolute bottom-0 left-0 w-6 h-6 bg-white/10 rounded-full translate-y-3 -translate-x-3"></div>
               
               <div className="relative flex items-center justify-between">
                 <div className="flex-1">
-                  <p className="text-sm font-semibold text-gray-600 mb-2 group-hover:text-gray-700 transition-colors duration-300">
+                  <p className="text-sm font-semibold text-gray-600 mb-1 group-hover:text-gray-700 transition-colors duration-300">
                     {card.title}
                   </p>
-                  <p className="text-4xl font-bold text-gray-900 group-hover:text-gray-800 transition-colors duration-300">
+                  <p className="text-3xl font-bold text-gray-900 group-hover:text-gray-800 transition-colors duration-300">
                     {card.value}
                   </p>
-                  <div className="mt-2 flex items-center space-x-1">
-                    <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-                    <span className="text-xs text-gray-500 font-medium">Live Data</span>
+                  <div className="mt-1 flex items-center space-x-1">
+                    <div className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse"></div>
+                    <span className="text-xs text-gray-500 font-medium">Live</span>
                   </div>
                 </div>
-                <div className={`p-4 bg-gradient-to-br ${card.color === 'blue' ? 'from-blue-500 to-blue-600' : 
+                <div className={`p-3 bg-gradient-to-br ${card.color === 'blue' ? 'from-blue-500 to-blue-600' : 
                   card.color === 'yellow' ? 'from-yellow-500 to-yellow-600' :
                   card.color === 'green' ? 'from-green-500 to-green-600' :
                   card.color === 'red' ? 'from-red-500 to-red-600' :
                   card.color === 'purple' ? 'from-purple-500 to-purple-600' :
-                  'from-indigo-500 to-indigo-600'} rounded-2xl shadow-xl group-hover:shadow-2xl transition-all duration-300 group-hover:scale-110`}>
-                  <div className="text-white group-hover:scale-110 transition-transform duration-300">
+                  'from-indigo-500 to-indigo-600'} rounded-lg shadow-lg group-hover:shadow-xl transition-all duration-300`}>
+                  <div className="text-white">
                     {card.icon}
                   </div>
                 </div>

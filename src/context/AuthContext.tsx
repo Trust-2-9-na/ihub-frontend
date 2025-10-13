@@ -1,6 +1,5 @@
 "use client";
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
-import { SessionProvider } from "next-auth/react";
 import { tokenStorage, TokenData } from "../lib/utils/tokenStorage";
 import { apiClient } from "../lib/api/apiClient";
 
@@ -43,6 +42,43 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+// Helper function to normalize user data
+const normalizeUserData = (user: any): User | null => {
+  if (!user) return null;
+  
+  console.log('🔄 Normalizing user data - Input:', user);
+  
+  const normalizedRole = user.role?.toLowerCase();
+  let role: "student" | "mentor" | "supervisor" | "admin" = user.role;
+  let adminType = user.adminType;
+  
+  console.log('🔄 Normalizing user data - normalizedRole:', normalizedRole);
+  console.log('🔄 Normalizing user data - original role:', user.role);
+  console.log('🔄 Normalizing user data - original adminType:', adminType);
+  
+  // Normalize role to handle case variations and different role formats
+  if (normalizedRole === 'systemadmin' || normalizedRole === 'opsadmin') {
+    role = 'admin';
+    // Set adminType based on the original role if it wasn't already set
+    if (!adminType) {
+      adminType = normalizedRole === 'systemadmin' ? 'SystemAdmin' : 'OpsAdmin';
+    }
+    console.log('🔄 Normalizing user data - Mapped to admin role with adminType:', adminType);
+  } else if (['student', 'mentor', 'supervisor', 'admin'].includes(normalizedRole)) {
+    role = normalizedRole as "student" | "mentor" | "supervisor" | "admin";
+    console.log('🔄 Normalizing user data - Using standard role:', role);
+  }
+  
+  const result = {
+    ...user,
+    role,
+    adminType
+  };
+  
+  console.log('🔄 Normalizing user data - Result:', result);
+  return result;
+};
+
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
@@ -51,11 +87,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   // Define functions first to avoid hoisting issues
   const login = useCallback((tokenData: TokenData) => {
     try {
+      console.log('🔐 Login - Raw tokenData:', tokenData);
+      console.log('🔐 Login - Raw user data:', tokenData.user);
+      
       // Store token data securely
       tokenStorage.setTokenData(tokenData);
       
-      // Update state
-      setUser(tokenData.user);
+      // Update state with normalized user data
+      const normalizedUser = normalizeUserData(tokenData.user);
+      console.log('🔐 Login - Normalized user:', normalizedUser);
+      setUser(normalizedUser);
       setToken(tokenData.token);
     } catch (error) {
       console.error('Error during login:', error);
@@ -84,7 +125,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         // Update state with new token data
         const tokenData = tokenStorage.getTokenData();
         if (tokenData) {
-          setUser(tokenData.user);
+          // Normalize user data when refreshing token
+          const normalizedUser = normalizeUserData(tokenData.user);
+          setUser(normalizedUser);
           setToken(tokenData.token);
         }
       }
@@ -102,7 +145,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         const tokenData = tokenStorage.getTokenData();
         
         if (tokenData && tokenStorage.isTokenValid()) {
-          setUser(tokenData.user);
+          // Normalize user data when loading from storage
+          const normalizedUser = normalizeUserData(tokenData.user);
+          setUser(normalizedUser);
           setToken(tokenData.token);
         } else {
           // Token is invalid or expired, clear state
@@ -168,21 +213,19 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const isGoogleUser = user?.googleId ? true : false;
 
   return (
-    <SessionProvider>
-      <AuthContext.Provider value={{ 
-        user, 
-        token, 
-        login, 
-        logout, 
-        isGoogleUser, 
-        isLoading, 
-        refreshToken, 
-        isTokenValid, 
-        getTimeUntilExpiry 
-      }}>
-        {children}
-      </AuthContext.Provider>
-    </SessionProvider>
+    <AuthContext.Provider value={{ 
+      user, 
+      token, 
+      login, 
+      logout, 
+      isGoogleUser, 
+      isLoading, 
+      refreshToken, 
+      isTokenValid, 
+      getTimeUntilExpiry 
+    }}>
+      {children}
+    </AuthContext.Provider>
   );
 };
 

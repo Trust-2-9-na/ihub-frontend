@@ -6,7 +6,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 
-import { Buttons } from '../buttons';
+import { Buttons } from '../buttons/index';
 export default function ProfileDebugger() {
   const { user } = useAuth();
   const [debugResults, setDebugResults] = useState<any>(null);

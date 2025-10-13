@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from '../../context/AuthContext';
 import { 
   Bell, 
   Shield, 
@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import styles from "../../styles/componentStyles/Settings.module.css";
 
-import { Buttons } from '../buttons';
+import { Buttons } from '../buttons/index';
 type TabType = "preferences" | "security" | "notifications";
 
 export default function Settings() {

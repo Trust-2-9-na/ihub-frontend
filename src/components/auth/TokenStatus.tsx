@@ -7,7 +7,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { Clock, Shield, AlertTriangle, CheckCircle } from 'lucide-react';
 
-import { Buttons } from '../buttons';
+import { Buttons } from '../buttons/index';
 interface TokenStatusProps {
   showDetails?: boolean;
   className?: string;

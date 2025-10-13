@@ -1,7 +1,7 @@
 import React from 'react';
 import { User, Cohort } from '../../types/user';
 
-import { Buttons } from '../../components/buttons';
+import { Buttons } from '../../components/buttons/index';
 interface DataManagementSectionProps<T> {
   // Data
   data: T[];

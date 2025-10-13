@@ -1,7 +1,7 @@
 import React from 'react';
 import { NotificationFilters } from '../../types/notification';
 
-import { Buttons } from '../../../components/buttons';
+import { Buttons } from '../../../components/buttons/index';
 interface NotificationFiltersProps {
   filters: NotificationFilters;
   onFiltersChange: (filters: NotificationFilters) => void;

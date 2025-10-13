@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-import { Buttons } from '../buttons';
+import { Buttons } from '../buttons/index';
 interface ReportFilters {
   dateRange: '7d' | '30d' | '90d' | '1y' | 'all';
   cohortFilter: string;

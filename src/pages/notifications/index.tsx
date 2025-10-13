@@ -8,7 +8,7 @@ import NotificationFilters from '../../sections/Filter/notifications/Notificatio
 import NotificationStats from '../../sections/Stats/notifications/NotificationStats';
 import Toast from '../../components/common/Toast';
 
-import { Buttons } from '../../components/buttons';
+import { Buttons } from '../../components/buttons/index';
 export default function NotificationsPage() {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [stats, setStats] = useState<NotificationStats | null>(null);

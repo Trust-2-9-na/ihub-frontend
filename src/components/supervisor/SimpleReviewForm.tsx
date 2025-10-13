@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ProposalReview } from '../../types/proposalReview';
 
-import { Buttons } from '../buttons';
+import { Buttons } from '../buttons/index';
 interface SimpleReviewFormProps {
   proposal: ProposalReview;
   onSubmit: (reviewData: SimpleReviewData) => Promise<boolean>;

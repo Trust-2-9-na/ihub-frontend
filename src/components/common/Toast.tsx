@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Buttons } from '../buttons';
+import { Buttons } from '../buttons/index';
 
 interface ToastProps {
   message: string;

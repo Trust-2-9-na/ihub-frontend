@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Buttons } from '../../../components/buttons';
+import { Buttons } from '../../../components/buttons/index';
 interface CohortManagementHeaderProps {
   onCreateNew: () => void;
   onRefresh: () => void;

@@ -1,5 +1,5 @@
 import { useRouter } from "next/router";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from '../../context/AuthContext';
 
 type Role = "student" | "mentor" | "supervisor" | "admin";
 
@@ -37,13 +37,21 @@ export const isRouteAllowedForRole = (pathname: string, role: Role): boolean => 
 
 export const redirectToRoleDashboard = (role: Role, router: any): void => {
   const dashboard = getRoleDashboard(role);
-  router.replace(dashboard);
+  if (typeof window !== 'undefined') {
+    window.location.href = dashboard;
+  } else {
+    router.replace(dashboard);
+  }
 };
 
 export const handlePostLoginRedirect = (user: any, router: any, returnUrl?: string): void => {
   // If there's a return URL and it's allowed for the user's role, use it
   if (returnUrl && isRouteAllowedForRole(returnUrl, user.role)) {
-    router.replace(returnUrl);
+    if (typeof window !== 'undefined') {
+      window.location.href = returnUrl;
+    } else {
+      router.replace(returnUrl);
+    }
     return;
   }
   

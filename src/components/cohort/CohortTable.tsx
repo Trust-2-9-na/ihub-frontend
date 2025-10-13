@@ -1,6 +1,6 @@
 import React from 'react';
 import { Cohort } from '../../../types/cohort';
-import { Buttons } from '../buttons';
+import { Buttons } from '../buttons/index';
 
 interface CohortTableProps {
   cohorts: Cohort[];

@@ -1,8 +1,8 @@
 // supervisor/index.tsx
 import React from 'react';
 import Link from 'next/link';
-import DashboardLayout from "../../../layouts/DashboardLayout";
-import ProtectedRoute from "../../../guards/ProtectedRoute";
+import DashboardLayout from '../../../layouts/DashboardLayout';
+import ProtectedRoute from '../../../guards/ProtectedRoute';
 
 export default function SupervisorDashboard() {
   return (

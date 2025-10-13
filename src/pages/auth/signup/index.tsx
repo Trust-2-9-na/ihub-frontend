@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
-import Navbar from "../../../components/navbar/Navbar";
-import { Buttons } from "../../../components/buttons";
+import Navbar from '../../../components/navbar/Navbar';
+import { Buttons } from '../../../components/buttons/index';
 import { User, GraduationCap, Users, Shield } from "lucide-react";
 
 export default function SignupSelectionPage() {

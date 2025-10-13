@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Eye, EyeOff } from "lucide-react"; 
-import { Buttons } from "../buttons";
+import { Buttons } from '../buttons/index';
 import styles from "../../styles/componentStyles/Forms.module.css";
 
 type FormFieldProps = {

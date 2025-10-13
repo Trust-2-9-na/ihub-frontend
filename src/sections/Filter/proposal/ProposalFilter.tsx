@@ -1,5 +1,5 @@
 import React from 'react';
-import { Buttons } from '../../../components/buttons';
+import { Buttons } from '../../../components/buttons/index';
 type ProposalFilter = 'all' | 'pending' | 'approved' | 'rejected' | 'draft';
 
 interface ProposalFilterProps {

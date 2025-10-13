@@ -1,7 +1,7 @@
 import React from 'react';
 import { Conversation } from '../../types/message';
 
-import { Buttons } from '../buttons';
+import { Buttons } from '../buttons/index';
 interface ConversationListProps {
   conversations: Conversation[];
   selectedConversationId?: string;

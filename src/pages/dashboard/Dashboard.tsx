@@ -1,8 +1,8 @@
 import React from "react";
-import DashboardLayout from "../../layouts/DashboardLayout";
-import DashboardGuard from "../../guards/DashboardGuard";
-import CohortList from "../../components/cohort/CohortList";
-import { useCohortManagement } from "../../hooks/useCohortManagement";
+import DashboardLayout from '../../layouts/DashboardLayout';
+import DashboardGuard from '../../guards/DashboardGuard';
+import CohortList from '../../components/cohort/CohortList';
+import { useCohortManagement } from '../../hooks/useCohortManagement';
 
 export default function DashboardPage() {
   const { cohorts, loading, error } = useCohortManagement();

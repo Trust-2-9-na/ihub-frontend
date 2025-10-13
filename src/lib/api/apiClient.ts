@@ -84,6 +84,7 @@ class ApiClient {
       if (process.env.NODE_ENV === 'development') {
         console.log(`🌐 API Request: ${method} ${fullUrl}`);
         console.log('Headers:', requestHeaders);
+        console.log('Token being sent:', token ? token.substring(0, 20) + '...' : 'No token');
         if (body) console.log('Body:', body);
       }
 
@@ -117,20 +118,26 @@ class ApiClient {
       let data;
       try {
         data = await response.json();
+        console.log(`🌐 API Response: ${response.status} ${response.statusText}`);
+        console.log('Response data:', data);
       } catch (jsonError) {
         // If response is not JSON, create a basic error response
         data = {
           message: `Server error: ${response.status} ${response.statusText}`,
           error: 'Invalid JSON response from server'
         };
+        console.log('❌ Invalid JSON response:', data);
       }
 
-      return {
+      const result = {
         success: response.ok,
         data: response.ok ? data : undefined,
         message: data?.message || data?.error || `HTTP ${response.status}: ${response.statusText}`,
         status: response.status
       };
+      
+      console.log('🌐 Final API result:', result);
+      return result;
 
     } catch (error) {
       console.error('API request error:', error);
@@ -146,21 +153,30 @@ class ApiClient {
    * Get valid token, refreshing if necessary
    */
   private async getValidToken(skipRefresh: boolean = false): Promise<string | null> {
+    console.log('🔑 Getting valid token - skipRefresh:', skipRefresh);
+    console.log('🔑 Token is valid:', tokenStorage.isTokenValid());
+    console.log('🔑 Token needs refresh:', tokenStorage.needsRefresh());
+    
     // Check if we have a valid token
     if (tokenStorage.isTokenValid()) {
-      return tokenStorage.getCurrentToken();
+      const token = tokenStorage.getCurrentToken();
+      console.log('🔑 Returning current valid token:', token ? token.substring(0, 20) + '...' : 'null');
+      return token;
     }
 
     // If refresh is skipped, return null
     if (skipRefresh) {
+      console.log('🔑 Refresh skipped, returning null');
       return null;
     }
 
     // Check if token needs refresh
     if (tokenStorage.needsRefresh()) {
+      console.log('🔑 Token needs refresh, attempting refresh...');
       return await this.refreshTokenAndRetry();
     }
 
+    console.log('🔑 No valid token available');
     return null;
   }
 

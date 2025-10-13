@@ -1,10 +1,10 @@
 "use client";
-import { useAuth } from "../../../context/AuthContext";
+import { useAuth } from '../../../context/AuthContext';
 import { useRouter } from "next/router";
 import Link from "next/link";
 import React, { useState } from "react";
-import Navbar from "../../../components/navbar/Navbar";
-import { Buttons } from "../../../components/buttons";
+import Navbar from '../../../components/navbar/Navbar';
+import { Buttons } from '../../../components/buttons/index';
 import FormField from "../../../components/forms/FormField";
 import GoogleLoginButton from "../../../components/buttons/GoogleLoginButton";
 import { login as apiLogin } from "../../../lib/api";
@@ -108,9 +108,14 @@ export default function LoginPage() {
 
       // Redirect to role-specific dashboard
       const redirectPath = getDashboardPath(data.role.toLowerCase() as "student" | "mentor" | "supervisor" | "admin", user.adminType);
-      setTimeout(() => {
+      
+      // Use window.location.href for secure redirects to avoid security errors
+      if (typeof window !== 'undefined') {
+        window.location.href = redirectPath;
+      } else {
+        // Fallback for SSR
         router.push(redirectPath);
-      }, 100); // 100ms delay
+      }
 
     } catch (err: any) {
       setError(err.message || "Something went wrong");

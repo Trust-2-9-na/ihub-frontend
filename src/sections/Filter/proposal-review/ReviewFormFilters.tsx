@@ -2,7 +2,7 @@ import React from 'react';
 import { Search, Filter, X, Calendar, User, FileText } from 'lucide-react';
 import { ProposalReviewFilters, WindowWithProposals } from '../../../types/proposalReview';
 
-import { Buttons } from '../../../components/buttons';
+import { Buttons } from '../../../components/buttons/index';
 interface ReviewFormFiltersProps {
   filters: ProposalReviewFilters;
   onFiltersChange: (key: keyof ProposalReviewFilters, value: string) => void;

@@ -63,6 +63,7 @@ export const authOptions: NextAuthOptions = {
         token.accessToken = account.access_token;
         token.role = user?.role;
         token.userId = user?.id;
+        token.adminType = user?.adminType;
       }
       return token;
     },
@@ -71,6 +72,7 @@ export const authOptions: NextAuthOptions = {
       session.accessToken = token.accessToken;
       session.user.role = token.role;
       session.user.id = token.userId;
+      session.user.adminType = token.adminType;
       return session;
     },
     async signIn({ user, account, profile }) {
@@ -94,6 +96,7 @@ export const authOptions: NextAuthOptions = {
             const data = await response.json();
             user.role = data.user.role;
             user.id = data.user.id;
+            user.adminType = data.user.adminType;
             return true;
           }
         } catch (error) {

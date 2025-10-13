@@ -11,7 +11,7 @@ export interface TokenData {
     id: string;
     username: string;
     email: string;
-    role: "student" | "mentor" | "supervisor" | "admin";
+    role: "student" | "mentor" | "supervisor" | "admin" | "opsadmin" | "systemadmin"; // Allow backend roles
     adminType?: "SystemAdmin" | "OpsAdmin"; // Add adminType for admin users
     image?: string;
     googleId?: string;
@@ -45,8 +45,10 @@ class TokenStorage {
         token: tokenData.token.substring(0, 20) + '...',
         user: tokenData.user.username,
         role: tokenData.user.role,
+        adminType: tokenData.user.adminType,
         expiresAt: new Date(tokenData.expiresAt).toISOString()
       });
+      console.log('🔐 Full token data being stored:', tokenData);
       
       // Store token with expiration
       this.setSecureCookie(this.TOKEN_KEY, tokenData.token, tokenData.expiresAt);
@@ -101,9 +103,11 @@ class TokenStorage {
       console.log('✅ Token data retrieved successfully:', {
         user: user.username,
         role: user.role,
+        adminType: user.adminType,
         expiresAt: new Date(expiresAt).toISOString(),
         isValid: expiresAt > Date.now()
       });
+      console.log('✅ Full user object retrieved:', user);
 
       return {
         token,

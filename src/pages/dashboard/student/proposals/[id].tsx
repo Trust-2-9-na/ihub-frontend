@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/router";
-import DashboardLayout from "../../../../layouts/DashboardLayout";
-import RoleRedirect from "../../../../guards/RoleRedirect";
+import DashboardLayout from '../../../../layouts/DashboardLayout.tsx';
+import RoleRedirect from '../../../../guards/RoleRedirect';
 import { FileText, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { ProposalDetail } from "../../../../types/proposal";

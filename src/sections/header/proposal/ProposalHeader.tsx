@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { FileText } from 'lucide-react';
-import styles from '../../styles/pagesStyles/StudentDashboard.module.css';
+import styles from '../../../styles/pagesStyles/StudentDashboard.module.css';
 
 interface ProposalHeaderProps {
   title: string;

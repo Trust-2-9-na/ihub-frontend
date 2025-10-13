@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Cohort } from '../../../types/cohort';
 
-import { Buttons } from '../buttons';
+import { Buttons } from '../buttons/index';
 interface CohortBulkActionsProps {
   selectedCohorts: string[];
   cohorts: Cohort[];

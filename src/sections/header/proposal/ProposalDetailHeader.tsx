@@ -2,8 +2,8 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Edit } from 'lucide-react';
 import { ProposalDetail } from '../../types/proposal';
-import ProposalStatusBadge from './ProposalStatusBadge';
-import styles from '../../styles/pagesStyles/StudentDashboard.module.css';
+import ProposalStatusBadge from '../../../components/proposal/common/ProposalStatusBadge';
+import styles from '../../../styles/pagesStyles/StudentDashboard.module.css';
 
 interface ProposalDetailHeaderProps {
   proposal: ProposalDetail;

@@ -1,5 +1,5 @@
 import React from "react";
-import { Buttons } from "../../buttons";
+import { Buttons } from '../../buttons/index';
 
 interface CohortCardProps {
   name: string;

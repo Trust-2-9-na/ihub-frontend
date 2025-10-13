@@ -1,10 +1,19 @@
 export interface User {
-  id: string;
+  user_id: number;
+  user_uuid: string;
   username: string;
   email: string;
-  role: "student" | "mentor" | "supervisor" | "admin";
-  firstName: string;
-  lastName: string;
+  role: "Student" | "Mentor" | "Supervisor" | "Admin" | "SystemAdmin" | "OpsAdmin";
+  is_active: boolean;
+  profile: UserProfile;
+  // Additional fields for different user types
+  student_profile?: StudentProfile;
+  mentor_profile?: MentorProfile;
+  supervisor_profile?: SupervisorProfile;
+  // Legacy fields for compatibility
+  id?: string;
+  firstName?: string;
+  lastName?: string;
   phone?: string;
   department?: string;
   school?: string;
@@ -13,8 +22,8 @@ export interface User {
   organization?: string;
   expertise?: string;
   yearsExp?: number;
-  status: "active" | "disabled" | "pending";
-  createdAt: string;
+  status?: "active" | "disabled" | "pending";
+  createdAt?: string;
   lastLogin?: string;
   image?: string;
   // Admin-specific fields
@@ -23,9 +32,78 @@ export interface User {
   createdBy?: string; // ID of admin who created this user
 }
 
-export type UserRole = "student" | "mentor" | "supervisor" | "admin";
+export interface UserProfile {
+  profile_id?: number;
+  user_id?: number;
+  first_name: string;
+  last_name: string;
+  phone?: string;
+  address?: string;
+  bio?: string;
+}
+
+export interface StudentProfile {
+  StudentProfileID: number;
+  UserID: number;
+  school: string;
+  program: string;
+  year_of_study: string;
+}
+
+export interface MentorProfile {
+  MentorProfileID: number;
+  UserID: number;
+  department: string;
+  organization: string;
+  expertise: string;
+  years_exp: number;
+}
+
+export interface SupervisorProfile {
+  SupervisorID: number;
+  UserID: number;
+  department: string;
+  expertise: string;
+  years_exp: number;
+  organization: string;
+}
+
+export type UserRole = "Student" | "Mentor" | "Supervisor" | "Admin" | "SystemAdmin" | "OpsAdmin";
 export type UserStatus = "active" | "disabled" | "pending";
 export type AdminType = "SystemAdmin" | "OpsAdmin";
+
+// API Response Types
+export interface UsersApiResponse {
+  data: {
+    users: User[];
+  };
+  status: string;
+  status_code: number;
+}
+
+export interface StudentsApiResponse {
+  data: {
+    students: User[];
+  };
+  status: string;
+  status_code: number;
+}
+
+export interface SupervisorsApiResponse {
+  data: {
+    supervisors: User[];
+  };
+  status: string;
+  status_code: number;
+}
+
+export interface MentorsApiResponse {
+  data: {
+    mentors: User[];
+  };
+  status: string;
+  status_code: number;
+}
 
 // Admin Privilege System
 export interface AdminPrivilege {

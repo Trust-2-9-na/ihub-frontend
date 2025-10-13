@@ -7,6 +7,17 @@ interface UserStatsProps {
 }
 
 export default function UserStats({ stats, loading = false }: UserStatsProps) {
+  // Provide default values for stats to prevent undefined errors
+  const safeStats = {
+    total: stats?.total ?? 0,
+    students: stats?.students ?? 0,
+    mentors: stats?.mentors ?? 0,
+    supervisors: stats?.supervisors ?? 0,
+    active: stats?.active ?? 0,
+    pending: stats?.pending ?? 0,
+    disabled: stats?.disabled ?? 0,
+  };
+
   if (loading) {
     return (
       <div className="mb-8">
@@ -53,7 +64,7 @@ export default function UserStats({ stats, loading = false }: UserStatsProps) {
   const statCards = [
     {
       title: 'Total Users',
-      value: stats.total,
+      value: safeStats.total,
       icon: (
         <svg className="w-8 h-8 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
@@ -65,7 +76,7 @@ export default function UserStats({ stats, loading = false }: UserStatsProps) {
     },
     {
       title: 'Students',
-      value: stats.students,
+      value: safeStats.students,
       icon: (
         <svg className="w-8 h-8 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5z" />
@@ -78,7 +89,7 @@ export default function UserStats({ stats, loading = false }: UserStatsProps) {
     },
     {
       title: 'Supervisors',
-      value: stats.supervisors,
+      value: safeStats.supervisors,
       icon: (
         <svg className="w-8 h-8 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -90,7 +101,7 @@ export default function UserStats({ stats, loading = false }: UserStatsProps) {
     },
     {
       title: 'Mentors',
-      value: stats.mentors,
+      value: safeStats.mentors,
       icon: (
         <svg className="w-8 h-8 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
@@ -105,21 +116,21 @@ export default function UserStats({ stats, loading = false }: UserStatsProps) {
   const statusCards = [
     {
       title: 'Active',
-      value: stats.active,
+      value: safeStats.active,
       color: 'green',
       bgColor: 'bg-green-50',
       textColor: 'text-green-600'
     },
     {
       title: 'Pending',
-      value: stats.pending,
+      value: safeStats.pending,
       color: 'yellow',
       bgColor: 'bg-yellow-50',
       textColor: 'text-yellow-600'
     },
     {
       title: 'Disabled',
-      value: stats.disabled,
+      value: safeStats.disabled,
       color: 'red',
       bgColor: 'bg-red-50',
       textColor: 'text-red-600'
@@ -173,7 +184,7 @@ export default function UserStats({ stats, loading = false }: UserStatsProps) {
                     {card.value.toLocaleString()}
                   </span>
                   <div className={`text-xs font-medium ${card.textColor} opacity-75`}>
-                    {((card.value / stats.total) * 100).toFixed(1)}%
+                    {safeStats.total > 0 ? ((card.value / safeStats.total) * 100).toFixed(1) : '0.0'}%
                   </div>
                 </div>
               </div>
@@ -181,7 +192,7 @@ export default function UserStats({ stats, loading = false }: UserStatsProps) {
               <div className="mt-3 w-full bg-gray-200 rounded-full h-1.5 overflow-hidden">
                 <div 
                   className={`h-full ${card.bgColor.replace('50', '400')} rounded-full transition-all duration-500 ease-out`}
-                  style={{ width: `${(card.value / stats.total) * 100}%` }}
+                  style={{ width: `${safeStats.total > 0 ? (card.value / safeStats.total) * 100 : 0}%` }}
                 ></div>
               </div>
             </div>

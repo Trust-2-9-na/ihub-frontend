@@ -3,7 +3,7 @@ import { ProposalReview, ReviewDecision } from '../../types/proposalReview';
 import ReviewModal from '../../modals/supervisor/ReviewModal';
 import { SimpleReviewData } from '../../components/supervisor/SimpleReviewForm';
 
-import { Buttons } from '../../buttons';
+import { Buttons } from '../../buttons/index';
 interface ProposalReviewCardProps {
   proposal: ProposalReview;
   onReview: (proposalId: string, decision: ReviewDecision) => Promise<boolean>;

@@ -2,7 +2,7 @@ import React from 'react';
 import { Eye, CheckCircle, XCircle, Clock, FileText, User, Calendar, AlertCircle } from 'lucide-react';
 import { WindowWithProposals, ProposalReview, ReviewDecision } from '../../../types/proposalReview';
 
-import { Buttons } from '../../buttons';
+import { Buttons } from '../../buttons/index';
 interface ReviewFormTableProps {
   title: string;
   windows: WindowWithProposals[];

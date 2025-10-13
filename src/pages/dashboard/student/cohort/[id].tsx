@@ -1,18 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
-import DashboardLayout from '../../../../layouts/DashboardLayout';
-import ProtectedRoute from '../../../../guards/ProtectedRoute';
+import DashboardLayout from '../../../../layouts/DashboardLayout.tsx';
+import ProtectedRoute from '../../../../guards/ProtectedRoute.tsx';
 import CohortDetailHeader from '../../../../sections/header/cohort/CohortDetailHeader';
-import CohortMembers from '../../../../components/student/CohortMembers';
-import CohortMentors from '../../../../components/student/CohortMentors';
-import CohortSupervisors from '../../../../components/student/CohortSupervisors';
-import CohortInfo from '../../../../components/student/CohortInfo';
-import CohortProgress from '../../../../components/student/CohortProgress';
-import CohortAnnouncements from '../../../../components/student/CohortAnnouncements';
-import CohortResources from '../../../../components/student/CohortResources';
+import { CohortProgressSection, CohortMembersSection, CohortAnnouncementsSection, CohortInfoSection } from '../../../../sections/cohort';
 import { Cohort, User } from '../../../../types/cohort';
 
-import { Buttons } from '../../../../components/buttons';
+import { Buttons } from '../../../../components/buttons/index';
 export default function CohortDetailPage() {
   const router = useRouter();
   const { id } = router.query;
@@ -115,33 +109,20 @@ export default function CohortDetailPage() {
           {/* Header */}
           <CohortDetailHeader cohort={cohort} />
 
+
           {/* Main Content */}
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+
             {/* Left Column - Main Content */}
             <div className="lg:col-span-3 space-y-6">
-              {/* Cohort Progress Overview */}
-              <CohortProgress cohortId={cohort.id} />
-
-              {/* Cohort Members */}
-              <CohortMembers cohortId={cohort.id} />
-
-              {/* Cohort Mentors */}
-              <CohortMentors cohortId={cohort.id} />
-
-              {/* Cohort Announcements */}
-              <CohortAnnouncements cohortId={cohort.id} />
-
-              {/* Cohort Resources */}
-              <CohortResources cohortId={cohort.id} />
+              <CohortProgressSection cohortId={cohort.id} />
+              <CohortMembersSection cohortId={cohort.id} />
+              <CohortAnnouncementsSection cohortId={cohort.id} />
             </div>
 
             {/* Right Column - Sidebar */}
             <div className="space-y-6">
-              {/* Cohort Supervisors */}
-              <CohortSupervisors cohortId={cohort.id} />
-
-              {/* Cohort Information */}
-              <CohortInfo cohort={cohort} />
+              <CohortInfoSection cohort={cohort} />
             </div>
           </div>
         </div>
