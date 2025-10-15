@@ -4,12 +4,10 @@ import ProtectedRoute from '../../../guards/ProtectedRoute';
 import { useCohortManagement } from '../../../hooks/useCohortManagement';
 import { adminCohortApi } from '../../../lib/api/cohorts';
 import { CohortFilters, Cohort } from '../../../types/cohort';
-import { 
-  CohortTable, 
-  CohortForm, 
-  CohortDetailsModal, 
-  CohortBulkActions 
-} from '../../../components/cohort';
+import CohortTable from '../../../components/cohort/CohortTable';
+import CohortForm from '../../../components/cohort/CohortForm';
+import CohortDetailsModal from '../../../components/modals/cohort/CohortDetailsModal';
+import CohortBulkActions from '../../../components/cohort/CohortBulkActions';
 import { CohortManagementHeader } from '../../../sections/header/cohort';
 import { CohortStats } from '../../../sections/Stats/cohort';
 import { CohortFilters as CohortFiltersComponent } from '../../../sections/Filter/cohort';

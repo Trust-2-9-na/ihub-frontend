@@ -71,10 +71,12 @@ export default function SystemAdminCohortsPage() {
   const [showFilters, setShowFilters] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
 
-  // Debug logging
-  console.log('SystemAdminCohortsPage - User:', user);
-  console.log('SystemAdminCohortsPage - User adminType:', user?.adminType);
-  console.log('SystemAdminCohortsPage - User role:', user?.role);
+  // Debug logging (development only)
+  if (process.env.NODE_ENV === 'development') {
+    console.log('SystemAdminCohortsPage - User:', user);
+    console.log('SystemAdminCohortsPage - User adminType:', user?.adminType);
+    console.log('SystemAdminCohortsPage - User role:', user?.role);
+  }
 
   const filteredCohorts = mockCohorts.filter(cohort => {
     const matchesSearch = searchTerm === '' || 

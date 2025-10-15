@@ -70,10 +70,12 @@ export default function OperationsAdminDashboard() {
   const [activeTab, setActiveTab] = useState<'overview' | 'cohorts' | 'proposals' | 'users' | 'submission-windows'>('overview');
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
 
-  // Debug logging
-  console.log('OperationsAdminDashboard - User:', user);
-  console.log('OperationsAdminDashboard - User adminType:', user?.adminType);
-  console.log('OperationsAdminDashboard - User role:', user?.role);
+  // Debug logging (development only)
+  if (process.env.NODE_ENV === 'development') {
+    console.log('OperationsAdminDashboard - User:', user);
+    console.log('OperationsAdminDashboard - User adminType:', user?.adminType);
+    console.log('OperationsAdminDashboard - User role:', user?.role);
+  }
 
   const handleRefresh = () => {
     setToast({ message: 'Data refreshed successfully!', type: 'success' });

@@ -24,7 +24,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
     const handleLogout = () => {
         logout();
         if (typeof window !== 'undefined') {
-            window.location.href = "/";
+            window.location.href = "/auth/login";
         }
         setUserDropdownOpen(false);
     };

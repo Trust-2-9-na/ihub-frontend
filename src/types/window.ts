@@ -11,24 +11,27 @@ export interface ProposalWindow {
   description?: string;
   maxSubmissions?: number;
   currentSubmissions?: number;
+  school?: string;
+  program?: string;
+  yearOfStudy?: string;
 }
 
 export interface CreateProposalWindowRequest {
   title: string;
   startDate: string;
   deadline: string;
-  cohortId?: string;
-  description?: string;
-  maxSubmissions?: number;
+  school?: string;
+  program?: string;
+  yearOfStudy?: string;
 }
 
 export interface UpdateProposalWindowRequest {
   title?: string;
   startDate?: string;
   deadline?: string;
-  status?: 'active' | 'inactive' | 'upcoming' | 'expired';
-  description?: string;
-  maxSubmissions?: number;
+  school?: string;
+  program?: string;
+  yearOfStudy?: string;
 }
 
 export interface WindowFilters {

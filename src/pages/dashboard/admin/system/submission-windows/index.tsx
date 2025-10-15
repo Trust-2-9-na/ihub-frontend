@@ -92,10 +92,12 @@ export default function SystemAdminSubmissionWindowsPage() {
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
 
-  // Debug logging
-  console.log('SystemAdminSubmissionWindowsPage - User:', user);
-  console.log('SystemAdminSubmissionWindowsPage - User adminType:', user?.adminType);
-  console.log('SystemAdminSubmissionWindowsPage - User role:', user?.role);
+  // Debug logging (development only)
+  if (process.env.NODE_ENV === 'development') {
+    console.log('SystemAdminSubmissionWindowsPage - User:', user);
+    console.log('SystemAdminSubmissionWindowsPage - User adminType:', user?.adminType);
+    console.log('SystemAdminSubmissionWindowsPage - User role:', user?.role);
+  }
 
   const filteredWindows = mockSubmissionWindows.filter(window => {
     const matchesSearch = searchTerm === '' || 
@@ -431,7 +433,7 @@ export default function SystemAdminSubmissionWindowsPage() {
                   <div className="mt-3">
                     <div className="flex items-center justify-between mb-4">
                       <h3 className="text-lg font-medium text-gray-900">Window Details</h3>
-                      <Buttons onClick={handleCloseDetails} variant="ghost">
+                      <Buttons onClick={handleCloseDetails} variant="text">
                         <X size={20} />
                       </Buttons>
                     </div>

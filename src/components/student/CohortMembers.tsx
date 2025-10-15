@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { User } from '../../types/cohort';
-
+import { Users, Mail, Calendar, User as UserIcon, GraduationCap, UserCheck, MessageCircle } from 'lucide-react';
 import { Buttons } from '../buttons/index';
 interface CohortMembersProps {
   cohortId: string;
@@ -114,54 +114,50 @@ export default function CohortMembers({ cohortId }: CohortMembersProps) {
   const getRoleColor = (role: string) => {
     switch (role) {
       case 'supervisor':
-        return 'bg-purple-100 text-purple-800';
+        return 'bg-purple-100 text-purple-800 border border-purple-200';
       case 'mentor':
-        return 'bg-blue-100 text-blue-800';
+        return 'bg-blue-100 text-blue-800 border border-blue-200';
       case 'student':
-        return 'bg-green-100 text-green-800';
+        return 'bg-emerald-100 text-emerald-800 border border-emerald-200';
       default:
-        return 'bg-gray-100 text-gray-800';
+        return 'bg-gray-100 text-gray-800 border border-gray-200';
     }
   };
 
   const getRoleIcon = (role: string) => {
     switch (role) {
       case 'supervisor':
-        return (
-          <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        );
+        return <UserCheck size={16} className="text-purple-600" />;
       case 'mentor':
-        return (
-          <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
-          </svg>
-        );
+        return <GraduationCap size={16} className="text-blue-600" />;
       case 'student':
-        return (
-          <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-          </svg>
-        );
+        return <UserIcon size={16} className="text-emerald-600" />;
       default:
-        return (
-          <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-          </svg>
-        );
+        return <UserIcon size={16} className="text-gray-600" />;
     }
   };
 
   if (loading) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-        <div className="animate-pulse">
-          <div className="h-6 bg-gray-200 rounded w-48 mb-4"></div>
-          <div className="space-y-3">
-            {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-16 bg-gray-100 rounded-lg"></div>
-            ))}
+      <div className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
+        <div className="px-8 py-6 border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white">
+          <div className="flex items-center space-x-3">
+            <div className="p-2 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-lg">
+              <Users className="w-5 h-5 text-white" size={20} />
+            </div>
+            <h2 className="text-xl font-bold text-gray-900">Cohort Members</h2>
+          </div>
+        </div>
+        <div className="p-8">
+          <div className="text-center py-16">
+            <div className="relative">
+              <div className="animate-spin rounded-full h-16 w-16 border-4 border-blue-100 border-t-blue-600 mx-auto mb-6"></div>
+              <div className="absolute inset-0 flex items-center justify-center">
+                <Users className="text-blue-600" size={24} />
+              </div>
+            </div>
+            <p className="text-gray-600 font-medium">Loading members...</p>
+            <p className="text-sm text-gray-500 mt-1">Please wait while we fetch the latest data</p>
           </div>
         </div>
       </div>
@@ -169,97 +165,158 @@ export default function CohortMembers({ cohortId }: CohortMembersProps) {
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center space-x-3">
-        <div className="p-2 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-lg">
-            <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-            </svg>
-          </div>
-          <h2 className="text-xl font-bold text-gray-900">Cohort Members</h2>
-          <div className="flex items-center px-3 py-1 bg-gradient-to-r from-teal-100 to-cyan-100 text-teal-800 rounded-full text-sm font-semibold border border-teal-200">
-            {filteredMembers.length} Members
-          </div>
-        </div>
-      </div>
-
-      {/* Category Filter */}
-      <div className="flex flex-wrap gap-2 mb-6">
-        {categories.map((category) => (
-          <Buttons key={category}
-            onClick={() => setSelectedCategory(category)}
-            className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
-              selectedCategory === category
-                ? 'bg-teal-600 text-white'
-                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-            }`}
-          >
-            {category === 'all' ? 'All Members' : category === 'supervisor' ? 'Supervisor' : category === 'mentor' ? 'Mentor' : category === 'members' ? 'Students' : category}
-          </Buttons>
-        ))}
-      </div>
-
-      {error ? (
-        <div className="text-center py-8">
-          <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <svg className="h-6 w-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
-            </svg>
-          </div>
-          <p className="text-sm text-red-600">{error}</p>
-        </div>
-      ) : filteredMembers.length === 0 ? (
-        <div className="text-center py-8">
-          <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <svg className="h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-            </svg>
-          </div>
-          <p className="text-sm text-gray-500">No members found</p>
-        </div>
-      ) : (
-        <div className="space-y-4">
-          {filteredMembers.map((member) => (
-            <div
-              key={member.id}
-              className="p-4 bg-gradient-to-r from-gray-50 to-gray-100 rounded-xl border border-gray-200 hover:shadow-md transition-all duration-200 group"
-            >
-              <div className="flex items-start space-x-4">
-                <div className="flex-shrink-0 w-10 h-10 bg-white rounded-lg flex items-center justify-center shadow-sm">
-                  {getRoleIcon(member.role)}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-start justify-between mb-2">
-                    <h3 className="text-lg font-semibold text-gray-900 group-hover:text-teal-600 transition-colors">
-                      {member.name}
-                    </h3>
-                    <div className="flex items-center space-x-2">
-                      <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${getRoleColor(member.role)}`}>
-                        {member.role}
-                      </span>
-                      <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                        {member.status}
-                      </span>
-                    </div>
-                  </div>
-                  <p className="text-sm text-gray-600 mb-3 line-clamp-2">
-                    {member.email}
-                  </p>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-4 text-xs text-gray-500">
-                      <span>Joined: {new Date(member.joinedAt).toLocaleDateString()}</span>
-                    </div>
-                    <Buttons className="px-4 py-2 bg-teal-600 text-white text-sm font-medium rounded-lg hover:bg-teal-700 transition-colors opacity-0 group-hover:opacity-100">
-                      Contact
-                    </Buttons>
-                  </div>
-                </div>
-              </div>
+    <div className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
+      <div className="px-8 py-6 border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-3">
+            <div className="p-2 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-lg">
+              <Users className="w-5 h-5 text-white" size={20} />
             </div>
+            <h2 className="text-xl font-bold text-gray-900">Cohort Members</h2>
+            <div className="flex items-center px-3 py-1 bg-gradient-to-r from-teal-100 to-cyan-100 text-teal-800 rounded-full text-sm font-semibold border border-teal-200">
+              {filteredMembers.length} Members
+            </div>
+          </div>
+        </div>
+        <p className="text-sm text-gray-600 mt-1">Manage and view all cohort members and their roles</p>
+      </div>
+
+      <div className="p-8">
+        {/* Category Filter */}
+        <div className="flex flex-wrap gap-2 mb-6">
+          {categories.map((category) => (
+            <Buttons key={category}
+              onClick={() => setSelectedCategory(category)}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                selectedCategory === category
+                  ? 'bg-teal-600 text-white shadow-md'
+                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:shadow-sm'
+              }`}
+            >
+              {category === 'all' ? 'All Members' : category === 'supervisor' ? 'Supervisor' : category === 'mentor' ? 'Mentor' : category === 'members' ? 'Students' : category}
+            </Buttons>
           ))}
         </div>
-      )}
+
+        {error ? (
+          <div className="text-center py-16">
+            <div className="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
+              <svg className="h-8 w-8 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+              </svg>
+            </div>
+            <h4 className="text-lg font-semibold text-gray-900 mb-2">Error Loading Members</h4>
+            <p className="text-sm text-red-600">{error}</p>
+          </div>
+        ) : filteredMembers.length === 0 ? (
+          <div className="text-center py-16">
+            <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
+              <Users className="text-gray-400" size={32} />
+            </div>
+            <h4 className="text-lg font-semibold text-gray-900 mb-2">No members found</h4>
+            <p className="text-gray-500 max-w-md mx-auto">
+              {selectedCategory === 'all' 
+                ? 'No members are currently in this cohort.' 
+                : `No ${selectedCategory} found matching your criteria.`
+              }
+            </p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-gray-200">
+              <thead className="bg-gradient-to-r from-slate-50 via-blue-50 to-slate-50 border-b-2 border-blue-100">
+                <tr>
+                  <th className="px-6 py-5 text-left">
+                    <div className="flex items-center space-x-2">
+                      <UserIcon className="text-blue-600" size={16} />
+                      <span className="text-sm font-bold text-slate-700 uppercase tracking-wider">Member</span>
+                    </div>
+                  </th>
+                  <th className="px-6 py-5 text-left">
+                    <div className="flex items-center space-x-2">
+                      <Mail className="text-blue-600" size={16} />
+                      <span className="text-sm font-bold text-slate-700 uppercase tracking-wider">Contact</span>
+                    </div>
+                  </th>
+                  <th className="px-6 py-5 text-left">
+                    <div className="flex items-center space-x-2">
+                      <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                      <span className="text-sm font-bold text-slate-700 uppercase tracking-wider">Role</span>
+                    </div>
+                  </th>
+                  <th className="px-6 py-5 text-left">
+                    <div className="flex items-center space-x-2">
+                      <div className="w-3 h-3 bg-gradient-to-r from-emerald-500 to-emerald-600 rounded-sm"></div>
+                      <span className="text-sm font-bold text-slate-700 uppercase tracking-wider">Status</span>
+                    </div>
+                  </th>
+                  <th className="px-6 py-5 text-right">
+                    <div className="flex items-center justify-end space-x-2">
+                      <span className="text-sm font-bold text-slate-700 uppercase tracking-wider">Actions</span>
+                      <div className="w-2 h-2 bg-slate-400 rounded-full"></div>
+                    </div>
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-100">
+                {filteredMembers.map((member, index) => (
+                  <tr 
+                    key={member.id} 
+                    className={`hover:bg-gray-50 transition-colors duration-200 ${
+                      index % 2 === 0 ? 'bg-white' : 'bg-gray-25'
+                    }`}
+                  >
+                    {/* Member */}
+                    <td className="px-6 py-5">
+                      <div className="flex items-center space-x-3">
+                        <div className="flex-shrink-0 w-10 h-10 bg-white rounded-lg flex items-center justify-center shadow-sm border border-gray-200">
+                          {getRoleIcon(member.role)}
+                        </div>
+                        <div className="flex flex-col">
+                          <div className="text-sm font-semibold text-gray-900">{member.name}</div>
+                        </div>
+                      </div>
+                    </td>
+
+                    {/* Contact */}
+                    <td className="px-6 py-5 whitespace-nowrap">
+                      <div className="text-sm text-gray-900">{member.email}</div>
+                    </td>
+
+                    {/* Role */}
+                    <td className="px-6 py-5 whitespace-nowrap">
+                      <span className={`inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold ${getRoleColor(member.role)}`}>
+                        {getRoleIcon(member.role)}
+                        <span className="ml-1.5 capitalize font-medium">{member.role}</span>
+                      </span>
+                    </td>
+
+                    {/* Status */}
+                    <td className="px-6 py-5 whitespace-nowrap">
+                      <span className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                        <div className="w-2 h-2 bg-emerald-500 rounded-full mr-1.5"></div>
+                        <span className="capitalize font-medium">{member.status}</span>
+                      </span>
+                    </td>
+
+                    {/* Actions */}
+                    <td className="px-6 py-5 whitespace-nowrap text-right">
+                      <div className="flex justify-end space-x-1">
+                        <Buttons
+                          className="p-2 text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-all duration-200 group"
+                          title="Send Message"
+                        >
+                          <MessageCircle size={18} className="group-hover:scale-110 transition-transform duration-200" />
+                        </Buttons>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

@@ -1,0 +1,294 @@
+import React from 'react';
+import { TrendingUp, Calendar, CheckCircle, Clock, AlertCircle, BarChart3 } from 'lucide-react';
+
+interface CohortProgressProps {
+  cohort: any;
+  milestones: any[];
+  loading: boolean;
+}
+
+export default function CohortProgress({ cohort, milestones, loading }: CohortProgressProps) {
+  const calculateOverallProgress = () => {
+    if (!milestones || milestones.length === 0) return 0;
+    const completedMilestones = milestones.filter(m => m.completed).length;
+    return Math.round((completedMilestones / milestones.length) * 100);
+  };
+
+  const getMilestoneStatus = (milestone: any) => {
+    const now = new Date();
+    const dueDate = new Date(milestone.dueDate);
+    
+    if (milestone.completed) {
+      return { status: 'completed', color: 'green', icon: CheckCircle };
+    } else if (now > dueDate) {
+      return { status: 'overdue', color: 'red', icon: AlertCircle };
+    } else {
+      return { status: 'pending', color: 'yellow', icon: Clock };
+    }
+  };
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
+    });
+  };
+
+  const overallProgress = calculateOverallProgress();
+
+  return (
+    <div className="space-y-6">
+      {/* Overall Progress */}
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+        <div className="px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-purple-50 to-purple-100">
+          <h3 className="text-lg font-semibold text-gray-900 flex items-center">
+            <TrendingUp size={20} className="mr-2 text-purple-600" />
+            Overall Progress
+          </h3>
+          <p className="text-sm text-gray-600 mt-1">Track the cohort's progress through milestones</p>
+        </div>
+
+        <div className="p-6">
+          <div className="text-center mb-6">
+            <div className="relative inline-flex items-center justify-center w-32 h-32">
+              <svg className="w-32 h-32 transform -rotate-90" viewBox="0 0 120 120">
+                <circle
+                  cx="60"
+                  cy="60"
+                  r="50"
+                  stroke="currentColor"
+                  strokeWidth="8"
+                  fill="none"
+                  className="text-gray-200"
+                />
+                <circle
+                  cx="60"
+                  cy="60"
+                  r="50"
+                  stroke="currentColor"
+                  strokeWidth="8"
+                  fill="none"
+                  strokeDasharray={`${2 * Math.PI * 50}`}
+                  strokeDashoffset={`${2 * Math.PI * 50 * (1 - overallProgress / 100)}`}
+                  className="text-purple-600 transition-all duration-1000 ease-out"
+                  strokeLinecap="round"
+                />
+              </svg>
+              <div className="absolute inset-0 flex items-center justify-center">
+                <span className="text-2xl font-bold text-gray-900">{overallProgress}%</span>
+              </div>
+            </div>
+            <p className="text-sm text-gray-600 mt-2">Overall Completion</p>
+          </div>
+
+          {/* Progress Stats */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="bg-green-50 rounded-lg p-4 border border-green-200">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-green-600">Completed</p>
+                  <p className="text-2xl font-bold text-green-900">
+                    {milestones.filter(m => m.completed).length}
+                  </p>
+                </div>
+                <CheckCircle className="text-green-500" size={24} />
+              </div>
+            </div>
+            
+            <div className="bg-yellow-50 rounded-lg p-4 border border-yellow-200">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-yellow-600">Pending</p>
+                  <p className="text-2xl font-bold text-yellow-900">
+                    {milestones.filter(m => !m.completed).length}
+                  </p>
+                </div>
+                <Clock className="text-yellow-500" size={24} />
+              </div>
+            </div>
+            
+            <div className="bg-red-50 rounded-lg p-4 border border-red-200">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-red-600">Overdue</p>
+                  <p className="text-2xl font-bold text-red-900">
+                    {milestones.filter(m => !m.completed && new Date(m.dueDate) < new Date()).length}
+                  </p>
+                </div>
+                <AlertCircle className="text-red-500" size={24} />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Milestones */}
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+        <div className="px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-blue-100">
+          <h3 className="text-lg font-semibold text-gray-900 flex items-center">
+            <Calendar size={20} className="mr-2 text-blue-600" />
+            Milestones
+          </h3>
+          <p className="text-sm text-gray-600 mt-1">Track individual milestone progress</p>
+        </div>
+
+        <div className="p-6">
+          {milestones.length === 0 ? (
+            <div className="text-center py-8">
+              <Calendar size={48} className="mx-auto text-gray-400 mb-4" />
+              <h4 className="text-lg font-semibold text-gray-900 mb-2">No Milestones</h4>
+              <p className="text-gray-500">This cohort doesn't have any milestones defined yet.</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {milestones.map((milestone, index) => {
+                const milestoneStatus = getMilestoneStatus(milestone);
+                const StatusIcon = milestoneStatus.icon;
+                
+                return (
+                  <div
+                    key={milestone.id}
+                    className={`flex items-center justify-between p-4 rounded-lg border transition-all duration-200 ${
+                      milestoneStatus.status === 'completed'
+                        ? 'bg-green-50 border-green-200'
+                        : milestoneStatus.status === 'overdue'
+                        ? 'bg-red-50 border-red-200'
+                        : 'bg-yellow-50 border-yellow-200'
+                    }`}
+                  >
+                    <div className="flex items-center space-x-4">
+                      <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
+                        milestoneStatus.status === 'completed'
+                          ? 'bg-green-100'
+                          : milestoneStatus.status === 'overdue'
+                          ? 'bg-red-100'
+                          : 'bg-yellow-100'
+                      }`}>
+                        <StatusIcon 
+                          size={24} 
+                          className={`${
+                            milestoneStatus.status === 'completed'
+                              ? 'text-green-600'
+                              : milestoneStatus.status === 'overdue'
+                              ? 'text-red-600'
+                              : 'text-yellow-600'
+                          }`} 
+                        />
+                      </div>
+                      <div>
+                        <h4 className="text-lg font-semibold text-gray-900">{milestone.name}</h4>
+                        <p className="text-sm text-gray-600">Due: {formatDate(milestone.dueDate)}</p>
+                        <div className="flex items-center space-x-2 mt-1">
+                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                            milestoneStatus.status === 'completed'
+                              ? 'bg-green-100 text-green-800'
+                              : milestoneStatus.status === 'overdue'
+                              ? 'bg-red-100 text-red-800'
+                              : 'bg-yellow-100 text-yellow-800'
+                          }`}>
+                            {milestoneStatus.status === 'completed' ? 'Completed' : 
+                             milestoneStatus.status === 'overdue' ? 'Overdue' : 'Pending'}
+                          </span>
+                          <span className="text-xs text-gray-500">
+                            Milestone {index + 1} of {milestones.length}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="text-right">
+                      <div className={`text-sm font-semibold ${
+                        milestoneStatus.status === 'completed'
+                          ? 'text-green-600'
+                          : milestoneStatus.status === 'overdue'
+                          ? 'text-red-600'
+                          : 'text-yellow-600'
+                      }`}>
+                        {milestoneStatus.status === 'completed' ? '✓ Completed' : 
+                         milestoneStatus.status === 'overdue' ? '⚠ Overdue' : '⏳ Pending'}
+                      </div>
+                      <div className="text-xs text-gray-500 mt-1">
+                        {milestoneStatus.status === 'completed' ? 'On time' : 
+                         milestoneStatus.status === 'overdue' ? 
+                         `${Math.ceil((new Date().getTime() - new Date(milestone.dueDate).getTime()) / (1000 * 60 * 60 * 24))} days late` :
+                         `${Math.ceil((new Date(milestone.dueDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} days remaining`}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Progress Timeline */}
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+        <div className="px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-indigo-50 to-indigo-100">
+          <h3 className="text-lg font-semibold text-gray-900 flex items-center">
+            <BarChart3 size={20} className="mr-2 text-indigo-600" />
+            Progress Timeline
+          </h3>
+          <p className="text-sm text-gray-600 mt-1">Visual representation of cohort progress over time</p>
+        </div>
+
+        <div className="p-6">
+          <div className="relative">
+            {/* Timeline */}
+            <div className="absolute left-8 top-0 bottom-0 w-0.5 bg-gray-200"></div>
+            
+            {milestones.map((milestone, index) => {
+              const milestoneStatus = getMilestoneStatus(milestone);
+              const StatusIcon = milestoneStatus.icon;
+              
+              return (
+                <div key={milestone.id} className="relative flex items-center mb-8 last:mb-0">
+                  <div className={`absolute left-6 w-4 h-4 rounded-full border-2 ${
+                    milestoneStatus.status === 'completed'
+                      ? 'bg-green-500 border-green-500'
+                      : milestoneStatus.status === 'overdue'
+                      ? 'bg-red-500 border-red-500'
+                      : 'bg-yellow-500 border-yellow-500'
+                  }`}>
+                    <StatusIcon 
+                      size={12} 
+                      className={`absolute -top-1 -left-1 ${
+                        milestoneStatus.status === 'completed'
+                          ? 'text-white'
+                          : milestoneStatus.status === 'overdue'
+                          ? 'text-white'
+                          : 'text-white'
+                      }`} 
+                    />
+                  </div>
+                  
+                  <div className="ml-12 flex-1">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h4 className="text-lg font-semibold text-gray-900">{milestone.name}</h4>
+                        <p className="text-sm text-gray-600">Due: {formatDate(milestone.dueDate)}</p>
+                      </div>
+                      <div className="text-right">
+                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                          milestoneStatus.status === 'completed'
+                            ? 'bg-green-100 text-green-800'
+                            : milestoneStatus.status === 'overdue'
+                            ? 'bg-red-100 text-red-800'
+                            : 'bg-yellow-100 text-yellow-800'
+                        }`}>
+                          {milestoneStatus.status === 'completed' ? 'Completed' : 
+                           milestoneStatus.status === 'overdue' ? 'Overdue' : 'Pending'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -11,6 +11,9 @@ export interface ApiResponse<T = any> {
   data?: T;
   message?: string;
   status?: number;
+  isNotFound?: boolean;
+  isServerError?: boolean;
+  isClientError?: boolean;
 }
 
 export interface ApiRequestOptions {
@@ -32,10 +35,6 @@ class ApiClient {
       this.baseUrl = this.baseUrl.replace('/api', '');
     }
     
-    // Debug logging
-    if (process.env.NODE_ENV === 'development') {
-      console.log('🌐 API Base URL:', this.baseUrl);
-    }
   }
 
   /**
@@ -82,9 +81,6 @@ class ApiClient {
       
       // Debug logging
       if (process.env.NODE_ENV === 'development') {
-        console.log(`🌐 API Request: ${method} ${fullUrl}`);
-        console.log('Headers:', requestHeaders);
-        console.log('Token being sent:', token ? token.substring(0, 20) + '...' : 'No token');
         if (body) console.log('Body:', body);
       }
 
@@ -118,22 +114,22 @@ class ApiClient {
       let data;
       try {
         data = await response.json();
-        console.log(`🌐 API Response: ${response.status} ${response.statusText}`);
-        console.log('Response data:', data);
       } catch (jsonError) {
         // If response is not JSON, create a basic error response
         data = {
           message: `Server error: ${response.status} ${response.statusText}`,
           error: 'Invalid JSON response from server'
         };
-        console.log('❌ Invalid JSON response:', data);
       }
 
       const result = {
         success: response.ok,
         data: response.ok ? data : undefined,
         message: data?.message || data?.error || `HTTP ${response.status}: ${response.statusText}`,
-        status: response.status
+        status: response.status,
+        isNotFound: response.status === 404,
+        isServerError: response.status >= 500,
+        isClientError: response.status >= 400 && response.status < 500
       };
       
       console.log('🌐 Final API result:', result);
@@ -153,9 +149,6 @@ class ApiClient {
    * Get valid token, refreshing if necessary
    */
   private async getValidToken(skipRefresh: boolean = false): Promise<string | null> {
-    console.log('🔑 Getting valid token - skipRefresh:', skipRefresh);
-    console.log('🔑 Token is valid:', tokenStorage.isTokenValid());
-    console.log('🔑 Token needs refresh:', tokenStorage.needsRefresh());
     
     // Check if we have a valid token
     if (tokenStorage.isTokenValid()) {
@@ -172,7 +165,6 @@ class ApiClient {
 
     // Check if token needs refresh
     if (tokenStorage.needsRefresh()) {
-      console.log('🔑 Token needs refresh, attempting refresh...');
       return await this.refreshTokenAndRetry();
     }
 
@@ -295,9 +287,14 @@ class ApiClient {
       }
     } catch (error) {
       console.error('Logout error:', error);
+      // Continue with local logout even if server logout fails
     } finally {
+      // Always clear local token data
       tokenStorage.clearTokenData();
-      this.handleAuthFailure();
+      // Only redirect if we're not already on the login page
+      if (typeof window !== 'undefined' && !window.location.pathname.includes('/auth/login')) {
+        window.location.href = '/auth/login';
+      }
     }
   }
 

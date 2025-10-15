@@ -15,7 +15,7 @@ export default function RoleRedirect({
   children, 
   allowedRoles, 
   redirectTo,
-  fallbackRoute = "/login" 
+  fallbackRoute = "/auth/login" 
 }: RoleRedirectProps) {
   const { user, token, isLoading } = useAuth();
   const router = useRouter();

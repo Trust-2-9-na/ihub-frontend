@@ -29,7 +29,7 @@ export const useIdleTimeout = ({ timeout, onIdle }: UseIdleTimeoutProps) => {
         console.log('User has been idle for 15 minutes. Logging out...');
         logout();
         if (typeof window !== 'undefined') {
-          window.location.href = '/';
+          window.location.href = '/auth/login';
         }
         onIdle?.();
       }

@@ -3,18 +3,32 @@ import { User, UserStats, UserFilters } from '../../types/user';
 
 // Helper function to transform backend user data to frontend format
 const transformUserData = (backendUser: any): User => {
-  console.log('🔄 Transforming individual user:', backendUser);
   
   // Handle the actual API response format
   const profile = backendUser.profile || {};
   const supervisorProfile = backendUser.supervisor_profile || {};
   const isActive = backendUser.is_active !== undefined ? backendUser.is_active : true;
   
-  const transformed = {
-    id: backendUser.user_uuid || backendUser.user_id?.toString() || backendUser.id?.toString() || '',
+  const transformed: User = {
+    user_id: backendUser.user_id || parseInt(backendUser.id) || 0,
+    user_uuid: backendUser.user_uuid || backendUser.id?.toString() || '',
     username: backendUser.username || '',
     email: backendUser.email || '',
-    role: backendUser.role?.toLowerCase() || 'supervisor', // Default to supervisor for supervisor API
+    role: (backendUser.role || 'Supervisor') as "Student" | "Mentor" | "Supervisor" | "Admin" | "SystemAdmin" | "OpsAdmin",
+    is_active: isActive,
+    profile: {
+      first_name: profile.first_name || '',
+      last_name: profile.last_name || '',
+      phone: profile.phone || '',
+      address: profile.address || '',
+      bio: profile.bio || '',
+    },
+    // Additional fields for different user types
+    student_profile: backendUser.student_profile,
+    mentor_profile: backendUser.mentor_profile,
+    supervisor_profile: backendUser.supervisor_profile,
+    // Legacy fields for compatibility
+    id: backendUser.user_uuid || backendUser.user_id?.toString() || backendUser.id?.toString() || '',
     firstName: profile.first_name || '',
     lastName: profile.last_name || '',
     phone: profile.phone || '',
@@ -25,13 +39,13 @@ const transformUserData = (backendUser: any): User => {
     organization: supervisorProfile.organization || profile.organization || profile.company || '',
     expertise: supervisorProfile.expertise || profile.expertise || profile.specialization || '',
     yearsExp: supervisorProfile.years_exp || profile.years_exp || profile.yearsOfExperience || 0,
-    status: (isActive ? 'active' : 'disabled') as 'active' | 'disabled' | 'pending', // Explicitly cast to union type
+    status: (isActive ? 'active' : 'disabled') as 'active' | 'disabled' | 'pending',
     createdAt: backendUser.created_at || backendUser.createdAt || backendUser.registration_date || '',
     lastLogin: backendUser.last_login || backendUser.lastLogin || backendUser.last_active || '',
     image: profile.image || profile.avatar || profile.profile_picture || '',
-    adminType: backendUser.admin_type || undefined, // Added adminType
-    privileges: backendUser.privileges || undefined, // Added privileges
-    createdBy: backendUser.created_by || undefined, // Added createdBy
+    adminType: backendUser.admin_type || undefined,
+    privileges: backendUser.privileges || undefined,
+    createdBy: backendUser.created_by || undefined,
   };
   
   console.log('✨ Transformed user:', transformed);
@@ -40,11 +54,9 @@ const transformUserData = (backendUser: any): User => {
 
 // Helper function to transform backend response
 const transformUserResponse = (response: any, userType: string) => {
-  console.log(`🔄 Transforming ${userType} response:`, response);
   
   // Check if response.data has users (actual API format)
   if (response.data && response.data.users && Array.isArray(response.data.users)) {
-    console.log(`📊 Found users in response.data.users:`, response.data.users);
     
     const transformedUsers = response.data.users.map(transformUserData);
     
@@ -56,7 +68,6 @@ const transformUserResponse = (response: any, userType: string) => {
     };
   } else if (response.data && Array.isArray(response.data)) {
     // Direct array response
-    console.log(`📊 Found direct array in response.data:`, response.data);
     
     const transformedUsers = response.data.map(transformUserData);
     
@@ -147,14 +158,13 @@ export const adminUserApi = {
       if (usersResponse.success && usersResponse.data) {
         const users = usersResponse.data;
         const stats: UserStats = {
-          totalUsers: users.length,
-          activeUsers: users.filter(u => u.status === 'active').length,
-          disabledUsers: users.filter(u => u.status === 'disabled').length,
-          pendingUsers: users.filter(u => u.status === 'pending').length,
-          students: users.filter(u => u.role === 'student').length,
-          supervisors: users.filter(u => u.role === 'supervisor').length,
-          mentors: users.filter(u => u.role === 'mentor').length,
-          admins: users.filter(u => u.role === 'admin').length,
+          total: users.length,
+          active: users.filter(u => u.status === 'active').length,
+          disabled: users.filter(u => u.status === 'disabled').length,
+          pending: users.filter(u => u.status === 'pending').length,
+          students: users.filter(u => u.role === 'Student').length,
+          supervisors: users.filter(u => u.role === 'Supervisor').length,
+          mentors: users.filter(u => u.role === 'Mentor').length,
         };
         
         return {
@@ -171,7 +181,6 @@ export const adminUserApi = {
         status: 500
       };
     } catch (error) {
-      console.error('❌ Error calculating user stats:', error);
       return {
         success: false,
         message: error instanceof Error ? error.message : 'Failed to calculate user statistics',
@@ -182,7 +191,6 @@ export const adminUserApi = {
 
   // PATCH /api/admin/users/{uuid}/status - Update user status (matches backend)
   async updateUserStatus(userId: string, status: 'active' | 'disabled' | 'pending'): Promise<{ success: boolean; message?: string; status?: number }> {
-    console.log('🚀 Updating user status:', { userId, status });
     
     try {
       const response = await apiClient.request<any>(`/api/admin/users/${userId}/status`, {

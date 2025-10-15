@@ -73,10 +73,10 @@ export default function SupervisorDashboard() {
                 </div>
                 <div className="ml-4">
                   <h3 className="text-lg font-medium text-gray-900">Reports</h3>
-                  <p className="text-sm text-gray-500">View analytics and reports</p>
+                  <p className="text-sm text-gray-500">Track cohort and student progress</p>
                   <div className="mt-4">
                     <Link
-                      href="/reports"
+                      href="/dashboard/supervisor/reports"
                       className="text-purple-600 hover:text-purple-800 text-sm font-medium"
                     >
                       View Reports →

@@ -17,6 +17,7 @@ import {
   X,
   ClipboardList,
   Calendar,
+  Star,
 } from "lucide-react";
 import { JSX } from "react/jsx-runtime";
 
@@ -46,6 +47,7 @@ const roleLinks: Record<Role, LinkItem[]> = {
   mentor: [
     { label: "Dashboard", href: "/dashboard/mentor", icon: <Home size={18} /> },
     { label: "Assigned Students", href: "/dashboard/mentor/students", icon: <Users size={18} /> },
+    { label: "Feedback", href: "/dashboard/mentor/feedback", icon: <Star size={18} /> },
     { label: "Reports", href: "/reports", icon: <FileText size={18} /> },
     { label: "Profile", href: "/profile", icon: <User size={18} /> },
     { label: "Settings", href: "/settings", icon: <Settings size={18} /> },
@@ -53,6 +55,7 @@ const roleLinks: Record<Role, LinkItem[]> = {
   supervisor: [
     { label: "Overview", href: "/dashboard/supervisor", icon: <Home size={18} /> },
     { label: "My Cohorts", href: "/dashboard/supervisor/cohorts", icon: <Users size={18} /> },
+    { label: "Reviews", href: "/dashboard/supervisor/reviews", icon: <Star size={18} /> },
     { label: "Review & Feedback", href: "/dashboard/supervisor/review-feedback", icon: <FileText size={18} /> },
     { label: "Manage Mentors", href: "/manage-mentors", icon: <UserCog size={18} /> },
     { label: "Profile", href: "/profile", icon: <User size={18} /> },

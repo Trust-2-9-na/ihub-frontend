@@ -7,87 +7,50 @@ import Toast from '../../../../../components/common/Toast';
 import { Header, Statistics, Filters, CohortsTable } from '../../../../../sections/cohort-opsadmin';
 import { Users, X, CheckCircle, XCircle, Clock } from 'lucide-react';
 import { Buttons } from '../../../../../components/buttons';
+import styles from '../../../../../styles/componentStyles/Forms.module.css';
+import { useCohorts } from '../../../../../hooks/useCohorts';
+import { Cohort } from '../../../../../lib/api/cohorts';
 
-// Mock data for Operations Admin - Full cohort management access
-const mockCohorts = [
-  {
-    id: '1',
-    name: 'Fall 2024 Cohort',
-    description: 'Main cohort for Fall 2024 semester projects',
-    status: 'active',
-    memberCount: 25,
-    maxMembers: 30,
-    startDate: '2024-09-01',
-    endDate: '2024-12-15',
-    department: 'Computer Science',
-    supervisor: 'Dr. Jane Smith',
-    students: 20,
-    mentors: 5,
-    createdAt: '2024-08-01',
-    updatedAt: '2024-10-01'
-  },
-  {
-    id: '2',
-    name: 'Spring 2025 Cohort',
-    description: 'Early cohort for Spring 2025 semester',
-    status: 'draft',
-    memberCount: 0,
-    maxMembers: 35,
-    startDate: '2025-01-15',
-    endDate: '2025-04-30',
-    department: 'Engineering',
-    supervisor: 'Dr. Bob Johnson',
-    students: 0,
-    mentors: 0,
-    createdAt: '2024-08-01',
-    updatedAt: '2024-08-01'
-  },
-  {
-    id: '3',
-    name: 'Summer 2025 Research Cohort',
-    description: 'Research-focused cohort for summer projects',
-    status: 'inactive',
-    memberCount: 15,
-    maxMembers: 20,
-    startDate: '2025-06-01',
-    endDate: '2025-08-31',
-    department: 'Mathematics',
-    supervisor: 'Dr. Alice Brown',
-    students: 12,
-    mentors: 3,
-    createdAt: '2024-08-01',
-    updatedAt: '2024-09-15'
-  }
-];
-
+// Mock supervisors for the form
 const mockSupervisors = [
   { id: '1', name: 'Dr. Jane Smith', email: 'jane.smith@university.edu', department: 'Computer Science' },
   { id: '2', name: 'Dr. Bob Johnson', email: 'bob.johnson@university.edu', department: 'Engineering' },
   { id: '3', name: 'Dr. Alice Brown', email: 'alice.brown@university.edu', department: 'Mathematics' }
 ];
 
-const mockStudents = [
-  { id: '1', name: 'John Doe', email: 'john.doe@university.edu', year: 'Senior' },
-  { id: '2', name: 'Jane Student', email: 'jane.student@university.edu', year: 'Junior' },
-  { id: '3', name: 'Bob Learner', email: 'bob.learner@university.edu', year: 'Senior' }
-];
-
 export default function OperationsAdminCohortsPage() {
   const { user } = useAuth();
-  const [cohorts, setCohorts] = useState(mockCohorts);
-  const [loading, setLoading] = useState(false);
+  const {
+    cohorts,
+    loading,
+    error,
+    totalCount,
+    currentPage,
+    pageSize,
+    hasNextPage,
+    hasPrevPage,
+    refetch,
+    createCohort: createCohortAPI,
+    updateCohort: updateCohortAPI,
+    deleteCohort: deleteCohortAPI,
+    setPage,
+    setPageSize,
+  } = useCohorts(1, 10);
+
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [showCreateForm, setShowCreateForm] = useState(false);
-  const [editingCohort, setEditingCohort] = useState<any>(null);
-  const [selectedCohort, setSelectedCohort] = useState<any>(null);
+  const [editingCohort, setEditingCohort] = useState<Cohort | null>(null);
+  const [selectedCohort, setSelectedCohort] = useState<Cohort | null>(null);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
 
-  // Debug logging
-  console.log('OperationsAdminCohortsPage - User:', user);
-  console.log('OperationsAdminCohortsPage - User adminType:', user?.adminType);
-  console.log('OperationsAdminCohortsPage - User role:', user?.role);
+  // Debug logging (development only)
+  if (process.env.NODE_ENV === 'development') {
+    console.log('OperationsAdminCohortsPage - User:', user);
+    console.log('OperationsAdminCohortsPage - User adminType:', user?.adminType);
+    console.log('OperationsAdminCohortsPage - User role:', user?.role);
+  }
 
   const filteredCohorts = cohorts.filter(cohort => {
     const matchesSearch = searchTerm === '' ||
@@ -119,24 +82,40 @@ export default function OperationsAdminCohortsPage() {
     setShowCreateForm(true);
   };
 
-  const handleDeleteCohort = (cohortId: string) => {
-    if (window.confirm('Are you sure you want to delete this cohort?')) {
-      setCohorts(prev => prev.filter(c => c.id !== cohortId));
-      setToast({ message: 'Cohort deleted successfully', type: 'success' });
+  const handleDeleteCohort = async (cohortIds: string | string[]) => {
+    const idsArray = Array.isArray(cohortIds) ? cohortIds : [cohortIds];
+    const message = idsArray.length === 1 
+      ? 'Are you sure you want to delete this cohort?'
+      : `Are you sure you want to delete ${idsArray.length} cohorts?`;
+    
+    if (window.confirm(message)) {
+      try {
+        await deleteCohortAPI(cohortIds);
+        setToast({ message: 'Cohort(s) deleted successfully', type: 'success' });
+      } catch (error) {
+        setToast({ 
+          message: error instanceof Error ? error.message : 'Failed to delete cohort(s)', 
+          type: 'error' 
+        });
+      }
     }
   };
 
-  const handleToggleStatus = (cohortId: string) => {
-    setCohorts(prev => prev.map(c =>
-      c.id === cohortId
-        ? {
-          ...c,
-          status: c.status === 'active' ? 'inactive' : 'active',
-          updatedAt: new Date().toISOString()
-        }
-        : c
-    ));
-    setToast({ message: 'Cohort status updated successfully', type: 'success' });
+  const handleToggleStatus = async (cohortId: string) => {
+    try {
+      // Find the cohort to get current status
+      const cohort = cohorts.find(c => c.id === cohortId);
+      if (cohort) {
+        const newStatus = cohort.status === 'active' ? 'inactive' : 'active';
+        await updateCohortAPI(cohortId, { status: newStatus });
+        setToast({ message: 'Cohort status updated successfully', type: 'success' });
+      }
+    } catch (error) {
+      setToast({ 
+        message: error instanceof Error ? error.message : 'Failed to update status', 
+        type: 'error' 
+      });
+    }
   };
 
   const handleViewDetails = (cohort: any) => {
@@ -153,10 +132,8 @@ export default function OperationsAdminCohortsPage() {
   };
 
   const handleRefresh = () => {
-    setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-    }, 1000);
+    refetch();
+    setToast({ message: 'Cohorts refreshed', type: 'info' });
   };
 
   const handleCloseForm = () => {
@@ -231,7 +208,22 @@ export default function OperationsAdminCohortsPage() {
               onClearFilters={clearFilters}
             />
 
-            <CohortsTable 
+            {error && (
+              <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+                <div className="flex items-center">
+                  <XCircle className="h-5 w-5 text-red-400 mr-2" />
+                  <p className="text-sm text-red-700">{error}</p>
+                  <Buttons
+                    onClick={refetch}
+                    className="ml-auto px-3 py-1 text-sm bg-red-100 text-red-700 rounded hover:bg-red-200"
+                  >
+                    Retry
+                  </Buttons>
+                </div>
+              </div>
+            )}
+            
+            <CohortsTable
               cohorts={filteredCohorts}
               loading={loading}
               onViewDetails={handleViewDetails}
@@ -243,19 +235,32 @@ export default function OperationsAdminCohortsPage() {
 
             {/* Create/Edit Form Modal */}
             {showCreateForm && (
-              <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-                <div className="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white">
-                  <div className="mt-3">
-                    <div className="flex items-center justify-between mb-4">
-                      <h3 className="text-lg font-medium text-gray-900">
-                        {editingCohort ? 'Edit Cohort' : 'Create New Cohort'}
-                      </h3>
-                      <Buttons onClick={handleCloseForm} className="text-gray-400 hover:text-gray-600">
+              <div className="fixed inset-0 bg-gray-900 bg-opacity-60 overflow-y-auto h-full w-full z-50 flex items-center justify-center p-4">
+                <div className="relative w-full max-w-2xl bg-white rounded-xl shadow-2xl border border-gray-100 overflow-hidden">
+                  <div className="px-8 py-6 border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-3">
+                        <div className="p-2 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-lg">
+                          <Users className="w-5 h-5 text-white" size={20} />
+                        </div>
+                        <h3 className="text-xl font-bold text-gray-900">
+                          {editingCohort ? 'Edit Cohort' : 'Create New Cohort'}
+                        </h3>
+                      </div>
+                      <Buttons 
+                        onClick={handleCloseForm} 
+                        className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-all duration-200"
+                      >
                         <X size={20} />
                       </Buttons>
                     </div>
+                    <p className="text-sm text-gray-600 mt-1">
+                      {editingCohort ? 'Update cohort information and settings' : 'Set up a new cohort with members and timeline'}
+                    </p>
+                  </div>
 
-                    <form onSubmit={(e) => {
+                  <div className="p-8">
+                    <form onSubmit={async (e) => {
                       e.preventDefault();
                       const formData = new FormData(e.target as HTMLFormElement);
                       const data = {
@@ -263,134 +268,104 @@ export default function OperationsAdminCohortsPage() {
                         description: formData.get('description') as string,
                         startDate: formData.get('startDate') as string,
                         endDate: formData.get('endDate') as string,
-                        department: formData.get('department') as string,
-                        maxMembers: parseInt(formData.get('maxMembers') as string),
+                        department: 'General', // Default value
+                        maxMembers: 30, // Default value
                         supervisor: formData.get('supervisor') as string
                       };
 
-                      if (editingCohort) {
-                        setCohorts(prev => prev.map(c =>
-                          c.id === editingCohort.id
-                            ? { ...c, ...data, updatedAt: new Date().toISOString() }
-                            : c
-                        ));
-                        setToast({ message: 'Cohort updated successfully!', type: 'success' });
-                      } else {
-                        const newCohort = {
-                          id: Date.now().toString(),
-                          ...data,
-                          status: 'draft',
-                          memberCount: 0,
-                          students: 0,
-                          mentors: 0,
-                          createdAt: new Date().toISOString(),
-                          updatedAt: new Date().toISOString()
-                        };
-                        setCohorts(prev => [newCohort, ...prev]);
-                        setToast({ message: 'Cohort created successfully!', type: 'success' });
+                      try {
+                        if (editingCohort) {
+                          await updateCohortAPI(editingCohort.id, data);
+                          setToast({ message: 'Cohort updated successfully!', type: 'success' });
+                        } else {
+                          await createCohortAPI(data);
+                          setToast({ message: 'Cohort created successfully!', type: 'success' });
+                        }
+                        handleCloseForm();
+                      } catch (error) {
+                        setToast({ 
+                          message: error instanceof Error ? error.message : 'An error occurred', 
+                          type: 'error' 
+                        });
                       }
-
-                      handleCloseForm();
                     }}>
-                      <div className="space-y-4">
-                        <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">Name</label>
+                      <div className="space-y-6">
+                        <div className={styles.field}>
+                          <label className={styles.label}>
+                            Cohort Name
+                            <span className="text-red-500 ml-1">*</span>
+                          </label>
                           <input
                             type="text"
                             name="name"
                             defaultValue={editingCohort?.name || ''}
                             required
-                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            placeholder="Enter cohort name"
+                            className={styles.input}
                           />
                         </div>
 
-                        <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                        <div className={styles.field}>
+                          <label className={styles.label}>
+                            Description
+                            <span className="text-red-500 ml-1">*</span>
+                          </label>
                           <textarea
                             name="description"
                             defaultValue={editingCohort?.description || ''}
                             required
                             rows={3}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            placeholder="Describe the cohort's purpose and goals"
+                            className={`${styles.input} ${styles.textarea}`}
                           />
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">Start Date</label>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          <div className={styles.field}>
+                            <label className={styles.label}>
+                              Start Date
+                              <span className="text-red-500 ml-1">*</span>
+                            </label>
                             <input
                               type="date"
                               name="startDate"
                               defaultValue={editingCohort?.startDate || ''}
                               required
-                              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                              className={styles.input}
                             />
                           </div>
 
-                          <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">End Date</label>
+                          <div className={styles.field}>
+                            <label className={styles.label}>
+                              End Date
+                              <span className="text-red-500 ml-1">*</span>
+                            </label>
                             <input
                               type="date"
                               name="endDate"
                               defaultValue={editingCohort?.endDate || ''}
                               required
-                              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                              className={styles.input}
                             />
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">Department</label>
-                            <input
-                              type="text"
-                              name="department"
-                              defaultValue={editingCohort?.department || ''}
-                              required
-                              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                            />
-                          </div>
+                        
 
-                          <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">Max Members</label>
-                            <input
-                              type="number"
-                              name="maxMembers"
-                              defaultValue={editingCohort?.maxMembers || 30}
-                              min="1"
-                              required
-                              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                            />
-                          </div>
-                        </div>
-
-                        <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">Supervisor</label>
-                          <select
-                            name="supervisor"
-                            defaultValue={editingCohort?.supervisor || ''}
-                            required
-                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                          >
-                            <option value="">Select a supervisor</option>
-                            {mockSupervisors.map(supervisor => (
-                              <option key={supervisor.id} value={supervisor.name}>{supervisor.name}</option>
-                            ))}
-                          </select>
-                        </div>
+                        
                       </div>
 
-                      <div className="mt-6 flex justify-end space-x-3">
+                      <div className="mt-8 flex justify-end space-x-3 pt-6 border-t border-gray-100">
                         <Buttons
                           type="button"
                           onClick={handleCloseForm}
-                          className="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
+                          className="px-6 py-3 border border-gray-300 rounded-lg shadow-sm text-sm font-semibold text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 transition-all duration-200"
                         >
                           Cancel
                         </Buttons>
                         <Buttons
                           type="submit"
-                          className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700"
+                          className="px-6 py-3 border border-transparent rounded-lg shadow-sm text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 transition-all duration-200"
                         >
                           {editingCohort ? 'Update Cohort' : 'Create Cohort'}
                         </Buttons>

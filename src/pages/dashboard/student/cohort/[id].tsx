@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
-import DashboardLayout from '../../../../layouts/DashboardLayout.tsx';
-import ProtectedRoute from '../../../../guards/ProtectedRoute.tsx';
+import DashboardLayout from '../../../../layouts/DashboardLayout';
+import ProtectedRoute from '../../../../guards/ProtectedRoute';
 import CohortDetailHeader from '../../../../sections/header/cohort/CohortDetailHeader';
 import { CohortProgressSection, CohortMembersSection, CohortAnnouncementsSection, CohortInfoSection } from '../../../../sections/cohort';
 import { Cohort, User } from '../../../../types/cohort';

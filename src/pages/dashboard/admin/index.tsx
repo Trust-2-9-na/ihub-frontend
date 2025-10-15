@@ -25,11 +25,6 @@ export default function AdminDashboard() {
             <div className="text-center">
                 <LoadingSpinner size="lg" />
                 <p className="mt-4 text-gray-600">Redirecting to your admin dashboard...</p>
-                {process.env.NODE_ENV === 'development' && (
-                    <p className="mt-2 text-sm text-gray-500">
-                        User: {user?.username} | Role: {user?.role} | AdminType: {user?.adminType}
-                    </p>
-                )}
             </div>
         </div>
     );

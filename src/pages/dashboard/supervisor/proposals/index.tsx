@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import DashboardLayout from '../../../../layouts/DashboardLayout.tsx';
-import ProtectedRoute from '../../../../guards/ProtectedRoute.tsx';
+import DashboardLayout from '../../../../layouts/DashboardLayout';
+import ProtectedRoute from '../../../../guards/ProtectedRoute';
 import { useProposalReview } from '../../../../hooks/useProposalReview';
 import { ProposalReviewFilters, ReviewDecision } from '../../../../types/proposalReview';
 import { WindowProposalSection } from '../../../../components/proposal';
 import { ProposalReviewStats } from '../../../../sections/supervisor-proposals';
-import Toast from '../../../../components/common/Toast.tsx';
+import Toast from '../../../../components/common/Toast';
 
 import { Buttons } from '../../../../components/buttons/index';
 export default function SupervisorProposalsPage() {
@@ -171,45 +171,6 @@ export default function SupervisorProposalsPage() {
                       <option value="pending">Pending</option>
                       <option value="approved">Approved</option>
                       <option value="rejected">Rejected</option>
-                    </select>
-                    <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-                      <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                      </svg>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Window Filter */}
-                <div className="group">
-                  <label htmlFor="windowId" className="block text-sm font-semibold text-gray-700 mb-2">
-                    <div className="flex items-center space-x-2">
-                      <div className="p-1 bg-gradient-to-r from-orange-500 to-red-500 rounded-md">
-                        <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                        </svg>
-                      </div>
-                      <span>Window</span>
-                    </div>
-                  </label>
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <svg className="h-5 w-5 text-gray-400 group-hover:text-gray-500 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                      </svg>
-                    </div>
-                    <select
-                      id="windowId"
-                      value={filters.windowId || ''}
-                      onChange={(e) => handleFilterChange('windowId', e.target.value)}
-                      className="block w-full pl-10 pr-10 py-3 text-base border border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-blue-500 sm:text-sm transition-all duration-200 hover:shadow-md hover:border-gray-400 bg-white appearance-none cursor-pointer"
-                    >
-                      <option value="">All Windows</option>
-                      {windows.map((window) => (
-                        <option key={window.windowId} value={window.windowId}>
-                          {window.windowTitle}
-                        </option>
-                      ))}
                     </select>
                     <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
                       <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">

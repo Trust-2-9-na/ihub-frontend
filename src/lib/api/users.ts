@@ -128,6 +128,67 @@ export async function getUserProfile(userId: string): Promise<User> {
 }
 
 /**
+ * Assign supervisors to a cohort
+ */
+export async function assignSupervisorsToCohort(
+  cohortId: string, 
+  supervisorIds: string[]
+): Promise<{ success: boolean; message: string }> {
+  try {
+    // Import the function from cohorts.ts to avoid circular dependency
+    const { assignSupervisorsToCohort: assignFromCohorts } = await import('./cohorts');
+    return await assignFromCohorts(cohortId, supervisorIds);
+  } catch (error) {
+    console.error('Error assigning supervisors:', error);
+    throw new Error(error instanceof Error ? error.message : 'Failed to assign supervisors');
+  }
+}
+
+/**
+ * Remove supervisor from cohort
+ */
+export async function removeSupervisorFromCohort(
+  cohortId: string,
+  supervisorId: string
+): Promise<{ success: boolean; message: string }> {
+  try {
+    const response = await apiClient.delete(
+      `/api/admin/supervisors/${supervisorId}/cohort/${cohortId}`
+    );
+
+    if (!response.success) {
+      throw new Error(response.message || 'Failed to remove supervisor');
+    }
+
+    return {
+      success: true,
+      message: 'Supervisor removed successfully'
+    };
+  } catch (error) {
+    console.error('Error removing supervisor:', error);
+    throw new Error(error instanceof Error ? error.message : 'Failed to remove supervisor');
+  }
+}
+
+/**
+ * Get supervisors assigned to a specific cohort
+ */
+export async function getCohortSupervisors(cohortId: string): Promise<User[]> {
+  try {
+    const response = await apiClient.get<User[]>(`/api/admin/supervisors/cohort/${cohortId}`);
+
+    if (!response.success) {
+      throw new Error(response.message || 'Failed to fetch cohort supervisors');
+    }
+
+    return response.data || [];
+  } catch (error) {
+    console.error('Error fetching cohort supervisors:', error);
+    throw new Error(error instanceof Error ? error.message : 'Failed to fetch cohort supervisors');
+  }
+}
+
+/**
  * Transform API user data to legacy format for compatibility
  */
 export function transformUserToLegacyFormat(user: User): any {

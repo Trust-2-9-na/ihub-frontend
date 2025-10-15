@@ -106,10 +106,12 @@ export default function SystemAdminDashboard() {
   const [searchTerm, setSearchTerm] = useState('');
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
 
-  // Debug logging
-  console.log('SystemAdminDashboard - User:', user);
-  console.log('SystemAdminDashboard - User adminType:', user?.adminType);
-  console.log('SystemAdminDashboard - User role:', user?.role);
+  // Debug logging (development only)
+  if (process.env.NODE_ENV === 'development') {
+    console.log('SystemAdminDashboard - User:', user);
+    console.log('SystemAdminDashboard - User adminType:', user?.adminType);
+    console.log('SystemAdminDashboard - User role:', user?.role);
+  }
 
   const handleRefresh = () => {
     setToast({ message: 'Data refreshed successfully!', type: 'success' });

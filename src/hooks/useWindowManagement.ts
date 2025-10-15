@@ -136,6 +136,58 @@ export const useWindowManagement = (filters: WindowFilters = {}) => {
     }
   }, []);
 
+  const archiveWindow = useCallback(async (windowId: string): Promise<boolean> => {
+    setLoading(true);
+    setError(null);
+    
+    try {
+      console.log('📦 Archiving window:', windowId);
+      const response = await adminWindowApi.archiveWindow(windowId);
+      
+      if (response.success) {
+        console.log('✅ Window archived successfully');
+        setWindows(prev => prev.filter(window => window.id !== windowId));
+        return true;
+      } else {
+        console.error('❌ Failed to archive window:', response.message);
+        setError(response.message || 'Failed to archive proposal window');
+        return false;
+      }
+    } catch (err) {
+      console.error('❌ Error archiving window:', err);
+      setError(err instanceof Error ? err.message : 'An error occurred while archiving the window');
+      return false;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  const archiveWindows = useCallback(async (windowIds: string[]): Promise<boolean> => {
+    setLoading(true);
+    setError(null);
+    
+    try {
+      console.log('📦 Archiving multiple windows:', windowIds);
+      const response = await adminWindowApi.archiveWindows(windowIds);
+      
+      if (response.success) {
+        console.log('✅ Windows archived successfully');
+        setWindows(prev => prev.filter(window => !windowIds.includes(window.id)));
+        return true;
+      } else {
+        console.error('❌ Failed to archive windows:', response.message);
+        setError(response.message || 'Failed to archive proposal windows');
+        return false;
+      }
+    } catch (err) {
+      console.error('❌ Error archiving windows:', err);
+      setError(err instanceof Error ? err.message : 'An error occurred while archiving the windows');
+      return false;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   const refreshWindows = useCallback(() => {
     fetchWindows();
   }, [fetchWindows]);
@@ -152,6 +204,8 @@ export const useWindowManagement = (filters: WindowFilters = {}) => {
     updateWindow,
     deleteWindow,
     deleteWindows,
+    archiveWindow,
+    archiveWindows,
     refreshWindows,
   };
 };

@@ -1,10 +1,6 @@
 import { apiClient, ApiResponse } from './apiClient';
 import { 
   ProposalWindow, 
-  CreateProposalWindowRequest, 
-  UpdateProposalWindowRequest, 
-  WindowFilters, 
-  WindowStats,
   WindowApiResponse 
 } from '../../types/window';
 
@@ -49,16 +45,11 @@ const transformWindowResponse = (response: any): WindowApiResponse<ProposalWindo
   
   // Check if response.data has windows (raw backend format)
   if (response.data && response.data.windows) {
-    // Backend returns { data: { windows: [...] } }
-    console.log('📊 Found windows in response.data.windows:', response.data.windows);
-    console.log('📊 Windows array length:', response.data.windows.length);
-    console.log('📊 First window:', response.data.windows[0]);
-    
+    // Backend returns { data: { windows: [...] } } 
     const transformedWindows = response.data.windows.map((window: any, index: number) => {
       console.log(`🔄 Transforming window ${index}:`, window);
       return transformWindowData(window);
     });
-    console.log('✨ Transformed windows:', transformedWindows);
     
     const result = {
       success: true,
@@ -71,15 +62,9 @@ const transformWindowResponse = (response: any): WindowApiResponse<ProposalWindo
     return result;
   } else if (response.data && response.data.data && response.data.data.windows) {
     // API client wrapped the response, so backend data is nested
-    console.log('📊 Found windows in response.data.data.windows:', response.data.data.windows);
-    console.log('📊 Windows array length:', response.data.data.windows.length);
-    console.log('📊 First window:', response.data.data.windows[0]);
-    
     const transformedWindows = response.data.data.windows.map((window: any, index: number) => {
-      console.log(`🔄 Transforming window ${index}:`, window);
       return transformWindowData(window);
     });
-    console.log('✨ Transformed windows:', transformedWindows);
     
     const result = {
       success: true,
@@ -110,92 +95,6 @@ const transformWindowResponse = (response: any): WindowApiResponse<ProposalWindo
   }
 };
 
-// Supervisor Window APIs
-export const supervisorWindowApi = {
-  // GET /api/supervisor/submission-windows - Get supervisor's proposal windows
-  async getWindows(filters?: WindowFilters): Promise<WindowApiResponse<ProposalWindow[]>> {
-    const queryParams = new URLSearchParams();
-    if (filters) {
-      Object.entries(filters).forEach(([key, value]) => {
-        if (value !== undefined && value !== '') {
-          queryParams.append(key, value.toString());
-        }
-      });
-    }
-    const endpoint = `/api/supervisor/submission-windows${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
-    const response = await apiClient.get<any>(endpoint);
-    return transformWindowResponse(response);
-  },
-
-  // POST /api/supervisor/submission-windows - Create new proposal window (supervisor) - NOT IMPLEMENTED IN BACKEND
-  async createWindow(data: CreateProposalWindowRequest): Promise<WindowApiResponse<ProposalWindow>> {
-    console.log('⚠️ Supervisor window creation not implemented in backend:', data);
-    
-    return {
-      success: false,
-      data: undefined,
-      message: 'Supervisor window creation not implemented in backend',
-      status: 501
-    };
-  },
-
-  // GET /api/supervisor/submission-windows/{window_id} - Get specific window (supervisor) - NOT IMPLEMENTED IN BACKEND
-  async getWindowById(windowId: string): Promise<WindowApiResponse<ProposalWindow>> {
-    console.log('⚠️ Get supervisor window by ID not implemented in backend:', windowId);
-    
-    return {
-      success: false,
-      data: undefined,
-      message: 'Get supervisor window by ID not implemented in backend',
-      status: 501
-    };
-  },
-
-  // PUT /api/supervisor/submission-windows/{window_id} - Update window (supervisor) - NOT IMPLEMENTED IN BACKEND
-  async updateWindow(windowId: string, data: UpdateProposalWindowRequest): Promise<WindowApiResponse<ProposalWindow>> {
-    console.log('⚠️ Update supervisor window not implemented in backend:', { windowId, data });
-    
-    return {
-      success: false,
-      data: undefined,
-      message: 'Update supervisor window not implemented in backend',
-      status: 501
-    };
-  },
-
-  // DELETE /api/supervisor/submission-windows/{window_id} - Delete single window (supervisor) - NOT IMPLEMENTED IN BACKEND
-  async deleteWindow(windowId: string): Promise<WindowApiResponse<void>> {
-    console.log('⚠️ Delete supervisor window not implemented in backend:', windowId);
-    
-    return {
-      success: false,
-      message: 'Delete supervisor window not implemented in backend',
-      status: 501
-    };
-  },
-
-  // DELETE /api/supervisor/submission-windows - Delete multiple windows (supervisor) - NOT IMPLEMENTED IN BACKEND
-  async deleteWindows(windowIds: string[]): Promise<WindowApiResponse<any>> {
-    console.log('⚠️ Delete supervisor windows not implemented in backend:', windowIds);
-    
-    return {
-      success: false,
-      message: 'Delete supervisor windows not implemented in backend',
-      status: 501
-    };
-  },
-
-  // GET /api/supervisor/submission-windows/stats - Get window statistics (supervisor) - NOT IMPLEMENTED IN BACKEND
-  async getWindowStats(): Promise<WindowApiResponse<WindowStats>> {
-    console.log('⚠️ Supervisor window stats not implemented in backend');
-    
-    return {
-      success: false,
-      message: 'Supervisor window stats not implemented in backend',
-      status: 501
-    };
-  },
-};
 
 // Student Window APIs
 export const studentWindowApi = {
@@ -203,19 +102,5 @@ export const studentWindowApi = {
   async getWindows(): Promise<WindowApiResponse<ProposalWindow[]>> {
     const response = await apiClient.get<any>('/api/student/submission-windows');
     return transformWindowResponse(response);
-  },
-
-  // GET /api/student/submission-windows/{window_id} - Get specific window (student)
-  async getWindowById(windowId: string): Promise<WindowApiResponse<ProposalWindow>> {
-    const response = await apiClient.get<any>(`/api/student/submission-windows/${windowId}`);
-    if (response.data) {
-      return {
-        success: response.success,
-        data: transformWindowData(response.data),
-        message: response.message,
-        status: response.status
-      };
-    }
-    return response;
   },
 };

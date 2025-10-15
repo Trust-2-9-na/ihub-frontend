@@ -5,7 +5,7 @@
 
 import { TokenRefreshResponse } from '../utils/tokenStorage';
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:9000';
 
 export interface RefreshTokenRequest {
   refreshToken: string;
@@ -93,6 +93,12 @@ export async function validateToken(token: string): Promise<boolean> {
  */
 export async function logoutUser(token: string, refreshToken?: string): Promise<boolean> {
   try {
+    // Validate BASE_URL before making the request
+    if (!BASE_URL) {
+      console.error('API base URL is not configured');
+      return false;
+    }
+
     const response = await fetch(`${BASE_URL}/auth/logout`, {
       method: 'POST',
       headers: {
@@ -104,9 +110,13 @@ export async function logoutUser(token: string, refreshToken?: string): Promise<
       }),
     });
 
+    if (!response.ok) {
+      console.warn(`Logout request failed with status: ${response.status}`);
+    }
+
     return response.ok;
   } catch (error) {
-    console.error('Logout error:', error);
+    console.error('Logout network error:', error);
     return false;
   }
 }

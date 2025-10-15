@@ -31,10 +31,12 @@ export default function SystemAdminUsersPage() {
   const [showFilters, setShowFilters] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
 
-  // Debug logging
-  console.log('SystemAdminUsersPage - User:', user);
-  console.log('SystemAdminUsersPage - User adminType:', user?.adminType);
-  console.log('SystemAdminUsersPage - User role:', user?.role);
+  // Debug logging (development only)
+  if (process.env.NODE_ENV === 'development') {
+    console.log('SystemAdminUsersPage - User:', user);
+    console.log('SystemAdminUsersPage - User adminType:', user?.adminType);
+    console.log('SystemAdminUsersPage - User role:', user?.role);
+  }
 
   const filteredUsers = users.filter(user => {
     const matchesSearch = searchTerm === '' || 
