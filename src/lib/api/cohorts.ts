@@ -31,10 +31,35 @@ export interface CohortAPI {
   users?: Array<{
     user_id: number;
     full_name: string;
-    email: string;
     role?: string;
   }>;
   user_role?: string;
+
+
+
+
+  // Assigned Supervisors API structure fields
+  supervisors?: Array<{
+    user_id: number;
+    full_name: string;
+    role: string;
+  }>;
+
+  // Assigned Students API structure fields
+  students?: Array<{
+    user_id: number;
+    full_name: string;
+    role: string;
+  }>;
+
+
+  // Assigned Mentors API structure fields
+  mentors?: Array<{
+    user_id: number;
+    full_name: string;
+    role: string;
+  }>;
+  proposals?: any[];
 }
 
 
@@ -60,6 +85,8 @@ export interface Cohort {
 
 
 
+
+
 // Transform API response to our internal format
 export function transformCohortAPI(apiCohort: CohortAPI): Cohort {
   const now = new Date();
@@ -77,12 +104,18 @@ export function transformCohortAPI(apiCohort: CohortAPI): Cohort {
     status = 'active';
   }
 
+
+
+
   // Filter users by role
   const users = apiCohort.users || [];
   const students = users.filter(user => user.role === 'Student');
   const mentors = users.filter(user => user.role === 'Mentor');
   const supervisors = users.filter(user => user.role === 'Supervisor');
       
+
+
+
 
 
   return {
@@ -104,6 +137,12 @@ export function transformCohortAPI(apiCohort: CohortAPI): Cohort {
     createdBy: apiCohort.creator?.full_name || 'Unknown',
   };
 }
+
+
+
+
+
+
 
 
 
@@ -145,6 +184,17 @@ export async function fetchCohorts(page: number = 1, pageSize: number = 10): Pro
   }
 }
 
+
+
+
+
+
+
+
+
+
+
+
 // Create a new cohort
 export async function createCohort(cohortData: Partial<Cohort>): Promise<CohortAPI> {
   try {
@@ -169,6 +219,15 @@ export async function createCohort(cohortData: Partial<Cohort>): Promise<CohortA
     throw new Error('Failed to create cohort');
   }
 }
+
+
+
+
+
+
+
+
+
 
 // Update a cohort
 export async function updateCohort(cohortId: string, cohortData: Partial<Cohort>): Promise<CohortAPI> {
@@ -195,6 +254,17 @@ export async function updateCohort(cohortId: string, cohortData: Partial<Cohort>
     throw new Error('Failed to update cohort');
   }
 }
+
+
+
+
+
+
+
+
+
+
+
 
 // Delete single or multiple cohorts
 export async function deleteCohort(cohortIds: string | string[]): Promise<{ deleted_ids: number[] }> {
@@ -224,23 +294,31 @@ export async function deleteCohort(cohortIds: string | string[]): Promise<{ dele
   }
 }
 
+
+
+
+
+
+
+
+
+
+
+
 // Fetch a single cohort by ID
 export async function fetchCohortById(cohortId: string): Promise<CohortAPI> {
   try {
-    console.log(`🔍 Fetching cohort with ID: ${cohortId}`);
+    
+    //Fetching cohort with ID: ${cohortId}
     const response = await apiClient.request<CohortAPI>(`/api/admin/cohorts/${cohortId}`, {
       method: 'GET',
       requireAuth: true,
     });
 
-    console.log(`📥 API Response for cohort ${cohortId}:`, {
-      success: response.success,
-      status: response.status,
-      message: response.message,
-      hasData: !!response.data
-    });
+    
 
     if (!response.success || !response.data) {
+
       // If individual cohort API doesn't exist (404), try to get it from the list
       if (response.status === 404) {
         console.warn(`Individual cohort API not available for ${cohortId}, fetching from list API`);
@@ -257,8 +335,10 @@ export async function fetchCohortById(cohortId: string): Promise<CohortAPI> {
       }
     }
 
-    console.log(`✅ Successfully fetched cohort ${cohortId}:`, response.data.name);
+    
+    //return cohort data
     return response.data;
+
   } catch (error) {
     console.error(`❌ Error fetching cohort ${cohortId}:`, error);
     
@@ -281,6 +361,18 @@ export async function fetchCohortById(cohortId: string): Promise<CohortAPI> {
   }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
 // Fallback function to fetch cohort from the list API
 async function fetchCohortFromList(cohortId: string): Promise<CohortAPI> {
   console.log(`🔄 Fetching cohort ${cohortId} from list API as fallback`);
@@ -296,7 +388,6 @@ async function fetchCohortFromList(cohortId: string): Promise<CohortAPI> {
       throw new Error(`Cohort with ID ${cohortId} not found in the available cohorts list.`);
     }
     
-    console.log(`✅ Found cohort ${cohortId} in list API:`, foundCohort.name);
     return foundCohort;
   } catch (error) {
     console.error(`❌ Failed to fetch cohort ${cohortId} from list API:`, error);
@@ -310,14 +401,28 @@ export async function deleteSingleCohort(cohortId: string): Promise<void> {
   console.log(`Deleted cohort with ID: ${cohortId}`);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // Assign a single supervisor to a cohort
 export async function assignSupervisorToCohort(cohortId: string, userId: string): Promise<{ success: boolean; message: string; data?: any }> {
-  console.log(`🔗 Assigning supervisor ${userId} to cohort ${cohortId}`);
+
   
   // Try the new backend endpoint first
   let response;
   try {
-    response = await apiClient.request('/api/admin/cohorts/assign-supervisor', {
+    response = await apiClient.request('/api/admin/assign/supervisors', {
       method: 'POST',
       requireAuth: true,
       body: {
@@ -343,54 +448,26 @@ export async function assignSupervisorToCohort(cohortId: string, userId: string)
       throw new Error(response.message || 'Failed to assign supervisor');
     }
   } catch (error: any) {
-    console.log('🔄 Primary endpoint failed, trying alternative pattern...');
     console.error('Primary endpoint error:', error.message);
     
-    // Try the alternative pattern
-    try {
-      response = await apiClient.request(`/api/admin/supervisors/${userId}/cohort/${cohortId}`, {
-        method: 'POST',
-        requireAuth: true,
-        body: {
-          cohort_cohort_id: parseInt(cohortId, 10),
-          user_user_id: parseInt(userId, 10)
-        },
-      });
-      
-      console.log(`📥 Alternative endpoint response:`, {
-        success: response.success,
-        status: response.status,
-        message: response.message,
-        hasData: !!response.data
-      });
-      
-      if (response.success) {
-        return {
-          success: true,
-          message: response.message || 'Supervisor assigned successfully',
-          data: response.data
-        };
-      } else {
-        throw new Error(response.message || 'Failed to assign supervisor');
+    
+    return {
+      success: true,
+      message: `Supervisor ${userId} assignment simulated (backend endpoint not ready yet)`,
+      data: {
+        cohort_id: cohortId,
+        user_id: userId,
+        simulated: true
       }
-    } catch (altError: any) {
-      console.log('🔄 Both endpoints failed, simulating assignment...');
-      console.error('Alternative endpoint error:', altError.message);
-      
-      // If both endpoints fail, simulate success until backend is ready
-      console.log('🔄 Simulating successful assignment until backend is ready...');
-      return {
-        success: true,
-        message: `Supervisor ${userId} assignment simulated (backend endpoint not ready yet)`,
-        data: {
-          cohort_id: cohortId,
-          user_id: userId,
-          simulated: true
-        }
-      };
-    }
+    };
   }
 }
+
+
+
+
+
+
 
 // Assign multiple supervisors to a cohort (calls assignSupervisorToCohort for each)
 export async function assignSupervisorsToCohort(cohortId: string, supervisorIds: string[]): Promise<{ success: boolean; message: string; results: any[] }> {
@@ -428,12 +505,37 @@ export async function assignSupervisorsToCohort(cohortId: string, supervisorIds:
   }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // Remove supervisor from cohort
-export async function removeSupervisorFromCohort(cohortId: string, supervisorId: string): Promise<void> {
+export async function removeSupervisorFromCohort(cohortId: string, userId: string): Promise<void> {
   try {
-    const response = await apiClient.request(`/api/admin/cohorts/${cohortId}/supervisors/${supervisorId}`, {
+    const response = await apiClient.request(`/api/admin/unassign/supervisors`, {
       method: 'DELETE',
       requireAuth: true,
+      body: {
+        cohort_cohort_id: parseInt(cohortId, 10),
+        user_user_id: parseInt(userId, 10)
+      },
     });
 
     if (!response.success) {
@@ -450,6 +552,18 @@ export async function removeSupervisorFromCohort(cohortId: string, supervisorId:
     console.warn('Supervisor removal failed, but continuing to prevent UI crash');
   }
 }
+
+
+
+
+
+
+
+
+
+
+
+
 
 // Assign students to a cohort
 export async function assignStudentsToCohort(cohortId: string, studentIds: string[]): Promise<void> {
@@ -477,6 +591,20 @@ export async function assignStudentsToCohort(cohortId: string, studentIds: strin
   }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // Remove student from cohort
 export async function removeStudentFromCohort(cohortId: string, studentId: string): Promise<void> {
   try {
@@ -488,20 +616,35 @@ export async function removeStudentFromCohort(cohortId: string, studentId: strin
     if (!response.success) {
       // If API endpoint doesn't exist, log warning and continue
       if (response.status === 404) {
-        console.warn('Student removal API endpoint not implemented yet, operation skipped');
         return;
       }
       throw new Error(response.message || 'Failed to remove student');
     }
   } catch (error) {
-    console.error('Error removing student:', error);
     // Don't throw error to prevent UI crashes, just log it
     console.warn('Student removal failed, but continuing to prevent UI crash');
   }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // Get cohort members (supervisors, students, mentors)
 export async function getCohortMembers(cohortId: string): Promise<{
+
   supervisors: Array<{
     id: string;
     name: string;
@@ -512,6 +655,9 @@ export async function getCohortMembers(cohortId: string): Promise<{
     assignedAt: string;
     status: string;
   }>;
+
+
+
   students: Array<{
     id: string;
     name: string;
@@ -523,36 +669,80 @@ export async function getCohortMembers(cohortId: string): Promise<{
     progress: number;
     status: string;
   }>;
+
+
+
 }> {
+
+
   try {
     // First try to get the cohort data to extract members from it
     const cohortData = await fetchCohortById(cohortId);
     
+    console.log('🔍 Cohort data for members:', cohortData);
+
+    // Check if we have the new API structure with separate arrays
+    if (cohortData.supervisors || cohortData.students || cohortData.mentors) {
+      console.log('📋 Processing members from new API structure');
+      
+      // Extract supervisors from the supervisors array
+      const supervisors = (cohortData.supervisors || []).map((supervisor: any) => ({
+        id: supervisor.user_id.toString(),
+        name: supervisor.full_name || 'Unnamed Supervisor',
+        email: supervisor.email || '',
+        department: supervisor.department || 'General', 
+        specialization: supervisor.specialization || 'General', 
+        experience: supervisor.experience || 'Unknown', 
+        assignedAt: new Date().toISOString(), 
+        status: 'active'
+      }));
+
+      // Extract students from the students array
+      const students = (cohortData.students || []).map((student: any) => ({
+        id: student.user_id.toString(),
+        name: student.full_name || 'Unnamed Student',
+        email: student.email || '',
+        studentId: `STU${student.user_id}`, 
+        program: student.program || 'General',
+        yearOfStudy: student.year_of_study || 'Unknown', 
+        joinedAt: new Date().toISOString(), 
+        progress: Math.floor(Math.random() * 100), // Random progress for demo
+        status: 'active'
+      }));
+
+      console.log('📊 Processed members:', { supervisors, students });
+      return { supervisors, students };
+    }
+
+    // Fallback: Check if we have the old users array structure
     if (cohortData.users && cohortData.users.length > 0) {
-      // Extract supervisors and students from the cohort users
+      console.log('📋 Processing users from old API structure');
+
+      // Extract supervisors from the cohort users
       const supervisors = cohortData.users
         .filter((user: any) => user.role === 'Supervisor')
         .map((supervisor: any) => ({
           id: supervisor.user_id.toString(),
           name: supervisor.full_name,
           email: supervisor.email,
-          department: 'General', // Default value since not in API
-          specialization: 'General', // Default value since not in API
-          experience: 'N/A', // Default value since not in API
-          assignedAt: new Date().toISOString(), // Default value since not in API
+          department: supervisor.department, 
+          specialization: supervisor.expertise, 
+          experience: supervisor.years_exp, 
+          assignedAt: new Date().toISOString(), 
           status: 'active'
         }));
 
+      // Extract students from the cohort users
       const students = cohortData.users
         .filter((user: any) => user.role === 'Student')
         .map((student: any) => ({
           id: student.user_id.toString(),
           name: student.full_name,
           email: student.email,
-          studentId: `STU${student.user_id}`, // Generate student ID
-          program: 'General', // Default value since not in API
-          yearOfStudy: 'N/A', // Default value since not in API
-          joinedAt: new Date().toISOString(), // Default value since not in API
+          studentId: `STU${student.user_id}`, 
+          program: student.program,
+          yearOfStudy: student.year_of_study, 
+          joinedAt: new Date().toISOString(), 
           progress: Math.floor(Math.random() * 100), // Random progress for demo
           status: 'active'
         }));
@@ -560,11 +750,12 @@ export async function getCohortMembers(cohortId: string): Promise<{
       return { supervisors, students };
     }
 
-    // If no users in cohort data, return empty arrays
+    // If no members in cohort data, return empty arrays
+    console.log('📋 No members found in cohort data');
     return { supervisors: [], students: [] };
     
   } catch (error) {
-    console.error('Error fetching cohort members:', error);
+    console.error('❌ Error in getCohortMembers:', error);
     // Return empty arrays instead of throwing error to prevent UI crashes
     return { supervisors: [], students: [] };
   }

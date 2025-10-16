@@ -286,15 +286,18 @@ class ApiClient {
         await logoutUser(tokenData.token, tokenData.refreshToken);
       }
     } catch (error) {
-      console.error('Logout error:', error);
+      
       // Continue with local logout even if server logout fails
     } finally {
+
       // Always clear local token data
       tokenStorage.clearTokenData();
+
       // Only redirect if we're not already on the login page
       if (typeof window !== 'undefined' && !window.location.pathname.includes('/auth/login')) {
         window.location.href = '/auth/login';
       }
+
     }
   }
 

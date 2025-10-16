@@ -194,7 +194,7 @@ export const adminWindowApi = {
       if (data.yearOfStudy !== undefined) backendData.year = data.yearOfStudy;
       
       const response = await apiClient.put<any>(`/api/admin/submission-windows/${windowId}?window_id=${parseInt(windowId)}`, backendData);
-      console.log('📥 Update window response:', response);
+
       
       if (response.success && response.data) {
         const transformedWindow = transformWindowData(response.data);
@@ -231,46 +231,45 @@ export const adminWindowApi = {
 
 
 
-  // DELETE /api/admin/submission-windows - Delete proposal window (admin) - PERMANENT DELETE
+  // DELETE /api/admin/submission-windows - Soft delete proposal window (admin) - SEND TO TRASH
   async deleteWindow(windowId: string): Promise<WindowApiResponse<void>> {
-    console.log('🗑️ Permanently deleting window:', windowId);
     
     try {
       const response = await apiClient.delete<any>('/api/admin/submission-windows', {
         body: {
           window_ids: [parseInt(windowId)],
-          action: 'delete'
+          action: 'delete' 
         }
       });
       
-      console.log('📥 Delete window response:', response);
       
       if (response.success) {
         return {
           success: true,
-          message: 'Window permanently deleted successfully',
+          message: 'Window moved to trash successfully',
           status: response.status || 200
         };
       }
       
       return {
         success: false,
-        message: response.message || 'Failed to delete window',
+        message: response.message || 'Failed to move window to trash',
         status: response.status || 500
       };
     } catch (error) {
-      console.error('❌ Error deleting window:', error);
+      console.error('❌ Error soft deleting window:', error);
       return {
         success: false,
-        message: error instanceof Error ? error.message : 'Failed to delete window',
+        message: error instanceof Error ? error.message : 'Failed to move window to trash',
         status: 500
       };
     }
   },
 
+
+
   // POST /api/admin/submission-windows - Archive proposal window (admin) - SEND TO TRASH
   async archiveWindow(windowId: string): Promise<WindowApiResponse<void>> {
-    console.log('📦 Archiving window:', windowId);
     
     try {
       const response = await apiClient.delete<any>('/api/admin/submission-windows', {
@@ -280,7 +279,6 @@ export const adminWindowApi = {
         }
       });
       
-      console.log('📥 Archive window response:', response);
       
       if (response.success) {
         return {
@@ -296,7 +294,7 @@ export const adminWindowApi = {
         status: response.status || 500
       };
     } catch (error) {
-      console.error('❌ Error archiving window:', error);
+      
       return {
         success: false,
         message: error instanceof Error ? error.message : 'Failed to archive window',

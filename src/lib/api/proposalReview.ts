@@ -10,7 +10,6 @@ import {
 
 // Helper function to transform backend proposal review data to frontend format
 const transformProposalReviewData = (backendProposal: any): ProposalReview => {
-  console.log('🔄 Transforming individual proposal review:', backendProposal);
   
   // Map status from API format to frontend format
   const mapStatus = (apiStatus: string) => {
@@ -58,13 +57,10 @@ const transformProposalReviewData = (backendProposal: any): ProposalReview => {
 
 // Helper function to transform backend response for proposals grouped by windows
 const transformWindowProposalsResponse = (response: any): ProposalReviewApiResponse<WindowWithProposals[]> => {
-  console.log('🔄 Transforming window proposals response:', response);
+  
   
   // Check if response.data has proposals array directly (supervisor API format)
   if (response.data && Array.isArray(response.data.proposals)) {
-    console.log('📊 Found proposals array in response.data.proposals:', response.data.proposals);
-    console.log('📊 Proposals array length:', response.data.proposals.length);
-    console.log('📊 First proposal:', response.data.proposals[0]);
     
     // Group proposals by window
     const windowMap = new Map<string, any>();
@@ -117,7 +113,6 @@ const transformWindowProposalsResponse = (response: any): ProposalReviewApiRespo
   }
   // Check if response.data has windows (raw backend format)
   else if (response.data && response.data.windows) {
-    console.log('📊 Found windows in response.data.windows:', response.data.windows);
     
     const transformedWindows = response.data.windows.map((window: any) => {
       const proposals = (window.proposals || []).map(transformProposalReviewData);
@@ -146,7 +141,6 @@ const transformWindowProposalsResponse = (response: any): ProposalReviewApiRespo
     };
   } else if (response.data && response.data.data && response.data.data.windows) {
     // API client wrapped the response, so backend data is nested
-    console.log('📊 Found windows in response.data.data.windows:', response.data.data.windows);
     
     const transformedWindows = response.data.data.windows.map((window: any) => {
       const proposals = (window.proposals || []).map(transformProposalReviewData);
@@ -217,15 +211,15 @@ export const supervisorProposalReviewApi = {
 
   // POST /api/supervisor/proposals/{proposal_id}/review - Review a proposal (approve/reject)
   async reviewProposal(proposalId: string, decision: ReviewDecision): Promise<ProposalReviewApiResponse<ProposalReview>> {
-    console.log('🚀 Reviewing proposal with decision:', decision);
+    
     
     try {
       const response = await apiClient.post<any>(`/api/supervisor/proposals/${proposalId}/review`, decision);
-      console.log('📥 Review proposal response:', response);
+      
       
       if (response.success && response.data) {
         const transformedProposal = transformProposalReviewData(response.data);
-        console.log('✨ Transformed reviewed proposal:', transformedProposal);
+       
         
         return {
           success: true,
@@ -241,7 +235,7 @@ export const supervisorProposalReviewApi = {
         status: response.status || response.data?.status_code || 500
       };
     } catch (error) {
-      console.error('❌ Error reviewing proposal:', error);
+      
       return {
         success: false,
         message: error instanceof Error ? error.message : 'Failed to review proposal',

@@ -12,7 +12,6 @@ import {
 
 // Helper function to transform backend notification data to frontend format
 const transformNotificationData = (backendNotification: any): Notification => {
-  console.log('🔄 Transforming individual notification:', backendNotification);
   
   const transformed = {
     id: backendNotification.notification_id?.toString() || backendNotification.id?.toString() || '',
@@ -45,11 +44,9 @@ const transformNotificationData = (backendNotification: any): Notification => {
 
 // Helper function to transform backend response
 const transformNotificationResponse = (response: any): NotificationApiResponse<Notification[]> => {
-  console.log('🔄 Transforming notification response:', response);
   
   // Check if response.data has notifications (raw backend format)
   if (response.data && response.data.notifications) {
-    console.log('📊 Found notifications in response.data.notifications:', response.data.notifications);
     
     const transformedNotifications = response.data.notifications.map(transformNotificationData);
     
@@ -62,7 +59,6 @@ const transformNotificationResponse = (response: any): NotificationApiResponse<N
     };
   } else if (response.data && response.data.data && response.data.data.notifications) {
     // API client wrapped the response, so backend data is nested
-    console.log('📊 Found notifications in response.data.data.notifications:', response.data.data.notifications);
     
     const transformedNotifications = response.data.data.notifications.map(transformNotificationData);
     
@@ -119,15 +115,13 @@ export const notificationApi = {
 
   // POST /api/notifications - Create new notification
   async createNotification(data: CreateNotificationRequest): Promise<NotificationApiResponse<Notification>> {
-    console.log('🚀 Creating notification with data:', data);
+
     
     try {
       const response = await apiClient.post<any>('/api/notifications', data);
-      console.log('📥 Create notification response:', response);
       
       if (response.success && response.data) {
         const transformedNotification = transformNotificationData(response.data);
-        console.log('✨ Transformed created notification:', transformedNotification);
         
         return {
           success: true,
@@ -143,7 +137,6 @@ export const notificationApi = {
         status: response.status || 500
       };
     } catch (error) {
-      console.error('❌ Error creating notification:', error);
       return {
         success: false,
         message: error instanceof Error ? error.message : 'Failed to create notification',
@@ -174,11 +167,9 @@ export const notificationApi = {
 
   // POST /api/notifications/bulk - Bulk actions on notifications
   async bulkAction(action: BulkNotificationAction): Promise<NotificationApiResponse<void>> {
-    console.log('🚀 Performing bulk action:', action);
     
     try {
       const response = await apiClient.post<any>('/api/notifications/bulk', action);
-      console.log('📥 Bulk action response:', response);
       
       return {
         success: response.success,
@@ -186,7 +177,6 @@ export const notificationApi = {
         status: response.status || 200
       };
     } catch (error) {
-      console.error('❌ Error performing bulk action:', error);
       return {
         success: false,
         message: error instanceof Error ? error.message : 'Failed to perform bulk action',
@@ -234,11 +224,11 @@ export const notificationApi = {
 
   // PUT /api/notifications/preferences - Update user notification preferences
   async updatePreferences(preferences: Partial<NotificationPreferences>): Promise<NotificationApiResponse<NotificationPreferences>> {
-    console.log('🚀 Updating notification preferences:', preferences);
+
     
     try {
       const response = await apiClient.put<any>('/api/notifications/preferences', preferences);
-      console.log('📥 Update preferences response:', response);
+     
       
       if (response.success && response.data) {
         return {
@@ -255,7 +245,6 @@ export const notificationApi = {
         status: response.status || 500
       };
     } catch (error) {
-      console.error('❌ Error updating preferences:', error);
       return {
         success: false,
         message: error instanceof Error ? error.message : 'Failed to update preferences',

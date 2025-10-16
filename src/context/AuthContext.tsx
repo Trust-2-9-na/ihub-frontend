@@ -52,9 +52,6 @@ const normalizeUserData = (user: any): User | null => {
   let role: "student" | "mentor" | "supervisor" | "admin" = user.role;
   let adminType = user.adminType;
   
-  console.log('🔄 Normalizing user data - normalizedRole:', normalizedRole);
-  console.log('🔄 Normalizing user data - original role:', user.role);
-  console.log('🔄 Normalizing user data - original adminType:', adminType);
   
   // Normalize role to handle case variations and different role formats
   if (normalizedRole === 'systemadmin' || normalizedRole === 'opsadmin') {
@@ -63,10 +60,8 @@ const normalizeUserData = (user: any): User | null => {
     if (!adminType) {
       adminType = normalizedRole === 'systemadmin' ? 'SystemAdmin' : 'OpsAdmin';
     }
-    console.log('🔄 Normalizing user data - Mapped to admin role with adminType:', adminType);
   } else if (['student', 'mentor', 'supervisor', 'admin'].includes(normalizedRole)) {
     role = normalizedRole as "student" | "mentor" | "supervisor" | "admin";
-    console.log('🔄 Normalizing user data - Using standard role:', role);
   }
   
   const result = {
@@ -75,7 +70,6 @@ const normalizeUserData = (user: any): User | null => {
     adminType
   };
   
-  console.log('🔄 Normalizing user data - Result:', result);
   return result;
 };
 
@@ -87,15 +81,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   // Define functions first to avoid hoisting issues
   const login = useCallback((tokenData: TokenData) => {
     try {
-      console.log('🔐 Login - Raw tokenData:', tokenData);
-      console.log('🔐 Login - Raw user data:', tokenData.user);
-      
       // Store token data securely
       tokenStorage.setTokenData(tokenData);
       
       // Update state with normalized user data
       const normalizedUser = normalizeUserData(tokenData.user);
-      console.log('🔐 Login - Normalized user:', normalizedUser);
       setUser(normalizedUser);
       setToken(tokenData.token);
     } catch (error) {

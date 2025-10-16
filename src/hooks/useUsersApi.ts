@@ -8,6 +8,7 @@ import {
 } from '../lib/api/users';
 import { User } from '../types/user';
 import { apiClient } from '../lib/api/apiClient';
+import { tokenStorage } from '../lib/utils/tokenStorage';
 
 export interface UseUsersApiReturn {
   users: User[];
@@ -31,7 +32,16 @@ export function useUsersApi(): UseUsersApiReturn {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Check if user is admin before making any API calls
+  const tokenData = tokenStorage.getTokenData();
+  const isAdmin = tokenData?.user?.role === 'admin';
+
   const fetchUsers = useCallback(async () => {
+    if (!isAdmin) {
+      console.log('Skipping getAllUsers - user is not admin');
+      return;
+    }
+
     try {
       setError(null);
       
@@ -47,9 +57,14 @@ export function useUsersApi(): UseUsersApiReturn {
       setError(errorMessage);
       console.error('Error fetching users:', err);
     }
-  }, []);
+  }, [isAdmin]);
 
   const fetchStudents = useCallback(async () => {
+    if (!isAdmin) {
+      console.log('Skipping getAllStudents - user is not admin');
+      return;
+    }
+
     try {
       setError(null);
       
@@ -65,9 +80,14 @@ export function useUsersApi(): UseUsersApiReturn {
       setError(errorMessage);
       console.error('Error fetching students:', err);
     }
-  }, []);
+  }, [isAdmin]);
 
   const fetchSupervisors = useCallback(async () => {
+    if (!isAdmin) {
+      console.log('Skipping getAllSupervisors - user is not admin');
+      return;
+    }
+
     try {
       setError(null);
       const response = await getAllSupervisors();
@@ -76,9 +96,14 @@ export function useUsersApi(): UseUsersApiReturn {
       setError(err instanceof Error ? err.message : 'Failed to fetch supervisors');
       console.error('Error fetching supervisors:', err);
     }
-  }, []);
+  }, [isAdmin]);
 
   const fetchMentors = useCallback(async () => {
+    if (!isAdmin) {
+      console.log('Skipping getAllMentors - user is not admin');
+      return;
+    }
+
     try {
       setError(null);
       const response = await getAllMentors();
@@ -87,7 +112,7 @@ export function useUsersApi(): UseUsersApiReturn {
       setError(err instanceof Error ? err.message : 'Failed to fetch mentors');
       console.error('Error fetching mentors:', err);
     }
-  }, []);
+  }, [isAdmin]);
 
   const refreshUsers = useCallback(async () => {
     setLoading(true);

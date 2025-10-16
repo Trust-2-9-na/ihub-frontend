@@ -5,6 +5,7 @@ import { useAuth } from '../../../../context/AuthContext';
 import PrivilegeGuard from '../../../../components/guards/PrivilegeGuard';
 import Toast from '../../../../components/common/Toast';
 import { Buttons } from '../../../../components/buttons/index';
+import TrashDemo from '../../../../components/admin/TrashDemo';
 import { 
   UserCog, 
   Users, 
@@ -15,7 +16,8 @@ import {
   Eye,
   Settings,
   BarChart3,
-  FileText
+  FileText,
+  Trash2
 } from 'lucide-react';
 
 // Mock data for Operations Admin
@@ -67,7 +69,7 @@ const mockRecentActivity = [
 
 export default function OperationsAdminDashboard() {
   const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState<'overview' | 'cohorts' | 'proposals' | 'users' | 'submission-windows'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'cohorts' | 'proposals' | 'users' | 'submission-windows' | 'trash'>('overview');
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
 
   // Debug logging (development only)
@@ -158,6 +160,7 @@ export default function OperationsAdminDashboard() {
                   { id: 'proposals', name: 'Proposal Management', icon: <ClipboardList size={16} /> },
                   { id: 'users', name: 'User Management', icon: <Eye size={16} /> },
                   { id: 'submission-windows', name: 'Submission Windows', icon: <Calendar size={16} /> },
+                  { id: 'trash', name: 'Trash', icon: <Trash2 size={16} /> },
                 ].map((tab) => (
                   <Buttons key={tab.id}
                     onClick={() => setActiveTab(tab.id as any)}
@@ -371,6 +374,13 @@ export default function OperationsAdminDashboard() {
                     </div>
                   </div>
                 </div>
+              </div>
+            )}
+
+            {/* Trash Tab */}
+            {activeTab === 'trash' && (
+              <div className="space-y-6">
+                <TrashDemo onNavigateToTrash={() => window.location.href = '/dashboard/admin/operations/trash'} />
               </div>
             )}
 

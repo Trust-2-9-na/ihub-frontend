@@ -67,10 +67,8 @@ class TokenStorage {
       // Store expiration timestamp
       this.setSecureCookie(this.EXPIRES_AT_KEY, tokenData.expiresAt.toString(), tokenData.expiresAt);
       
-      console.log('✅ Token data stored successfully');
       
     } catch (error) {
-      console.error('Error storing token data:', error);
       throw new Error('Failed to store authentication data');
     }
   }
@@ -93,21 +91,12 @@ class TokenStorage {
       });
 
       if (!token || !userStr || !expiresAtStr) {
-        console.log('❌ Missing required token data');
         return null;
       }
 
       const user = JSON.parse(userStr);
       const expiresAt = parseInt(expiresAtStr);
 
-      console.log('✅ Token data retrieved successfully:', {
-        user: user.username,
-        role: user.role,
-        adminType: user.adminType,
-        expiresAt: new Date(expiresAt).toISOString(),
-        isValid: expiresAt > Date.now()
-      });
-      console.log('✅ Full user object retrieved:', user);
 
       return {
         token,
@@ -116,7 +105,6 @@ class TokenStorage {
         user
       };
     } catch (error) {
-      console.error('Error retrieving token data:', error);
       return null;
     }
   }
@@ -195,7 +183,6 @@ class TokenStorage {
   private setSecureCookie(name: string, value: string, expiresAt: number): void {
     // Check if we're on the client side
     if (typeof window === 'undefined') {
-      console.log('🍪 Skipping cookie set on server side:', name);
       return;
     }
 
@@ -210,21 +197,9 @@ class TokenStorage {
       
       document.cookie = cookieString;
       
-      console.log('🍪 Cookie details:', {
-        name,
-        value: value.substring(0, 20) + '...',
-        expires: expires.toUTCString(),
-        expiresAt,
-        now: new Date().toUTCString(),
-        isExpired: expiresAt <= Date.now()
-      });
-      console.log('🍪 Setting cookie:', name, '=', value.substring(0, 20) + '...');
-      
       // Verify cookie was set
       const verifyCookie = this.getSecureCookie(name);
-      console.log('🍪 Cookie verification:', name, '=', verifyCookie ? 'SET' : 'NOT SET');
     } catch (error) {
-      console.error('🍪 Error setting cookie:', error);
       throw new Error(`Failed to set cookie: ${name}`);
     }
   }

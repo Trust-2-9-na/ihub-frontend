@@ -126,10 +126,6 @@ export const getUserProfile = async (
     const endpoint = getProfileEndpoint(userRole);
     const response = await apiClient.get(endpoint);
     
-    console.log('API Client response:', response);
-    console.log('API Client data:', response.data);
-    console.log('API Client data.profile:', response.data?.profile);
-    console.log('API Client data.data.profile:', response.data?.data?.profile);
 
     if (!response.success) {
       return {
@@ -144,7 +140,6 @@ export const getUserProfile = async (
       user: response.data?.data?.profile,
     };
   } catch (error) {
-    console.error('Error fetching profile:', error);
     return {
       success: false,
       message: 'Network error occurred',

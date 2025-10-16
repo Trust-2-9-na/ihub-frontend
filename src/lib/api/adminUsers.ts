@@ -227,7 +227,6 @@ export const adminUserApi = {
 
   // POST /api/admin/users/{id}/reset-password - Reset user password (NOT IMPLEMENTED IN BACKEND)
   async resetUserPassword(userId: string): Promise<{ success: boolean; message?: string; status?: number }> {
-    console.log('⚠️ Password reset not implemented in backend:', userId);
     
     return {
       success: false,
@@ -238,7 +237,6 @@ export const adminUserApi = {
 
   // GET /api/admin/users/{id} - Get user details (NOT IMPLEMENTED IN BACKEND)
   async getUserById(userId: string): Promise<{ success: boolean; data?: User; message?: string; status?: number }> {
-    console.log('⚠️ Get user by ID not implemented in backend:', userId);
     
     return {
       success: false,
@@ -249,7 +247,6 @@ export const adminUserApi = {
 
   // PUT /api/admin/users/{id} - Update user details (NOT IMPLEMENTED IN BACKEND)
   async updateUser(userId: string, userData: Partial<User>): Promise<{ success: boolean; data?: User; message?: string; status?: number }> {
-    console.log('⚠️ Update user not implemented in backend:', { userId, userData });
     
     return {
       success: false,
@@ -260,7 +257,6 @@ export const adminUserApi = {
 
   // PUT /api/admin/users/{id}/privileges - Update admin privileges (NOT IMPLEMENTED IN BACKEND)
   async updateAdminPrivileges(userId: string, privileges: any[]): Promise<{ success: boolean; message?: string; status?: number }> {
-    console.log('⚠️ Admin privileges update not implemented in backend:', { userId, privileges });
     
     return {
       success: false,
@@ -271,7 +267,6 @@ export const adminUserApi = {
 
   // POST /api/admin/users/create-admin - Create new admin account (NOT IMPLEMENTED IN BACKEND)
   async createAdmin(adminData: any): Promise<{ success: boolean; data?: any; message?: string; status?: number }> {
-    console.log('⚠️ Admin creation not implemented in backend:', adminData);
     
     return {
       success: false,

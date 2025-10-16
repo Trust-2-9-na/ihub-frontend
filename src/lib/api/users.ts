@@ -1,4 +1,5 @@
 import { apiClient } from './apiClient';
+import { tokenStorage } from '../utils/tokenStorage';
 import { 
   UsersApiResponse, 
   StudentsApiResponse, 
@@ -11,6 +12,16 @@ import {
  * Get all users from the admin API
  */
 export async function getAllUsers(): Promise<UsersApiResponse> {
+  // Check if user is authenticated and has admin role
+  const tokenData = tokenStorage.getTokenData();
+  if (!tokenData || !tokenData.user) {
+    throw new Error('User is not authenticated. Please log in.');
+  }
+  
+  if (tokenData.user.role !== 'admin') {
+    throw new Error('Access denied. Admin privileges required to access user data.');
+  }
+
   console.log('🔗 Fetching all users from /api/admin/users');
   const response = await apiClient.get<UsersApiResponse>('/api/admin/users');
   
@@ -48,6 +59,16 @@ export async function getAllUsers(): Promise<UsersApiResponse> {
  * Get all students from the admin API
  */
 export async function getAllStudents(): Promise<StudentsApiResponse> {
+  // Check if user is authenticated and has admin role
+  const tokenData = tokenStorage.getTokenData();
+  if (!tokenData || !tokenData.user) {
+    throw new Error('User is not authenticated. Please log in.');
+  }
+  
+  if (tokenData.user.role !== 'admin') {
+    throw new Error('Access denied. Admin privileges required to access student data.');
+  }
+
   console.log('🔗 Fetching all students from /api/admin/students');
   const response = await apiClient.get<StudentsApiResponse>('/api/admin/students');
   
@@ -78,6 +99,16 @@ export async function getAllStudents(): Promise<StudentsApiResponse> {
  * Get all supervisors from the admin API
  */
 export async function getAllSupervisors(): Promise<SupervisorsApiResponse> {
+  // Check if user is authenticated and has admin role
+  const tokenData = tokenStorage.getTokenData();
+  if (!tokenData || !tokenData.user) {
+    throw new Error('User is not authenticated. Please log in.');
+  }
+  
+  if (tokenData.user.role !== 'admin') {
+    throw new Error('Access denied. Admin privileges required to access supervisor data.');
+  }
+
   const response = await apiClient.get<SupervisorsApiResponse>('/api/admin/supervisors');
   
   if (!response.success) {
@@ -98,6 +129,16 @@ export async function getAllSupervisors(): Promise<SupervisorsApiResponse> {
  * Get all mentors from the admin API
  */
 export async function getAllMentors(): Promise<MentorsApiResponse> {
+  // Check if user is authenticated and has admin role
+  const tokenData = tokenStorage.getTokenData();
+  if (!tokenData || !tokenData.user) {
+    throw new Error('User is not authenticated. Please log in.');
+  }
+  
+  if (tokenData.user.role !== 'admin') {
+    throw new Error('Access denied. Admin privileges required to access mentor data.');
+  }
+
   const response = await apiClient.get<MentorsApiResponse>('/api/admin/mentors');
   
   if (!response.success) {
@@ -130,7 +171,7 @@ export async function getUserProfile(userId: string): Promise<User> {
 /**
  * Assign supervisors to a cohort
  */
-export async function assignSupervisorsToCohort(
+async function assignSupervisorsToCohort(
   cohortId: string, 
   supervisorIds: string[]
 ): Promise<{ success: boolean; message: string }> {
@@ -183,7 +224,6 @@ export async function getCohortSupervisors(cohortId: string): Promise<User[]> {
 
     return response.data || [];
   } catch (error) {
-    console.error('Error fetching cohort supervisors:', error);
     throw new Error(error instanceof Error ? error.message : 'Failed to fetch cohort supervisors');
   }
 }
@@ -196,13 +236,7 @@ export function transformUserToLegacyFormat(user: User): any {
   const safeRole = user.role || 'unknown';
   const safeProfile = user.profile || { first_name: '', last_name: '' };
   
-  console.log('🔄 Transforming user:', {
-    user_id: user.user_id,
-    username: user.username,
-    role: user.role,
-    hasProfile: !!user.profile,
-    profileKeys: user.profile ? Object.keys(user.profile) : []
-  });
+  
 
   return {
     id: user.user_uuid,

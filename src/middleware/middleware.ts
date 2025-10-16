@@ -7,6 +7,11 @@ type Role = "student" | "mentor" | "supervisor" | "admin";
 
 // Define routes that require auth and their allowed roles
 const protectedRoutes: { [key: string]: Role[] } = {
+
+
+
+
+
   // Note: /dashboard is handled explicitly below, not in this object
   "/dashboard/admin": ["admin"],
   "/dashboard/admin/system": ["admin"],
@@ -22,6 +27,10 @@ const protectedRoutes: { [key: string]: Role[] } = {
   "/messages": ["student", "mentor", "supervisor", "admin"],
   "/notifications": ["student", "mentor", "supervisor", "admin"],
   
+
+
+
+
   // Student-specific routes
   "/dashboard/student/application": ["student"],
   "/dashboard/student/proposals": ["student"],
@@ -29,29 +38,50 @@ const protectedRoutes: { [key: string]: Role[] } = {
   "/dashboard/student/drafts": ["student"],
   "/dashboard/student/cohort": ["student"],
   
+
+
+
+
   // Mentor-specific routes
   "/dashboard/mentor/students": ["mentor"],
   
+
+
+
   // Supervisor-specific routes
   "/dashboard/supervisor/cohorts": ["supervisor"],
   "/dashboard/supervisor/proposals": ["supervisor"],
   "/dashboard/supervisor/review-feedback": ["supervisor"],
   "/dashboard/supervisor/windows": ["supervisor"],
   
+
+
   // Admin-specific routes
   "/dashboard/admin/submission-windows": ["admin"],
   
+
+
+
   // System Admin routes
   "/dashboard/admin/system/users": ["admin"],
   "/dashboard/admin/system/cohorts": ["admin"],
   "/dashboard/admin/system/submission-windows": ["admin"],
   
+
+
+
   // Operations Admin routes
   "/dashboard/admin/operations/users": ["admin"],
   "/dashboard/admin/operations/cohorts": ["admin"],
   "/dashboard/admin/operations/proposals": ["admin"],
   "/dashboard/admin/operations/submission-windows": ["admin"],
 };
+
+
+
+
+
+
 
 // Routes that should redirect to role-specific dashboards
 const roleSpecificRoutes = [
@@ -61,11 +91,20 @@ const roleSpecificRoutes = [
   "/dashboard/supervisor"
 ];
 
+
+
+
+
+
 export function middleware(req: NextRequest) {
+
   const url = req.nextUrl.clone();
   const token = req.cookies.get("token")?.value;
   const userCookie = req.cookies.get("user")?.value;
   const expiresAtStr = req.cookies.get("token_expires_at")?.value;
+
+
+
 
   // Debug logging (can be removed in production)
   if (process.env.NODE_ENV === 'development') {
@@ -77,10 +116,15 @@ export function middleware(req: NextRequest) {
     });
   }
 
+
+
+
   // If no token, redirect to login
   if (!token) {
     return NextResponse.redirect(new URL("/auth/login", req.url));
   }
+
+
 
   // Check if token is expired
   if (expiresAtStr) {
@@ -97,55 +141,64 @@ export function middleware(req: NextRequest) {
     }
   }
 
+
+
   // Get user role and adminType from cookie (since we're storing user data in cookies)
   let role: Role | undefined;
   let adminType: string | undefined;
+
+
+
   try {
     if (userCookie) {
+
       const user = JSON.parse(userCookie);
       role = user.role;
       adminType = user.adminType;
-      console.log('👤 User role from cookie:', role, 'AdminType:', adminType, 'User data:', { id: user.id, username: user.username, role: user.role, adminType: user.adminType });
+
     } else {
+
       // Fallback: try to decode token (if it contains role info)
       console.log('🔍 Attempting to decode token:', token.substring(0, 20) + '...');
       const parsedPayload = decodeJWTPayload(token);
+
       if (!parsedPayload) {
-        console.error('❌ Failed to decode token payload');
         throw new Error('Invalid token format');
       }
       
       role = parsedPayload.role;
       adminType = parsedPayload.admin_type;
-      console.log('👤 User role from token:', role, 'AdminType:', adminType, 'Token payload:', parsedPayload);
     }
 
     // Normalize role to handle case variations and different role formats
     if (role) {
       const normalizedRole = role.toLowerCase();
+
       if (normalizedRole === 'systemadmin' || normalizedRole === 'opsadmin') {
         role = 'admin';
+
         // Set adminType based on the original role if it wasn't already set
         if (!adminType) {
           adminType = normalizedRole === 'systemadmin' ? 'SystemAdmin' : 'OpsAdmin';
         }
+
       } else if (['student', 'mentor', 'supervisor', 'admin'].includes(normalizedRole)) {
         role = normalizedRole as Role;
       } else {
-        console.error('❌ Invalid role:', role);
         throw new Error('Invalid user role');
       }
     }
 
-    console.log('🔄 Normalized role:', role, 'AdminType:', adminType);
   } catch (error) {
-    console.error('❌ Error extracting role:', error);
+    
     // Invalid token or user data, redirect to login
     return NextResponse.redirect(new URL("/auth/login", req.url));
+
   }
 
   // Handle admin-specific dashboard routes FIRST (before general route checks)
   if (role === 'admin') {
+
     // If accessing /dashboard/admin, redirect based on adminType
     if (req.nextUrl.pathname === '/dashboard/admin') {
       if (process.env.NODE_ENV === 'development') {
@@ -153,22 +206,22 @@ export function middleware(req: NextRequest) {
       }
       
       if (adminType === 'SystemAdmin') {
-        if (process.env.NODE_ENV === 'development') {
-          console.log('👑 Redirecting SystemAdmin to /dashboard/admin/system');
-        }
+
+        // Redirect to system admin dashboard
         return NextResponse.redirect(new URL('/dashboard/admin/system', req.url));
+
       } else if (adminType === 'OpsAdmin') {
-        if (process.env.NODE_ENV === 'development') {
-          console.log('👑 Redirecting OpsAdmin to /dashboard/admin/operations');
-        }
+
+        // Redirect to operations admin dashboard        
         return NextResponse.redirect(new URL('/dashboard/admin/operations', req.url));
+
       } else {
-        if (process.env.NODE_ENV === 'development') {
-          console.log('👑 AdminType not specified, defaulting to operations admin');
-        }
+
         // Default to operations admin if adminType not specified
         return NextResponse.redirect(new URL('/dashboard/admin/operations', req.url));
       }
+
+
     }
     
     // Check admin-specific route permissions
@@ -178,6 +231,7 @@ export function middleware(req: NextRequest) {
         return NextResponse.redirect(new URL('/dashboard/admin/operations', req.url));
       }
     }
+    
   }
 
   // Handle role-specific dashboard routes

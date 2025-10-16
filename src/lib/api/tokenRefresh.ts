@@ -110,13 +110,9 @@ export async function logoutUser(token: string, refreshToken?: string): Promise<
       }),
     });
 
-    if (!response.ok) {
-      console.warn(`Logout request failed with status: ${response.status}`);
-    }
 
     return response.ok;
   } catch (error) {
-    console.error('Logout network error:', error);
     return false;
   }
 }

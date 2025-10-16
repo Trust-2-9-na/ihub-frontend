@@ -15,6 +15,7 @@ const transformUserToSupervisor = (user: ApiUser) => {
   const supervisorProfile = user.supervisor_profile;
   
   console.log('🔄 Transforming user:', {
+    user_id: user.user_id,
     user_uuid: user.user_uuid,
     username: user.username,
     email: user.email,
@@ -25,7 +26,7 @@ const transformUserToSupervisor = (user: ApiUser) => {
   });
   
   return {
-    id: user.user_uuid,
+    id: user.user_id.toString(), // Use user_id instead of user_uuid for API compatibility
     name: `${profile.first_name} ${profile.last_name}`.trim() || user.username || 'Unknown Supervisor',
     email: user.email || '',
     role: 'supervisor' as const,
@@ -78,7 +79,8 @@ export default function SupervisorSelector({
         
         // Log all user roles to see what's available
         const allRoles = response.data.supervisors.map(user => ({ 
-          id: user.user_uuid, 
+          user_id: user.user_id, 
+          user_uuid: user.user_uuid,
           role: user.role,
           username: user.username,
           email: user.email,

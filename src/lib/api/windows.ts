@@ -41,13 +41,11 @@ const transformWindowData = (backendWindow: any): ProposalWindow => {
 
 // Helper function to transform backend response
 const transformWindowResponse = (response: any): WindowApiResponse<ProposalWindow[]> => {
-  console.log('🔄 Transforming backend response:', response);
   
   // Check if response.data has windows (raw backend format)
   if (response.data && response.data.windows) {
     // Backend returns { data: { windows: [...] } } 
     const transformedWindows = response.data.windows.map((window: any, index: number) => {
-      console.log(`🔄 Transforming window ${index}:`, window);
       return transformWindowData(window);
     });
     
@@ -58,7 +56,6 @@ const transformWindowResponse = (response: any): WindowApiResponse<ProposalWindo
       status: response.data.status_code || 200
     };
     
-    console.log('🎯 Final transformed response:', result);
     return result;
   } else if (response.data && response.data.data && response.data.data.windows) {
     // API client wrapped the response, so backend data is nested
@@ -73,7 +70,6 @@ const transformWindowResponse = (response: any): WindowApiResponse<ProposalWindo
       status: response.data.data.status_code || 200
     };
     
-    console.log('🎯 Final transformed response:', result);
     return result;
   } else if (Array.isArray(response.data)) {
     // Backend returns { data: [...] }

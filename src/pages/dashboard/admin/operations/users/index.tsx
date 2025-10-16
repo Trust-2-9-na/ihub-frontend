@@ -19,12 +19,7 @@ export default function OperationsAdminUsersPage() {
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
 
-  // Debug logging (development only)
-  if (process.env.NODE_ENV === 'development') {
-    console.log('OperationsAdminUsersPage - User:', user);
-    console.log('OperationsAdminUsersPage - User adminType:', user?.adminType);
-    console.log('OperationsAdminUsersPage - User role:', user?.role);
-  }
+  
 
   const filteredUsers = users.filter(user => {
     const matchesSearch = searchTerm === '' || 

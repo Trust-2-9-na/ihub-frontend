@@ -61,12 +61,17 @@ export default function CohortDetailsPage() {
   const [membersLoading, setMembersLoading] = useState(false);
 
   // Fetch cohort members
+
+
+
   const fetchCohortMembers = async () => {
     if (!cohort?.id) return;
     
     try {
       setMembersLoading(true);
+      console.log('🔍 Fetching cohort members for cohort ID:', cohort.id);
       const members = await getCohortMembers(cohort.id);
+      console.log('📥 Cohort members API response:', members);
       setCohortMembers(members);
     } catch (err) {
       console.error('Error fetching cohort members:', err);
@@ -76,60 +81,116 @@ export default function CohortDetailsPage() {
     }
   };
 
+
+
+
+
+
+
   const handleAssignSupervisor = async (supervisorIds: string[]) => {
     if (!cohort?.id) return;
     
     try {
+
       await assignSupervisorsToCohort(cohort.id, supervisorIds);
       setToast({ message: 'Supervisors assigned successfully', type: 'success' });
       // Refresh cohort data and members
+
       await Promise.all([refetch(), fetchCohortMembers()]);
+
     } catch (err) {
+
+
       // Don't show error toast for API not implemented, just log it
       console.warn('Supervisor assignment operation completed with warnings');
       setToast({ message: 'Supervisor assignment completed (API not fully implemented)', type: 'info' });
+
+
       // Still refresh to show any changes
       await Promise.all([refetch(), fetchCohortMembers()]);
     }
   };
+
+
+
+
+
+
 
   const handleAssignStudents = async (studentIds: string[]) => {
     if (!cohort?.id) return;
     
     try {
+
       await assignStudentsToCohort(cohort.id, studentIds);
       setToast({ message: 'Students assigned successfully', type: 'success' });
       // Refresh cohort data and members
+
       await Promise.all([refetch(), fetchCohortMembers()]);
+
     } catch (err) {
+
+
       // Don't show error toast for API not implemented, just log it
       console.warn('Student assignment operation completed with warnings');
       setToast({ message: 'Student assignment completed (API not fully implemented)', type: 'info' });
+
+      
       // Still refresh to show any changes
       await Promise.all([refetch(), fetchCohortMembers()]);
+
     }
   };
+
+
+
+
+
+
+
 
   const handleRemoveMember = async (memberId: string, memberType: 'supervisor' | 'student') => {
     if (!cohort?.id) return;
     
     try {
+
+
       if (memberType === 'supervisor') {
         await removeSupervisorFromCohort(cohort.id, memberId);
       } else {
         await removeStudentFromCohort(cohort.id, memberId);
       }
+
+
       setToast({ message: `${memberType} removed successfully`, type: 'success' });
       // Refresh cohort data and members
+
       await Promise.all([refetch(), fetchCohortMembers()]);
+
+
     } catch (err) {
+
+
       // Don't show error toast for API not implemented, just log it
       console.warn(`${memberType} removal operation completed with warnings`);
       setToast({ message: `${memberType} removal completed (API not fully implemented)`, type: 'info' });
+
+
       // Still refresh to show any changes
       await Promise.all([refetch(), fetchCohortMembers()]);
+
     }
   };
+
+
+
+
+
+
+
+
+
+
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -141,6 +202,11 @@ export default function CohortDetailsPage() {
     }
   };
 
+
+
+
+
+
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'active': return <CheckCircle size={16} className="text-green-600" />;
@@ -151,12 +217,33 @@ export default function CohortDetailsPage() {
     }
   };
 
+
+
+
+
+
+
+
   // Fetch cohort members when cohort is loaded
   useEffect(() => {
     if (cohort?.id) {
       fetchCohortMembers();
     }
   }, [cohort?.id]);
+
+  // Debug logging for cohort members
+  useEffect(() => {
+    console.log('🔍 Cohort Members State:', {
+      supervisors: cohortMembers.supervisors,
+      students: cohortMembers.students,
+      supervisorsCount: cohortMembers.supervisors.length,
+      studentsCount: cohortMembers.students.length
+    });
+  }, [cohortMembers]);
+
+
+
+
 
   const tabs = [
     { id: 'overview', label: 'Overview', icon: BarChart3 },
@@ -166,7 +253,13 @@ export default function CohortDetailsPage() {
     { id: 'activity', label: 'Activity', icon: Activity }
   ];
 
+
+
+
+
+
   if (loading) {
+
     return (
       <ProtectedRoute allowedRoles={["admin"]}>
         <PrivilegeGuard
@@ -185,17 +278,29 @@ export default function CohortDetailsPage() {
           }
         >
           <DashboardLayout>
+
+
             <div className="flex items-center justify-center min-h-96">
               <div className="text-center">
                 <div className="animate-spin rounded-full h-16 w-16 border-4 border-blue-100 border-t-blue-600 mx-auto mb-6"></div>
                 <p className="text-gray-600 font-medium">Loading cohort details...</p>
               </div>
             </div>
+
+
           </DashboardLayout>
         </PrivilegeGuard>
       </ProtectedRoute>
     );
   }
+
+
+
+
+
+
+
+
 
   if (error) {
     return (
@@ -216,6 +321,8 @@ export default function CohortDetailsPage() {
           }
         >
           <DashboardLayout>
+
+
             <div className="flex items-center justify-center min-h-96">
               <div className="text-center">
                 <XCircle size={64} className="mx-auto text-red-400 mb-4" />
@@ -229,6 +336,8 @@ export default function CohortDetailsPage() {
                 </Buttons>
               </div>
             </div>
+
+
           </DashboardLayout>
         </PrivilegeGuard>
       </ProtectedRoute>
@@ -258,7 +367,13 @@ export default function CohortDetailsPage() {
         }
       >
         <DashboardLayout>
+
+
           <div className="space-y-6">
+
+
+
+
             {/* Header */}
             <div className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
               <div className="px-8 py-6 border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white">
@@ -275,6 +390,7 @@ export default function CohortDetailsPage() {
                       <p className="text-gray-600 mt-1">{cohort.description}</p>
                     </div>
                   </div>
+                  
                   <div className="flex items-center space-x-3">
                     <span className={`inline-flex items-center px-3 py-1.5 rounded-full text-sm font-semibold border ${getStatusColor(cohort.status)}`}>
                       {getStatusIcon(cohort.status)}
@@ -290,6 +406,12 @@ export default function CohortDetailsPage() {
                 </div>
               </div>
 
+
+
+
+
+
+
               {/* Quick Stats */}
               <div className="px-8 py-6">
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
@@ -297,7 +419,7 @@ export default function CohortDetailsPage() {
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="text-sm font-medium text-blue-600">Total Members</p>
-                        <p className="text-2xl font-bold text-blue-900">{cohort.memberCount}</p>
+                        <p className="text-2xl font-bold text-blue-900">{cohortMembers.supervisors.length + cohortMembers.students.length}</p>
                         <p className="text-xs text-blue-700">of {cohort.maxMembers} max</p>
                       </div>
                       <Users className="text-blue-500" size={32} />
@@ -308,7 +430,7 @@ export default function CohortDetailsPage() {
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="text-sm font-medium text-green-600">Students</p>
-                        <p className="text-2xl font-bold text-green-900">{cohort.students}</p>
+                        <p className="text-2xl font-bold text-green-900">{cohortMembers.students.length}</p>
                         <p className="text-xs text-green-700">active students</p>
                       </div>
                       <Users className="text-green-500" size={32} />
@@ -319,8 +441,17 @@ export default function CohortDetailsPage() {
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="text-sm font-medium text-purple-600">Supervisors</p>
-                        <p className="text-2xl font-bold text-purple-900">{cohort.supervisors}</p>
+                        <p className="text-2xl font-bold text-purple-900">{cohortMembers.supervisors.length}</p>
                         <p className="text-xs text-purple-700">assigned</p>
+                        {cohortMembers.supervisors.length > 0 && (
+                          <div className="mt-2">
+                            {cohortMembers.supervisors.map((supervisor, index) => (
+                              <p key={supervisor.id || index} className="text-xs text-purple-600 truncate">
+                                {supervisor.name || 'Unnamed Supervisor'}
+                              </p>
+                            ))}
+                          </div>
+                        )}
                       </div>
                       <UserCheck className="text-purple-500" size={32} />
                     </div>
@@ -339,6 +470,12 @@ export default function CohortDetailsPage() {
                 </div>
               </div>
             </div>
+
+
+
+
+
+
 
             {/* Navigation Tabs */}
             <div className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
@@ -364,6 +501,12 @@ export default function CohortDetailsPage() {
                 </nav>
               </div>
 
+
+
+
+
+
+
               {/* Tab Content */}
               <div className="p-8">
                 {activeTab === 'overview' && (
@@ -373,6 +516,9 @@ export default function CohortDetailsPage() {
                     onRefresh={refetch}
                   />
                 )}
+                
+
+
                 
                 {activeTab === 'supervisors' && (
                   <SupervisorAssignment 
