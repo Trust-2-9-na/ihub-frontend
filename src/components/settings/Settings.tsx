@@ -7,9 +7,10 @@ import {
   Globe, 
   Key
 } from "lucide-react";
-import styles from "../../styles/componentStyles/Settings.module.css";
+
 
 import { Buttons } from '../buttons/index';
+import { SelectInput, CheckboxInput, NumberInput, PasswordInput } from '../inputs';
 type TabType = "preferences" | "security" | "notifications";
 
 export default function Settings() {
@@ -26,8 +27,8 @@ export default function Settings() {
 
   if (!user) {
     return (
-      <div className={styles.container}>
-        <div className={styles.errorMessage}>
+      <div className="">
+        <div className="">
           <p>Please log in to access settings.</p>
         </div>
       </div>
@@ -35,44 +36,51 @@ export default function Settings() {
   }
 
   return (
-    <div className={styles.container}>
-      <div className={styles.header}>
-        <h1 className={styles.title}>Settings</h1>
-        <p className={styles.subtitle}>Manage your account settings and preferences</p>
+    <div className="">
+      <div className="">
+        <h1 className="">Settings</h1>
+        <p className="">Manage your account settings and preferences</p>
       </div>
 
       {/* Message Display */}
       {message && (
-        <div className={`${styles.message} ${styles[message.type]}`}>
+        <div className={`p-4 rounded-lg ${
+          message.type === 'success' ? 'bg-success/10 text-success border border-success/20' :
+          'bg-error/10 text-error border border-error/20'
+        }`}>
           <span>{message.text}</span>
         </div>
       )}
 
-      <div className={styles.settingsContainer}>
+      <div className="">
         {/* Sidebar Navigation */}
-        <div className={styles.sidebar}>
-          <nav className={styles.tabList}>
+        <div className="">
+          <nav className="">
             {tabs.map((tab) => (
               <Buttons key={tab.id}
-                className={`${styles.tab} ${activeTab === tab.id ? styles.activeTab : ''}`}
+                className={`flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors-fast ${
+                  activeTab === tab.id 
+                    ? 'bg-primary-500 text-white' 
+                    : 'text-text-secondary hover:text-text-primary hover:bg-background-secondary'
+                }`}
                 onClick={() => setActiveTab(tab.id)}
               >
-                <span className={styles.tabIcon}>{tab.icon}</span>
-                <span className={styles.tabLabel}>{tab.label}</span>
+                <span className="">{tab.icon}</span>
+                <span className="">{tab.label}</span>
               </Buttons>
             ))}
           </nav>
         </div>
 
         {/* Main Content */}
-        <div className={styles.content}>
-          <div className={styles.contentHeader}>
-            <h2 className={styles.contentTitle}>
+        <div className="">
+          <div className="">
+            <h2 className="">
               {tabs.find(tab => tab.id === activeTab)?.label}
             </h2>
           </div>
 
-          <div className={styles.settingsContent}>
+          <div className="">
             {activeTab === "preferences" && (
               <PreferencesSettings />
             )}
@@ -106,78 +114,66 @@ function PreferencesSettings() {
   };
 
   return (
-    <div className={styles.settingsSection}>
-      <div className={styles.sectionHeader}>
-        <h3 className={styles.sectionTitle}>Appearance & Language</h3>
-        <p className={styles.sectionDescription}>Customize how the application looks and behaves</p>
+    <div className="">
+      <div className="">
+        <h3 className="">Appearance & Language</h3>
+        <p className="">Customize how the application looks and behaves</p>
       </div>
 
-      <div className={styles.preferenceGroup}>
-        <div className={styles.preferenceItem}>
-          <div className={styles.preferenceInfo}>
-            <label className={styles.preferenceLabel}>Theme</label>
-            <p className={styles.preferenceDescription}>Choose your preferred color scheme</p>
-          </div>
-          <select
-            value={preferences.theme}
-            onChange={(e) => handlePreferenceChange('theme', e.target.value)}
-            className={styles.select}
-          >
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-            <option value="auto">Auto</option>
-          </select>
-        </div>
+      <div className="">
+        <SelectInput
+          label="Theme"
+          name="theme"
+          value={preferences.theme}
+          onChange={(value) => handlePreferenceChange('theme', value)}
+          options={[
+            { value: "light", label: "Light" },
+            { value: "dark", label: "Dark" },
+            { value: "auto", label: "Auto" },
+          ]}
+          helperText="Choose your preferred color scheme"
+        />
 
-        <div className={styles.preferenceItem}>
-          <div className={styles.preferenceInfo}>
-            <label className={styles.preferenceLabel}>Language</label>
-            <p className={styles.preferenceDescription}>Select your preferred language</p>
-          </div>
-          <select
-            value={preferences.language}
-            onChange={(e) => handlePreferenceChange('language', e.target.value)}
-            className={styles.select}
-          >
-            <option value="en">English</option>
-            <option value="es">Spanish</option>
-            <option value="fr">French</option>
-            <option value="de">German</option>
-          </select>
-        </div>
+        <SelectInput
+          label="Language"
+          name="language"
+          value={preferences.language}
+          onChange={(value) => handlePreferenceChange('language', value)}
+          options={[
+            { value: "en", label: "English" },
+            { value: "es", label: "Spanish" },
+            { value: "fr", label: "French" },
+            { value: "de", label: "German" },
+          ]}
+          helperText="Select your preferred language"
+        />
 
-        <div className={styles.preferenceItem}>
-          <div className={styles.preferenceInfo}>
-            <label className={styles.preferenceLabel}>Timezone</label>
-            <p className={styles.preferenceDescription}>Set your local timezone</p>
-          </div>
-          <select
-            value={preferences.timezone}
-            onChange={(e) => handlePreferenceChange('timezone', e.target.value)}
-            className={styles.select}
-          >
-            <option value="UTC">UTC</option>
-            <option value="EST">Eastern Time</option>
-            <option value="PST">Pacific Time</option>
-            <option value="GMT">Greenwich Mean Time</option>
-          </select>
-        </div>
+        <SelectInput
+          label="Timezone"
+          name="timezone"
+          value={preferences.timezone}
+          onChange={(value) => handlePreferenceChange('timezone', value)}
+          options={[
+            { value: "UTC", label: "UTC" },
+            { value: "EST", label: "Eastern Time" },
+            { value: "PST", label: "Pacific Time" },
+            { value: "GMT", label: "Greenwich Mean Time" },
+          ]}
+          helperText="Set your local timezone"
+        />
 
-        <div className={styles.preferenceItem}>
-          <div className={styles.preferenceInfo}>
-            <label className={styles.preferenceLabel}>Date Format</label>
-            <p className={styles.preferenceDescription}>Choose how dates are displayed</p>
-          </div>
-          <select
-            value={preferences.dateFormat}
-            onChange={(e) => handlePreferenceChange('dateFormat', e.target.value)}
-            className={styles.select}
-          >
-            <option value="MM/DD/YYYY">MM/DD/YYYY</option>
-            <option value="DD/MM/YYYY">DD/MM/YYYY</option>
-            <option value="YYYY-MM-DD">YYYY-MM-DD</option>
-          </select>
-        </div>
+        <SelectInput
+          label="Date Format"
+          name="dateFormat"
+          value={preferences.dateFormat}
+          onChange={(value) => handlePreferenceChange('dateFormat', value)}
+          options={[
+            { value: "MM/DD/YYYY", label: "MM/DD/YYYY" },
+            { value: "DD/MM/YYYY", label: "DD/MM/YYYY" },
+            { value: "YYYY-MM-DD", label: "YYYY-MM-DD" },
+          ]}
+          helperText="Choose how dates are displayed"
+        />
       </div>
     </div>
   );
@@ -196,67 +192,50 @@ function SecuritySettings() {
   };
 
   return (
-    <div className={styles.settingsSection}>
-      <div className={styles.sectionHeader}>
-        <h3 className={styles.sectionTitle}>Security & Privacy</h3>
-        <p className={styles.sectionDescription}>Manage your account security and privacy settings</p>
+    <div className="">
+      <div className="">
+        <h3 className="">Security & Privacy</h3>
+        <p className="">Manage your account security and privacy settings</p>
       </div>
 
-      <div className={styles.preferenceGroup}>
-        <div className={styles.preferenceItem}>
-          <div className={styles.preferenceInfo}>
-            <label className={styles.preferenceLabel}>Two-Factor Authentication</label>
-            <p className={styles.preferenceDescription}>Add an extra layer of security to your account</p>
-          </div>
-          <label className={styles.toggle}>
-            <input
-              type="checkbox"
-              checked={securitySettings.twoFactorAuth}
-              onChange={(e) => handleSecurityChange('twoFactorAuth', e.target.checked)}
-            />
-            <span className={styles.toggleSlider}></span>
-          </label>
-        </div>
+      <div className="space-y-4">
+        <CheckboxInput
+          label="Two-Factor Authentication"
+          name="twoFactorAuth"
+          checked={securitySettings.twoFactorAuth}
+          onChange={(checked) => handleSecurityChange('twoFactorAuth', checked)}
+          helperText="Add an extra layer of security to your account"
+        />
 
-        <div className={styles.preferenceItem}>
-          <div className={styles.preferenceInfo}>
-            <label className={styles.preferenceLabel}>Login Alerts</label>
-            <p className={styles.preferenceDescription}>Get notified when someone logs into your account</p>
-          </div>
-          <label className={styles.toggle}>
-            <input
-              type="checkbox"
-              checked={securitySettings.loginAlerts}
-              onChange={(e) => handleSecurityChange('loginAlerts', e.target.checked)}
-            />
-            <span className={styles.toggleSlider}></span>
-          </label>
-        </div>
+        <CheckboxInput
+          label="Login Alerts"
+          name="loginAlerts"
+          checked={securitySettings.loginAlerts}
+          onChange={(checked) => handleSecurityChange('loginAlerts', checked)}
+          helperText="Get notified when someone logs into your account"
+        />
 
-        <div className={styles.preferenceItem}>
-          <div className={styles.preferenceInfo}>
-            <label className={styles.preferenceLabel}>Session Timeout</label>
-            <p className={styles.preferenceDescription}>Automatically log out after inactivity</p>
-          </div>
-          <select
-            value={securitySettings.sessionTimeout}
-            onChange={(e) => handleSecurityChange('sessionTimeout', parseInt(e.target.value))}
-            className={styles.select}
-          >
-            <option value={15}>15 minutes</option>
-            <option value={30}>30 minutes</option>
-            <option value={60}>1 hour</option>
-            <option value={120}>2 hours</option>
-          </select>
-        </div>
+        <SelectInput
+          label="Session Timeout"
+          name="sessionTimeout"
+          value={securitySettings.sessionTimeout}
+          onChange={(value) => handleSecurityChange('sessionTimeout', parseInt(value as string))}
+          options={[
+            { value: 15, label: "15 minutes" },
+            { value: 30, label: "30 minutes" },
+            { value: 60, label: "1 hour" },
+            { value: 120, label: "2 hours" },
+          ]}
+          helperText="Automatically log out after inactivity"
+        />
       </div>
 
-      <div className={styles.securityActions}>
-        <Buttons className={styles.changePasswordButton}>
+      <div className="">
+        <Buttons className="">
           <Key size={16} />
           Change Password
         </Buttons>
-        <Buttons className={styles.exportDataButton}>
+        <Buttons className="">
           <Globe size={16} />
           Export Data
         </Buttons>
@@ -281,102 +260,60 @@ function NotificationsSettings() {
   };
 
   return (
-    <div className={styles.settingsSection}>
-      <div className={styles.sectionHeader}>
-        <h3 className={styles.sectionTitle}>Notification Preferences</h3>
-        <p className={styles.sectionDescription}>Choose how and when you want to be notified</p>
+    <div className="">
+      <div className="">
+        <h3 className="">Notification Preferences</h3>
+        <p className="">Choose how and when you want to be notified</p>
       </div>
 
-      <div className={styles.preferenceGroup}>
-        <div className={styles.preferenceItem}>
-          <div className={styles.preferenceInfo}>
-            <label className={styles.preferenceLabel}>Email Notifications</label>
-            <p className={styles.preferenceDescription}>Receive notifications via email</p>
-          </div>
-          <label className={styles.toggle}>
-            <input
-              type="checkbox"
-              checked={notifications.emailNotifications}
-              onChange={(e) => handleNotificationChange('emailNotifications', e.target.checked)}
-            />
-            <span className={styles.toggleSlider}></span>
-          </label>
-        </div>
+      <div className="space-y-4">
+        <CheckboxInput
+          label="Email Notifications"
+          name="emailNotifications"
+          checked={notifications.emailNotifications}
+          onChange={(checked) => handleNotificationChange('emailNotifications', checked)}
+          helperText="Receive notifications via email"
+        />
 
-        <div className={styles.preferenceItem}>
-          <div className={styles.preferenceInfo}>
-            <label className={styles.preferenceLabel}>Push Notifications</label>
-            <p className={styles.preferenceDescription}>Receive push notifications in your browser</p>
-          </div>
-          <label className={styles.toggle}>
-            <input
-              type="checkbox"
-              checked={notifications.pushNotifications}
-              onChange={(e) => handleNotificationChange('pushNotifications', e.target.checked)}
-            />
-            <span className={styles.toggleSlider}></span>
-          </label>
-        </div>
+        <CheckboxInput
+          label="Push Notifications"
+          name="pushNotifications"
+          checked={notifications.pushNotifications}
+          onChange={(checked) => handleNotificationChange('pushNotifications', checked)}
+          helperText="Receive push notifications in your browser"
+        />
 
-        <div className={styles.preferenceItem}>
-          <div className={styles.preferenceInfo}>
-            <label className={styles.preferenceLabel}>SMS Notifications</label>
-            <p className={styles.preferenceDescription}>Receive notifications via SMS</p>
-          </div>
-          <label className={styles.toggle}>
-            <input
-              type="checkbox"
-              checked={notifications.smsNotifications}
-              onChange={(e) => handleNotificationChange('smsNotifications', e.target.checked)}
-            />
-            <span className={styles.toggleSlider}></span>
-          </label>
-        </div>
+        <CheckboxInput
+          label="SMS Notifications"
+          name="smsNotifications"
+          checked={notifications.smsNotifications}
+          onChange={(checked) => handleNotificationChange('smsNotifications', checked)}
+          helperText="Receive notifications via SMS"
+        />
 
-        <div className={styles.preferenceItem}>
-          <div className={styles.preferenceInfo}>
-            <label className={styles.preferenceLabel}>Marketing Emails</label>
-            <p className={styles.preferenceDescription}>Receive promotional and marketing emails</p>
-          </div>
-          <label className={styles.toggle}>
-            <input
-              type="checkbox"
-              checked={notifications.marketingEmails}
-              onChange={(e) => handleNotificationChange('marketingEmails', e.target.checked)}
-            />
-            <span className={styles.toggleSlider}></span>
-          </label>
-        </div>
+        <CheckboxInput
+          label="Marketing Emails"
+          name="marketingEmails"
+          checked={notifications.marketingEmails}
+          onChange={(checked) => handleNotificationChange('marketingEmails', checked)}
+          helperText="Receive promotional and marketing emails"
+        />
 
-        <div className={styles.preferenceItem}>
-          <div className={styles.preferenceInfo}>
-            <label className={styles.preferenceLabel}>System Updates</label>
-            <p className={styles.preferenceDescription}>Get notified about system updates and maintenance</p>
-          </div>
-          <label className={styles.toggle}>
-            <input
-              type="checkbox"
-              checked={notifications.systemUpdates}
-              onChange={(e) => handleNotificationChange('systemUpdates', e.target.checked)}
-            />
-            <span className={styles.toggleSlider}></span>
-          </label>
-        </div>
+        <CheckboxInput
+          label="System Updates"
+          name="systemUpdates"
+          checked={notifications.systemUpdates}
+          onChange={(checked) => handleNotificationChange('systemUpdates', checked)}
+          helperText="Get notified about system updates and maintenance"
+        />
 
-        <div className={styles.preferenceItem}>
-          <div className={styles.preferenceInfo}>
-            <label className={styles.preferenceLabel}>Security Alerts</label>
-            <p className={styles.preferenceDescription}>Get notified about security-related events</p>
-          </div>
-          <label className={styles.toggle}>
-            <input
-              type="checkbox"
-              checked={notifications.securityAlerts}
-              onChange={(e) => handleNotificationChange('securityAlerts', e.target.checked)}
-            />
-            <span className={styles.toggleSlider}></span>
-          </label>
-        </div>
+        <CheckboxInput
+          label="Security Alerts"
+          name="securityAlerts"
+          checked={notifications.securityAlerts}
+          onChange={(checked) => handleNotificationChange('securityAlerts', checked)}
+          helperText="Get notified about security-related events"
+        />
       </div>
     </div>
   );

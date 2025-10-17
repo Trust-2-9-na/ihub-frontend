@@ -1,6 +1,6 @@
 import React from 'react';
 import { ActionCard } from '../../components/ui';
-import styles from './ActionsSection.module.css';
+
 
 interface ActionItem {
   title: string;
@@ -24,10 +24,10 @@ export default function ActionsSection({
   columns = 3
 }: ActionsSectionProps) {
   return (
-    <div className={`${styles.actionsSection} ${className}`}>
-      {title && <h2 className={styles.title}>{title}</h2>}
+    <div className={`${className}`}>
+      {title && <h2 className="text-xl font-semibold text-text-primary mb-4">{title}</h2>}
       
-      <div className={`${styles.grid} ${styles[`grid-${columns}`]}`}>
+      <div className={`grid gap-4 ${columns === 2 ? 'grid-cols-1 md:grid-cols-2' : columns === 3 ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3' : 'grid-cols-1'}`}>
         {actions.map((action, index) => (
           <ActionCard
             key={index}

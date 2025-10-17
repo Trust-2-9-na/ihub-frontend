@@ -1,5 +1,5 @@
 // Notification Components
-export { default as NotificationDropdown } from './NotificationDropdown';
-
-// Notification Card Components (from centralized cards folder)
-export * from '../cards/notifications';
+export * from './dropdown';
+export * from './card';
+export * from './badge';
+export * from './settings';

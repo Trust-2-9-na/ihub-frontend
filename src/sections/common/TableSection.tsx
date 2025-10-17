@@ -1,6 +1,6 @@
 import React from 'react';
 import { Table } from '../../components/ui';
-import styles from './TableSection.module.css';
+
 
 interface Column<T> {
   key: string;
@@ -42,11 +42,11 @@ export default function TableSection<T extends Record<string, any>>({
   actions
 }: TableSectionProps<T>) {
   return (
-    <div className={`${styles.tableSection} ${className}`}>
+    <div className={`${className}`}>
       {(title || actions) && (
-        <div className={styles.header}>
-          {title && <h2 className={styles.title}>{title}</h2>}
-          {actions && <div className={styles.actions}>{actions}</div>}
+        <div className="">
+          {title && <h2 className="">{title}</h2>}
+          {actions && <div className="">{actions}</div>}
         </div>
       )}
       

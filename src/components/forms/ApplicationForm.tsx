@@ -1,9 +1,8 @@
 import React, { useState } from "react";
 import { Save, Send, AlertCircle, CheckCircle } from "lucide-react";
-import FormField from "./FormField";
-import FileUpload from "./FileUpload";
+import { TextInput, TextAreaInput, SelectInput, FileUploadInput } from '../inputs';
 import { Buttons } from '../buttons/index';
-import styles from "../../styles/componentStyles/ApplicationForm.module.css";
+
 
 interface ApplicationFormData {
   projectTitle: string;
@@ -32,12 +31,12 @@ export default function ApplicationForm({
     category: initialData.category || "",
     proposalFiles: initialData.proposalFiles || [],
   });
+  const [abstract, setAbstract] = useState(initialData.abstract || "");
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isDraft, setIsDraft] = useState(false);
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
+  const handleInputChange = (name: string, value: any) => {
     setFormData(prev => ({ ...prev, [name]: value }));
     
     // Clear error when user starts typing
@@ -46,12 +45,12 @@ export default function ApplicationForm({
     }
   };
 
-  const handleFilesChange = (files: File[], field: 'proposalFiles') => {
-    setFormData(prev => ({ ...prev, [field]: files }));
+  const handleFilesChange = (files: File[]) => {
+    setFormData(prev => ({ ...prev, proposalFiles: files }));
     
     // Clear error when files are uploaded
-    if (errors[field]) {
-      setErrors(prev => ({ ...prev, [field]: "" }));
+    if (errors.proposalFiles) {
+      setErrors(prev => ({ ...prev, proposalFiles: "" }));
     }
   };
 
@@ -71,6 +70,9 @@ export default function ApplicationForm({
     if (!formData.category.trim()) {
       newErrors.category = "Category is required";
     }
+    if (!abstract.trim()) {
+      newErrors.abstract = "Abstract is required";
+    }
     if (formData.proposalFiles.length === 0) {
       newErrors.proposalFiles = "At least one proposal file is required";
     }
@@ -89,51 +91,51 @@ export default function ApplicationForm({
 
     onSubmit({
       ...formData,
+      abstract,
       isDraft: saveAsDraft
     } as any);
   };
 
   return (
-    <div className={styles.container}>
-      <div className={styles.header}>
-        <h2 className={styles.title}>Proposal Application Form</h2>
-        <p className={styles.subtitle}>
+    <div className="">
+      <div className="">
+        <h2 className="">Proposal Application Form</h2>
+        <p className="">
           Submit your project proposal for review and approval
         </p>
       </div>
 
-      <form onSubmit={(e) => handleSubmit(e, false)} className={styles.form}>
+      <form onSubmit={(e) => handleSubmit(e, false)} className="">
         {/* Project Information Section */}
-        <div className={styles.section}>
-          <h3 className={styles.sectionTitle}>Project Information</h3>
-          <div className={styles.formGrid}>
-            <FormField
+        <div className="">
+          <h3 className="">Project Information</h3>
+          <div className="">
+            <TextInput
               label="Project Title"
               name="projectTitle"
-              type="text"
               placeholder="Enter your project title"
               value={formData.projectTitle}
-              onChange={handleInputChange}
+              onChange={(value) => handleInputChange('projectTitle', value)}
               required
+              error={errors.projectTitle}
             />
           
-            <FormField
+            <TextInput
               label="Subfield"
               name="subfield"
-              type="text"
               placeholder="Enter the subfield of your project"
               value={formData.subfield}
-              onChange={handleInputChange}
+              onChange={(value) => handleInputChange('subfield', value)}
               required
+              error={errors.subfield}
             />
 
-            <FormField
+            <SelectInput
               label="Category"
               name="category"
-              type="select"
               placeholder="Select project category"
               value={formData.category}
-              onChange={handleInputChange}
+              onChange={(value) => handleInputChange('category', value)}
               required
               options={[
                 { value: "", label: "Select a category" },
@@ -145,40 +147,45 @@ export default function ApplicationForm({
                 { value: "technology", label: "Technology" },
                 { value: "other", label: "Other" }
               ]}
+              error={errors.category}
             />
           </div>
           
-          <FormField
+          <TextAreaInput
             label="Abstract"
             name="abstract"
-            type="textarea"
             placeholder="Enter your abstract"
-            value={formData.abstract}
-            onChange={handleInputChange}
+            value={abstract}
+            onChange={setAbstract}
             required
+            error={errors.abstract}
+            rows={4}
           />
         </div>
         
 
 
         {/* Document Upload Section */}
-        <div className={styles.section}>
-          <h3 className={styles.sectionTitle}>Document Upload</h3>
+        <div className="">
+          <h3 className="">Document Upload</h3>
           
-          <FileUpload
+          <FileUploadInput
             label="Proposal Document"
+            name="proposalFiles"
+            value={formData.proposalFiles}
+            onChange={handleFilesChange}
             accept=".pdf,.doc,.docx"
             maxSize={10}
             multiple={true}
-            onFilesChange={(files) => handleFilesChange(files, 'proposalFiles')}
+            showPreview
             error={errors.proposalFiles}
-            required
+            helperText="Accepted formats: PDF, DOC, DOCX. Maximum file size: 10MB"
           />
         </div>
 
         {/* Error Display */}
         {Object.keys(errors).length > 0 && (
-          <div className={styles.errorSummary}>
+          <div className="">
             <AlertCircle size={20} />
             <div>
               <h4>Please fix the following errors:</h4>
@@ -192,7 +199,7 @@ export default function ApplicationForm({
         )}
 
         {/* Action Buttons */}
-        <div className={styles.actionButtons}>
+        <div className="">
           <Buttons
             type="button"
             variant="outlined"

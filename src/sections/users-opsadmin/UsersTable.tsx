@@ -1,6 +1,7 @@
 import React from 'react';
 import { Users, RefreshCw, Eye, GraduationCap, Briefcase, User, Shield, X } from 'lucide-react';
 import { Buttons } from '../../components/buttons/index';
+import { UserTable } from '../../components/user';
 
 interface User {
   id: string;
@@ -39,6 +40,16 @@ export default function UsersTable({
   selectedUser,
   showDetailsModal
 }: UsersTableProps) {
+  const handleEditUser = (user: User) => {
+    // TODO: Implement edit functionality
+    console.log('Edit user:', user);
+  };
+
+  const handleToggleUserStatus = (userId: string, currentStatus: string) => {
+    // TODO: Implement status toggle functionality
+    console.log('Toggle user status:', userId, currentStatus);
+  };
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'active': return 'bg-green-100 text-green-800';
@@ -77,84 +88,15 @@ export default function UsersTable({
           <p className="text-sm text-gray-500 mt-1">View all user accounts and their information</p>
         </div>
         
-        {loading ? (
-          <div className="p-8 text-center">
-            <div className="inline-flex items-center">
-              <RefreshCw className="animate-spin h-5 w-5 text-blue-600 mr-2" />
-              <span className="text-gray-600">Loading users...</span>
-            </div>
-          </div>
-        ) : users.length === 0 ? (
-          <div className="p-8 text-center">
-            <Users size={48} className="mx-auto text-gray-400 mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">No users found</h3>
-            <p className="text-gray-500 mb-4">
-              {hasActiveFilters 
-                ? 'Try adjusting your search criteria or filters'
-                : 'No users are currently available'
-              }
-            </p>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Login</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {users.map((user) => (
-                  <tr key={user.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center">
-                        <div className="flex-shrink-0 h-10 w-10">
-                          <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center">
-                            <span className="text-sm font-medium text-blue-600">
-                              {user.firstName.charAt(0)}{user.lastName.charAt(0)}
-                            </span>
-                          </div>
-                        </div>
-                        <div className="ml-4">
-                          <div className="text-sm font-medium text-gray-900">
-                            {user.firstName} {user.lastName}
-                          </div>
-                          <div className="text-sm text-gray-500">{user.email}</div>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getRoleColor(user.role)}`}>
-                        {getRoleIcon(user.role)}
-                        <span className="ml-1 capitalize">{user.role}</span>
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(user.status)}`}>
-                        {user.status}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {user.lastLogin ? new Date(user.lastLogin).toLocaleDateString() : 'Never'}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                      <Buttons
-                        onClick={() => onViewDetails(user)}
-                        className="text-blue-600 hover:text-blue-900"
-                      >
-                        <Eye size={16} />
-                      </Buttons>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+        <div className="p-6">
+          <UserTable
+            users={users}
+            loading={loading}
+            onViewUser={onViewDetails}
+            onEditUser={handleEditUser}
+            onToggleUserStatus={handleToggleUserStatus}
+          />
+        </div>
       </div>
 
       {/* Details Modal */}

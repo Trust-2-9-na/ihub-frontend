@@ -5,9 +5,10 @@ import { useAuth } from '../../../../../context/AuthContext';
 import PrivilegeGuard from '../../../../../components/guards/PrivilegeGuard';
 import Toast from '../../../../../components/common/Toast';
 import { Header, Statistics, Filters, CohortsTable } from '../../../../../sections/cohort-opsadmin';
+import { CohortForm } from '../../../../../components/cohort';
 import { Users, X, CheckCircle, XCircle, Clock } from 'lucide-react';
 import { Buttons } from '../../../../../components/buttons';
-import styles from '../../../../../styles/componentStyles/Forms.module.css';
+
 import { useCohorts } from '../../../../../hooks/useCohorts';
 import { Cohort } from '../../../../../lib/api/cohorts';
 
@@ -235,145 +236,31 @@ export default function OperationsAdminCohortsPage() {
 
             {/* Create/Edit Form Modal */}
             {showCreateForm && (
-              <div className="fixed inset-0 bg-gray-900 bg-opacity-60 overflow-y-auto h-full w-full z-50 flex items-center justify-center p-4">
-                <div className="relative w-full max-w-2xl bg-white rounded-xl shadow-2xl border border-gray-100 overflow-hidden">
-                  <div className="px-8 py-6 border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-3">
-                        <div className="p-2 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-lg">
-                          <Users className="w-5 h-5 text-white" size={20} />
-                        </div>
-                        <h3 className="text-xl font-bold text-gray-900">
-                          {editingCohort ? 'Edit Cohort' : 'Create New Cohort'}
-                        </h3>
-                      </div>
-                      <Buttons 
-                        onClick={handleCloseForm} 
-                        className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-all duration-200"
-                      >
-                        <X size={20} />
-                      </Buttons>
-                    </div>
-                    <p className="text-sm text-gray-600 mt-1">
-                      {editingCohort ? 'Update cohort information and settings' : 'Set up a new cohort with members and timeline'}
-                    </p>
-                  </div>
-
-                  <div className="p-8">
-                    <form onSubmit={async (e) => {
-                      e.preventDefault();
-                      const formData = new FormData(e.target as HTMLFormElement);
-                      const data = {
-                        name: formData.get('name') as string,
-                        description: formData.get('description') as string,
-                        startDate: formData.get('startDate') as string,
-                        endDate: formData.get('endDate') as string,
-                        department: 'General', // Default value
-                        maxMembers: 30, // Default value
-                        supervisor: formData.get('supervisor') as string
-                      };
-
-                      try {
-                        if (editingCohort) {
-                          await updateCohortAPI(editingCohort.id, data);
-                          setToast({ message: 'Cohort updated successfully!', type: 'success' });
-                        } else {
-                          await createCohortAPI(data);
-                          setToast({ message: 'Cohort created successfully!', type: 'success' });
-                        }
-                        handleCloseForm();
-                      } catch (error) {
-                        setToast({ 
-                          message: error instanceof Error ? error.message : 'An error occurred', 
-                          type: 'error' 
-                        });
-                      }
-                    }}>
-                      <div className="space-y-6">
-                        <div className={styles.field}>
-                          <label className={styles.label}>
-                            Cohort Name
-                            <span className="text-red-500 ml-1">*</span>
-                          </label>
-                          <input
-                            type="text"
-                            name="name"
-                            defaultValue={editingCohort?.name || ''}
-                            required
-                            placeholder="Enter cohort name"
-                            className={styles.input}
-                          />
-                        </div>
-
-                        <div className={styles.field}>
-                          <label className={styles.label}>
-                            Description
-                            <span className="text-red-500 ml-1">*</span>
-                          </label>
-                          <textarea
-                            name="description"
-                            defaultValue={editingCohort?.description || ''}
-                            required
-                            rows={3}
-                            placeholder="Describe the cohort's purpose and goals"
-                            className={`${styles.input} ${styles.textarea}`}
-                          />
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                          <div className={styles.field}>
-                            <label className={styles.label}>
-                              Start Date
-                              <span className="text-red-500 ml-1">*</span>
-                            </label>
-                            <input
-                              type="date"
-                              name="startDate"
-                              defaultValue={editingCohort?.startDate || ''}
-                              required
-                              className={styles.input}
-                            />
-                          </div>
-
-                          <div className={styles.field}>
-                            <label className={styles.label}>
-                              End Date
-                              <span className="text-red-500 ml-1">*</span>
-                            </label>
-                            <input
-                              type="date"
-                              name="endDate"
-                              defaultValue={editingCohort?.endDate || ''}
-                              required
-                              className={styles.input}
-                            />
-                          </div>
-                        </div>
-
-                        
-
-                        
-                      </div>
-
-                      <div className="mt-8 flex justify-end space-x-3 pt-6 border-t border-gray-100">
-                        <Buttons
-                          type="button"
-                          onClick={handleCloseForm}
-                          className="px-6 py-3 border border-gray-300 rounded-lg shadow-sm text-sm font-semibold text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 transition-all duration-200"
-                        >
-                          Cancel
-                        </Buttons>
-                        <Buttons
-                          type="submit"
-                          className="px-6 py-3 border border-transparent rounded-lg shadow-sm text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 transition-all duration-200"
-                        >
-                          {editingCohort ? 'Update Cohort' : 'Create Cohort'}
-                        </Buttons>
-                      </div>
-                    </form>
-                  </div>
-                </div>
-              </div>
+              <CohortForm
+                cohort={editingCohort}
+                onSubmit={async (data) => {
+                  try {
+                    if (editingCohort) {
+                      await updateCohortAPI(editingCohort.id, data);
+                      setToast({ message: 'Cohort updated successfully!', type: 'success' });
+                    } else {
+                      await createCohortAPI(data);
+                      setToast({ message: 'Cohort created successfully!', type: 'success' });
+                    }
+                    await refetch();
+                    return true;
+                  } catch (error) {
+                    console.error('Error saving cohort:', error);
+                    setToast({ 
+                      message: error instanceof Error ? error.message : 'An error occurred', 
+                      type: 'error' 
+                    });
+                    return false;
+                  }
+                }}
+                onCancel={handleCloseForm}
+                title={editingCohort ? 'Edit Cohort' : 'Create New Cohort'}
+              />
             )}
 
             {/* Details Modal */}

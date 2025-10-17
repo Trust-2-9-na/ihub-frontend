@@ -5,7 +5,7 @@ import Link from "next/link";
 import React, { useState } from "react";
 import Navbar from '../../../components/navbar/Navbar';
 import { Buttons } from '../../../components/buttons/index';
-import FormField from "../../../components/forms/FormField";
+import { EmailInput, PasswordInput } from "../../../components/inputs";
 import GoogleLoginButton from "../../../components/buttons/GoogleLoginButton";
 import { login as apiLogin } from "../../../lib/api";
 import { getDashboardPath } from "../../../lib/utils/dashboard";
@@ -157,22 +157,23 @@ export default function LoginPage() {
 
                   {/* Form Fields */}
                   <div className="space-y-5">
-                    <FormField
+                    <EmailInput
                       label="Email Address"
                       name="email"
-                      type="email"
                       placeholder="Enter your email"
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      onChange={setEmail}
+                      validateOnBlur
+                      required
                     />
 
-                    <FormField
+                    <PasswordInput
                       label="Password"
                       name="password"
-                      type="password"
                       placeholder="Enter your password"
                       value={password}
-                      onChange={(e) => setPassword(e.target.value)}
+                      onChange={setPassword}
+                      required
                     />
                   </div>
 

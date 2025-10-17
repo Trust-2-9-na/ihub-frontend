@@ -1,7 +1,7 @@
 import React from "react";
-import styles from "../../styles/componentStyles/Buttons.module.css";
+
 type ButtonVariant = "text" | "contained" | "outlined";
-type ButtonColor = "success" | "error" | "add" | "default";
+type ButtonColor = "success" | "error" | "add" | "default" | "primary" | "secondary" | "warning" | "info";
 
 type ButtonProps = {
   variant?: ButtonVariant;
@@ -30,32 +30,98 @@ export default function Buttons({
   loading = false,
   title,
 }: ButtonProps) {
+  // Base classes
   const baseClasses = [
-    styles.base,
-    styles[variant],
-    styles[`${variant}-${color}`],
-    styles[size],
-    fullWidth ? styles.fullWidth : "",
-    disabled ? styles.disabled : "",
-    loading ? styles.loading : "",
+    "relative inline-flex items-center justify-center gap-3 font-semibold text-sm rounded-lg outline-none border-none cursor-pointer transition-all duration-200 transform translate-y-0 overflow-hidden",
+    "focus:outline-none focus:ring-2 focus:ring-offset-2 focus:scale-105",
+    "active:translate-y-px",
+    "disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none",
+    "hover:before:left-full before:absolute before:top-0 before:-left-full before:w-full before:h-full before:bg-gradient-to-r before:from-transparent before:via-white/20 before:to-transparent before:transition-all before:duration-500",
+    fullWidth ? "w-full" : "",
     className,
   ].filter(Boolean).join(" ");
 
+  // Size classes
+  const sizeClasses = {
+    small: "px-3 py-1.5 text-xs min-h-8",
+    medium: "px-4 py-2 text-sm min-h-10",
+    large: "px-6 py-3 text-base min-h-12",
+  };
+
+  // Color classes for different variants
+  const getColorClasses = () => {
+    const colorMap = {
+      success: {
+        text: "text-success hover:bg-success/10",
+        contained: "bg-success text-white hover:bg-success/90 hover:-translate-y-0.5 hover:shadow-lg",
+        outlined: "border-2 border-success text-success hover:bg-success hover:text-white hover:-translate-y-0.5 hover:shadow-lg",
+      },
+      error: {
+        text: "text-error hover:bg-error/10",
+        contained: "bg-error text-white hover:bg-error/90 hover:-translate-y-0.5 hover:shadow-lg",
+        outlined: "border-2 border-error text-error hover:bg-error hover:text-white hover:-translate-y-0.5 hover:shadow-lg",
+      },
+      add: {
+        text: "text-primary hover:bg-primary/10",
+        contained: "bg-primary text-white hover:bg-primary/90 hover:-translate-y-0.5 hover:shadow-lg",
+        outlined: "border-2 border-primary text-primary hover:bg-primary hover:text-white hover:-translate-y-0.5 hover:shadow-lg",
+      },
+      primary: {
+        text: "text-primary hover:bg-primary/10",
+        contained: "bg-primary text-white hover:bg-primary/90 hover:-translate-y-0.5 hover:shadow-lg",
+        outlined: "border-2 border-primary text-primary hover:bg-primary hover:text-white hover:-translate-y-0.5 hover:shadow-lg",
+      },
+      secondary: {
+        text: "text-secondary hover:bg-secondary/10",
+        contained: "bg-secondary text-white hover:bg-secondary/90 hover:-translate-y-0.5 hover:shadow-lg",
+        outlined: "border-2 border-secondary text-secondary hover:bg-secondary hover:text-white hover:-translate-y-0.5 hover:shadow-lg",
+      },
+      warning: {
+        text: "text-warning hover:bg-warning/10",
+        contained: "bg-warning text-white hover:bg-warning/90 hover:-translate-y-0.5 hover:shadow-lg",
+        outlined: "border-2 border-warning text-warning hover:bg-warning hover:text-white hover:-translate-y-0.5 hover:shadow-lg",
+      },
+      info: {
+        text: "text-info hover:bg-info/10",
+        contained: "bg-info text-white hover:bg-info/90 hover:-translate-y-0.5 hover:shadow-lg",
+        outlined: "border-2 border-info text-info hover:bg-info hover:text-white hover:-translate-y-0.5 hover:shadow-lg",
+      },
+      default: {
+        text: "text-text-secondary hover:bg-background-tertiary",
+        contained: "bg-background-tertiary text-text-primary hover:bg-background-tertiary/90 hover:-translate-y-0.5 hover:shadow-lg",
+        outlined: "border-2 border-border-primary text-text-secondary hover:bg-background-tertiary hover:text-text-primary hover:-translate-y-0.5 hover:shadow-lg",
+      },
+    };
+
+    return colorMap[color] || colorMap.default;
+  };
+
+  const colorClasses = getColorClasses();
+  const variantClasses = colorClasses[variant];
+
+  const finalClasses = [
+    baseClasses,
+    sizeClasses[size],
+    variantClasses,
+    loading ? "cursor-not-allowed" : "",
+  ].filter(Boolean).join(" ");
+
   return (
-    <button type={type}
+    <button
+      type={type}
       onClick={onClick}
       disabled={disabled || loading}
-      className={baseClasses}
+      className={finalClasses}
       title={title}
     >
       {loading && (
         <svg
-          className={styles.spinner}
+          className="w-4 h-4 animate-spin"
           fill="none"
           viewBox="0 0 24 24"
         >
           <circle
-            className={styles.spinnerCircle}
+            className="opacity-25"
             cx="12"
             cy="12"
             r="10"
@@ -63,13 +129,13 @@ export default function Buttons({
             strokeWidth="4"
           />
           <path
-            className={styles.spinnerPath}
+            className="opacity-75"
             fill="currentColor"
             d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
           />
         </svg>
       )}
-      <span className={loading ? styles.hidden : ""}>{children}</span>
+      <span className={loading ? "opacity-0" : ""}>{children}</span>
     </button>
   );
 }

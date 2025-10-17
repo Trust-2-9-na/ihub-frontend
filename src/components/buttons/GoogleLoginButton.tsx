@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useRouter } from 'next/router';
 import { getDashboardPath } from '../../lib/utils/dashboard';
 import Spinner from '../spinners/Spinners';
-import styles from '../../styles/componentStyles/GoogleLoginButton.module.css';
+
 
 import Buttons from './Buttons';
 interface GoogleLoginButtonProps {
@@ -75,11 +75,13 @@ export default function GoogleLoginButton({
   };
 
   const buttonClasses = [
-    styles.googleButton,
-    styles[variant],
-    styles[size],
-    loading ? styles.loading : '',
-    disabled ? styles.disabled : '',
+    'flex items-center justify-center space-x-2 w-full',
+    variant === 'outline' ? 'border-2 border-google-blue text-google-blue hover:bg-google-blue hover:text-white' : 
+    variant === 'minimal' ? 'text-google-blue hover:bg-google-blue/10' : 
+    'bg-google-blue text-white hover:bg-google-blue/90',
+    size === 'sm' ? 'px-3 py-1.5 text-sm' : size === 'lg' ? 'px-6 py-3 text-lg' : 'px-4 py-2 text-base',
+    loading ? 'opacity-50 cursor-not-allowed' : '',
+    disabled ? 'opacity-50 cursor-not-allowed' : '',
     className,
   ].filter(Boolean).join(' ');
 
@@ -98,7 +100,7 @@ export default function GoogleLoginButton({
       ) : (
         <>
           <svg
-            className={styles.googleIcon}
+            className=""
             width="20"
             height="20"
             viewBox="0 0 24 24"

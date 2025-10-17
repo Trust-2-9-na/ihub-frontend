@@ -1,6 +1,5 @@
 import React from 'react';
 import { DataCard } from '../../components/ui';
-import styles from './StatsSection.module.css';
 
 interface StatItem {
   title: string;
@@ -28,10 +27,10 @@ export default function StatsSection({
   columns = 4
 }: StatsSectionProps) {
   return (
-    <div className={`${styles.statsSection} ${className}`}>
-      {title && <h2 className={styles.title}>{title}</h2>}
+    <div className={`${className}`}>
+      {title && <h2 className="text-xl font-semibold text-text-primary mb-4">{title}</h2>}
       
-      <div className={`${styles.grid} ${styles[`grid-${columns}`]}`}>
+      <div className={`grid gap-4 ${columns === 2 ? 'grid-cols-1 md:grid-cols-2' : columns === 3 ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3' : 'grid-cols-1'}`}>
         {stats.map((stat, index) => (
           <DataCard
             key={index}

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ArrowLeft, Edit } from 'lucide-react';
 import { ProposalDetail } from '../../types/proposal';
 import ProposalStatusBadge from '../../../components/proposal/common/ProposalStatusBadge';
-import styles from '../../../styles/pagesStyles/StudentDashboard.module.css';
+
 
 interface ProposalDetailHeaderProps {
   proposal: ProposalDetail;
@@ -11,7 +11,7 @@ interface ProposalDetailHeaderProps {
 
 export default function ProposalDetailHeader({ proposal }: ProposalDetailHeaderProps) {
   return (
-    <div className={styles.header}>
+    <div className="">
       <div className="flex items-center gap-4">
         <Link 
           href="/dashboard/student/proposals"
@@ -20,8 +20,8 @@ export default function ProposalDetailHeader({ proposal }: ProposalDetailHeaderP
           <ArrowLeft size={20} />
         </Link>
         <div>
-          <h1 className={styles.title}>{proposal.title}</h1>
-          <p className={styles.subtitle}>Proposal Details and Status</p>
+          <h1 className="">{proposal.title}</h1>
+          <p className="">Proposal Details and Status</p>
         </div>
       </div>
       <div className="flex gap-2">

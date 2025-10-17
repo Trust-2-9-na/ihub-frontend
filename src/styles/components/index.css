@@ -1,0 +1,13 @@
+/**
+ * Components Styles Index
+ * Centralized import for all component styles
+ */
+
+/* Input Components */
+@import './input-components.css';
+
+/* Add other component styles here as they are created */
+/* @import './button-components.css'; */
+/* @import './card-components.css'; */
+/* @import './modal-components.css'; */
+/* @import './navigation-components.css'; */

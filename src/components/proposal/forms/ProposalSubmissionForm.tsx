@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ProposalWindow } from '../../../types/window';
 
 import { Buttons } from '../../buttons/index';
+import { TextInput, TextAreaInput, FileUploadInput } from '../../inputs';
 interface ProposalSubmissionFormProps {
   window: ProposalWindow;
   onSubmit: (data: ProposalSubmissionData) => Promise<boolean>;
@@ -25,7 +26,7 @@ export default function ProposalSubmissionForm({ window, onSubmit, onCancel }: P
     abstract: '',
     categories: '',
   });
-  const [file, setFile] = useState<File | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
   const [documentUrl, setDocumentUrl] = useState<string>('');
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -50,7 +51,7 @@ export default function ProposalSubmissionForm({ window, onSubmit, onCancel }: P
     }
 
     // File is only required for submission, not for drafts
-    if (!file) {
+    if (files.length === 0) {
       newErrors.file = 'Proposal document is required for submission';
     }
 
@@ -84,8 +85,8 @@ export default function ProposalSubmissionForm({ window, onSubmit, onCancel }: P
     try {
       // Upload file first to get document URL
       let documentUrl = '';
-      if (file) {
-        documentUrl = await uploadFile(file);
+      if (files.length > 0) {
+        documentUrl = await uploadFile(files[0]); // Use first file
         setDocumentUrl(documentUrl);
       }
 
@@ -108,7 +109,7 @@ export default function ProposalSubmissionForm({ window, onSubmit, onCancel }: P
           abstract: '',
           categories: '',
         });
-        setFile(null);
+        setFiles([]);
         setDocumentUrl('');
         setErrors({});
       }
@@ -132,10 +133,10 @@ export default function ProposalSubmissionForm({ window, onSubmit, onCancel }: P
     }
 
     // For drafts, file is optional
-    if (file) {
+    if (files.length > 0) {
       // If file is selected, upload it first
       try {
-        const documentUrl = await uploadFile(file);
+        const documentUrl = await uploadFile(files[0]); // Use first file
         setDocumentUrl(documentUrl);
       } catch (error) {
         console.error('Error uploading file for draft:', error);
@@ -167,7 +168,7 @@ export default function ProposalSubmissionForm({ window, onSubmit, onCancel }: P
           abstract: '',
           categories: '',
         });
-        setFile(null);
+        setFiles([]);
         setDocumentUrl('');
         setErrors({});
       }
@@ -188,21 +189,8 @@ export default function ProposalSubmissionForm({ window, onSubmit, onCancel }: P
     }
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      const selectedFile = e.target.files[0];
-      // Check file size (10MB limit)
-      if (selectedFile.size > 10 * 1024 * 1024) {
-        setErrors(prev => ({ ...prev, file: 'File size must be less than 10MB' }));
-        return;
-      }
-      setFile(selectedFile);
-      // Clear file error when user selects a file
-      if (errors.file) {
-        setErrors(prev => ({ ...prev, file: '' }));
-      }
-    }
-  };
+  // File handling is now managed by FileUploadInput component
+  // No need for separate handleFileChange function
 
   return (
     <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
@@ -227,143 +215,65 @@ export default function ProposalSubmissionForm({ window, onSubmit, onCancel }: P
             <div className="bg-gray-50 rounded-lg p-4">
               <h4 className="text-lg font-medium text-gray-900 mb-4">Proposal Information</h4>
               
-              {/* Proposal Title */}
-              <div className="mb-4">
-                <label htmlFor="title" className="block text-sm font-medium text-gray-700">
-                  Proposal Title *
-                </label>
-                <input
-                  type="text"
-                  id="title"
-                  name="title"
-                  value={formData.title}
-                  onChange={handleChange}
-                  className={`mt-1 block w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 ${
-                    errors.title ? 'border-red-300' : 'border-gray-300'
-                  }`}
-                  placeholder="Enter your proposal title"
-                />
-                {errors.title && (
-                  <p className="mt-1 text-sm text-red-600">{errors.title}</p>
-                )}
-              </div>
+              <TextInput
+                label="Proposal Title"
+                name="title"
+                value={formData.title}
+                onChange={(value) => setFormData(prev => ({ ...prev, title: value }))}
+                placeholder="Enter your proposal title"
+                required
+                error={errors.title}
+              />
 
-              {/* Subfield */}
-              <div className="mb-4">
-                <label htmlFor="subfield" className="block text-sm font-medium text-gray-700">
-                  Subfield *
-                </label>
-                <input
-                  type="text"
-                  id="subfield"
-                  name="subfield"
-                  value={formData.subfield}
-                  onChange={handleChange}
-                  className={`mt-1 block w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 ${
-                    errors.subfield ? 'border-red-300' : 'border-gray-300'
-                  }`}
-                  placeholder="Enter the subfield of your research"
-                />
-                {errors.subfield && (
-                  <p className="mt-1 text-sm text-red-600">{errors.subfield}</p>
-                )}
-              </div>
+              <TextInput
+                label="Subfield"
+                name="subfield"
+                value={formData.subfield}
+                onChange={(value) => setFormData(prev => ({ ...prev, subfield: value }))}
+                placeholder="Enter the subfield of your research"
+                required
+                error={errors.subfield}
+              />
 
-              {/* Abstract */}
-              <div className="mb-4">
-                <label htmlFor="abstract" className="block text-sm font-medium text-gray-700">
-                  Abstract *
-                </label>
-                <textarea
-                  id="abstract"
-                  name="abstract"
-                  rows={6}
-                  value={formData.abstract}
-                  onChange={handleChange}
-                  className={`mt-1 block w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 ${
-                    errors.abstract ? 'border-red-300' : 'border-gray-300'
-                  }`}
-                  placeholder="Provide a comprehensive abstract of your proposal (minimum 200 words)"
-                />
-                {errors.abstract && (
-                  <p className="mt-1 text-sm text-red-600">{errors.abstract}</p>
-                )}
-                <p className="mt-1 text-xs text-gray-500">
-                  Word count: {formData.abstract.trim().split(/\s+/).filter(word => word.length > 0).length}
-                </p>
-              </div>
+              <TextAreaInput
+                label="Abstract"
+                name="abstract"
+                value={formData.abstract}
+                onChange={(value) => setFormData(prev => ({ ...prev, abstract: value }))}
+                placeholder="Provide a comprehensive abstract of your proposal (minimum 200 words)"
+                rows={6}
+                required
+                error={errors.abstract}
+                helperText={`Word count: ${formData.abstract.trim().split(/\s+/).filter(word => word.length > 0).length}`}
+              />
 
-              {/* Categories */}
-              <div>
-                <label htmlFor="categories" className="block text-sm font-medium text-gray-700">
-                  Categories *
-                </label>
-                <input
-                  type="text"
-                  id="categories"
-                  name="categories"
-                  value={formData.categories}
-                  onChange={handleChange}
-                  className={`mt-1 block w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 ${
-                    errors.categories ? 'border-red-300' : 'border-gray-300'
-                  }`}
-                  placeholder="Enter the categories (e.g., engineering, science, technology)"
-                />
-                {errors.categories && (
-                  <p className="mt-1 text-sm text-red-600">{errors.categories}</p>
-                )}
-              </div>
+              <TextInput
+                label="Categories"
+                name="categories"
+                value={formData.categories}
+                onChange={(value) => setFormData(prev => ({ ...prev, categories: value }))}
+                placeholder="Enter research categories (comma-separated)"
+                required
+                error={errors.categories}
+              />
             </div>
 
             {/* Document Upload Section */}
             <div className="bg-gray-50 rounded-lg p-4">
               <h4 className="text-lg font-medium text-gray-900 mb-4">Document Upload</h4>
               
-              <div>
-                <label htmlFor="files" className="block text-sm font-medium text-gray-700">
-                  Proposal Document *
-                </label>
-                <input
-                  type="file"
-                  id="file"
-                  onChange={handleFileChange}
-                  className={`mt-1 block w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 ${
-                    errors.file ? 'border-red-300' : 'border-gray-300'
-                  }`}
-                  accept=".pdf,.doc,.docx"
-                />
-                <p className="mt-1 text-xs text-gray-500">
-                  Accepted formats: PDF, DOC, DOCX. Maximum file size: 10MB
-                </p>
-                {errors.file && (
-                  <p className="mt-1 text-sm text-red-600">{errors.file}</p>
-                )}
-                
-                {file && (
-                  <div className="mt-3">
-                    <p className="text-sm text-gray-600 mb-2">Selected document:</p>
-                    <div className="flex items-center justify-between bg-white px-3 py-2 rounded border">
-                      <div className="flex items-center">
-                        <svg className="w-5 h-5 text-gray-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                        </svg>
-                        <span className="text-sm text-gray-700">{file.name}</span>
-                        <span className="text-xs text-gray-500 ml-2">
-                          ({(file.size / 1024 / 1024).toFixed(2)} MB)
-                        </span>
-                      </div>
-                      <Buttons type="button"
-                        onClick={() => setFile(null)}
-                        className="text-red-600 hover:text-red-800"
-                      >
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                      </Buttons>
-                    </div>
-                  </div>
-                )}
-              </div>
+              <FileUploadInput
+                label="Proposal Document"
+                name="files"
+                value={files}
+                onChange={setFiles}
+                accept=".pdf,.doc,.docx"
+                maxSize={10}
+                multiple={false}
+                showPreview
+                error={errors.file}
+                helperText="Accepted formats: PDF, DOC, DOCX. Maximum file size: 10MB"
+              />
             </div>
 
             {/* Form Actions */}

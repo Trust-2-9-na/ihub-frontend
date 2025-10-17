@@ -4,7 +4,7 @@ import ProtectedRoute from '../../../../guards/ProtectedRoute';
 import { Buttons } from '../../../../components/buttons/index';
 import { Clock, CheckCircle, XCircle, FileText, Eye, Edit, Trash2, Plus, RefreshCw, Calendar, AlertTriangle } from 'lucide-react';
 import { useStudentSubmissionWindows } from '../../../../hooks/useStudentSubmissionWindows';
-import SubmissionWindowsList from '../../../../components/student/SubmissionWindowsList';
+import { SubmissionWindowsList } from '../../../../components/proposal/windows';
 import { useStudentProposalSubmissions } from '../../../../hooks/useStudentProposalSubmissions';
 import { ProposalSubmission } from '../../../../types/proposal';
 

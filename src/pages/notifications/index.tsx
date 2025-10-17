@@ -4,8 +4,8 @@ import ProtectedRoute from '../../guards/ProtectedRoute';
 import { notificationApi } from '../../lib/api/notifications';
 import { Notification, NotificationFilters, NotificationStats } from '../../types/notification';
 import { NotificationCard } from '../../components/notification';
-import NotificationFilters from '../../sections/Filter/notifications/NotificationFilters';
-import NotificationStats from '../../sections/Stats/notifications/NotificationStats';
+import NotificationFiltersComponent from '../../sections/Filter/notifications/NotificationFilters';
+import NotificationStatsComponent from '../../sections/Stats/notifications/NotificationStats';
 import Toast from '../../components/common/Toast';
 
 import { Buttons } from '../../components/buttons/index';
@@ -347,7 +347,7 @@ export default function NotificationsPage() {
             {stats && <NotificationStats stats={stats} loading={statsLoading} />}
 
             {/* Filters */}
-            <NotificationFilters
+            <NotificationFiltersComponent
               filters={filters}
               onFiltersChange={handleFiltersChange}
               onClearFilters={handleClearFilters}

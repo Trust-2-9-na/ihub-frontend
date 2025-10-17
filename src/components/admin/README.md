@@ -153,3 +153,5 @@ The trash system expects the following backend endpoints:
 - User-friendly error messages
 - Fallback states for loading and error conditions
 - Toast notifications for user feedback
+
+

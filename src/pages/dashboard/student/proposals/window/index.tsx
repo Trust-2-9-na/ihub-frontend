@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import DashboardLayout from '../../../../../layouts/DashboardLayout';
 import RoleRedirect from '../../../../../guards/RoleRedirect';
 import { useStudentSubmissionWindows } from '../../../../../hooks/useStudentSubmissionWindows';
-import SubmissionWindowsList from '../../../../../components/student/SubmissionWindowsList';
+import { SubmissionWindowsList } from '../../../../../components/proposal/windows';
 import { Buttons } from '../../../../../components/buttons';
 import {
     Calendar,

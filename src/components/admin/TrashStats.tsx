@@ -77,3 +77,5 @@ export default function TrashStats({ stats, loading = false }: TrashStatsProps) 
     </div>
   );
 }
+
+

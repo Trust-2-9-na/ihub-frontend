@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { FileText } from 'lucide-react';
-import styles from '../../../styles/pagesStyles/StudentDashboard.module.css';
+
 
 interface ProposalHeaderProps {
   title: string;
@@ -15,14 +15,14 @@ export default function ProposalHeader({
   showNewButton = true 
 }: ProposalHeaderProps) {
   return (
-    <div className={styles.header}>
+    <div className="">
       <div>
-        <h1 className={styles.title}>{title}</h1>
-        <p className={styles.subtitle}>{subtitle}</p>
+        <h1 className="">{title}</h1>
+        <p className="">{subtitle}</p>
       </div>
       {showNewButton && (
-        <div className={styles.headerActions}>
-          <Link href="/dashboard/student/application" className={styles.primaryButton}>
+        <div className="">
+          <Link href="/dashboard/student/application" className="">
             <FileText size={20} />
             New Proposal
           </Link>

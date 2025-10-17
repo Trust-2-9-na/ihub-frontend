@@ -21,7 +21,7 @@ export default function LoadingState({
     <div className={`loading-state flex items-center justify-center py-8 ${className}`}>
       <div className="text-center">
         <div className={`loading-spinner ${sizeClasses[size]} mx-auto mb-4`}></div>
-        <p className="text-sm text-gray-600">{message}</p>
+        <p className="text-sm text-text-secondary">{message}</p>
       </div>
     </div>
   );

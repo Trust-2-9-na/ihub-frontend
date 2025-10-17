@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import styles from './Modal.module.css';
+
 
 interface ModalProps {
   isOpen: boolean;
@@ -53,15 +53,22 @@ export default function Modal({
     }
   };
 
+  const sizeClasses = {
+    small: 'max-w-md',
+    medium: 'max-w-2xl',
+    large: 'max-w-4xl',
+    full: 'max-w-full h-full'
+  };
+
   return (
-    <div className={styles.overlay} onClick={handleOverlayClick}>
-      <div className={`${styles.modal} ${styles[size]} ${className}`}>
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50" onClick={handleOverlayClick}>
+      <div className={`bg-background-primary rounded-lg shadow-lg w-full ${sizeClasses[size]} ${className}`}>
         {(title || showCloseButton) && (
-          <div className={styles.header}>
-            {title && <h2 className={styles.title}>{title}</h2>}
+          <div className="flex items-center justify-between p-6 border-b border-border-primary">
+            {title && <h2 className="text-xl font-semibold text-text-primary">{title}</h2>}
             {showCloseButton && (
               <button
-                className={styles.closeButton}
+                className="p-2 text-text-secondary hover:text-text-primary transition-colors-fast"
                 onClick={onClose}
                 aria-label="Close modal"
               >
@@ -83,7 +90,7 @@ export default function Modal({
           </div>
         )}
         
-        <div className={styles.content}>
+        <div className="p-6">
           {children}
         </div>
       </div>

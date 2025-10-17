@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { X, FileText, User, Calendar, Clock } from 'lucide-react';
 import { ProposalReview, ReviewDecision } from '../../../types/proposalReview';
-import SimpleReviewForm from '../../../components/supervisor/SimpleReviewForm';
-import AdvancedReviewForm from '../../../components/supervisor/AdvancedReviewForm';
+import { SimpleReviewForm, AdvancedReviewForm } from '../../proposal/reviews';
 
 import { Buttons } from '../../buttons/index';
 interface ReviewFormModalProps {

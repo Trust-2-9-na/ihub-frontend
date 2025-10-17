@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ProposalReview } from '../../types/proposalReview';
-import SimpleReviewForm, { SimpleReviewData } from '../../supervisor/SimpleReviewForm';
+import { SimpleReviewForm, SimpleReviewData } from '../../proposal/reviews';
 
 interface ReviewModalProps {
   isOpen: boolean;

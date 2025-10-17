@@ -21,8 +21,8 @@ import {
 } from "lucide-react";
 import { MentorFeedbackFormData, MentorFeedback } from "../../types/mentorFeedback";
 import { Buttons } from '../buttons/index';
-import FormField from '../forms/FormField';
-import styles from "../../styles/componentStyles/MentorFeedback.module.css";
+import { TextAreaInput, SelectInput, TextInput, RatingInput } from '../inputs';
+
 
 interface MentorFeedbackFormProps {
   studentId: string;
@@ -298,21 +298,16 @@ export default function MentorFeedbackForm({
           <div className="space-y-6">
             {renderRatingInput('overallRating', 'Overall Performance Rating', <Star size={16} className="text-yellow-600" />)}
             
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Overall Comments
-              </label>
-              <textarea
-                value={formData.overallComments}
-                onChange={(e) => handleInputChange('overallComments', e.target.value)}
-                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                rows={4}
-                placeholder="Provide your overall assessment of the student's performance..."
-              />
-              {errors.overallComments && (
-                <p className="text-sm text-red-600 mt-1">{errors.overallComments}</p>
-              )}
-            </div>
+            <TextAreaInput
+              label="Overall Comments"
+              name="overallComments"
+              value={formData.overallComments}
+              onChange={(value) => handleInputChange('overallComments', value)}
+              rows={4}
+              placeholder="Provide your overall assessment of the student's performance..."
+              required
+              error={errors.overallComments}
+            />
           </div>
         );
 
@@ -321,18 +316,15 @@ export default function MentorFeedbackForm({
           <div className="space-y-6">
             {renderRatingInput('technicalRating', 'Technical Skills Rating', <Target size={16} className="text-blue-600" />)}
             
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Technical Skills Comments
-              </label>
-              <textarea
-                value={formData.technicalComments}
-                onChange={(e) => handleInputChange('technicalComments', e.target.value)}
-                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                rows={3}
-                placeholder="Comment on the student's technical abilities..."
-              />
-            </div>
+            <TextAreaInput
+              label="Technical Skills Comments"
+              name="technicalComments"
+              value={formData.technicalComments}
+              onChange={(value) => handleInputChange('technicalComments', value)}
+              rows={3}
+              placeholder="Comment on the student's technical abilities..."
+              error={errors.technicalComments}
+            />
 
             {renderArrayField(
               'specificSkills',
@@ -383,18 +375,15 @@ export default function MentorFeedbackForm({
           <div className="space-y-6">
             {renderRatingInput('projectRating', 'Project Progress Rating', <BookOpen size={16} className="text-green-600" />)}
             
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Project Progress Comments
-              </label>
-              <textarea
-                value={formData.projectComments}
-                onChange={(e) => handleInputChange('projectComments', e.target.value)}
-                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                rows={3}
-                placeholder="Comment on the student's project progress..."
-              />
-            </div>
+            <TextAreaInput
+              label="Project Progress Comments"
+              name="projectComments"
+              value={formData.projectComments}
+              onChange={(value) => handleInputChange('projectComments', value)}
+              rows={3}
+              placeholder="Comment on the student's project progress..."
+              error={errors.projectComments}
+            />
 
             {renderArrayField(
               'milestones',
@@ -463,18 +452,15 @@ export default function MentorFeedbackForm({
               {renderRatingInput('leadership', 'Leadership', <Award size={16} className="text-yellow-600" />)}
             </div>
             
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Soft Skills Comments
-              </label>
-              <textarea
-                value={formData.softSkillsComments}
-                onChange={(e) => handleInputChange('softSkillsComments', e.target.value)}
-                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                rows={3}
-                placeholder="Provide additional comments about the student's soft skills..."
-              />
-            </div>
+            <TextAreaInput
+              label="Soft Skills Comments"
+              name="softSkillsComments"
+              value={formData.softSkillsComments}
+              onChange={(value) => handleInputChange('softSkillsComments', value)}
+              rows={3}
+              placeholder="Provide additional comments about the student's soft skills..."
+              error={errors.softSkillsComments}
+            />
           </div>
         );
 
@@ -488,44 +474,35 @@ export default function MentorFeedbackForm({
               {renderRatingInput('selfReflection', 'Self-Reflection', <MessageSquare size={16} className="text-orange-600" />)}
             </div>
             
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Learning & Development Comments
-              </label>
-              <textarea
-                value={formData.learningComments}
-                onChange={(e) => handleInputChange('learningComments', e.target.value)}
-                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                rows={3}
-                placeholder="Comment on the student's learning progress and development..."
-              />
-            </div>
+            <TextAreaInput
+              label="Learning & Development Comments"
+              name="learningComments"
+              value={formData.learningComments}
+              onChange={(value) => handleInputChange('learningComments', value)}
+              rows={3}
+              placeholder="Comment on the student's learning progress and development..."
+              error={errors.learningComments}
+            />
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Areas of Growth
-                </label>
-                <textarea
-                  value={formData.areasOfGrowth}
-                  onChange={(e) => handleInputChange('areasOfGrowth', e.target.value)}
-                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  rows={3}
-                  placeholder="Identify areas where the student can improve..."
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Strengths
-                </label>
-                <textarea
-                  value={formData.strengths}
-                  onChange={(e) => handleInputChange('strengths', e.target.value)}
-                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  rows={3}
-                  placeholder="Highlight the student's key strengths..."
-                />
-              </div>
+              <TextAreaInput
+                label="Areas of Growth"
+                name="areasOfGrowth"
+                value={formData.areasOfGrowth}
+                onChange={(value) => handleInputChange('areasOfGrowth', value)}
+                rows={3}
+                placeholder="Identify areas where the student can improve..."
+                error={errors.areasOfGrowth}
+              />
+              <TextAreaInput
+                label="Strengths"
+                name="strengths"
+                value={formData.strengths}
+                onChange={(value) => handleInputChange('strengths', value)}
+                rows={3}
+                placeholder="Highlight the student's key strengths..."
+                error={errors.strengths}
+              />
             </div>
           </div>
         );
@@ -541,52 +518,45 @@ export default function MentorFeedbackForm({
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Meeting Frequency
-                </label>
-                <select
-                  value={formData.meetingFrequency}
-                  onChange={(e) => handleInputChange('meetingFrequency', e.target.value)}
-                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                >
-                  <option value="">Select frequency</option>
-                  <option value="weekly">Weekly</option>
-                  <option value="bi-weekly">Bi-weekly</option>
-                  <option value="monthly">Monthly</option>
-                  <option value="as-needed">As Needed</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Meeting Quality
-                </label>
-                <select
-                  value={formData.meetingQuality}
-                  onChange={(e) => handleInputChange('meetingQuality', e.target.value)}
-                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                >
-                  <option value="">Select quality</option>
-                  <option value="excellent">Excellent</option>
-                  <option value="good">Good</option>
-                  <option value="satisfactory">Satisfactory</option>
-                  <option value="needs_improvement">Needs Improvement</option>
-                </select>
-              </div>
-            </div>
-            
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Mentorship Experience Comments
-              </label>
-              <textarea
-                value={formData.mentorshipComments}
-                onChange={(e) => handleInputChange('mentorshipComments', e.target.value)}
-                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                rows={3}
-                placeholder="Comment on the mentorship experience and relationship..."
+              <SelectInput
+                label="Meeting Frequency"
+                name="meetingFrequency"
+                value={formData.meetingFrequency}
+                onChange={(value) => handleInputChange('meetingFrequency', value)}
+                options={[
+                  { value: "", label: "Select frequency" },
+                  { value: "weekly", label: "Weekly" },
+                  { value: "bi-weekly", label: "Bi-weekly" },
+                  { value: "monthly", label: "Monthly" },
+                  { value: "as-needed", label: "As Needed" }
+                ]}
+                error={errors.meetingFrequency}
+              />
+              <SelectInput
+                label="Meeting Quality"
+                name="meetingQuality"
+                value={formData.meetingQuality}
+                onChange={(value) => handleInputChange('meetingQuality', value)}
+                options={[
+                  { value: "", label: "Select quality" },
+                  { value: "excellent", label: "Excellent" },
+                  { value: "good", label: "Good" },
+                  { value: "satisfactory", label: "Satisfactory" },
+                  { value: "needs_improvement", label: "Needs Improvement" }
+                ]}
+                error={errors.meetingQuality}
               />
             </div>
+            
+            <TextAreaInput
+              label="Mentorship Experience Comments"
+              name="mentorshipComments"
+              value={formData.mentorshipComments}
+              onChange={(value) => handleInputChange('mentorshipComments', value)}
+              rows={3}
+              placeholder="Comment on the mentorship experience and relationship..."
+              error={errors.mentorshipComments}
+            />
           </div>
         );
 
@@ -600,44 +570,35 @@ export default function MentorFeedbackForm({
               {renderRatingInput('professionalSkills', 'Professional Skills', <Target size={16} className="text-purple-600" />)}
             </div>
             
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Career Development Comments
-              </label>
-              <textarea
-                value={formData.careerComments}
-                onChange={(e) => handleInputChange('careerComments', e.target.value)}
-                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                rows={3}
-                placeholder="Comment on the student's career development..."
-              />
-            </div>
+            <TextAreaInput
+              label="Career Development Comments"
+              name="careerComments"
+              value={formData.careerComments}
+              onChange={(value) => handleInputChange('careerComments', value)}
+              rows={3}
+              placeholder="Comment on the student's career development..."
+              error={errors.careerComments}
+            />
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Career Advice
-                </label>
-                <textarea
-                  value={formData.careerAdvice}
-                  onChange={(e) => handleInputChange('careerAdvice', e.target.value)}
-                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  rows={3}
-                  placeholder="Provide career advice and guidance..."
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Industry Insights
-                </label>
-                <textarea
-                  value={formData.industryInsights}
-                  onChange={(e) => handleInputChange('industryInsights', e.target.value)}
-                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  rows={3}
-                  placeholder="Share industry insights and trends..."
-                />
-              </div>
+              <TextAreaInput
+                label="Career Advice"
+                name="careerAdvice"
+                value={formData.careerAdvice}
+                onChange={(value) => handleInputChange('careerAdvice', value)}
+                rows={3}
+                placeholder="Provide career advice and guidance..."
+                error={errors.careerAdvice}
+              />
+              <TextAreaInput
+                label="Industry Insights"
+                name="industryInsights"
+                value={formData.industryInsights}
+                onChange={(value) => handleInputChange('industryInsights', value)}
+                rows={3}
+                placeholder="Share industry insights and trends..."
+                error={errors.industryInsights}
+              />
             </div>
           </div>
         );
@@ -646,69 +607,54 @@ export default function MentorFeedbackForm({
         return (
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Technical Challenges
-                </label>
-                <textarea
-                  value={formData.technicalChallenges}
-                  onChange={(e) => handleInputChange('technicalChallenges', e.target.value)}
-                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  rows={3}
-                  placeholder="Technical challenges faced..."
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Personal Challenges
-                </label>
-                <textarea
-                  value={formData.personalChallenges}
-                  onChange={(e) => handleInputChange('personalChallenges', e.target.value)}
-                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  rows={3}
-                  placeholder="Personal challenges faced..."
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Academic Challenges
-                </label>
-                <textarea
-                  value={formData.academicChallenges}
-                  onChange={(e) => handleInputChange('academicChallenges', e.target.value)}
-                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  rows={3}
-                  placeholder="Academic challenges faced..."
-                />
-              </div>
+              <TextAreaInput
+                label="Technical Challenges"
+                name="technicalChallenges"
+                value={formData.technicalChallenges}
+                onChange={(value) => handleInputChange('technicalChallenges', value)}
+                rows={3}
+                placeholder="Technical challenges faced..."
+                error={errors.technicalChallenges}
+              />
+              <TextAreaInput
+                label="Personal Challenges"
+                name="personalChallenges"
+                value={formData.personalChallenges}
+                onChange={(value) => handleInputChange('personalChallenges', value)}
+                rows={3}
+                placeholder="Personal challenges faced..."
+                error={errors.personalChallenges}
+              />
+              <TextAreaInput
+                label="Academic Challenges"
+                name="academicChallenges"
+                value={formData.academicChallenges}
+                onChange={(value) => handleInputChange('academicChallenges', value)}
+                rows={3}
+                placeholder="Academic challenges faced..."
+                error={errors.academicChallenges}
+              />
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Support Provided
-                </label>
-                <textarea
-                  value={formData.supportProvided}
-                  onChange={(e) => handleInputChange('supportProvided', e.target.value)}
-                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  rows={3}
-                  placeholder="Describe the support you provided..."
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Additional Support Needed
-                </label>
-                <textarea
-                  value={formData.additionalSupport}
-                  onChange={(e) => handleInputChange('additionalSupport', e.target.value)}
-                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  rows={3}
-                  placeholder="Additional support that might be needed..."
-                />
-              </div>
+              <TextAreaInput
+                label="Support Provided"
+                name="supportProvided"
+                value={formData.supportProvided}
+                onChange={(value) => handleInputChange('supportProvided', value)}
+                rows={3}
+                placeholder="Describe the support you provided..."
+                error={errors.supportProvided}
+              />
+              <TextAreaInput
+                label="Additional Support Needed"
+                name="additionalSupport"
+                value={formData.additionalSupport}
+                onChange={(value) => handleInputChange('additionalSupport', value)}
+                rows={3}
+                placeholder="Additional support that might be needed..."
+                error={errors.additionalSupport}
+              />
             </div>
           </div>
         );
@@ -716,74 +662,59 @@ export default function MentorFeedbackForm({
       case 'future':
         return (
           <div className="space-y-6">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Readiness for Next Phase
-              </label>
-              <select
-                value={formData.readinessForNextPhase}
-                onChange={(e) => handleInputChange('readinessForNextPhase', e.target.value)}
-                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              >
-                <option value="">Select readiness level</option>
-                <option value="ready">Ready</option>
-                <option value="needs_improvement">Needs Improvement</option>
-                <option value="not_ready">Not Ready</option>
-              </select>
-            </div>
+            <SelectInput
+              label="Readiness for Next Phase"
+              name="readinessForNextPhase"
+              value={formData.readinessForNextPhase}
+              onChange={(value) => handleInputChange('readinessForNextPhase', value)}
+              options={[
+                { value: "", label: "Select readiness level" },
+                { value: "ready", label: "Ready" },
+                { value: "needs_improvement", label: "Needs Improvement" },
+                { value: "not_ready", label: "Not Ready" }
+              ]}
+              error={errors.readinessForNextPhase}
+            />
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Recommended Timeline
-              </label>
-              <input
-                type="text"
-                value={formData.recommendedTimeline}
-                onChange={(e) => handleInputChange('recommendedTimeline', e.target.value)}
-                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                placeholder="e.g., 2-3 months, Next semester, etc."
-              />
-            </div>
+            <TextInput
+              label="Recommended Timeline"
+              name="recommendedTimeline"
+              value={formData.recommendedTimeline}
+              onChange={(value) => handleInputChange('recommendedTimeline', value)}
+              placeholder="e.g., 2-3 months, Next semester, etc."
+              error={errors.recommendedTimeline}
+            />
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Prerequisites
-                </label>
-                <textarea
-                  value={formData.prerequisites}
-                  onChange={(e) => handleInputChange('prerequisites', e.target.value)}
-                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  rows={3}
-                  placeholder="What needs to be completed before moving to the next phase..."
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Potential Risks
-                </label>
-                <textarea
-                  value={formData.potentialRisks}
-                  onChange={(e) => handleInputChange('potentialRisks', e.target.value)}
-                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  rows={3}
-                  placeholder="Potential risks or challenges..."
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Mitigation Strategies
-              </label>
-              <textarea
-                value={formData.mitigationStrategies}
-                onChange={(e) => handleInputChange('mitigationStrategies', e.target.value)}
-                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              <TextAreaInput
+                label="Prerequisites"
+                name="prerequisites"
+                value={formData.prerequisites}
+                onChange={(value) => handleInputChange('prerequisites', value)}
                 rows={3}
-                placeholder="Strategies to mitigate identified risks..."
+                placeholder="What needs to be completed before moving to the next phase..."
+                error={errors.prerequisites}
+              />
+              <TextAreaInput
+                label="Potential Risks"
+                name="potentialRisks"
+                value={formData.potentialRisks}
+                onChange={(value) => handleInputChange('potentialRisks', value)}
+                rows={3}
+                placeholder="Potential risks or challenges..."
+                error={errors.potentialRisks}
               />
             </div>
+
+            <TextAreaInput
+              label="Mitigation Strategies"
+              name="mitigationStrategies"
+              value={formData.mitigationStrategies}
+              onChange={(value) => handleInputChange('mitigationStrategies', value)}
+              rows={3}
+              placeholder="Strategies to mitigate identified risks..."
+              error={errors.mitigationStrategies}
+            />
           </div>
         );
 
@@ -853,71 +784,56 @@ export default function MentorFeedbackForm({
             </div>
             <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Immediate Actions
-                  </label>
-                  <textarea
-                    value={formData.immediateActions}
-                    onChange={(e) => handleInputChange('immediateActions', e.target.value)}
-                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    rows={3}
-                    placeholder="Actions to take immediately..."
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Short-term Goals
-                  </label>
-                  <textarea
-                    value={formData.shortTermGoals}
-                    onChange={(e) => handleInputChange('shortTermGoals', e.target.value)}
-                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    rows={3}
-                    placeholder="Goals for the next 1-3 months..."
-                  />
-                </div>
+                <TextAreaInput
+                  label="Immediate Actions"
+                  name="immediateActions"
+                  value={formData.immediateActions}
+                  onChange={(value) => handleInputChange('immediateActions', value)}
+                  rows={3}
+                  placeholder="Actions to take immediately..."
+                  error={errors.immediateActions}
+                />
+                <TextAreaInput
+                  label="Short-term Goals"
+                  name="shortTermGoals"
+                  value={formData.shortTermGoals}
+                  onChange={(value) => handleInputChange('shortTermGoals', value)}
+                  rows={3}
+                  placeholder="Goals for the next 1-3 months..."
+                  error={errors.shortTermGoals}
+                />
               </div>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Long-term Goals
-                  </label>
-                  <textarea
-                    value={formData.longTermGoals}
-                    onChange={(e) => handleInputChange('longTermGoals', e.target.value)}
-                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    rows={3}
-                    placeholder="Goals for the next 6-12 months..."
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Recommended Resources
-                  </label>
-                  <textarea
-                    value={formData.resources}
-                    onChange={(e) => handleInputChange('resources', e.target.value)}
-                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    rows={3}
-                    placeholder="Books, courses, tools, etc..."
-                  />
-                </div>
-              </div>
-              
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Next Steps
-                </label>
-                <textarea
-                  value={formData.nextSteps}
-                  onChange={(e) => handleInputChange('nextSteps', e.target.value)}
-                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                <TextAreaInput
+                  label="Long-term Goals"
+                  name="longTermGoals"
+                  value={formData.longTermGoals}
+                  onChange={(value) => handleInputChange('longTermGoals', value)}
                   rows={3}
-                  placeholder="Specific next steps for the student..."
+                  placeholder="Goals for the next 6-12 months..."
+                  error={errors.longTermGoals}
+                />
+                <TextAreaInput
+                  label="Recommended Resources"
+                  name="resources"
+                  value={formData.resources}
+                  onChange={(value) => handleInputChange('resources', value)}
+                  rows={3}
+                  placeholder="Books, courses, tools, etc..."
+                  error={errors.resources}
                 />
               </div>
+              
+              <TextAreaInput
+                label="Next Steps"
+                name="nextSteps"
+                value={formData.nextSteps}
+                onChange={(value) => handleInputChange('nextSteps', value)}
+                rows={3}
+                placeholder="Specific next steps for the student..."
+                error={errors.nextSteps}
+              />
             </div>
           </div>
         )}

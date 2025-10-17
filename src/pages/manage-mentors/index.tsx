@@ -4,7 +4,7 @@ import RouteGuard from '../../guards/RouteGuard';
 import MentorManagementHeader from "../../sections/header/Users/MentorManagementHeader";
 import MentorStats from "../../sections/Stats/Users/MentorStats";
 import MentorFilters from "../../sections/Filter/Users/MentorFilters";
-import MentorGrid from "../../components/supervisor/MentorGrid";
+import { MentorGrid } from "../../components/user";
 import MentorAssignmentModal from "../../components/modals/supervisor/MentorAssignmentModal";
 import MentorPerformanceModal from "../../components/modals/supervisor/MentorPerformanceModal";
 import Toast from '../../components/common/Toast';

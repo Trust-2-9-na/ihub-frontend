@@ -1,10 +1,9 @@
 import React, { useState } from "react";
 import { Save, Send, AlertCircle, CheckCircle, Plus, X, Upload, FileText, Calendar, Target, Users, BookOpen, Award, TrendingUp } from "lucide-react";
-import FormField from "./FormField";
-import FileUpload from "./FileUpload";
+import { TextInput, TextAreaInput, SelectInput, NumberInput, FileUploadInput } from '../inputs';
 import { Buttons } from '../buttons/index';
 import { ProgressSubmissionFormData } from '../../types/progressSubmission';
-import styles from "../../styles/componentStyles/ApplicationForm.module.css";
+
 
 interface StudentProgressSubmissionFormProps {
   onSubmit: (data: ProgressSubmissionFormData) => void;
@@ -76,8 +75,7 @@ export default function StudentProgressSubmissionForm({
   const [isDraft, setIsDraft] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('academic');
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
+  const handleInputChange = (name: string, value: any) => {
     setFormData(prev => ({ ...prev, [name]: value }));
     
     // Clear error when user starts typing
@@ -165,56 +163,66 @@ export default function StudentProgressSubmissionForm({
         return (
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <FormField
+              <NumberInput
                 label="Courses Completed"
                 name="coursesCompleted"
-                type="text"
                 placeholder="e.g., 8"
-                value={formData.coursesCompleted}
-                onChange={handleInputChange}
+                value={parseInt(formData.coursesCompleted) || 0}
+                onChange={(value) => handleInputChange('coursesCompleted', value.toString())}
+                min={0}
+                showControls
                 required
+                error={errors.coursesCompleted}
               />
-              <FormField
+              <NumberInput
                 label="Total Courses"
                 name="totalCourses"
-                type="text"
                 placeholder="e.g., 12"
-                value={formData.totalCourses}
-                onChange={handleInputChange}
+                value={parseInt(formData.totalCourses) || 0}
+                onChange={(value) => handleInputChange('totalCourses', value.toString())}
+                min={0}
+                showControls
                 required
+                error={errors.totalCourses}
               />
-              <FormField
+              <NumberInput
                 label="Current GPA"
                 name="gpa"
-                type="text"
                 placeholder="e.g., 3.8"
-                value={formData.gpa}
-                onChange={handleInputChange}
+                value={parseFloat(formData.gpa) || 0}
+                onChange={(value) => handleInputChange('gpa', value.toString())}
+                min={0}
+                max={4}
+                step={0.1}
+                showControls
+                error={errors.gpa}
               />
-              <FormField
+              <TextInput
                 label="Current Semester"
                 name="currentSemester"
-                type="text"
                 placeholder="e.g., Fall 2024"
                 value={formData.currentSemester}
-                onChange={handleInputChange}
+                onChange={(value) => handleInputChange('currentSemester', value)}
+                error={errors.currentSemester}
               />
             </div>
-            <FormField
+            <TextAreaInput
               label="Academic Challenges"
               name="academicChallenges"
-              type="textarea"
               placeholder="Describe any academic challenges you've faced and how you've addressed them..."
               value={formData.academicChallenges}
-              onChange={handleInputChange}
+              onChange={(value) => handleInputChange('academicChallenges', value)}
+              rows={3}
+              error={errors.academicChallenges}
             />
-            <FormField
+            <TextAreaInput
               label="Academic Goals"
               name="academicGoals"
-              type="textarea"
               placeholder="What are your academic goals for the next period?"
               value={formData.academicGoals}
-              onChange={handleInputChange}
+              onChange={(value) => handleInputChange('academicGoals', value)}
+              rows={3}
+              error={errors.academicGoals}
             />
           </div>
         );
@@ -222,49 +230,53 @@ export default function StudentProgressSubmissionForm({
       case 'project':
         return (
           <div className="space-y-6">
-            <FormField
+            <TextInput
               label="Project Title"
               name="projectTitle"
-              type="text"
               placeholder="Enter your project title"
               value={formData.projectTitle}
-              onChange={handleInputChange}
+              onChange={(value) => handleInputChange('projectTitle', value)}
               required
+              error={errors.projectTitle}
             />
-            <FormField
+            <TextAreaInput
               label="Project Description"
               name="projectDescription"
-              type="textarea"
               placeholder="Provide a detailed description of your project..."
               value={formData.projectDescription}
-              onChange={handleInputChange}
+              onChange={(value) => handleInputChange('projectDescription', value)}
               required
+              rows={4}
+              error={errors.projectDescription}
             />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <FormField
+              <NumberInput
                 label="Milestones Completed"
                 name="milestonesCompleted"
-                type="text"
                 placeholder="e.g., 3"
-                value={formData.milestonesCompleted}
-                onChange={handleInputChange}
+                value={parseInt(formData.milestonesCompleted) || 0}
+                onChange={(value) => handleInputChange('milestonesCompleted', value.toString())}
+                min={0}
+                showControls
                 required
+                error={errors.milestonesCompleted}
               />
-              <FormField
+              <NumberInput
                 label="Total Milestones"
                 name="totalMilestones"
-                type="text"
                 placeholder="e.g., 5"
-                value={formData.totalMilestones}
-                onChange={handleInputChange}
+                value={parseInt(formData.totalMilestones) || 0}
+                onChange={(value) => handleInputChange('totalMilestones', value.toString())}
+                min={0}
+                showControls
                 required
+                error={errors.totalMilestones}
               />
-              <FormField
+              <SelectInput
                 label="Current Phase"
                 name="currentPhase"
-                type="select"
                 value={formData.currentPhase}
-                onChange={handleInputChange}
+                onChange={(value) => handleInputChange('currentPhase', value)}
                 required
                 options={[
                   { value: "", label: "Select current phase" },
@@ -274,31 +286,35 @@ export default function StudentProgressSubmissionForm({
                   { value: "deployment", label: "Deployment" },
                   { value: "completion", label: "Completion" }
                 ]}
+                error={errors.currentPhase}
               />
             </div>
-            <FormField
+            <TextAreaInput
               label="Project Challenges"
               name="challenges"
-              type="textarea"
               placeholder="Describe any challenges you've encountered in your project..."
               value={formData.challenges}
-              onChange={handleInputChange}
+              onChange={(value) => handleInputChange('challenges', value)}
+              rows={3}
+              error={errors.challenges}
             />
-            <FormField
+            <TextAreaInput
               label="Next Steps"
               name="nextSteps"
-              type="textarea"
               placeholder="What are your next steps for the project?"
               value={formData.nextSteps}
-              onChange={handleInputChange}
+              onChange={(value) => handleInputChange('nextSteps', value)}
+              rows={3}
+              error={errors.nextSteps}
             />
-            <FormField
+            <TextAreaInput
               label="Deliverables"
               name="deliverables"
-              type="textarea"
               placeholder="List the deliverables you've completed or are working on..."
               value={formData.deliverables}
-              onChange={handleInputChange}
+              onChange={(value) => handleInputChange('deliverables', value)}
+              rows={3}
+              error={errors.deliverables}
             />
           </div>
         );
@@ -306,47 +322,52 @@ export default function StudentProgressSubmissionForm({
       case 'skills':
         return (
           <div className="space-y-6">
-            <FormField
+            <TextAreaInput
               label="Technical Skills"
               name="technicalSkills"
-              type="textarea"
               placeholder="List the technical skills you've developed or improved..."
               value={formData.technicalSkills}
-              onChange={handleInputChange}
+              onChange={(value) => handleInputChange('technicalSkills', value)}
               required
+              rows={3}
+              error={errors.technicalSkills}
             />
-            <FormField
+            <TextAreaInput
               label="Soft Skills"
               name="softSkills"
-              type="textarea"
               placeholder="List the soft skills you've developed or improved..."
               value={formData.softSkills}
-              onChange={handleInputChange}
+              onChange={(value) => handleInputChange('softSkills', value)}
               required
+              rows={3}
+              error={errors.softSkills}
             />
-            <FormField
+            <TextAreaInput
               label="New Skills Learned"
               name="newSkillsLearned"
-              type="textarea"
               placeholder="Describe any new skills you've learned during this period..."
               value={formData.newSkillsLearned}
-              onChange={handleInputChange}
+              onChange={(value) => handleInputChange('newSkillsLearned', value)}
+              rows={3}
+              error={errors.newSkillsLearned}
             />
-            <FormField
+            <TextAreaInput
               label="Skills to Improve"
               name="skillsToImprove"
-              type="textarea"
               placeholder="What skills would you like to improve in the next period?"
               value={formData.skillsToImprove}
-              onChange={handleInputChange}
+              onChange={(value) => handleInputChange('skillsToImprove', value)}
+              rows={3}
+              error={errors.skillsToImprove}
             />
-            <FormField
+            <TextAreaInput
               label="Certifications"
               name="certifications"
-              type="textarea"
               placeholder="List any certifications you've obtained or are pursuing..."
               value={formData.certifications}
-              onChange={handleInputChange}
+              onChange={(value) => handleInputChange('certifications', value)}
+              rows={3}
+              error={errors.certifications}
             />
           </div>
         );
@@ -354,20 +375,20 @@ export default function StudentProgressSubmissionForm({
       case 'mentorship':
         return (
           <div className="space-y-6">
-            <FormField
+            <TextAreaInput
               label="Mentor Feedback"
               name="mentorFeedback"
-              type="textarea"
               placeholder="Share feedback you've received from your mentor..."
               value={formData.mentorFeedback}
-              onChange={handleInputChange}
+              onChange={(value) => handleInputChange('mentorFeedback', value)}
+              rows={3}
+              error={errors.mentorFeedback}
             />
-            <FormField
+            <SelectInput
               label="Mentor Rating (1-5)"
               name="mentorRating"
-              type="select"
               value={formData.mentorRating}
-              onChange={handleInputChange}
+              onChange={(value) => handleInputChange('mentorRating', value)}
               required
               options={[
                 { value: "", label: "Select rating" },
@@ -377,30 +398,34 @@ export default function StudentProgressSubmissionForm({
                 { value: "4", label: "4 - Very Good" },
                 { value: "5", label: "5 - Excellent" }
               ]}
+              error={errors.mentorRating}
             />
-            <FormField
+            <TextAreaInput
               label="Collaboration with Peers"
               name="collaborationWithPeers"
-              type="textarea"
               placeholder="Describe your collaboration experiences with peers..."
               value={formData.collaborationWithPeers}
-              onChange={handleInputChange}
+              onChange={(value) => handleInputChange('collaborationWithPeers', value)}
+              rows={3}
+              error={errors.collaborationWithPeers}
             />
-            <FormField
+            <TextAreaInput
               label="Leadership Opportunities"
               name="leadershipOpportunities"
-              type="textarea"
               placeholder="Describe any leadership opportunities you've taken..."
               value={formData.leadershipOpportunities}
-              onChange={handleInputChange}
+              onChange={(value) => handleInputChange('leadershipOpportunities', value)}
+              rows={3}
+              error={errors.leadershipOpportunities}
             />
-            <FormField
+            <TextAreaInput
               label="Networking Events"
               name="networkingEvents"
-              type="textarea"
               placeholder="List networking events you've attended or plan to attend..."
               value={formData.networkingEvents}
-              onChange={handleInputChange}
+              onChange={(value) => handleInputChange('networkingEvents', value)}
+              rows={3}
+              error={errors.networkingEvents}
             />
           </div>
         );
@@ -409,12 +434,11 @@ export default function StudentProgressSubmissionForm({
         return (
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <FormField
+              <SelectInput
                 label="Time Management (1-5)"
                 name="timeManagement"
-                type="select"
                 value={formData.timeManagement}
-                onChange={handleInputChange}
+                onChange={(value) => handleInputChange('timeManagement', value)}
                 options={[
                   { value: "", label: "Select rating" },
                   { value: "1", label: "1 - Poor" },
@@ -423,13 +447,13 @@ export default function StudentProgressSubmissionForm({
                   { value: "4", label: "4 - Very Good" },
                   { value: "5", label: "5 - Excellent" }
                 ]}
+                error={errors.timeManagement}
               />
-              <FormField
+              <SelectInput
                 label="Work-Life Balance (1-5)"
                 name="workLifeBalance"
-                type="select"
                 value={formData.workLifeBalance}
-                onChange={handleInputChange}
+                onChange={(value) => handleInputChange('workLifeBalance', value)}
                 options={[
                   { value: "", label: "Select rating" },
                   { value: "1", label: "1 - Poor" },
@@ -438,13 +462,13 @@ export default function StudentProgressSubmissionForm({
                   { value: "4", label: "4 - Very Good" },
                   { value: "5", label: "5 - Excellent" }
                 ]}
+                error={errors.workLifeBalance}
               />
-              <FormField
+              <SelectInput
                 label="Stress Level (1-5)"
                 name="stressLevel"
-                type="select"
                 value={formData.stressLevel}
-                onChange={handleInputChange}
+                onChange={(value) => handleInputChange('stressLevel', value)}
                 options={[
                   { value: "", label: "Select level" },
                   { value: "1", label: "1 - Very Low" },
@@ -453,31 +477,35 @@ export default function StudentProgressSubmissionForm({
                   { value: "4", label: "4 - High" },
                   { value: "5", label: "5 - Very High" }
                 ]}
+                error={errors.stressLevel}
               />
             </div>
-            <FormField
+            <TextAreaInput
               label="Personal Goals"
               name="personalGoals"
-              type="textarea"
               placeholder="What are your personal development goals?"
               value={formData.personalGoals}
-              onChange={handleInputChange}
+              onChange={(value) => handleInputChange('personalGoals', value)}
+              rows={3}
+              error={errors.personalGoals}
             />
-            <FormField
+            <TextAreaInput
               label="Personal Challenges"
               name="personalChallenges"
-              type="textarea"
               placeholder="Describe any personal challenges you've faced..."
               value={formData.personalChallenges}
-              onChange={handleInputChange}
+              onChange={(value) => handleInputChange('personalChallenges', value)}
+              rows={3}
+              error={errors.personalChallenges}
             />
-            <FormField
+            <TextAreaInput
               label="Achievements"
               name="achievements"
-              type="textarea"
               placeholder="List your personal achievements during this period..."
               value={formData.achievements}
-              onChange={handleInputChange}
+              onChange={(value) => handleInputChange('achievements', value)}
+              rows={3}
+              error={errors.achievements}
             />
           </div>
         );
@@ -485,38 +513,42 @@ export default function StudentProgressSubmissionForm({
       case 'future':
         return (
           <div className="space-y-6">
-            <FormField
+            <TextAreaInput
               label="Career Goals"
               name="careerGoals"
-              type="textarea"
               placeholder="Describe your career goals and aspirations..."
               value={formData.careerGoals}
-              onChange={handleInputChange}
+              onChange={(value) => handleInputChange('careerGoals', value)}
               required
+              rows={4}
+              error={errors.careerGoals}
             />
-            <FormField
+            <TextAreaInput
               label="Internship Plans"
               name="internshipPlans"
-              type="textarea"
               placeholder="Describe your internship plans and applications..."
               value={formData.internshipPlans}
-              onChange={handleInputChange}
+              onChange={(value) => handleInputChange('internshipPlans', value)}
+              rows={3}
+              error={errors.internshipPlans}
             />
-            <FormField
+            <TextAreaInput
               label="Further Education"
               name="furtherEducation"
-              type="textarea"
               placeholder="Describe your plans for further education..."
               value={formData.furtherEducation}
-              onChange={handleInputChange}
+              onChange={(value) => handleInputChange('furtherEducation', value)}
+              rows={3}
+              error={errors.furtherEducation}
             />
-            <FormField
+            <TextAreaInput
               label="Skill Development Plan"
               name="skillDevelopmentPlan"
-              type="textarea"
               placeholder="Outline your plan for skill development in the next period..."
               value={formData.skillDevelopmentPlan}
-              onChange={handleInputChange}
+              onChange={(value) => handleInputChange('skillDevelopmentPlan', value)}
+              rows={3}
+              error={errors.skillDevelopmentPlan}
             />
           </div>
         );
@@ -527,10 +559,10 @@ export default function StudentProgressSubmissionForm({
   };
 
   return (
-    <div className={styles.container}>
-      <div className={styles.header}>
-        <h2 className={styles.title}>Student Progress Submission</h2>
-        <p className={styles.subtitle}>
+    <div className="">
+      <div className="">
+        <h2 className="">Student Progress Submission</h2>
+        <p className="">
           Submit your progress report for the current period
         </p>
       </div>
@@ -559,34 +591,35 @@ export default function StudentProgressSubmissionForm({
         </div>
       </div>
 
-      <form onSubmit={(e) => handleSubmit(e, false)} className={styles.form}>
+      <form onSubmit={(e) => handleSubmit(e, false)} className="">
         {/* Current Section Content */}
-        <div className={styles.section}>
-          <h3 className={styles.sectionTitle}>
+        <div className="">
+          <h3 className="">
             {sections.find(s => s.id === activeSection)?.title}
           </h3>
           {renderSection(activeSection)}
         </div>
 
         {/* File Upload Section */}
-        <div className={styles.section}>
-          <h3 className={styles.sectionTitle}>Attachments</h3>
-          <FileUpload
+        <div className="">
+          <h3 className="">Attachments</h3>
+          <FileUploadInput
             label="Supporting Documents"
+            name="attachments"
+            value={formData.attachments}
+            onChange={handleFilesChange}
             accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
             maxSize={10}
             multiple={true}
-            onFilesChange={handleFilesChange}
+            showPreview
             error={errors.attachments}
+            helperText="Upload any supporting documents, presentations, or evidence of your progress (PDF, DOC, DOCX, JPG, PNG)"
           />
-          <p className="text-sm text-gray-600 mt-2">
-            Upload any supporting documents, presentations, or evidence of your progress (PDF, DOC, DOCX, JPG, PNG)
-          </p>
         </div>
 
         {/* Error Display */}
         {Object.keys(errors).length > 0 && (
-          <div className={styles.errorSummary}>
+          <div className="">
             <AlertCircle size={20} />
             <div>
               <h4>Please fix the following errors:</h4>
@@ -600,7 +633,7 @@ export default function StudentProgressSubmissionForm({
         )}
 
         {/* Action Buttons */}
-        <div className={styles.actionButtons}>
+        <div className="">
           <Buttons
             type="button"
             variant="outlined"

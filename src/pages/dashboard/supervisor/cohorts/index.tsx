@@ -4,7 +4,7 @@ import ProtectedRoute from '../../../../guards/ProtectedRoute';
 import { useCohortManagement } from '../../../../hooks/useCohortManagement';
 import { CohortFilters, Cohort } from '../../../../types/cohort';
 import { CohortFilters as CohortFiltersComponent } from '../../../../sections/Filter/cohort';
-import CohortTable from '../../../../components/cohort/CohortTable';
+import { CohortTable } from '../../../../components/cohort';
 import CohortDetailsModal from '../../../../components/modals/cohort/CohortDetailsModal';
 import Toast from '../../../../components/common/Toast';
 import { SupervisorCohortsHeader } from '../../../../sections/header';

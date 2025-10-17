@@ -1,0 +1,536 @@
+/**
+ * Input Components Unified Styles
+ * Centralized styling for all input components
+ */
+
+/* ==========================================================================
+   INPUT BASE STYLES
+   ========================================================================== */
+
+/* Base input container */
+.input-container {
+  @apply space-y-2;
+}
+
+/* Base input label */
+.input-label {
+  @apply block text-sm font-semibold text-text-primary mb-2 transition-colors duration-200;
+}
+
+.input-label-required {
+  @apply text-error ml-1 font-bold;
+}
+
+/* Base input field */
+.input-field {
+  @apply w-full px-4 py-3 border-2 rounded-xl bg-background-primary text-text-primary;
+  @apply placeholder-text-tertiary placeholder:font-normal;
+  @apply focus:outline-none focus:ring-4 focus:ring-opacity-20 focus:border-transparent;
+  @apply transition-all duration-300 ease-in-out;
+  @apply disabled:opacity-60 disabled:cursor-not-allowed disabled:bg-background-tertiary;
+  @apply hover:border-opacity-80 hover:shadow-sm;
+  @apply text-sm font-medium;
+}
+
+/* Input field states */
+.input-field-default {
+  @apply border-border-primary focus:ring-primary-500;
+}
+
+.input-field-error {
+  @apply border-error focus:ring-error;
+}
+
+.input-field-success {
+  @apply border-success focus:ring-success;
+}
+
+/* Input field sizes */
+.input-field-sm {
+  @apply px-3 py-2 text-xs;
+}
+
+.input-field-md {
+  @apply px-4 py-3 text-sm;
+}
+
+.input-field-lg {
+  @apply px-5 py-4 text-base;
+}
+
+
+
+
+
+
+
+
+
+
+
+/* ==========================================================================
+   INPUT WRAPPER & POSITIONING
+   ========================================================================== */
+
+.input-wrapper {
+  @apply relative;
+}
+
+.input-wrapper-with-icon {
+  @apply pr-12;
+}
+
+.input-wrapper-with-controls {
+  @apply pr-24;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ==========================================================================
+   INPUT ICONS & CONTROLS
+   ========================================================================== */
+
+/* Status icons */
+.input-status-icon {
+  @apply absolute right-4 top-1/2 transform -translate-y-1/2;
+}
+
+.input-status-icon-with-controls {
+  @apply absolute right-20 top-1/2 transform -translate-y-1/2;
+}
+
+.input-status-icon-error {
+  @apply text-error animate-pulse;
+}
+
+.input-status-icon-success {
+  @apply text-success;
+}
+
+.input-status-icon-size {
+  @apply w-5 h-5;
+}
+
+/* Action buttons (toggle, clear, etc.) */
+.input-action-button {
+  @apply absolute top-1/2 transform -translate-y-1/2;
+  @apply text-text-tertiary hover:text-primary-500 hover:bg-primary-50;
+  @apply rounded-md p-1 transition-all duration-200;
+  @apply disabled:opacity-50 disabled:cursor-not-allowed;
+  @apply disabled:hover:text-text-tertiary disabled:hover:bg-transparent;
+}
+
+.input-action-button-right {
+  @apply right-4;
+}
+
+.input-action-button-right-with-status {
+  @apply right-12;
+}
+
+.input-action-button-size {
+  @apply w-5 h-5;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ==========================================================================
+   MESSAGES & FEEDBACK
+   ========================================================================== */
+
+/* Message container */
+.input-message-container {
+  @apply mt-2;
+}
+
+/* Error message */
+.input-error-message {
+  @apply flex items-start space-x-2 text-error;
+  @apply bg-error/5 px-3 py-2 rounded-lg border border-error/20;
+}
+
+.input-error-icon {
+  @apply flex-shrink-0 mt-0.5 w-4 h-4;
+}
+
+.input-error-text {
+  @apply text-sm font-medium;
+}
+
+/* Success message */
+.input-success-message {
+  @apply flex items-start space-x-2 text-success;
+  @apply bg-success/5 px-3 py-2 rounded-lg border border-success/20;
+}
+
+.input-success-icon {
+  @apply flex-shrink-0 mt-0.5 w-4 h-4;
+}
+
+.input-success-text {
+  @apply text-sm font-medium;
+}
+
+/* Helper text */
+.input-helper-text {
+  @apply text-sm text-text-tertiary;
+  @apply bg-background-tertiary/30 px-3 py-2 rounded-lg;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ==========================================================================
+   SPECIALIZED INPUT STYLES
+   ========================================================================== */
+
+/* Phone Input */
+.phone-input-country-code {
+  @apply absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none z-10;
+}
+
+.phone-input-country-display {
+  @apply text-text-secondary text-sm font-semibold;
+  @apply bg-background-tertiary/30 px-2 py-1 rounded-md;
+}
+
+.phone-input-icon {
+  @apply absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none;
+}
+
+.phone-input-icon-size {
+  @apply w-5 h-5;
+}
+
+.phone-input-icon-error {
+  @apply text-error;
+}
+
+.phone-input-icon-default {
+  @apply text-text-tertiary transition-colors duration-200;
+}
+
+/* Number Input */
+.number-input-controls {
+  @apply absolute right-2 top-1/2 transform -translate-y-1/2 flex flex-col space-y-1;
+}
+
+.number-input-control-button {
+  @apply flex items-center justify-center;
+  @apply text-text-tertiary hover:text-primary-500 hover:bg-primary-50;
+  @apply rounded-md transition-all duration-200;
+  @apply disabled:opacity-50 disabled:cursor-not-allowed;
+  @apply disabled:hover:text-text-tertiary disabled:hover:bg-transparent;
+}
+
+.number-input-control-sm {
+  @apply w-6 h-6;
+}
+
+.number-input-control-md {
+  @apply w-8 h-8;
+}
+
+.number-input-control-lg {
+  @apply w-10 h-10;
+}
+
+/* TextArea Input */
+.textarea-input {
+  @apply resize-vertical;
+}
+
+.textarea-character-count {
+  @apply flex justify-between items-center text-xs;
+}
+
+.textarea-character-count-label {
+  @apply text-text-tertiary;
+}
+
+.textarea-character-count-value {
+  @apply font-medium;
+}
+
+.textarea-character-count-warning {
+  @apply text-warning;
+}
+
+.textarea-character-count-error {
+  @apply text-error;
+}
+
+.textarea-character-count-default {
+  @apply text-text-tertiary;
+}
+
+/* Password Input */
+.password-input-toggle {
+  @apply absolute right-4 top-1/2 transform -translate-y-1/2;
+  @apply text-text-tertiary hover:text-primary-500 hover:bg-primary-50;
+  @apply rounded-md p-1 transition-all duration-200;
+}
+
+.password-input-toggle-size {
+  @apply w-5 h-5;
+}
+
+.password-strength-container {
+  @apply space-y-2 mt-3;
+}
+
+.password-strength-bar-container {
+  @apply flex items-center space-x-3;
+}
+
+.password-strength-bar {
+  @apply flex-1 bg-background-tertiary rounded-full h-2 overflow-hidden;
+}
+
+.password-strength-bar-fill {
+  @apply h-2 rounded-full transition-all duration-500 ease-out;
+}
+
+.password-strength-bar-weak {
+  @apply bg-error;
+}
+
+.password-strength-bar-fair {
+  @apply bg-warning;
+}
+
+.password-strength-bar-good {
+  @apply bg-info;
+}
+
+.password-strength-bar-strong {
+  @apply bg-success;
+}
+
+.password-strength-label {
+  @apply text-xs font-semibold px-2 py-1 rounded-md;
+}
+
+.password-strength-label-weak {
+  @apply text-error bg-error/10;
+}
+
+.password-strength-label-fair {
+  @apply text-warning bg-warning/10;
+}
+
+.password-strength-label-good {
+  @apply text-info bg-info/10;
+}
+
+.password-strength-label-strong {
+  @apply text-success bg-success/10;
+}
+
+/* Select Input */
+.select-input-arrow {
+  @apply absolute right-4 top-1/2 transform -translate-y-1/2 pointer-events-none;
+}
+
+.select-input-arrow-icon {
+  @apply text-text-tertiary transition-transform duration-200;
+}
+
+.select-input-arrow-size {
+  @apply w-5 h-5;
+}
+
+.select-input-clear {
+  @apply absolute right-10 top-1/2 transform -translate-y-1/2;
+  @apply text-text-tertiary hover:text-primary-500 hover:bg-primary-50;
+  @apply rounded-md p-1 transition-all duration-200;
+}
+
+.select-input-clear-size {
+  @apply w-4 h-4;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ==========================================================================
+   ANIMATIONS & TRANSITIONS
+   ========================================================================== */
+
+.input-focus-ring {
+  @apply focus:ring-4 focus:ring-opacity-20;
+}
+
+.input-hover-effect {
+  @apply hover:border-opacity-80 hover:shadow-sm;
+}
+
+.input-transition {
+  @apply transition-all duration-300 ease-in-out;
+}
+
+.input-transition-fast {
+  @apply transition-all duration-200 ease-in-out;
+}
+
+/* ==========================================================================
+   RESPONSIVE DESIGN
+   ========================================================================== */
+
+@media (max-width: 640px) {
+  .input-field {
+    @apply px-3 py-2 text-sm;
+  }
+  
+  .input-label {
+    @apply text-xs;
+  }
+  
+  .input-action-button {
+    @apply p-0.5;
+  }
+  
+  .input-action-button-size {
+    @apply w-4 h-4;
+  }
+}
+
+/* ==========================================================================
+   DARK MODE SUPPORT
+   ========================================================================== */
+
+@media (prefers-color-scheme: dark) {
+  .input-field {
+    @apply bg-background-primary text-text-primary;
+  }
+  
+  .input-helper-text {
+    @apply bg-background-tertiary/50;
+  }
+  
+  .phone-input-country-display {
+    @apply bg-background-tertiary/50;
+  }
+}
+
+/* ==========================================================================
+   ACCESSIBILITY
+   ========================================================================== */
+
+.input-field:focus-visible {
+  @apply outline-none ring-4 ring-primary-500 ring-opacity-20;
+}
+
+.input-field[aria-invalid="true"] {
+  @apply border-error;
+}
+
+.input-field[aria-invalid="true"]:focus {
+  @apply ring-error;
+}
+
+/* Screen reader only text */
+.sr-only {
+  @apply absolute w-px h-px p-0 -m-px overflow-hidden;
+  @apply whitespace-nowrap border-0;
+  clip: rect(0, 0, 0, 0);
+}
+
+/* ==========================================================================
+   UTILITY CLASSES
+   ========================================================================== */
+
+/* Input group spacing */
+.input-group {
+  @apply space-y-4;
+}
+
+.input-group-tight {
+  @apply space-y-2;
+}
+
+.input-group-loose {
+  @apply space-y-6;
+}
+
+/* Input row (for horizontal layouts) */
+.input-row {
+  @apply flex space-x-4;
+}
+
+.input-row-item {
+  @apply flex-1;
+}
+
+/* Input with icon prefix */
+.input-with-prefix {
+  @apply pl-12;
+}
+
+.input-prefix {
+  @apply absolute left-4 top-1/2 transform -translate-y-1/2;
+  @apply text-text-tertiary pointer-events-none;
+}
+
+/* Input with icon suffix */
+.input-with-suffix {
+  @apply pr-12;
+}
+
+.input-suffix {
+  @apply absolute right-4 top-1/2 transform -translate-y-1/2;
+  @apply text-text-tertiary pointer-events-none;
+}

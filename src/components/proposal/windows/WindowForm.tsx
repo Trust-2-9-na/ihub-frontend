@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ProposalWindow, CreateProposalWindowRequest, UpdateProposalWindowRequest } from '../../types/window';
-import styles from '../../../styles/componentStyles/Forms.module.css';
+
 
 import { Buttons } from '../../buttons/index';
 interface WindowFormProps {
@@ -120,18 +120,18 @@ export default function WindowForm({ window, onSubmit, onCancel, title }: Window
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Title */}
-            <div className={styles.field}>
-              <label htmlFor="title" className={styles.label}>
+            <div className="">
+              <label htmlFor="title" className="">
                 Title *
               </label>
-              <div className={styles.inputWrapper}>
+              <div className="">
                 <input
                   type="text"
                   id="title"
                   name="title"
                   value={formData.title}
                   onChange={handleChange}
-                  className={`${styles.input} ${errors.title ? 'border-red-400 focus:border-red-500' : ''}`}
+                  className={`w-full px-3 py-2 border rounded-lg bg-background-primary text-text-primary placeholder-text-tertiary focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent ${errors.title ? 'border-error focus:border-error' : 'border-border-primary'}`}
                   placeholder="Enter window title"
                 />
               </div>
@@ -148,18 +148,18 @@ export default function WindowForm({ window, onSubmit, onCancel, title }: Window
 
             {/* Start Date and Deadline */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className={styles.field}>
-                <label htmlFor="startDate" className={styles.label}>
+              <div className="">
+                <label htmlFor="startDate" className="">
                   Start Date *
                 </label>
-                <div className={styles.inputWrapper}>
+                <div className="">
                   <input
                     type="date"
                     id="startDate"
                     name="startDate"
                     value={formData.startDate}
                     onChange={handleChange}
-                    className={`${styles.input} ${errors.startDate ? 'border-red-400 focus:border-red-500' : ''}`}
+                    className={`w-full px-3 py-2 border rounded-lg bg-background-primary text-text-primary focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent ${errors.startDate ? 'border-error focus:border-error' : 'border-border-primary'}`}
                   />
                 </div>
                 {errors.startDate && (
@@ -172,18 +172,18 @@ export default function WindowForm({ window, onSubmit, onCancel, title }: Window
                 )}
               </div>
 
-              <div className={styles.field}>
-                <label htmlFor="deadline" className={styles.label}>
+              <div className="">
+                <label htmlFor="deadline" className="">
                   Deadline *
                 </label>
-                <div className={styles.inputWrapper}>
+                <div className="">
                   <input
                     type="date"
                     id="deadline"
                     name="deadline"
                     value={formData.deadline}
                     onChange={handleChange}
-                    className={`${styles.input} ${errors.deadline ? 'border-red-400 focus:border-red-500' : ''}`}
+                    className={`w-full px-3 py-2 border rounded-lg bg-background-primary text-text-primary focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent ${errors.deadline ? 'border-error focus:border-error' : 'border-border-primary'}`}
                   />
                 </div>
                 {errors.deadline && (

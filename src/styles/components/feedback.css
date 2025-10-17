@@ -1,0 +1,136 @@
+/* Feedback Component Styles */
+
+.feedback-container {
+  @apply border rounded-lg p-4 shadow-sm max-w-md mx-auto mb-4;
+  transform: translateY(-100%);
+  opacity: 0;
+  transition: all 0.3s ease-in-out;
+}
+
+.feedback-container.feedback-show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.feedback-container.feedback-hide {
+  transform: translateY(-100%);
+  opacity: 0;
+}
+
+.feedback-content {
+  @apply flex items-start space-x-3;
+}
+
+.feedback-icon {
+  @apply flex-shrink-0 mt-0.5;
+}
+
+.feedback-text {
+  @apply flex-1 min-w-0;
+}
+
+.feedback-title {
+  @apply text-sm font-semibold leading-5;
+}
+
+.feedback-message {
+  @apply text-sm mt-1 leading-5;
+}
+
+.feedback-close {
+  @apply flex-shrink-0 p-1 rounded-md transition-colors duration-200 hover:bg-black hover:bg-opacity-10 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-current;
+}
+
+/* Position variants */
+.feedback-top-left {
+  @apply fixed top-4 left-4 z-50;
+}
+
+.feedback-top-right {
+  @apply fixed top-4 right-4 z-50;
+}
+
+.feedback-top-center {
+  @apply fixed top-4 left-1/2 transform -translate-x-1/2 z-50;
+}
+
+.feedback-bottom-left {
+  @apply fixed bottom-4 left-4 z-50;
+}
+
+.feedback-bottom-right {
+  @apply fixed bottom-4 right-4 z-50;
+}
+
+.feedback-bottom-center {
+  @apply fixed bottom-4 left-1/2 transform -translate-x-1/2 z-50;
+}
+
+/* Size variants */
+.feedback-sm {
+  @apply max-w-sm p-3;
+}
+
+.feedback-sm .feedback-title {
+  @apply text-xs;
+}
+
+.feedback-sm .feedback-message {
+  @apply text-xs;
+}
+
+.feedback-lg {
+  @apply max-w-lg p-6;
+}
+
+.feedback-lg .feedback-title {
+  @apply text-base;
+}
+
+.feedback-lg .feedback-message {
+  @apply text-base;
+}
+
+/* Animation variants */
+.feedback-slide-in {
+  transform: translateX(-100%);
+}
+
+.feedback-slide-in.feedback-show {
+  transform: translateX(0);
+}
+
+.feedback-slide-in.feedback-hide {
+  transform: translateX(-100%);
+}
+
+.feedback-fade-in {
+  transform: scale(0.95);
+}
+
+.feedback-fade-in.feedback-show {
+  transform: scale(1);
+}
+
+.feedback-fade-in.feedback-hide {
+  transform: scale(0.95);
+}
+
+/* Mobile responsiveness */
+@media (max-width: 640px) {
+  .feedback-container {
+    @apply mx-4 max-w-none;
+  }
+  
+  .feedback-top-left,
+  .feedback-top-right,
+  .feedback-top-center {
+    @apply top-2 left-2 right-2 transform-none;
+  }
+  
+  .feedback-bottom-left,
+  .feedback-bottom-right,
+  .feedback-bottom-center {
+    @apply bottom-2 left-2 right-2 transform-none;
+  }
+}

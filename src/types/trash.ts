@@ -48,3 +48,5 @@ export interface PermanentDeleteRequest {
   itemIds: string[];
   type: 'cohort' | 'proposal' | 'submission-window';
 }
+
+

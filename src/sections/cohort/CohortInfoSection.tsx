@@ -1,5 +1,5 @@
 import React from 'react';
-import CohortInfo from '../../components/student/CohortInfo';
+import { CohortInfo } from '../../components/cohort';
 import { Cohort } from '../../types/cohort';
 
 interface CohortInfoSectionProps {

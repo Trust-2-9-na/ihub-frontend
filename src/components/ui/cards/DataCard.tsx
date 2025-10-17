@@ -1,6 +1,5 @@
 import React from 'react';
 import Card from './Card';
-import styles from './DataCard.module.css';
 
 interface DataCardProps {
   title: string;
@@ -26,23 +25,30 @@ export default function DataCard({
 }: DataCardProps) {
   return (
     <Card 
-      className={`${styles.dataCard} ${className}`} 
+      className={`${className}`} 
       hover={!!onClick}
       onClick={onClick}
     >
-      <div className={styles.header}>
-        <div className={styles.titleSection}>
-          <h3 className={styles.title}>{title}</h3>
-          {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
+      <div className="flex items-start justify-between mb-4">
+        <div className="flex-1 min-w-0">
+          <h3 className="text-sm font-medium text-text-secondary truncate">{title}</h3>
+          {subtitle && <p className="text-xs text-text-tertiary mt-1">{subtitle}</p>}
         </div>
-        {icon && <div className={styles.icon}>{icon}</div>}
+        {icon && <div className="flex-shrink-0 ml-3 text-text-tertiary">{icon}</div>}
       </div>
       
-      <div className={styles.content}>
-        <div className={styles.value}>{value}</div>
+      <div className="flex items-end justify-between">
+        <div className="text-2xl font-bold text-text-primary">{value}</div>
         {trend && (
-          <div className={`${styles.trend} ${trend.isPositive ? styles.positive : styles.negative}`}>
-            {trend.isPositive ? '↗' : '↘'} {Math.abs(trend.value)}%
+          <div className={`flex items-center text-sm font-medium ${
+            trend.isPositive 
+              ? 'text-success' 
+              : 'text-error'
+          }`}>
+            <span className="mr-1">
+              {trend.isPositive ? '↗' : '↘'}
+            </span>
+            {Math.abs(trend.value)}%
           </div>
         )}
       </div>

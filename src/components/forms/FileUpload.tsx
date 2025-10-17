@@ -1,7 +1,7 @@
 import React, { useState, useRef } from "react";
 import { Upload, File, X, CheckCircle } from "lucide-react";
 import { Buttons } from '../buttons/index';
-import styles from "../../styles/componentStyles/Forms.module.css";
+
 
 interface FileUploadProps {
   label: string;
@@ -101,14 +101,20 @@ export default function FileUpload({
   };
 
   return (
-    <div className={styles.field}>
-      <label className={styles.label}>
+    <div className="space-y-2">
+      <label className="block text-sm font-medium text-text-primary">
         {label}
-        {required && <span className="text-red-500 ml-1">*</span>}
+        {required && <span className="text-error ml-1">*</span>}
       </label>
       
       <div
-        className={`${styles.fileUploadArea} ${dragActive ? styles.dragActive : ''} ${error ? styles.error : ''}`}
+        className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors-fast ${
+          dragActive 
+            ? 'border-primary-500 bg-primary-50' 
+            : error 
+              ? 'border-error bg-error/5' 
+              : 'border-border-primary hover:border-primary-300 hover:bg-background-secondary'
+        }`}
         onDragEnter={handleDrag}
         onDragLeave={handleDrag}
         onDragOver={handleDrag}
@@ -124,13 +130,13 @@ export default function FileUpload({
           className="hidden"
         />
         
-        <div className={styles.uploadContent}>
-          <Upload size={24} className={styles.uploadIcon} />
-          <div className={styles.uploadText}>
-            <p className={styles.uploadMainText}>
+        <div className="flex flex-col items-center space-y-2">
+          <Upload size={24} className="text-text-tertiary" />
+          <div className="text-sm">
+            <p className="text-text-primary font-medium">
               {dragActive ? 'Drop files here' : 'Click to upload or drag and drop'}
             </p>
-            <p className={styles.uploadSubText}>
+            <p className="text-text-tertiary">
               {accept} (max {maxSize}MB)
             </p>
           </div>
@@ -138,14 +144,14 @@ export default function FileUpload({
       </div>
 
       {files.length > 0 && (
-        <div className={styles.fileList}>
+        <div className="space-y-2">
           {files.map((file, index) => (
-            <div key={index} className={styles.fileItem}>
-              <div className={styles.fileInfo}>
-                <File size={16} className={styles.fileIcon} />
-                <div className={styles.fileDetails}>
-                  <span className={styles.fileName}>{file.name}</span>
-                  <span className={styles.fileSize}>{formatFileSize(file.size)}</span>
+            <div key={index} className="flex items-center justify-between p-3 bg-background-secondary rounded-lg">
+              <div className="flex items-center space-x-3">
+                <File size={16} className="text-text-tertiary" />
+                <div className="text-sm">
+                  <span className="text-text-primary font-medium">{file.name}</span>
+                  <span className="text-text-tertiary ml-2">{formatFileSize(file.size)}</span>
                 </div>
               </div>
               <Buttons
@@ -164,7 +170,7 @@ export default function FileUpload({
       )}
 
       {error && (
-        <div className={styles.errorMessage}>
+        <div className="flex items-center space-x-2 text-error text-sm">
           <X size={16} />
           {error}
         </div>

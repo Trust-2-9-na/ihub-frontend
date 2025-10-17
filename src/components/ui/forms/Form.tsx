@@ -1,5 +1,4 @@
 import React from 'react';
-import styles from './Form.module.css';
 
 interface FormProps {
   children: React.ReactNode;
@@ -23,7 +22,7 @@ export default function Form({
 
   return (
     <form 
-      className={`${styles.form} ${className}`}
+      className={`space-y-6 ${className}`}
       onSubmit={handleSubmit}
     >
       {children}

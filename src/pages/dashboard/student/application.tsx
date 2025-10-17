@@ -3,7 +3,7 @@ import DashboardLayout from '../../../layouts/DashboardLayout';
 import ProtectedRoute from '../../../guards/ProtectedRoute';
 import ApplicationForm from "../../../components/forms/ApplicationForm";
 import { CheckCircle, AlertCircle, FileText, Clock } from "lucide-react";
-import styles from "../../../styles/pagesStyles/ApplicationPage.module.css";
+
 
 interface ApplicationData {
   projectTitle: string;
@@ -46,28 +46,28 @@ export default function StudentApplication() {
   return (
     <ProtectedRoute allowedRoles={["student"]}>
       <DashboardLayout>
-        <div className={styles.container}>
+        <div className="">
           {/* Header */}
-          <div className={styles.header}>
-            <div className={styles.headerContent}>
-              <div className={styles.iconContainer}>
-                <FileText size={32} className={styles.headerIcon} />
+          <div className="">
+            <div className="">
+              <div className="">
+                <FileText size={32} className="" />
               </div>
               <div>
-                <h1 className={styles.title}>Project Application</h1>
-                <p className={styles.subtitle}>
+                <h1 className="">Project Application</h1>
+                <p className="">
                   Submit your project proposal for review and approval
                 </p>
               </div>
             </div>
             
             {/* Status Indicators */}
-            <div className={styles.statusContainer}>
-              <div className={`${styles.statusItem} ${submitStatus === 'draft' ? styles.active : ''}`}>
+            <div className="">
+              <div className={`px-3 py-1 rounded-full text-sm font-medium ${submitStatus === 'draft' ? 'bg-warning/10 text-warning border border-warning/20' : 'bg-background-tertiary text-text-tertiary border border-border-secondary'}`}>
                 <Clock size={16} />
                 <span>Draft</span>
               </div>
-              <div className={`${styles.statusItem} ${submitStatus === 'success' ? styles.active : ''}`}>
+              <div className={`px-3 py-1 rounded-full text-sm font-medium ${submitStatus === 'success' ? 'bg-success/10 text-success border border-success/20' : 'bg-background-tertiary text-text-tertiary border border-border-secondary'}`}>
                 <CheckCircle size={16} />
                 <span>Submitted</span>
               </div>
@@ -76,7 +76,7 @@ export default function StudentApplication() {
 
           {/* Status Message */}
           {message && (
-            <div className={`${styles.message} ${styles[submitStatus]}`}>
+            <div className={`p-4 rounded-lg ${submitStatus === 'success' ? 'bg-success/10 text-success border border-success/20' : submitStatus === 'error' ? 'bg-error/10 text-error border border-error/20' : 'bg-background-tertiary text-text-tertiary border border-border-secondary'}`}>
               {submitStatus === 'success' ? (
                 <CheckCircle size={20} />
               ) : submitStatus === 'error' ? (
@@ -145,22 +145,22 @@ export default function StudentApplication() {
           </div>
 
           {/* Help Section */}
-          <div className={styles.helpSection}>
-            <h3 className={styles.helpTitle}>Need Help?</h3>
+          <div className="">
+            <h3 className="">Need Help?</h3>
 
-            <div className={styles.helpContent}>
+            <div className="">
 
-              <div className={styles.helpItem}>
+              <div className="">
                 <h4>Application Guidelines</h4>
                 <p>Review our comprehensive guide for writing effective project proposals.</p>
               </div>
 
-              <div className={styles.helpItem}>
+              <div className="">
                 <h4>Document Requirements</h4>
                 <p>Ensure all required documents are uploaded in the correct format.</p>
               </div>
 
-              <div className={styles.helpItem}>
+              <div className="">
                 <h4>Contact Support</h4>
                 <p>Get assistance from our support team if you have any questions.</p>
               </div>

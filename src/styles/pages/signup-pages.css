@@ -1,0 +1,202 @@
+/* Signup Pages - Tailwind v3 Utility Classes */
+
+/* Custom utility classes for complex layouts and animations */
+.signup-page {
+  @apply min-h-screen flex flex-col;
+}
+
+.signup-container {
+  @apply flex items-center justify-center px-4 py-8 flex-1;
+}
+
+.signup-form-wrapper {
+  @apply w-full max-w-md;
+}
+
+.signup-header {
+  @apply text-center mb-8;
+}
+
+.signup-title {
+  @apply text-3xl font-bold text-gray-900 mb-2;
+}
+
+.signup-subtitle {
+  @apply text-lg text-gray-600;
+}
+
+.signup-card {
+  @apply bg-white rounded-2xl shadow-xl p-8 border border-gray-100;
+}
+
+.signup-card-header {
+  @apply mb-6;
+}
+
+.signup-form-title {
+  @apply text-2xl font-semibold text-gray-900 text-center;
+}
+
+.signup-form-description {
+  @apply text-gray-600 text-center mt-2;
+}
+
+.signup-form {
+  @apply flex flex-col space-y-6;
+}
+
+.signup-form-fields {
+  @apply flex flex-col space-y-4;
+}
+
+.signup-form-row {
+  @apply grid grid-cols-2 gap-4 sm:grid-cols-1;
+}
+
+.signup-error {
+  @apply flex items-center space-x-2 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700;
+}
+
+.signup-error-icon {
+  @apply w-5 h-5 flex-shrink-0;
+}
+
+.signup-error-text {
+  @apply text-sm font-medium;
+}
+
+.signup-button-section {
+  @apply flex flex-col space-y-4;
+}
+
+.signup-submit-button {
+  @apply w-full font-semibold py-3 px-4 rounded-lg transition-all duration-200 border-0 cursor-pointer flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+.signup-submit-button:not(:disabled):hover {
+  @apply transform -translate-y-0.5 shadow-lg;
+}
+
+.signup-loading-content {
+  @apply flex items-center justify-center space-x-2;
+}
+
+.signup-login-link {
+  @apply text-center;
+}
+
+.signup-login-link a {
+  @apply font-medium text-sm transition-colors duration-200 no-underline hover:underline;
+}
+
+.signup-divider {
+  @apply relative;
+}
+
+.signup-divider-line {
+  @apply absolute inset-0 flex items-center;
+}
+
+.signup-divider-line > div {
+  @apply w-full border-t border-gray-300;
+}
+
+.signup-divider-text {
+  @apply relative flex justify-center text-sm bg-white px-2 text-gray-500;
+}
+
+.signup-google-button {
+  @apply w-full;
+}
+
+/* Student Theme */
+.signup-page--student {
+  @apply bg-gradient-to-br from-blue-50 to-indigo-100;
+}
+
+.signup-submit-button--student {
+  @apply bg-blue-600 text-white hover:bg-blue-700;
+}
+
+.signup-login-link--student a {
+  @apply text-blue-600 hover:text-blue-700;
+}
+
+/* Mentor Theme */
+.signup-page--mentor {
+  @apply bg-gradient-to-br from-green-50 to-emerald-100;
+}
+
+.signup-submit-button--mentor {
+  @apply bg-green-600 text-white hover:bg-green-700;
+}
+
+.signup-login-link--mentor a {
+  @apply text-green-600 hover:text-green-700;
+}
+
+/* Supervisor Theme */
+.signup-page--supervisor {
+  @apply bg-gradient-to-br from-purple-50 to-violet-100;
+}
+
+.signup-submit-button--supervisor {
+  @apply bg-purple-600 text-white hover:bg-purple-700;
+}
+
+.signup-login-link--supervisor a {
+  @apply text-purple-600 hover:text-purple-700;
+}
+
+/* Verification Page Theme */
+.signup-page--verification {
+  @apply bg-gradient-to-br from-indigo-50 to-blue-100;
+}
+
+.signup-submit-button--verification {
+  @apply bg-indigo-600 text-white hover:bg-indigo-700;
+}
+
+.signup-login-link--verification a {
+  @apply text-indigo-600 hover:text-indigo-700;
+}
+
+/* Verification Page Specific Styles */
+.verification-icon {
+  @apply mb-4;
+}
+
+.signup-success {
+  @apply flex items-center space-x-2 p-4 bg-green-50 border border-green-200 rounded-lg text-green-700;
+}
+
+.signup-success-icon {
+  @apply w-5 h-5 flex-shrink-0;
+}
+
+.signup-success-text {
+  @apply text-sm font-medium;
+}
+
+.signup-resend-button {
+  @apply w-full font-medium py-2 px-4 rounded-lg transition-all duration-200 border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+.verification-help {
+  @apply mt-4;
+}
+
+.signup-back-link {
+  @apply text-center mt-4;
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+  .signup-card {
+    @apply p-6;
+  }
+  
+  .signup-container {
+    @apply px-4 py-6;
+  }
+}

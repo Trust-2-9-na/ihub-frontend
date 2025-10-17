@@ -1,13 +1,10 @@
 // User Components
-export { default as UserGrid } from './UserGrid';
-export { default as UserTable } from './UserTable';
+export * from './profile';
+export * from './table';
+export * from './card';
+export * from './grid';
+export * from './management';
+export * from './stats';
 
 // User Management Components
-export { default as BulkActions } from './BulkActions';
-
-// Profile Components
-export { default as ProfileDebugger } from './ProfileDebugger';
-export { default as UserProfile } from './UserProfile';
-
-// User Card Components (from centralized cards folder)
-export * from '../cards/Users';
+export { default as MentorGrid } from './MentorGrid';

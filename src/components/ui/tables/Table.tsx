@@ -1,5 +1,4 @@
 import React from 'react';
-import styles from './Table.module.css';
 
 interface Column<T> {
   key: string;
@@ -58,10 +57,12 @@ export default function Table<T extends Record<string, any>>({
 
   if (loading) {
     return (
-      <div className={`${styles.tableContainer} ${className}`}>
-        <div className={styles.loading}>
-          <div className={styles.spinner}></div>
-          <span>Loading...</span>
+      <div className={`bg-background-primary rounded-lg border border-border-primary overflow-hidden ${className}`}>
+        <div className="flex items-center justify-center py-12">
+          <div className="flex items-center space-x-3">
+            <div className="w-6 h-6 border-2 border-primary-500 border-t-transparent rounded-full animate-spin"></div>
+            <span className="text-text-secondary">Loading...</span>
+          </div>
         </div>
       </div>
     );
@@ -69,79 +70,89 @@ export default function Table<T extends Record<string, any>>({
 
   if (data.length === 0) {
     return (
-      <div className={`${styles.tableContainer} ${className}`}>
-        <div className={styles.empty}>
-          <div className={styles.emptyIcon}>📊</div>
-          <p>{emptyText}</p>
+      <div className={`bg-background-primary rounded-lg border border-border-primary overflow-hidden ${className}`}>
+        <div className="flex flex-col items-center justify-center py-12">
+          <div className="text-4xl mb-4">📊</div>
+          <p className="text-text-secondary">{emptyText}</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className={`${styles.tableContainer} ${className}`}>
-      <table className={styles.table}>
-        <thead>
-          <tr>
-            {selectable && (
-              <th className={styles.checkboxColumn}>
-                <input
-                  type="checkbox"
-                  checked={selectedRows.length === data.length && data.length > 0}
-                  onChange={handleSelectAll}
-                  className={styles.checkbox}
-                />
-              </th>
-            )}
-            {columns.map((column) => (
-              <th 
-                key={column.key}
-                className={styles[`align-${column.align || 'left'}`]}
-                style={{ width: column.width }}
-              >
-                {column.title}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {data.map((record, index) => {
-            const rowKey = getRowKey(record);
-            const isSelected = selectedRows.includes(rowKey);
-            
-            return (
-              <tr 
-                key={rowKey}
-                className={`${styles.row} ${onRowClick ? styles.clickable : ''} ${isSelected ? styles.selected : ''}`}
-                onClick={() => onRowClick?.(record, index)}
-              >
-                {selectable && (
-                  <td className={styles.checkboxColumn}>
-                    <input
-                      type="checkbox"
-                      checked={isSelected}
-                      onChange={() => handleSelectRow(rowKey)}
-                      onClick={(e) => e.stopPropagation()}
-                      className={styles.checkbox}
-                    />
-                  </td>
-                )}
-                {columns.map((column) => (
-                  <td 
-                    key={column.key}
-                    className={styles[`align-${column.align || 'left'}`]}
-                  >
-                    {column.render 
-                      ? column.render(record[column.dataIndex], record, index)
-                      : record[column.dataIndex]
-                    }
-                  </td>
-                ))}
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+    <div className={`bg-background-primary rounded-lg border border-border-primary overflow-hidden ${className}`}>
+      <div className="overflow-x-auto">
+        <table className="w-full">
+          <thead className="bg-background-secondary">
+            <tr>
+              {selectable && (
+                <th className="px-6 py-3 text-left text-xs font-medium text-text-tertiary uppercase tracking-wider">
+                  <input
+                    type="checkbox"
+                    checked={selectedRows.length === data.length && data.length > 0}
+                    onChange={handleSelectAll}
+                    className="rounded border-border-primary text-primary-500 focus:ring-primary-500"
+                  />
+                </th>
+              )}
+              {columns.map((column) => (
+                <th 
+                  key={column.key}
+                  className={`px-6 py-3 text-xs font-medium text-text-tertiary uppercase tracking-wider ${
+                    column.align === 'center' ? 'text-center' : 
+                    column.align === 'right' ? 'text-right' : 'text-left'
+                  }`}
+                  style={{ width: column.width }}
+                >
+                  {column.title}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="bg-background-primary divide-y divide-border-primary">
+            {data.map((record, index) => {
+              const rowKey = getRowKey(record);
+              const isSelected = selectedRows.includes(rowKey);
+              
+              return (
+                <tr 
+                  key={rowKey}
+                  className={`hover:bg-background-secondary transition-colors-fast ${
+                    onRowClick ? 'cursor-pointer' : ''
+                  } ${isSelected ? 'bg-primary-50' : ''}`}
+                  onClick={() => onRowClick?.(record, index)}
+                >
+                  {selectable && (
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => handleSelectRow(rowKey)}
+                        onClick={(e) => e.stopPropagation()}
+                        className="rounded border-border-primary text-primary-500 focus:ring-primary-500"
+                      />
+                    </td>
+                  )}
+                  {columns.map((column) => (
+                    <td 
+                      key={column.key}
+                      className={`px-6 py-4 whitespace-nowrap text-sm ${
+                        column.align === 'center' ? 'text-center' : 
+                        column.align === 'right' ? 'text-right' : 'text-left'
+                      }`}
+                    >
+                      {column.render 
+                        ? column.render(record[column.dataIndex], record, index)
+                        : record[column.dataIndex]
+                      }
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

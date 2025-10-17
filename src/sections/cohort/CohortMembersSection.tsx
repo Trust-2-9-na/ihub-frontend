@@ -1,5 +1,5 @@
 import React from 'react';
-import CohortMembers from '../../components/student/CohortMembers';
+import { CohortMembers } from '../../components/cohort';
 
 interface CohortMembersSectionProps {
   cohortId: string;

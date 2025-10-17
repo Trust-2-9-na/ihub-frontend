@@ -1,10 +1,10 @@
 import React from 'react';
-import CohortProgress from '../../components/student/CohortProgress';
+import { StudentCohortProgress } from '../../components/cohort';
 
 interface CohortProgressSectionProps {
   cohortId: string;
 }
 
 export default function CohortProgressSection({ cohortId }: CohortProgressSectionProps) {
-  return <CohortProgress cohortId={cohortId} />;
+  return <StudentCohortProgress cohortId={cohortId} />;
 }

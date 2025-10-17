@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { FileText } from 'lucide-react';
 import { ProposalFilter } from '../../types/proposal';
-import styles from '../../../styles/pagesStyles/StudentDashboard.module.css';
+
 
 interface ProposalEmptyStateProps {
   filter: ProposalFilter;
@@ -25,7 +25,7 @@ export default function ProposalEmptyState({ filter }: ProposalEmptyStateProps) 
       <p className="text-gray-600 mb-6">
         {getEmptyMessage()}
       </p>
-      <Link href="/dashboard/student/application" className={styles.primaryButton}>
+      <Link href="/dashboard/student/application" className="">
         <FileText size={20} />
         Create Your First Proposal
       </Link>

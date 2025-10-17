@@ -5,23 +5,8 @@
  */
 
 export const colors = {
-  // Primary brand colors (Orange palette)
+  // Primary brand colors (Blue palette)
   primary: {
-    50: '#FEF7ED',
-    100: '#FEEBD4',
-    200: '#FDD4A8',
-    300: '#FCB771',
-    400: '#F29620',  // Main brand orange
-    500: '#E8850C',
-    600: '#D16A07',
-    700: '#B04F0A',
-    800: '#8F3F0E',
-    900: '#75350F',
-    950: '#431A05',
-  },
-
-  // Secondary colors (Blue palette)
-  secondary: {
     50: '#EFF4FF',
     100: '#DDE7FF',
     200: '#C2D4FF',
@@ -33,6 +18,22 @@ export const colors = {
     800: '#0A1A5C',
     900: '#0D1649',
     950: '#080E2A',
+  },
+
+
+  // Secondary colors (Orange palette)
+  secondary : {
+    50: '#FEF7ED',
+    100: '#FEEBD4',
+    200: '#FDD4A8',
+    300: '#FCB771',
+    400: '#F29620',  // Main brand orange
+    500: '#E8850C',
+    600: '#D16A07',
+    700: '#B04F0A',
+    800: '#8F3F0E',
+    900: '#75350F',
+    950: '#431A05',
   },
 
   // Accent colors (derived from brand colors)
@@ -225,7 +226,7 @@ export const getColor = (path: string): string => {
     result = result[key];
     if (result === undefined) {
       console.warn(`Color path "${path}" not found`);
-      return colors.primary[600]; // Fallback to primary color
+      return colors.primary[700]; // Fallback to primary color
     }
   }
   

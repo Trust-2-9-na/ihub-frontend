@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import styles from "../../styles/componentStyles/Sidebar.module.css";
+
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useAuth } from '../../context/AuthContext';
@@ -136,17 +136,22 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
       {/* Mobile Overlay */}
       {isOpen && (
         <div 
-          className={styles.overlay}
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
           onClick={onClose}
         />
       )}
       
       {/* Sidebar */}
-      <aside className={`${styles.sidebar} ${isOpen ? styles.open : styles.closed}`}>
+      <aside className={`fixed top-0 left-0 h-full w-64 bg-background-primary border-r border-border-primary z-50 transition-transform duration-300 ease-in-out ${
+        isOpen ? 'translate-x-0' : '-translate-x-full'
+      } lg:translate-x-0 lg:static lg:z-auto flex flex-col`}>
         {/* Mobile Header */}
-        <div className={styles.mobileHeader}>
-          <div className={styles.title}>Dashboard</div>
-          <Buttons className={styles.closeButton}
+        <div className="flex items-center justify-between p-4 border-b border-border-primary lg:hidden">
+          <div className="text-lg font-semibold text-text-primary">Dashboard</div>
+          <Buttons 
+            variant="text"
+            size="small"
+            className="p-2 text-text-secondary hover:text-text-primary"
             onClick={onClose}
             aria-label="Close sidebar"
           >
@@ -155,20 +160,24 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         </div>
 
         {/* Desktop Title */}
-        <div className={styles.desktopTitle}>Dashboard</div>
+        <div className="hidden lg:block p-6 border-b border-border-primary">
+          <h2 className="text-xl font-semibold text-text-primary">Dashboard</h2>
+        </div>
 
         {/* Navigation Links */}
-        <nav className={styles.nav}>
+        <nav className="flex-1 p-4 space-y-2">
           {links.map(({ label, href, icon, privilege }) => {
             const linkElement = (
               <Link key={href} href={href} onClick={handleLinkClick}>
                 <span
-                  className={`${styles.link} ${
-                    currentPath === href ? styles.active : ""
+                  className={`flex items-center space-x-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors-fast ${
+                    currentPath === href 
+                      ? 'bg-primary-500 text-white' 
+                      : 'text-text-secondary hover:text-text-primary hover:bg-background-secondary'
                   }`}
                 >
-                  <span className={styles.icon}>{icon}</span>
-                  <span className={styles.label}>{label}</span>
+                  <span className="flex-shrink-0">{icon}</span>
+                  <span className="truncate">{label}</span>
                 </span>
               </Link>
             );
@@ -219,13 +228,15 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
         </nav>
 
         {/* User Info */}
-        <div className={styles.userInfo}>
-          <div className={styles.userAvatar}>
-            {user.username.charAt(0).toUpperCase()}
-          </div>
-          <div className={styles.userDetails}>
-            <div className={styles.username}>{user.username}</div>
-            <div className={styles.userRole}>{userRole}</div>
+        <div className="p-4 border-t border-border-primary">
+          <div className="flex items-center space-x-3">
+            <div className="w-10 h-10 bg-primary-500 text-white rounded-full flex items-center justify-center text-sm font-semibold">
+              {user.username.charAt(0).toUpperCase()}
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="text-sm font-medium text-text-primary truncate">{user.username}</div>
+              <div className="text-xs text-text-secondary capitalize">{userRole}</div>
+            </div>
           </div>
         </div>
       </aside>

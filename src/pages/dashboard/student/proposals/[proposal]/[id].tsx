@@ -1,17 +1,17 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/router";
-import DashboardLayout from '../../../../../layouts/DashboardLayout.jsx';
-import RoleRedirect from '../../../../../guards/RoleRedirect.jsx';
+import DashboardLayout from '../../../../../layouts/DashboardLayout';
+import RoleRedirect from '../../../../../guards/RoleRedirect';
 import { FileText, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { ProposalDetail } from "../../../../../types/proposal.js";
-import ProposalDetailHeader from "../../../../../sections/header/proposal/ProposalDetailHeader.jsx";
-import ProposalDetailCard from "../../../../../components/cards/proposal/ProposalDetailCard.jsx";
-import ProposalStatusCard from "../../../../../components/cards/proposal/ProposalStatusCard.jsx";
-import ProposalInfoCard from "../../../../../components/cards/proposal/ProposalInfoCard.jsx";
-import ProposalCommentsCard from "../../../../../components/cards/proposal/ProposalCommentsCard.jsx";
-import ProposalFilesCard from "../../../../../components/cards/proposal/ProposalFilesCard.jsx";
-import LoadingSpinner from "../../../../../components/common/LoadingSpinner.jsx";
+import ProposalDetailHeader from "../../../../../sections/header/proposal/ProposalDetailHeader";
+import ProposalDetailCard from "../../../../../components/cards/proposal/ProposalDetailCard";
+import ProposalStatusCard from "../../../../../components/cards/proposal/ProposalStatusCard";
+import ProposalInfoCard from "../../../../../components/cards/proposal/ProposalInfoCard";
+import ProposalCommentsCard from "../../../../../components/cards/proposal/ProposalCommentsCard";
+import ProposalFilesCard from "../../../../../components/cards/proposal/ProposalFilesCard";
+import LoadingSpinner from "../../../../../components/common/LoadingSpinner";
 
 export default function ProposalDetails() {
   const router = useRouter();

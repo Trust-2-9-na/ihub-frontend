@@ -6,7 +6,7 @@ import ProtectedRoute from '../../../../../guards/ProtectedRoute';
 import { useCohortManagement } from '../../../../../hooks/useCohortManagement';
 import { useAuth } from '../../../../../context/AuthContext';
 import { CreateCohortRequest } from "../../../../../types/cohort";
-import CohortForm from '../../../../../components/cohort/CohortForm';
+import { CohortForm } from '../../../../../components/cohort';
 import { Buttons } from '../../../../../components/buttons/index';
 import { ArrowLeft, Users, Calendar, FileText } from "lucide-react";
 
