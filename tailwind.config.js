@@ -1,4 +1,4 @@
-const { colors } = require('./src/theme/colors.ts');
+const { colors } = require('./src/styles/components/theme/colors.ts');
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {

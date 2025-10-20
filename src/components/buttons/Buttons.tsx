@@ -15,6 +15,7 @@ type ButtonProps = {
   fullWidth?: boolean;
   loading?: boolean;
   title?: string;
+  style?: React.CSSProperties;
 };
 
 export default function Buttons({
@@ -29,6 +30,7 @@ export default function Buttons({
   fullWidth = false,
   loading = false,
   title,
+  style,
 }: ButtonProps) {
   // Base classes
   const baseClasses = [
@@ -62,19 +64,19 @@ export default function Buttons({
         outlined: "border-2 border-error text-error hover:bg-error hover:text-white hover:-translate-y-0.5 hover:shadow-lg",
       },
       add: {
-        text: "text-primary hover:bg-primary/10",
-        contained: "bg-primary text-white hover:bg-primary/90 hover:-translate-y-0.5 hover:shadow-lg",
-        outlined: "border-2 border-primary text-primary hover:bg-primary hover:text-white hover:-translate-y-0.5 hover:shadow-lg",
+        text: "text-primary-700 hover:bg-primary-50",
+        contained: "bg-primary-700 text-white hover:bg-primary-600 hover:-translate-y-0.5 hover:shadow-lg",
+        outlined: "border-2 border-primary-700 text-primary-700 hover:bg-primary-700 hover:text-white hover:-translate-y-0.5 hover:shadow-lg",
       },
       primary: {
-        text: "text-primary hover:bg-primary/10",
-        contained: "bg-primary text-white hover:bg-primary/90 hover:-translate-y-0.5 hover:shadow-lg",
-        outlined: "border-2 border-primary text-primary hover:bg-primary hover:text-white hover:-translate-y-0.5 hover:shadow-lg",
+        text: "text-primary-700 hover:bg-primary-50",
+        contained: "bg-primary-700 text-white hover:bg-primary-600 hover:-translate-y-0.5 hover:shadow-lg",
+        outlined: "border-2 border-primary-700 text-primary-700 hover:bg-primary-700 hover:text-white hover:-translate-y-0.5 hover:shadow-lg",
       },
       secondary: {
-        text: "text-secondary hover:bg-secondary/10",
-        contained: "bg-secondary text-white hover:bg-secondary/90 hover:-translate-y-0.5 hover:shadow-lg",
-        outlined: "border-2 border-secondary text-secondary hover:bg-secondary hover:text-white hover:-translate-y-0.5 hover:shadow-lg",
+        text: "text-secondary-400 hover:bg-secondary-50",
+        contained: "bg-secondary-400 text-white hover:bg-secondary-500 hover:-translate-y-0.5 hover:shadow-lg",
+        outlined: "border-2 border-secondary-400 text-secondary-400 hover:bg-secondary-400 hover:text-white hover:-translate-y-0.5 hover:shadow-lg",
       },
       warning: {
         text: "text-warning hover:bg-warning/10",
@@ -89,7 +91,7 @@ export default function Buttons({
       default: {
         text: "text-text-secondary hover:bg-background-tertiary",
         contained: "bg-background-tertiary text-text-primary hover:bg-background-tertiary/90 hover:-translate-y-0.5 hover:shadow-lg",
-        outlined: "border-2 border-border-primary text-text-secondary hover:bg-background-tertiary hover:text-text-primary hover:-translate-y-0.5 hover:shadow-lg",
+        outlined: "text-text-secondary hover:bg-background-tertiary hover:text-text-primary hover:-translate-y-0.5 hover:shadow-lg",
       },
     };
 
@@ -113,10 +115,11 @@ export default function Buttons({
       disabled={disabled || loading}
       className={finalClasses}
       title={title}
+      style={style}
     >
       {loading && (
         <svg
-          className="w-4 h-4 animate-spin"
+          className="w-4 h-4 animate-spin mr-2"
           fill="none"
           viewBox="0 0 24 24"
         >
@@ -135,7 +138,7 @@ export default function Buttons({
           />
         </svg>
       )}
-      <span className={loading ? "opacity-0" : ""}>{children}</span>
+      <span className={loading ? "opacity-50" : ""}>{children}</span>
     </button>
   );
 }

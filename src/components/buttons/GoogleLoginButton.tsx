@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useRouter } from 'next/router';
 import { getDashboardPath } from '../../lib/utils/dashboard';
 import Spinner from '../spinners/Spinners';
-
+import { colors } from '../../styles/components/theme/colors';
 
 import Buttons from './Buttons';
 interface GoogleLoginButtonProps {
@@ -78,7 +78,7 @@ export default function GoogleLoginButton({
     'flex items-center justify-center space-x-2 w-full',
     variant === 'outline' ? 'border-2 border-google-blue text-google-blue hover:bg-google-blue hover:text-white' : 
     variant === 'minimal' ? 'text-google-blue hover:bg-google-blue/10' : 
-    'bg-google-blue text-white hover:bg-google-blue/90',
+    'text-white hover:opacity-90',
     size === 'sm' ? 'px-3 py-1.5 text-sm' : size === 'lg' ? 'px-6 py-3 text-lg' : 'px-4 py-2 text-base',
     loading ? 'opacity-50 cursor-not-allowed' : '',
     disabled ? 'opacity-50 cursor-not-allowed' : '',
@@ -90,6 +90,7 @@ export default function GoogleLoginButton({
       onClick={handleGoogleSignIn}
       disabled={loading || disabled}
       className={buttonClasses}
+      style={{ backgroundColor: colors.google.background }}
       aria-label="Sign in with Google"
     >
       {loading ? (

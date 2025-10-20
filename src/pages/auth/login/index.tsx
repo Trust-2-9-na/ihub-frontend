@@ -10,6 +10,8 @@ import GoogleLoginButton from "../../../components/buttons/GoogleLoginButton";
 import { login as apiLogin } from "../../../lib/api";
 import { getDashboardPath } from "../../../lib/utils/dashboard";
 import { decodeJWT, extractUserFromJWT, getJWTExpirationTime } from "../../../lib/utils/jwtDecoder";
+import { EmailVerificationModal } from '../../../components/modals';
+import { colors } from '../../../styles/components/theme/colors';
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -17,6 +19,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [googleError, setGoogleError] = useState<string | null>(null);
+  const [showEmailVerificationModal, setShowEmailVerificationModal] = useState(false);
   const { login } = useAuth();
   const router = useRouter();
 
@@ -54,31 +57,37 @@ export default function LoginPage() {
       const response = await apiLogin(email, password);
 
       // Handle the new backend response structure
-      // Backend returns: { data: { token, role }, status, status_code }
+      // Backend returns: { data: { full_name, role, token }, status, status_code }
       const { data } = response;
 
+      // Check if we need to access nested data
+      const actualData = data?.data || data;
+
       // Validate response structure
-      if (!data || !data.token || !data.role) {
+      if (!actualData || !actualData.token || !actualData.role) {
+        console.error("Response validation failed:", {
+          hasData: !!actualData,
+          hasToken: !!actualData?.token,
+          hasRole: !!actualData?.role,
+          dataKeys: actualData ? Object.keys(actualData) : 'no data'
+        });
         throw new Error("Invalid response from server");
       }
 
-      console.log("Backend response:", response);
-      console.log("Extracted data:", data);
-
       // Decode JWT token to extract user information and expiration
-      const jwtPayload = decodeJWT(data.token);
+      const jwtPayload = decodeJWT(actualData.token);
       if (!jwtPayload) {
         throw new Error("Invalid token format");
       }
 
       // Extract user information from JWT
-      const userInfo = extractUserFromJWT(data.token);
+      const userInfo = extractUserFromJWT(actualData.token);
       if (!userInfo) {
         throw new Error("Failed to extract user information from token");
       }
 
       // Get expiration time from JWT
-      const expiresAt = getJWTExpirationTime(data.token);
+      const expiresAt = getJWTExpirationTime(actualData.token);
       if (!expiresAt) {
         throw new Error("Failed to extract expiration time from token");
       }
@@ -86,9 +95,9 @@ export default function LoginPage() {
       // Create user object for AuthContext
       const user = {
         id: userInfo.id,
-        username: email.split('@')[0], // Use email prefix as username
+        username: actualData.full_name || email.split('@')[0], // Use full_name from backend or email prefix as fallback
         email: email,
-        role: data.role.toLowerCase() as "student" | "mentor" | "supervisor" | "admin",
+        role: actualData.role.toLowerCase() as "student" | "mentor" | "supervisor" | "admin",
         adminType: userInfo.adminType as "SystemAdmin" | "OpsAdmin" | undefined,
         image: undefined,
         googleId: undefined
@@ -96,7 +105,7 @@ export default function LoginPage() {
 
       // Create token data with proper expiration
       const tokenData = {
-        token: data.token,
+        token: actualData.token,
         refreshToken: undefined, // No refresh token in current response
         expiresAt: expiresAt,
         user: user
@@ -107,7 +116,7 @@ export default function LoginPage() {
       console.log("Login successful:", data);
 
       // Redirect to role-specific dashboard
-      const redirectPath = getDashboardPath(data.role.toLowerCase() as "student" | "mentor" | "supervisor" | "admin", user.adminType);
+      const redirectPath = getDashboardPath(actualData.role.toLowerCase() as "student" | "mentor" | "supervisor" | "admin", user.adminType);
       
       // Use window.location.href for secure redirects to avoid security errors
       if (typeof window !== 'undefined') {
@@ -118,41 +127,57 @@ export default function LoginPage() {
       }
 
     } catch (err: any) {
-      setError(err.message || "Something went wrong");
+      console.error("Login error:", err);
+      
+      // Handle specific backend error responses
+      if (err.status === 401) {
+        // Incorrect email or password
+        setError("Incorrect email or password. Please check your credentials and try again.");
+      } else if (err.status === 403) {
+        // Unverified email - show modal instead of inline error
+        setShowEmailVerificationModal(true);
+        setError(null); 
+      } else if (err.status && err.status >= 400) {
+        // Other HTTP errors - use backend message if available
+        setError(err.message || "Login failed. Please try again.");
+      } else {
+        
+        setError("Unable to connect to the server. Please check your internet connection and try again.");
+      }
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
+    <div className="min-h-screen bg-gradient-to-br from-background-secondary via-primary-50 to-primary-100">
       <Navbar />
 
       <div className="flex flex-1 flex-col items-center justify-center px-4 py-8">
         {/* Header */}
         <div className="w-full max-w-6xl text-center mb-8">
-          <h1 className="text-5xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-2">
+          <h1 className="text-5xl font-bold bg-gradient-to-r from-primary-600 to-primary-700 bg-clip-text text-transparent mb-2">
             Innovation Hub
           </h1>
-          <p className="text-lg text-gray-600">Welcome, Please sign in to your account</p>
+          <p className="text-lg text-text-secondary">Welcome, Please sign in to your account</p>
         </div>
 
         {/* Main Content */}
         <div className="w-full max-w-6xl">
-          <div className="bg-white rounded-2xl shadow-2xl overflow-hidden border border-gray-100">
+          <div className="bg-background-primary rounded-2xl shadow-2xl overflow-hidden border border-border-primary">
             <div className="flex flex-col lg:flex-row min-h-[600px]">
               {/* Left Side - Form */}
-              <div className="flex-1 flex items-center justify-center p-8 lg:p-12 bg-gradient-to-br from-gray-50 to-blue-50">
+              <div className="flex-1 flex items-center justify-center p-8 lg:p-12 bg-gradient-to-br from-background-secondary to-primary-50">
                 <form
                   onSubmit={handleLogin}
                   className="w-full max-w-md space-y-6"
                 >
                   {/* Form Header */}
                   <div className="text-center mb-8">
-                    <h2 className="text-4xl font-bold text-blue-600 mb-2">
+                    <h2 className="text-4xl font-bold text-primary-700 mb-2">
                       Sign In
                     </h2>
-                    <p className="text-gray-600">Enter your credentials to access your account</p>
+                    <p className="text-text-secondary">Enter your credentials to access your account</p>
                   </div>
 
                   {/* Form Fields */}
@@ -179,23 +204,34 @@ export default function LoginPage() {
 
                   {/* Error Messages */}
                   {error && (
-                    <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-                      <div className="flex items-center">
-                        <svg className="w-5 h-5 text-red-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                    <div className="bg-error/10 border border-error/20 rounded-lg p-4 animate-in slide-in-from-top-2 duration-300">
+                      <div className="flex items-start">
+                        <svg className="w-5 h-5 text-error mr-3 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                           <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
                         </svg>
-                        <span className="text-red-800 text-sm font-medium">{error}</span>
+                        <div className="flex-1">
+                          <span className="text-error text-sm font-medium block">{error}</span>
+                          {error.includes("Email not verified") && (
+                            <div className="mt-2 text-xs text-error/80">
+                              <p>• Check your email inbox (including spam folder)</p>
+                              <p>• Click the verification link in the email</p>
+                              <p>• If you didn't receive the email, you can request a new one</p>
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </div>
                   )}
 
                   {googleError && (
-                    <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-                      <div className="flex items-center">
-                        <svg className="w-5 h-5 text-red-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                    <div className="bg-error/10 border border-error/20 rounded-lg p-4 animate-in slide-in-from-top-2 duration-300">
+                      <div className="flex items-start">
+                        <svg className="w-5 h-5 text-error mr-3 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                           <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
                         </svg>
-                        <span className="text-red-800 text-sm font-medium">{googleError}</span>
+                        <div className="flex-1">
+                          <span className="text-error text-sm font-medium block">{googleError}</span>
+                        </div>
                       </div>
                     </div>
                   )}
@@ -215,11 +251,11 @@ export default function LoginPage() {
 
                   {/* Sign Up Link */}
                   <div className="text-center pt-4">
-                    <p className="text-gray-600 text-sm">
+                    <p className="text-text-secondary text-sm">
                       Don&apos;t have an account?{" "}
                       <Link
                         href="/auth/signup"
-                        className="text-blue-600 hover:text-blue-700 font-medium hover:underline transition-colors"
+                        className="text-primary-600 hover:text-primary-700 font-medium hover:underline transition-colors"
                       >
                         Create one here
                       </Link>
@@ -229,10 +265,10 @@ export default function LoginPage() {
                   {/* Divider */}
                   <div className="relative my-8">
                     <div className="absolute inset-0 flex items-center">
-                      <div className="w-full border-t border-gray-200" />
+                      <div className="w-full border-t border-border-primary" />
                     </div>
                     <div className="relative flex justify-center text-sm">
-                      <span className="px-4 bg-white text-gray-500 font-medium">Or continue with</span>
+                      <span className="px-4 bg-background-primary text-text-tertiary font-medium">Or continue with</span>
                     </div>
                   </div>
 
@@ -247,7 +283,7 @@ export default function LoginPage() {
               </div>
 
               {/* Right Side - Illustration */}
-              <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-blue-500 to-indigo-600 items-center justify-center p-8">
+              <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-primary-500 to-primary-700 items-center justify-center p-8">
                 <div className="text-center text-white">
                   <img
                     src="/images/login-illustration-2.png"
@@ -259,7 +295,7 @@ export default function LoginPage() {
                     }}
                   />
                   <h3 className="text-2xl font-bold mb-4">Welcome to Innovation Hub</h3>
-                  <p className="text-blue-100 text-lg leading-relaxed">
+                  <p className="text-primary-100 text-lg leading-relaxed">
                     Connect, collaborate, and innovate with students, mentors, and supervisors in our dynamic learning environment.
                   </p>
                 </div>
@@ -268,6 +304,13 @@ export default function LoginPage() {
           </div>
         </div>
       </div>
+
+      {/* Email Verification Modal */}
+      <EmailVerificationModal
+        isOpen={showEmailVerificationModal}
+        onClose={() => setShowEmailVerificationModal(false)}
+        email={email}
+      />
     </div>
   );
 }

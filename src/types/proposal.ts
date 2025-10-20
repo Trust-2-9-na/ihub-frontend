@@ -63,9 +63,10 @@ export interface ProposalFile {
 export interface CreateProposalSubmissionRequest {
   title: string;
   abstract: string;
-  subfield: string;
-  categories: string;
   document_url: string;
+  category: string;
+  subfield: string;
+  team_id?: string | number;
   window_id: number;
   submit: boolean;
 }

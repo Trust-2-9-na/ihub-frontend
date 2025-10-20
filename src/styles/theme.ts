@@ -27,7 +27,7 @@ export type { ColorPalette, ColorPath } from '../theme/colors';
 export type { DesignTokens, ComponentClasses } from './design-tokens';
 
 // Import colors for default export
-import { colors } from '../theme/colors';
+import { colors } from './components/theme/colors';
 
 // Default export for backward compatibility
 export default colors;

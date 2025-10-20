@@ -1,5 +1,5 @@
 import React from 'react';
-import { StudentSubmissionWindow, getTimeRemaining } from '../../lib/api/studentWindows';
+import { StudentSubmissionWindow, getTimeRemaining } from '../../../lib/api/studentWindows';
 import { Buttons } from '../../buttons';
 import { 
   Calendar, 

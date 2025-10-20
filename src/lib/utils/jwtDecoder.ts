@@ -26,7 +26,6 @@ export function decodeJWT(token: string): JWTPayload | null {
     
     // Split the token into parts
     const parts = token.split('.');
-    
     if (parts.length !== 3) {
       throw new Error('Invalid JWT format');
     }

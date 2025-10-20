@@ -98,7 +98,7 @@ export default function SimpleReviewForm({
       {/* Header */}
       <div className="px-6 py-4 border-b border-border-primary bg-gradient-primary">
         <div className="flex items-center space-x-3">
-          <div className="p-2 bg-primary-500 rounded-lg">
+          <div className="p-2 bg-primary-700 rounded-lg">
             <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
@@ -169,7 +169,7 @@ export default function SimpleReviewForm({
                 onClick={() => handleInputChange('score', score)}
                 className={`w-10 h-10 rounded-full border-2 flex items-center justify-center text-sm font-semibold transition-all-fast ${
                   formData.score === score
-                    ? 'border-primary-500 bg-primary-500 text-white shadow-soft'
+                    ? 'border-primary-700 bg-primary-700 text-white shadow-soft'
                     : 'border-border-primary text-text-primary hover:border-primary-300 hover:bg-primary-50'
                 }`}
               >

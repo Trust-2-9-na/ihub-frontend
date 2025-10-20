@@ -3,7 +3,7 @@ import { Users, RefreshCw, Eye, GraduationCap, Briefcase, User, Shield, X } from
 import { Buttons } from '../../components/buttons/index';
 import { UserTable } from '../../components/user';
 
-interface User {
+interface OpsUser {
   id: string;
   firstName: string;
   lastName: string;
@@ -22,12 +22,12 @@ interface User {
 }
 
 interface UsersTableProps {
-  users: User[];
+  users: OpsUser[];
   loading: boolean;
   hasActiveFilters: boolean;
-  onViewDetails: (user: User) => void;
+  onViewDetails: (user: any) => void;
   onCloseDetails: () => void;
-  selectedUser: User | null;
+  selectedUser: OpsUser | null;
   showDetailsModal: boolean;
 }
 
@@ -40,7 +40,7 @@ export default function UsersTable({
   selectedUser,
   showDetailsModal
 }: UsersTableProps) {
-  const handleEditUser = (user: User) => {
+  const handleEditUser = (user: any) => {
     // TODO: Implement edit functionality
     console.log('Edit user:', user);
   };

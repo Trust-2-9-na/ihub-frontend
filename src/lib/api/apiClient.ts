@@ -77,7 +77,8 @@ class ApiClient {
       }
 
       // Construct the full URL
-      const fullUrl = `${this.baseUrl}${endpoint}`;
+      // If the endpoint is a Next.js API/proxy path, use a relative URL to leverage rewrites and avoid CORS
+      const fullUrl = endpoint.startsWith('/api/') ? endpoint : `${this.baseUrl}${endpoint}`;
       
       // Debug logging
       if (process.env.NODE_ENV === 'development') {

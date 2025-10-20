@@ -1,11 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/router';
 import DashboardLayout from '../../../../../layouts/DashboardLayout';
 import ProtectedRoute from '../../../../../guards/ProtectedRoute';
 import { useAuth } from '../../../../../context/AuthContext';
 import PrivilegeGuard from '../../../../../components/guards/PrivilegeGuard';
 import Toast from '../../../../../components/common/Toast';
 import { Buttons } from '../../../../../components/buttons/index';
-import { useUsersApiLegacy } from '../../../../../hooks/useUsersApi';
+import { AdminCreateUserModal, AdminEditUserModal } from '../../../../../components/modals';
+import { ConfirmModal } from '../../../../../components/modals/common';
+import { getAllUsers, getAllStudents, getAllSupervisors, getAllMentors, enableUser, disableUser } from '../../../../../lib/api/users';
+import { User } from '../../../../../types/user';
 import AuthStatus from '../../../../../components/auth/AuthStatus';
 import { 
   Shield, 
@@ -23,13 +27,24 @@ import {
 } from 'lucide-react';
 
 export default function SystemAdminUsersPage() {
+  const router = useRouter();
   const { user } = useAuth();
-  const { users, loading, error, refreshAll } = useUsersApiLegacy();
+  const [users, setUsers] = useState<User[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
-  const [showFilters, setShowFilters] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [editingUser, setEditingUser] = useState<User | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [confirmLoading, setConfirmLoading] = useState(false);
+  const [confirmUserId, setConfirmUserId] = useState<number | null>(null);
+  const [confirmShouldEnable, setConfirmShouldEnable] = useState<boolean>(false);
+  const [confirmName, setConfirmName] = useState<string>('');
+  const [showFilters, setShowFilters] = useState(false);
 
   // Debug logging (development only)
   if (process.env.NODE_ENV === 'development') {
@@ -38,36 +53,90 @@ export default function SystemAdminUsersPage() {
     console.log('SystemAdminUsersPage - User role:', user?.role);
   }
 
+  // Load users on component mount
+  useEffect(() => {
+    const loadUsers = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        const response = await getAllUsers();
+        setUsers(response.data.users);
+      } catch (err) {
+        const errorMessage = err instanceof Error ? err.message : 'Failed to fetch users';
+        setError(errorMessage);
+        console.error('Error loading users:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadUsers();
+  }, []);
+
+  // Refresh function
+  const refreshAll = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const response = await getAllUsers();
+      setUsers(response.data.users);
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to fetch users';
+      setError(errorMessage);
+      console.error('Error refreshing users:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const filteredUsers = users.filter(user => {
-    const matchesSearch = searchTerm === '' || 
-      user.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.email.toLowerCase().includes(searchTerm.toLowerCase());
+    const firstName = user.profile?.first_name || user.firstName || '';
+    const lastName = user.profile?.last_name || user.lastName || '';
+    const email = user.email || '';
     
-    const matchesRole = roleFilter === 'all' || user.role === roleFilter;
-    const matchesStatus = statusFilter === 'all' || user.status === statusFilter;
+    const matchesSearch = searchTerm === '' || 
+      firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      email.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    const userRole = user.role?.toLowerCase() || '';
+    const matchesRole = roleFilter === 'all' || userRole === roleFilter.toLowerCase();
+    
+    const userStatus = user.is_active ? 'active' : 'disabled';
+    const matchesStatus = statusFilter === 'all' || userStatus === statusFilter;
     
     return matchesSearch && matchesRole && matchesStatus;
   });
 
   const handleCreateUser = () => {
-    setToast({ message: 'Create user functionality would open here', type: 'info' });
+    setShowCreateModal(true);
   };
 
   const handleEditUser = (userId: string) => {
     setToast({ message: `Edit user ${userId} functionality would open here`, type: 'info' });
   };
 
-  const handleDeleteUser = (userId: string) => {
-    if (window.confirm('Are you sure you want to delete this user?')) {
-      // TODO: Implement actual delete API call
-      setToast({ message: 'Delete user functionality not yet implemented', type: 'info' });
-    }
-  };
+  
 
-  const handleToggleStatus = (userId: string) => {
-    // TODO: Implement actual status toggle API call
-    setToast({ message: 'Toggle user status functionality not yet implemented', type: 'info' });
+  const handleToggleStatus = async (userId: number) => {
+    try {
+      const target = users.find(u => u.user_id === userId);
+      if (!target) return;
+      const shouldEnable = !target.is_active;
+
+      const res = shouldEnable ? await enableUser(userId) : await disableUser(userId);
+      const updated = res.data?.updated_users?.[0];
+
+      if (updated) {
+        setUsers(prev => prev.map(u => u.user_id === updated.user_id ? { ...u, is_active: updated.is_active } : u));
+        setToast({ message: shouldEnable ? 'User enabled' : 'User disabled', type: 'success' });
+      } else {
+        setToast({ message: 'No users updated', type: 'info' });
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Failed to update user status';
+      setToast({ message: msg, type: 'error' });
+    }
   };
 
   const handleResetPassword = (userId: string) => {
@@ -170,22 +239,7 @@ export default function SystemAdminUsersPage() {
                   <RefreshCw size={16} className="mr-2" />
                   Refresh
                 </Buttons>
-                <Buttons
-                  onClick={() => setShowFilters(!showFilters)}
-                  className={`inline-flex items-center px-4 py-2 border rounded-md shadow-sm text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 ${
-                    showFilters || hasActiveFilters
-                      ? 'border-blue-300 text-blue-700 bg-blue-50 hover:bg-blue-100'
-                      : 'border-gray-300 text-gray-700 bg-white hover:bg-gray-50'
-                  }`}
-                >
-                  <Filter size={16} className="mr-2" />
-                  Filters
-                  {hasActiveFilters && (
-                    <span className="ml-1 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                      Active
-                    </span>
-                  )}
-                </Buttons>
+                
                 <Buttons
                   onClick={handleCreateUser}
                   className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
@@ -196,8 +250,7 @@ export default function SystemAdminUsersPage() {
               </div>
             </div>
 
-            {/* Authentication Status */}
-            <AuthStatus />
+            
 
             {/* Statistics */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
@@ -220,7 +273,7 @@ export default function SystemAdminUsersPage() {
                   <div className="ml-4">
                     <p className="text-sm font-medium text-gray-500">Active Users</p>
                     <p className="text-2xl font-semibold text-gray-900">
-                      {users.filter(u => u.status === 'active').length}
+                      {users.filter(u => u.is_active).length}
                     </p>
                   </div>
                 </div>
@@ -233,7 +286,7 @@ export default function SystemAdminUsersPage() {
                   <div className="ml-4">
                     <p className="text-sm font-medium text-gray-500">Inactive Users</p>
                     <p className="text-2xl font-semibold text-gray-900">
-                      {users.filter(u => u.status === 'inactive').length}
+                      {users.filter(u => !u.is_active).length}
                     </p>
                   </div>
                 </div>
@@ -253,8 +306,11 @@ export default function SystemAdminUsersPage() {
               </div>
             </div>
 
+
+
+
             {/* Filters */}
-            {showFilters && (
+            
               <div className="bg-white shadow rounded-lg p-4">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-lg font-medium text-gray-900">Filter Users</h3>
@@ -314,13 +370,13 @@ export default function SystemAdminUsersPage() {
                     >
                       <option value="all">All Statuses</option>
                       <option value="active">Active</option>
-                      <option value="inactive">Inactive</option>
+                      <option value="disabled">disabled</option>
                       <option value="pending">Pending</option>
                     </select>
                   </div>
                 </div>
               </div>
-            )}
+            
 
             {/* Users Table */}
             <div className="bg-white shadow rounded-lg">
@@ -364,85 +420,86 @@ export default function SystemAdminUsersPage() {
                         <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
                         <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
                         <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
                         <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Login</th>
                         <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="bg-white divide-y divide-gray-200">
-                      {filteredUsers.map((user) => (
-                        <tr key={user.id} className="hover:bg-gray-50">
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <div className="flex items-center">
-                              <div className="flex-shrink-0 h-10 w-10">
-                                <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center">
-                                  <span className="text-sm font-medium text-blue-600">
-                                    {user.firstName.charAt(0)}{user.lastName.charAt(0)}
-                                  </span>
+                      {filteredUsers.map((user) => {
+                        const firstName = user.profile?.first_name || user.firstName || '';
+                        const lastName = user.profile?.last_name || user.lastName || '';
+                        const userRole = user.role?.toLowerCase() || '';
+                        const userStatus = user.is_active ? 'active' : 'disabled';
+                        const department = user.student_profile?.school || user.mentor_profile?.department || user.supervisor_profile?.department || user.department || '';
+                        const expertise = user.mentor_profile?.expertise || user.supervisor_profile?.expertise || user.expertise || '';
+                        const yearOfStudy = user.student_profile?.year_of_study || user.yearOfStudy || '';
+                        
+                        return (
+                          <tr key={user.user_uuid} className="hover:bg-gray-50">
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <div className="flex items-center">
+                                <div className="flex-shrink-0 h-10 w-10">
+                                  <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center">
+                                    <span className="text-sm font-medium text-blue-600">
+                                      {firstName.charAt(0)}{lastName.charAt(0)}
+                                    </span>
+                                  </div>
+                                </div>
+                                <div className="ml-4">
+                                  <div className="text-sm font-medium text-gray-900">
+                                    {firstName} {lastName}
+                                  </div>
+                                  <div className="text-sm text-gray-500">{user.email}</div>
                                 </div>
                               </div>
-                              <div className="ml-4">
-                                <div className="text-sm font-medium text-gray-900">
-                                  {user.firstName} {user.lastName}
-                                </div>
-                                <div className="text-sm text-gray-500">{user.email}</div>
+                            </td>
+
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getRoleColor(userRole)}`}>
+                                {userRole}
+                              </span>
+                            </td>
+
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(userStatus)}`}>
+                                {userStatus}
+                              </span>
+                            </td>
+
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {user.lastLogin ? new Date(user.lastLogin).toLocaleDateString() : 'Never'}
+                            </td>
+
+                            <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                              <div className="flex justify-end space-x-2">
+                                <Buttons
+                                  onClick={() => router.push(`/dashboard/admin/system/users/${user.user_id}`)}
+                                  className="text-blue-600 hover:text-blue-900"
+                                >
+                                  <Eye size={16} />
+                                </Buttons>
+                                <Buttons
+                                  onClick={() => { setEditingUser(user); setShowEditModal(true); }}
+                                  className="text-green-600 hover:text-green-900"
+                                >
+                                  <Edit size={16} />
+                                </Buttons>
+                                <Buttons
+                                  onClick={() => {
+                                    setConfirmUserId(user.user_id);
+                                    setConfirmShouldEnable(!user.is_active);
+                                    setConfirmName(`${firstName} ${lastName}`.trim());
+                                    setConfirmOpen(true);
+                                  }}
+                                  className={`${userStatus === 'active' ? 'text-red-600 hover:text-red-900' : 'text-green-600 hover:text-green-900'}`}
+                                >
+                                  {userStatus === 'active' ? <Ban size={16} /> : <CheckCircle size={16} />}
+                                </Buttons>
                               </div>
-                            </div>
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getRoleColor(user.role)}`}>
-                              {user.role}
-                            </span>
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(user.status)}`}>
-                              {user.status}
-                            </span>
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <div className="text-sm text-gray-900">{user.department}</div>
-                            {user.year && <div className="text-sm text-gray-500">{user.year}</div>}
-                            {user.expertise && <div className="text-sm text-gray-500">{user.expertise}</div>}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {user.lastLogin ? new Date(user.lastLogin).toLocaleDateString() : 'Never'}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                            <div className="flex justify-end space-x-2">
-                              <Buttons
-                                onClick={() => setToast({ message: `Viewing details for ${user.firstName} ${user.lastName}`, type: 'info' })}
-                                className="text-blue-600 hover:text-blue-900"
-                              >
-                                <Eye size={16} />
-                              </Buttons>
-                              <Buttons
-                                onClick={() => handleEditUser(user.id)}
-                                className="text-green-600 hover:text-green-900"
-                              >
-                                <Edit size={16} />
-                              </Buttons>
-                              <Buttons
-                                onClick={() => handleToggleStatus(user.id)}
-                                className={`${user.status === 'active' ? 'text-red-600 hover:text-red-900' : 'text-green-600 hover:text-green-900'}`}
-                              >
-                                {user.status === 'active' ? <Ban size={16} /> : <CheckCircle size={16} />}
-                              </Buttons>
-                              <Buttons
-                                onClick={() => handleResetPassword(user.id)}
-                                className="text-orange-600 hover:text-orange-900"
-                              >
-                                Reset
-                              </Buttons>
-                              <Buttons
-                                onClick={() => handleDeleteUser(user.id)}
-                                className="text-red-600 hover:text-red-900"
-                              >
-                                <Trash2 size={16} />
-                              </Buttons>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
@@ -457,6 +514,51 @@ export default function SystemAdminUsersPage() {
                 onClose={() => setToast(null)}
               />
             )}
+
+            {/* Create User Modal */}
+            <AdminCreateUserModal
+              isOpen={showCreateModal}
+              onClose={() => setShowCreateModal(false)}
+              onCreated={async () => {
+                await refreshAll();
+                setToast({ message: 'User created successfully', type: 'success' });
+              }}
+            />
+
+            {/* Edit User Modal */}
+            {editingUser && (
+              <AdminEditUserModal
+                isOpen={showEditModal}
+                onClose={() => { setShowEditModal(false); setEditingUser(null); }}
+                user={editingUser}
+                onSaved={async () => { await refreshAll(); setToast({ message: 'User updated', type: 'success' }); }}
+              />
+            )}
+
+          {/* Confirm Enable/Disable */}
+          <ConfirmModal
+            isOpen={confirmOpen}
+            onClose={() => setConfirmOpen(false)}
+            onConfirm={async () => {
+              if (confirmUserId == null) return;
+              try {
+                setConfirmLoading(true);
+                await handleToggleStatus(confirmUserId);
+                setConfirmOpen(false);
+              } finally {
+                setConfirmLoading(false);
+              }
+            }}
+            title={confirmShouldEnable ? 'Enable User' : 'Disable User'}
+            message={confirmShouldEnable
+              ? `Are you sure you want to enable ${confirmName}?`
+              : `Are you sure you want to disable ${confirmName}?`}
+            confirmText={confirmShouldEnable ? 'Enable' : 'Disable'}
+            cancelText="Cancel"
+            variant={confirmShouldEnable ? 'info' : 'danger'}
+            loading={confirmLoading}
+          />
+
           </div>
         </DashboardLayout>
       </PrivilegeGuard>

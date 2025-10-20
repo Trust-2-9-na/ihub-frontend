@@ -5,14 +5,14 @@ export interface StudentSubmissionWindow {
   id: string;
   title: string;
   description?: string;
-  startDate: string;
-  deadline: string;
+  startDate: string; // ISO string
+  deadline: string; // ISO string
   status: 'upcoming' | 'active' | 'closed';
   school?: string;
   program?: string;
   yearOfStudy?: string;
   createdBy: string;
-  createdAt: string;
+  createdAt: string; // ISO string
   requirements?: string[];
 }
 
@@ -30,27 +30,54 @@ export const studentWindowApi = {
     try {
       console.log('🔍 Fetching available submission windows for student');
       
-      const response = await apiClient.get<StudentSubmissionWindow[]>('/api/student/submission-windows');
+      // Raw backend returns shape: { data: { windows: [...] }, status, status_code }
+      const response = await apiClient.get<any>('/api/student/submission-windows');
       
       console.log('📥 Raw student windows API response:', response);
       
       if (response.success && response.data) {
-        // Ensure data is an array
-        const windowsData = Array.isArray(response.data) ? response.data : [];
-        
-        console.log('📥 Student windows API Response:', {
-          success: response.success,
-          status: response.status,
-          message: response.message,
-          windowsCount: windowsData.length,
-          dataType: Array.isArray(response.data) ? 'array' : typeof response.data
+        // Normalize different possible payload shapes
+        const rawWindows = Array.isArray(response.data)
+          ? response.data
+          : response.data?.windows || response.data?.data?.windows || [];
+
+        const windowsData: StudentSubmissionWindow[] = (rawWindows as any[]).map((w) => {
+          const start = w.start_date || w.startDate || '';
+          const end = w.deadline || w.end_date || w.deadlineDate || '';
+          const createdAt = w.created_at || w.createdAt || '';
+
+          // Coerce to ISO if not already
+          const startIso = start ? new Date(start).toISOString() : '';
+          const endIso = end ? new Date(end).toISOString() : '';
+          const createdAtIso = createdAt ? new Date(createdAt).toISOString() : '';
+
+          const status = getWindowStatus(startIso, endIso);
+
+          return {
+            id: (w.window_id ?? w.id ?? '').toString(),
+            title: w.title || '',
+            description: w.description,
+            startDate: startIso,
+            deadline: endIso,
+            status,
+            school: w.school ?? undefined,
+            program: w.program ?? undefined,
+            yearOfStudy: w.year ?? w.yearOfStudy ?? undefined,
+            createdBy: w.created_by || w.createdBy || '',
+            createdAt: createdAtIso,
+            requirements: w.requirements || undefined,
+          } as StudentSubmissionWindow;
+        });
+
+        console.log('📥 Student windows normalized:', {
+          count: windowsData.length,
         });
 
         return {
           success: true,
           data: windowsData,
-          message: response.message || 'Windows retrieved successfully',
-          status: response.status || 200
+          message: response.message || response.data?.status || 'Windows retrieved successfully',
+          status: response.status || response.data?.status_code || 200
         };
       }
 

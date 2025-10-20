@@ -95,7 +95,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
     }, [userDropdownOpen]);
 
     return (
-        <nav className="bg-background-primary border-b border-border-primary px-4 py-3 flex items-center justify-between">
+        <nav className="bg-primary-700 border-b border-primary-600 px-4 py-3 flex items-center justify-between">
             <Link href="/" className="flex items-center">
                 <Image 
                     src={logo} 
@@ -128,7 +128,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
                         size="small"
                         onClick={handleMessages}
                         aria-label="Messages"
-                        className="p-2 text-text-secondary hover:text-text-primary"
+                        className="p-2 text-white hover:text-primary-100"
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="24" height="24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
@@ -136,8 +136,8 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
                     </Buttons>
 
                     <div className="hidden md:flex flex-col text-right">
-                        <span className="text-sm font-medium text-text-primary">{user.username}</span>
-                        <span className="text-xs text-text-secondary capitalize">{user.role}</span>
+                        <span className="text-sm font-medium text-white">{user.username}</span>
+                        <span className="text-xs text-primary-100 capitalize">{user.role}</span>
                     </div>
 
                     <div className="relative" ref={dropdownRef}>
@@ -146,9 +146,9 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
                             size="small"
                             onClick={() => setUserDropdownOpen(!userDropdownOpen)}
                             aria-label="User menu"
-                            className="flex items-center space-x-2 p-2 text-text-secondary hover:text-text-primary"
+                            className="flex items-center space-x-2 p-2 text-white hover:text-primary-100"
                         >
-                            <div className="w-8 h-8 bg-primary-500 text-white rounded-full flex items-center justify-center text-sm font-semibold">
+                            <div className="w-8 h-8 bg-white text-primary-700 rounded-full flex items-center justify-center text-sm font-semibold">
                                 {user.username.charAt(0).toUpperCase()}
                             </div>
                             <svg 
@@ -313,10 +313,10 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
             ) : (
                 // Not logged in content
                 <div className="flex items-center space-x-4">
-                    <Link href="/auth/login" className="px-4 py-2 text-text-primary hover:text-primary-500 transition-colors-fast">
+                    <Link href="/auth/login" className="px-4 py-2 text-white hover:text-primary-100 transition-colors-fast">
                         Login
                     </Link>
-                    <Link href="/auth/signup" className="px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors-fast">
+                    <Link href="/auth/signup" className="px-4 py-2 bg-white text-primary-700 rounded-lg hover:bg-primary-100 transition-colors-fast">
                         Sign Up
                     </Link>
                 </div>

@@ -260,6 +260,11 @@ export const studentProposalApi = {
     }
   },
 
+
+
+
+
+  
   // GET /api/student/proposals/{proposal_id} - Get specific proposal
   async getProposalById(proposalId: string): Promise<ProposalApiResponse<ProposalSubmission>> {
     const response = await apiClient.get<any>(`/api/student/proposals/${proposalId}`);
@@ -273,6 +278,10 @@ export const studentProposalApi = {
     }
     return response;
   },
+
+
+
+
 
   // PUT /api/student/proposals/{proposal_id} - Update proposal (if still in draft)
   async updateProposal(proposalId: string, data: UpdateProposalSubmissionRequest): Promise<ProposalApiResponse<ProposalSubmission>> {
@@ -299,6 +308,11 @@ export const studentProposalApi = {
     
     return response;
   },
+
+
+
+
+
 
   // DELETE /api/student/proposals/{proposal_id} - Delete proposal (if still in draft)
   async deleteProposal(proposalId: string): Promise<ProposalApiResponse<void>> {

@@ -3,6 +3,7 @@ import { useRouter } from "next/router";
 import Navbar from '../../../components/navbar/Navbar';
 import { Buttons } from '../../../components/buttons/index';
 import Spinner from '../../../components/spinners/Spinners';
+import { colors } from '../../../styles/components/theme/colors';
 
 export default function EmailVerification() {
   const router = useRouter();
@@ -128,7 +129,7 @@ export default function EmailVerification() {
           <div className="signup-card">
             <div className="signup-card-header">
               <div className="verification-icon">
-                <svg className="w-16 h-16 mx-auto text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-16 h-16 mx-auto text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                 </svg>
               </div>
@@ -136,7 +137,7 @@ export default function EmailVerification() {
               <p className="signup-form-description">
                 We've sent a verification link to <strong>{email}</strong>
               </p>
-              <p className="text-sm text-gray-600 mt-2">
+              <p className="text-sm text-text-secondary mt-2">
                 Please check your inbox and click the verification link to activate your account.
               </p>
             </div>
@@ -204,7 +205,7 @@ export default function EmailVerification() {
                 </div>
 
                 <div className="verification-help">
-                  <p className="text-sm text-gray-600 text-center">
+                  <p className="text-sm text-text-secondary text-center">
                     Didn't receive the email? Check your spam folder or try resending.
                   </p>
                 </div>
@@ -212,7 +213,7 @@ export default function EmailVerification() {
                 <div className="signup-back-link">
                   <button 
                     onClick={handleBackToSignup}
-                    className="text-gray-500 hover:text-gray-700 text-sm transition-colors duration-200"
+                    className="text-text-tertiary hover:text-text-primary text-sm transition-colors duration-200"
                   >
                     ← Back to Sign Up
                   </button>

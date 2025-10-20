@@ -132,6 +132,9 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
   }
 
   return (
+
+
+    
     <>
       {/* Mobile Overlay */}
       {isOpen && (
@@ -145,6 +148,10 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
       <aside className={`fixed top-0 left-0 h-full w-64 bg-background-primary border-r border-border-primary z-50 transition-transform duration-300 ease-in-out ${
         isOpen ? 'translate-x-0' : '-translate-x-full'
       } lg:translate-x-0 lg:static lg:z-auto flex flex-col`}>
+
+
+
+
         {/* Mobile Header */}
         <div className="flex items-center justify-between p-4 border-b border-border-primary lg:hidden">
           <div className="text-lg font-semibold text-text-primary">Dashboard</div>
@@ -159,10 +166,15 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
           </Buttons>
         </div>
 
+
+
         {/* Desktop Title */}
         <div className="hidden lg:block p-6 border-b border-border-primary">
           <h2 className="text-xl font-semibold text-text-primary">Dashboard</h2>
         </div>
+
+
+
 
         {/* Navigation Links */}
         <nav className="flex-1 p-4 space-y-2">

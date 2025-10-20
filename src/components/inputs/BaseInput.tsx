@@ -58,32 +58,26 @@ const BaseInput = forwardRef<HTMLInputElement, InputFieldProps>(
     const hasSuccess = !!success && !hasError;
 
     const baseInputClasses = [
-      'w-full px-4 py-3 border-2 rounded-xl bg-background-primary text-text-primary',
-      'placeholder-text-tertiary placeholder:font-normal',
-      'focus:outline-none focus:ring-4 focus:ring-opacity-20 focus:border-transparent',
-      'transition-all duration-300 ease-in-out',
-      'disabled:opacity-60 disabled:cursor-not-allowed disabled:bg-background-tertiary',
-      'hover:border-opacity-80 hover:shadow-sm',
-      'text-sm font-medium',
-      hasError ? 'border-error focus:ring-error' : '',
-      hasSuccess ? 'border-success focus:ring-success' : '',
-      !hasError && !hasSuccess ? 'border-border-primary focus:ring-primary-500' : '',
+      'input-field',
+      hasError ? 'input-field-error' : '',
+      hasSuccess ? 'input-field-success' : '',
+      !hasError && !hasSuccess ? 'input-field-default' : '',
       className
     ].filter(Boolean).join(' ');
 
     return (
-      <div className="space-y-2">
+      <div className="input-container">
         {label && (
           <label 
             htmlFor={inputId} 
-            className="block text-sm font-semibold text-text-primary mb-2 transition-colors duration-200"
+            className="input-label"
           >
             {label}
-            {required && <span className="text-error ml-1 font-bold">*</span>}
+            {required && <span className="input-label-required">*</span>}
           </label>
         )}
 
-        <div className="relative">
+        <div className="input-wrapper">
           <input
             ref={ref}
             id={inputId}
@@ -108,34 +102,34 @@ const BaseInput = forwardRef<HTMLInputElement, InputFieldProps>(
 
           {/* Status Icons */}
           {hasError && (
-            <div className="absolute right-4 top-1/2 transform -translate-y-1/2">
-              <AlertCircle size={18} className="text-error animate-pulse" />
+            <div className="input-status-icon">
+              <AlertCircle size={18} className="input-status-icon-error input-status-icon-size" />
             </div>
           )}
           {hasSuccess && (
-            <div className="absolute right-4 top-1/2 transform -translate-y-1/2">
-              <CheckCircle size={18} className="text-success" />
+            <div className="input-status-icon">
+              <CheckCircle size={18} className="input-status-icon-success input-status-icon-size" />
             </div>
           )}
         </div>
 
         {/* Helper Text, Error, or Success Message */}
         {(helperText || error || success) && (
-          <div className="mt-2">
+          <div className="input-message-container">
             {error && (
-              <div className="flex items-start space-x-2 text-error bg-error/5 px-3 py-2 rounded-lg border border-error/20">
-                <AlertCircle size={16} className="flex-shrink-0 mt-0.5" />
-                <span className="text-sm font-medium">{error}</span>
+              <div className="input-error-message">
+                <AlertCircle size={16} className="input-error-icon" />
+                <span className="input-error-text">{error}</span>
               </div>
             )}
             {success && !error && (
-              <div className="flex items-start space-x-2 text-success bg-success/5 px-3 py-2 rounded-lg border border-success/20">
-                <CheckCircle size={16} className="flex-shrink-0 mt-0.5" />
-                <span className="text-sm font-medium">{success}</span>
+              <div className="input-success-message">
+                <CheckCircle size={16} className="input-success-icon" />
+                <span className="input-success-text">{success}</span>
               </div>
             )}
             {helperText && !error && !success && (
-              <div className="text-sm text-text-tertiary bg-background-tertiary/30 px-3 py-2 rounded-lg">
+              <div className="input-helper-text">
                 {helperText}
               </div>
             )}

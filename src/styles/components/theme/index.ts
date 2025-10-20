@@ -17,11 +17,18 @@ export {
   type ColorPath,
 } from './colors';
 
+// Export input-specific color utilities
+export {
+  getCSSVariable,
+  getThemeColors,
+  getInputColors,
+} from './input-colors';
+
 // Import colors for use in this file
 import { colors } from './colors';
 
 // Re-export design tokens for compatibility (non-color tokens only)
-export { designTokens, componentClasses } from '../styles/design-tokens';
+export { designTokens, componentClasses } from '../../design-tokens';
 
 // Theme configuration
 export const themeConfig = {

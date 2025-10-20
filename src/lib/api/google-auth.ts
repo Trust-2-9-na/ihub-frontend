@@ -13,6 +13,8 @@ export interface GoogleAuthResponse {
   success: boolean;
   user?: GoogleUser;
   token?: string;
+  refreshToken?: string;
+  expiresAt?: number;
   message?: string;
 }
 

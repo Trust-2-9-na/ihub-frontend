@@ -1,6 +1,7 @@
 import '../styles/globals.css';
 import '../styles/pages/signup-pages.css';
 import '../styles/components/feedback.css';
+import '../styles/components/input-components.css';
 
 import type { AppProps } from 'next/app';
 import { AuthProvider } from "../context/AuthContext";

@@ -199,17 +199,6 @@ export default function SubmissionWindowsPage() {
 
 
 
-                    {/* Submission Windows List */}
-                    <div className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
-                        <div className="p-8">
-                            <SubmissionWindowsList
-                                onSelectWindow={handleSelectWindow}
-                                showSelectButton={true}
-                                selectedWindowId={selectedWindow}
-                                filter="all"
-                            />
-                        </div>
-                    </div>
 
                     {/* Selected Window Details */}
                     {selectedWindow && (
@@ -233,9 +222,6 @@ export default function SubmissionWindowsPage() {
                                                 <Plus size={16} className="mr-2" />
                                                 Create Proposal
                                             </Buttons>
-                                            <span className="text-sm text-blue-700">
-                                                This window is currently accepting submissions
-                                            </span>
                                         </div>
                                     ) : (
                                         <div className="text-sm text-blue-700">
@@ -246,6 +232,22 @@ export default function SubmissionWindowsPage() {
                             </div>
                         </div>
                     )}
+
+
+
+                    {/* Submission Windows List */}
+                    <div className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
+                        <div className="p-8">
+                            <SubmissionWindowsList
+                                onSelectWindow={handleSelectWindow}
+                                showSelectButton={true}
+                                selectedWindowId={selectedWindow}
+                                filter="all"
+                            />
+                        </div>
+                    </div>
+
+                    
 
                     {/* Toast Notifications */}
                     {toast && (

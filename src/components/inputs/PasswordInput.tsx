@@ -114,24 +114,19 @@ const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
     const { strength } = validatePassword(value);
 
     const baseInputClasses = [
-      'w-full px-4 py-3 pr-12 border-2 rounded-xl bg-background-primary text-text-primary',
-      'placeholder-text-tertiary placeholder:font-normal',
-      'focus:outline-none focus:ring-4 focus:ring-opacity-20 focus:border-transparent',
-      'transition-all duration-300 ease-in-out',
-      'disabled:opacity-60 disabled:cursor-not-allowed disabled:bg-background-tertiary',
-      'hover:border-opacity-80 hover:shadow-sm',
-      'text-sm font-medium',
-      hasError ? 'border-error focus:ring-error' : '',
-      hasSuccess ? 'border-success focus:ring-success' : '',
-      !hasError && !hasSuccess ? 'border-border-primary focus:ring-primary-500' : '',
+      'input-field',
+      'input-wrapper-with-icon',
+      hasError ? 'input-field-error' : '',
+      hasSuccess ? 'input-field-success' : '',
+      !hasError && !hasSuccess ? 'input-field-default' : '',
       className
     ].filter(Boolean).join(' ');
 
     const getStrengthColor = (strength: number) => {
-      if (strength <= 2) return 'bg-error';
-      if (strength <= 3) return 'bg-warning';
-      if (strength <= 4) return 'bg-info';
-      return 'bg-success';
+      if (strength <= 2) return 'password-strength-bar-weak';
+      if (strength <= 3) return 'password-strength-bar-fair';
+      if (strength <= 4) return 'password-strength-bar-good';
+      return 'password-strength-bar-strong';
     };
 
     const getStrengthText = (strength: number) => {
@@ -141,19 +136,26 @@ const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
       return 'Strong';
     };
 
+    const getStrengthLabelClass = (strength: number) => {
+      if (strength <= 2) return 'password-strength-label-weak';
+      if (strength <= 3) return 'password-strength-label-fair';
+      if (strength <= 4) return 'password-strength-label-good';
+      return 'password-strength-label-strong';
+    };
+
     return (
-      <div className="space-y-2">
+      <div className="input-container">
         {label && (
           <label 
             htmlFor={inputId} 
-            className="block text-sm font-semibold text-text-primary mb-2 transition-colors duration-200"
+            className="input-label"
           >
             {label}
-            {required && <span className="text-error ml-1 font-bold">*</span>}
+            {required && <span className="input-label-required">*</span>}
           </label>
         )}
 
-        <div className="relative">
+        <div className="input-wrapper">
           <input
             ref={ref}
             id={inputId}
@@ -173,40 +175,36 @@ const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-4 top-1/2 transform -translate-y-1/2 text-text-tertiary hover:text-primary-500 hover:bg-primary-50 rounded-md p-1 transition-all duration-200"
+            className="input-action-button input-action-button-right"
             aria-label={showPassword ? 'Hide password' : 'Show password'}
           >
-            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            {showPassword ? <EyeOff size={18} className="input-action-button-size" /> : <Eye size={18} className="input-action-button-size" />}
           </button>
 
           {/* Status Icons */}
           {hasError && (
-            <div className="absolute right-12 top-1/2 transform -translate-y-1/2">
-              <AlertCircle size={18} className="text-error animate-pulse" />
+            <div className="input-status-icon-with-controls">
+              <AlertCircle size={18} className="input-status-icon-error input-status-icon-size" />
             </div>
           )}
           {hasSuccess && (
-            <div className="absolute right-12 top-1/2 transform -translate-y-1/2">
-              <CheckCircle size={18} className="text-success" />
+            <div className="input-status-icon-with-controls">
+              <CheckCircle size={18} className="input-status-icon-success input-status-icon-size" />
             </div>
           )}
         </div>
 
         {/* Password Strength Indicator */}
         {showStrengthIndicator && value && (
-          <div className="space-y-2 mt-3">
-            <div className="flex items-center space-x-3">
-              <div className="flex-1 bg-background-tertiary rounded-full h-2 overflow-hidden">
+          <div className="password-strength-container">
+            <div className="password-strength-bar-container">
+              <div className="password-strength-bar">
                 <div
-                  className={`h-2 rounded-full transition-all duration-500 ease-out ${getStrengthColor(strength)}`}
+                  className={`password-strength-bar-fill ${getStrengthColor(strength)}`}
                   style={{ width: `${(strength / 5) * 100}%` }}
                 />
               </div>
-              <span className={`text-xs font-semibold px-2 py-1 rounded-md ${
-                strength <= 2 ? 'text-error bg-error/10' :
-                strength <= 3 ? 'text-warning bg-warning/10' :
-                strength <= 4 ? 'text-info bg-info/10' : 'text-success bg-success/10'
-              }`}>
+              <span className={`password-strength-label ${getStrengthLabelClass(strength)}`}>
                 {getStrengthText(strength)}
               </span>
             </div>
@@ -215,21 +213,21 @@ const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
 
         {/* Helper Text, Error, or Success Message */}
         {(helperText || error || success) && (
-          <div className="mt-2">
+          <div className="input-message-container">
             {error && (
-              <div className="flex items-start space-x-2 text-error bg-error/5 px-3 py-2 rounded-lg border border-error/20">
-                <AlertCircle size={16} className="flex-shrink-0 mt-0.5" />
-                <span className="text-sm font-medium">{error}</span>
+              <div className="input-error-message">
+                <AlertCircle size={16} className="input-error-icon" />
+                <span className="input-error-text">{error}</span>
               </div>
             )}
             {success && !error && (
-              <div className="flex items-start space-x-2 text-success bg-success/5 px-3 py-2 rounded-lg border border-success/20">
-                <CheckCircle size={16} className="flex-shrink-0 mt-0.5" />
-                <span className="text-sm font-medium">{success}</span>
+              <div className="input-success-message">
+                <CheckCircle size={16} className="input-success-icon" />
+                <span className="input-success-text">{success}</span>
               </div>
             )}
             {helperText && !error && !success && (
-              <div className="text-sm text-text-tertiary bg-background-tertiary/30 px-3 py-2 rounded-lg">
+              <div className="input-helper-text">
                 {helperText}
               </div>
             )}

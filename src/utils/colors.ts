@@ -264,4 +264,4 @@ export const getColorClasses = (type: 'role' | 'status' | 'priority' | 'score' |
 };
 
 // Export the original color functions for backward compatibility
-export { getRoleColor, getStatusColor, getPriorityColor, getScoreColor } from '../theme/colors';
+export { getRoleColor, getStatusColor, getPriorityColor, getScoreColor } from '../styles/components/theme/colors';

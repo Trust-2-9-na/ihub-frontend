@@ -96,6 +96,11 @@ export default function SupervisorProposalsPage() {
             </div>
           </div>
 
+
+          <button>
+            
+          </button>
+
           {/* Stats */}
           {stats && <ProposalReviewStats stats={stats} loading={loading} />}
 

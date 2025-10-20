@@ -4,6 +4,7 @@ import { User, Mail, Shield, Calendar, Edit3, Save, X, AlertCircle, CheckCircle,
 import { updateUserProfile, getUserProfile, ProfileUpdateData, StudentProfileData, MentorProfileData, SupervisorProfileData } from "../../../lib/api/profile";
 import { Buttons } from '../../buttons';
 import { TextInput, EmailInput, NumberInput, TextAreaInput, PhoneInput } from '../../inputs';
+import { getRoleColor } from '../../../styles/components/theme/colors';
 
 interface UserProfileProps {
   userId?: string;
@@ -211,16 +212,6 @@ export function UserProfile({
 
     console.log('Form fields for role', user?.role, ':', fields);
     return fields;
-  };
-
-  const getRoleColor = (role: string) => {
-    switch (role) {
-      case "admin": return "text-roles-admin";
-      case "supervisor": return "text-roles-supervisor";
-      case "mentor": return "text-roles-mentor";
-      case "student": return "text-roles-student";
-      default: return "text-text-tertiary";
-    }
   };
 
   const getRoleIcon = (role: string) => {

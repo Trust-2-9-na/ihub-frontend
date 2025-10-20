@@ -10,6 +10,9 @@ async function handleResponse(res: Response) {
 
   const responseData = isJSON ? await res.json() : await res.text();
 
+  // console.log("handleResponse - Status:", res.status);
+  // console.log("handleResponse - Response data:", responseData);
+
   if (!res.ok) {
     // Re-throw with backend error message + status code
     throw {
@@ -21,11 +24,21 @@ async function handleResponse(res: Response) {
   }
 
   // Return uniform structure
-  return {
+  const result = {
     status: res.status,
     message: responseData?.message || "Success",
     data: responseData?.data || responseData, // fallback in case backend doesn't wrap
   };
+
+  // If data is a string (double-wrapped JSON), parse it
+  if (typeof result.data === 'string') {
+    try {
+      result.data = JSON.parse(result.data);
+    } catch (error) {
+      console.error('Failed to parse double-wrapped JSON data:', error);
+    }
+  }
+  return result;
 }
 
 /**

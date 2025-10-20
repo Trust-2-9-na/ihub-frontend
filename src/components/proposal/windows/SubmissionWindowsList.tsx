@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { useStudentSubmissionWindows } from '../../hooks/useStudentSubmissionWindows';
+import Link from 'next/link';
+import { useStudentSubmissionWindows } from '../../../hooks/useStudentSubmissionWindows';
 import SubmissionWindowCard from './SubmissionWindowCard';
 import { Buttons } from '../../buttons';
 import { 
@@ -211,17 +212,79 @@ export default function SubmissionWindowsList({
           )}
         </div>
       ) : (
-        <div className={`grid gap-4 ${compact ? 'grid-cols-1' : 'grid-cols-1 lg:grid-cols-2'}`}>
-          {displayWindows.map((window) => (
-            <SubmissionWindowCard
-              key={window.id}
-              window={window}
-              onSelectWindow={onSelectWindow}
-              showSelectButton={showSelectButton}
-              selectedWindowId={selectedWindowId}
-              compact={compact}
-            />
-          ))}
+        <div className="w-full overflow-x-auto">
+          <table className="min-w-full divide-y divide-gray-200">
+            <thead className="bg-gray-50">
+              <tr>
+                <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
+                <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">School</th>
+                <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Program</th>
+                <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Start</th>
+                <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Deadline</th>
+                <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                <th scope="col" className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="bg-white divide-y divide-gray-200">
+              {displayWindows.map((window) => {
+                const start = window.startDate ? new Date(window.startDate) : null;
+                const end = window.deadline ? new Date(window.deadline) : null;
+                const isSelected = selectedWindowId === window.id;
+                return (
+                  <tr key={window.id} className={compact ? '' : 'hover:bg-gray-50'}>
+                    <td className="px-4 py-3">
+                      <div className="flex flex-col">
+                        <span className="text-sm font-medium text-gray-900">{window.title}</span>
+                        {window.description && (
+                          <span className="text-xs text-gray-500 truncate max-w-[420px]">{window.description}</span>
+                        )}
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 text-sm text-gray-700">{window.school || '-'}</td>
+                    <td className="px-4 py-3 text-sm text-gray-700">{window.program || '-'}</td>
+                    <td className="px-4 py-3 text-sm text-gray-700">{start ? start.toLocaleDateString() : '-'}</td>
+                    <td className="px-4 py-3 text-sm text-gray-700">{end ? end.toLocaleDateString() : '-'}</td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={
+                          `inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ` +
+                          (window.status === 'active'
+                            ? 'bg-green-100 text-green-800'
+                            : window.status === 'upcoming'
+                            ? 'bg-blue-100 text-blue-800'
+                            : 'bg-gray-100 text-gray-800')
+                        }
+                      >
+                        {window.status}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      {window.status === 'active' ? (
+                        <Link
+                          href={{
+                            pathname: '/dashboard/student/proposals/application-form',
+                            query: { windowId: window.id },
+                          }}
+                        >
+                          <Buttons className="px-3 py-1.5 text-sm rounded-md bg-blue-600 text-white hover:bg-blue-700">
+                            Apply
+                          </Buttons>
+                        </Link>
+                      ) : (
+                        <Buttons
+                          className="px-3 py-1.5 text-sm rounded-md bg-gray-300 text-gray-600"
+                          disabled
+                          title={window.status === 'closed' ? 'Window is closed' : 'Window not active yet'}
+                        >
+                          Unavailable
+                        </Buttons>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       )}
 

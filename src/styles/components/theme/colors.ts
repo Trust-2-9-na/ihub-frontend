@@ -67,6 +67,8 @@ export const colors = {
     infoDark: '#0A1A5C',
   },
 
+  
+  
   // Text colors (using brand colors)
   text: {
     brand: '#0C1E74',     // Brand blue
@@ -79,6 +81,9 @@ export const colors = {
     placeholder: '#9CA3AF',
   },
 
+
+
+
   // Background colors (using brand colors)
   background: {
     primary: '#FFFFFF',   // Brand white
@@ -89,6 +94,9 @@ export const colors = {
     overlayLight: 'rgba(5, 5, 5, 0.1)',
     overlayDark: 'rgba(5, 5, 5, 0.8)',
   },
+
+
+
 
   // Border colors (using brand colors)
   border: {
@@ -103,6 +111,9 @@ export const colors = {
     successLight: 'rgba(5, 150, 105, 0.1)',
   },
 
+
+
+
   // Role-specific colors (using brand colors)
   roles: {
     admin: '#DC2626',      // Red
@@ -115,6 +126,9 @@ export const colors = {
     mentorBg: '#FEF7ED',
     studentBg: '#DCFCE7',
   },
+
+
+
 
   // Priority colors (using brand colors)
   priority: {
@@ -129,6 +143,9 @@ export const colors = {
     lowBg: '#F3F4F6',
   },
 
+
+
+
   // Score/rating colors (using brand colors)
   score: {
     excellent: '#059669',   // Green
@@ -140,6 +157,9 @@ export const colors = {
     poorBg: '#FEE2E2',
   },
 
+
+
+
   // Notification colors (using brand colors)
   notification: {
     unread: '#0C1E74',     // Brand blue
@@ -150,6 +170,9 @@ export const colors = {
     readBg: '#F3F4F6',
     archivedBg: '#FEF7ED',
   },
+
+
+
 
   // Window status colors (using brand colors)
   windowStatus: {
@@ -164,6 +187,9 @@ export const colors = {
     inactiveBg: '#F3F4F6',
   },
 
+
+
+
   // User status colors (using brand colors)
   userStatus: {
     active: '#059669',     // Green
@@ -175,12 +201,16 @@ export const colors = {
     disabledBg: '#FEE2E2',
   },
 
+
+
+
   // Google brand colors
   google: {
     blue: '#4285F4',
     green: '#34A853',
     yellow: '#FBBC05',
     red: '#EA4335',
+    background: '#141621',
   },
 
   // Gradient colors (using brand colors)

@@ -84,42 +84,31 @@ export default function MentorSignup() {
 
       
       // Handle the actual backend response structure
-      // Backend returns: { data: { email, profile_id, user_id, username }, status, status_code }
       const { data } = response;
 
-      // More flexible validation - check if we have a successful response
+      // Simple validation - just check if we have data
       if (!data) {
         console.error("❌ No data in response:", response);
         throw new Error("Invalid response from server - no data");
       }
 
-      // Check if we have the essential fields
-      if (!data.email && !data.user_id) {
-        console.error("❌ Missing essential fields in data:", data);
-        throw new Error("Invalid response from server - missing essential fields");
-      }
 
-      console.log("Mentor signup successful:", data);
-
-      // Show success feedback
       showSuccess("Account created", "Account has been created, verify email");
 
       // Store email for verification page
-      const emailToStore = data.email || email; // Use data.email if available, fallback to form email
+      const emailToStore = data.email || email; 
       localStorage.setItem('signup_email', emailToStore);
 
       // Redirect to email verification page after a short delay
       setTimeout(() => {
+        console.log("🔄 Redirecting to verify email page...");
         router.push(`/auth/verify-email?email=${encodeURIComponent(emailToStore)}`);
-      }, 1500); // 1.5 second delay to show the feedback
+      }, 1500);
 
     } catch (err: any) {
-      // Check if it's the specific email exists error from backend
-      // Backend returns: {"data":null,"status":"Email already exists","status_code":400}
       if (err.status === "Email already exists" && err.status_code === 400) {
         showWarning("Signup failed", "Email already exists, Login");
-        setError(""); // Clear local error state since we're showing feedback
-      } else {
+        setError(""); 
         setError(err.message || "Something went wrong");
       }
     } finally {

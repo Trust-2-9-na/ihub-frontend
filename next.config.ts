@@ -16,6 +16,17 @@ const nextConfig: NextConfig = {
     // your project has type errors.
     ignoreBuildErrors: true,
   },
+  async rewrites() {
+    const backendBase = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:9000";
+    // Ensure we don't have a trailing /api on the backend base
+    const normalizedBackend = backendBase.endsWith('/api') ? backendBase.slice(0, -4) : backendBase;
+    return [
+      {
+        source: "/api/:path*",
+        destination: `${normalizedBackend}/api/:path*`,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

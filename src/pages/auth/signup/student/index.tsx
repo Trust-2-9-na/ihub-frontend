@@ -89,22 +89,21 @@ export default function StudentSignup() {
       // Backend returns: { data: { email, profile_id, user_id, username }, status, status_code }
       const { data } = response;
 
-      // More flexible validation - check if we have a successful response
+      // Simple validation - just check if we have data
       if (!data) {
         console.error("❌ No data in response:", response);
         throw new Error("Invalid response from server - no data");
       }
 
-      // Check if we have the essential fields
-      if (!data.email && !data.user_id) {
-        console.error("❌ Missing essential fields in data:", data);
-        throw new Error("Invalid response from server - missing essential fields");
-      }
+      // Log the data for debugging
+      console.log("🔍 Response data:", data);
+      console.log("🔍 Data keys:", Object.keys(data));
 
 
       
       // Store email for verification page
       const emailToStore = data.email || email; // Use data.email if available, fallback to form email
+      console.log("📧 Email to store:", emailToStore);
       localStorage.setItem('signup_email', emailToStore);
 
       // Show success feedback
@@ -112,7 +111,7 @@ export default function StudentSignup() {
 
       // Redirect to email verification page after a short delay
       setTimeout(() => {
-        console.log("Redirecting to email verification page...");
+        console.log("🔄 Redirecting to verify email page...");
         router.push(`/auth/verify-email?email=${encodeURIComponent(emailToStore)}`);
       }, 1500); // 1.5 second delay to show the feedback
 

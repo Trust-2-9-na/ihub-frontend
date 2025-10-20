@@ -1,7 +1,85 @@
 /**
  * Input Components Unified Styles
- * Centralized styling for all input components
+ * Centralized styling for all input components using theme colors
  */
+
+/* ==========================================================================
+   CSS CUSTOM PROPERTIES (THEME COLORS)
+   ========================================================================== */
+
+:root {
+  /* Primary brand colors (Blue palette) */
+  --ihms-primary-50: #EFF4FF;
+  --ihms-primary-100: #DDE7FF;
+  --ihms-primary-200: #C2D4FF;
+  --ihms-primary-300: #9CB8FF;
+  --ihms-primary-400: #6B8FFF;
+  --ihms-primary-500: #3B5BFF;
+  --ihms-primary-600: #1A3AFF;
+  --ihms-primary-700: #0C1E74;
+  --ihms-primary-800: #0A1A5C;
+  --ihms-primary-900: #0D1649;
+  --ihms-primary-950: #080E2A;
+
+  /* Secondary colors (Orange palette) */
+  --ihms-secondary-50: #FEF7ED;
+  --ihms-secondary-100: #FEEBD4;
+  --ihms-secondary-200: #FDD4A8;
+  --ihms-secondary-300: #FCB771;
+  --ihms-secondary-400: #F29620;
+  --ihms-secondary-500: #E8850C;
+  --ihms-secondary-600: #D16A07;
+  --ihms-secondary-700: #B04F0A;
+  --ihms-secondary-800: #8F3F0E;
+  --ihms-secondary-900: #75350F;
+  --ihms-secondary-950: #431A05;
+
+  /* Status colors */
+  --ihms-success: #059669;
+  --ihms-warning: #F29620;
+  --ihms-error: #DC2626;
+  --ihms-info: #0C1E74;
+  --ihms-success-light: #DCFCE7;
+  --ihms-warning-light: #FEF3C7;
+  --ihms-error-light: #FEE2E2;
+  --ihms-info-light: #EFF4FF;
+
+  /* Text colors */
+  --ihms-text-brand: #0C1E74;
+  --ihms-text-primary: #050505;
+  --ihms-text-secondary: #6B7280;
+  --ihms-text-tertiary: #9CA3AF;
+  --ihms-text-inverse: #FFFFFF;
+  --ihms-text-muted: #9CA3AF;
+  --ihms-text-disabled: #D1D5DB;
+  --ihms-text-placeholder: #9CA3AF;
+
+  /* Background colors */
+  --ihms-bg-primary: #FFFFFF;
+  --ihms-bg-secondary: #F9FAFB;
+  --ihms-bg-tertiary: #F3F4F6;
+  --ihms-bg-inverse: #050505;
+
+  /* Border colors */
+  --ihms-border-primary: #E5E7EB;
+  --ihms-border-secondary: #D1D5DB;
+  --ihms-border-tertiary: #9CA3AF;
+  --ihms-border-focus: #0C1E74;
+  --ihms-border-focus-light: rgba(12, 30, 116, 0.1);
+  --ihms-border-error: #DC2626;
+  --ihms-border-error-light: rgba(220, 38, 38, 0.1);
+  --ihms-border-success: #059669;
+  --ihms-border-success-light: rgba(5, 150, 105, 0.1);
+
+  /* Shadow colors */
+  --ihms-shadow-light: rgba(5, 5, 5, 0.05);
+  --ihms-shadow-medium: rgba(5, 5, 5, 0.1);
+  --ihms-shadow-dark: rgba(5, 5, 5, 0.15);
+  --ihms-shadow-colored-orange: rgba(242, 150, 32, 0.1);
+  --ihms-shadow-colored-blue: rgba(12, 30, 116, 0.1);
+  --ihms-shadow-colored-green: rgba(5, 150, 105, 0.1);
+  --ihms-shadow-colored-red: rgba(220, 38, 38, 0.1);
+}
 
 /* ==========================================================================
    INPUT BASE STYLES
@@ -14,35 +92,67 @@
 
 /* Base input label */
 .input-label {
-  @apply block text-sm font-semibold text-text-primary mb-2 transition-colors duration-200;
+  @apply block text-sm font-semibold mb-2 transition-colors duration-200;
+  color: var(--ihms-primary-700);
 }
 
 .input-label-required {
-  @apply text-error ml-1 font-bold;
+  color: var(--ihms-error);
+  @apply ml-1 font-bold;
 }
 
-/* Base input field */
+/* Base input field - unified styles for all input types */
 .input-field {
-  @apply w-full px-4 py-3 border-2 rounded-xl bg-background-primary text-text-primary;
-  @apply placeholder-text-tertiary placeholder:font-normal;
-  @apply focus:outline-none focus:ring-4 focus:ring-opacity-20 focus:border-transparent;
+  @apply w-full px-4 py-4 border rounded-xl shadow-sm;
+  @apply focus:outline-none focus:ring-4 focus:border-transparent;
   @apply transition-all duration-300 ease-in-out;
-  @apply disabled:opacity-60 disabled:cursor-not-allowed disabled:bg-background-tertiary;
-  @apply hover:border-opacity-80 hover:shadow-sm;
+  @apply disabled:opacity-60 disabled:cursor-not-allowed;
+  @apply hover:shadow-sm;
   @apply text-sm font-medium;
+  @apply focus:transform focus:-translate-y-0.5 focus:shadow-lg;
+  
+  background: linear-gradient(135deg, var(--ihms-bg-primary) 0%, var(--ihms-bg-secondary) 100%);
+  color: var(--ihms-text-primary);
+  border-color: var(--ihms-border-primary);
+}
+
+.input-field::placeholder {
+  color: var(--ihms-text-placeholder);
+  @apply font-normal;
+}
+
+.input-field:disabled {
+  background-color: var(--ihms-bg-tertiary);
 }
 
 /* Input field states */
 .input-field-default {
-  @apply border-border-primary focus:ring-primary-500;
+  border-color: var(--ihms-border-primary);
+}
+
+.input-field-default:hover {
+  border-color: var(--ihms-border-secondary);
+}
+
+.input-field-default:focus {
+  border-color: var(--ihms-border-focus);
+  box-shadow: 0 0 0 4px var(--ihms-border-focus-light);
 }
 
 .input-field-error {
-  @apply border-error focus:ring-error;
+  border-color: var(--ihms-border-error);
+}
+
+.input-field-error:focus {
+  box-shadow: 0 0 0 4px var(--ihms-border-error-light);
 }
 
 .input-field-success {
-  @apply border-success focus:ring-success;
+  border-color: var(--ihms-border-success);
+}
+
+.input-field-success:focus {
+  box-shadow: 0 0 0 4px var(--ihms-border-success-light);
 }
 
 /* Input field sizes */
@@ -110,11 +220,12 @@
 }
 
 .input-status-icon-error {
-  @apply text-error animate-pulse;
+  color: var(--ihms-error);
+  @apply animate-pulse;
 }
 
 .input-status-icon-success {
-  @apply text-success;
+  color: var(--ihms-success);
 }
 
 .input-status-icon-size {
@@ -124,10 +235,21 @@
 /* Action buttons (toggle, clear, etc.) */
 .input-action-button {
   @apply absolute top-1/2 transform -translate-y-1/2;
-  @apply text-text-tertiary hover:text-primary-500 hover:bg-primary-50;
   @apply rounded-md p-1 transition-all duration-200;
   @apply disabled:opacity-50 disabled:cursor-not-allowed;
-  @apply disabled:hover:text-text-tertiary disabled:hover:bg-transparent;
+  @apply disabled:hover:bg-transparent;
+  
+  color: var(--ihms-text-tertiary);
+}
+
+.input-action-button:hover {
+  color: var(--ihms-primary-500);
+  background-color: var(--ihms-primary-50);
+}
+
+.input-action-button:disabled:hover {
+  color: var(--ihms-text-tertiary);
+  background-color: transparent;
 }
 
 .input-action-button-right {
@@ -171,8 +293,12 @@
 
 /* Error message */
 .input-error-message {
-  @apply flex items-start space-x-2 text-error;
-  @apply bg-error/5 px-3 py-2 rounded-lg border border-error/20;
+  @apply flex items-start space-x-2;
+  @apply px-3 py-2 rounded-lg border;
+  
+  color: var(--ihms-error);
+  background-color: var(--ihms-error-light);
+  border-color: var(--ihms-border-error-light);
 }
 
 .input-error-icon {
@@ -185,8 +311,12 @@
 
 /* Success message */
 .input-success-message {
-  @apply flex items-start space-x-2 text-success;
-  @apply bg-success/5 px-3 py-2 rounded-lg border border-success/20;
+  @apply flex items-start space-x-2;
+  @apply px-3 py-2 rounded-lg border;
+  
+  color: var(--ihms-success);
+  background-color: var(--ihms-success-light);
+  border-color: var(--ihms-border-success-light);
 }
 
 .input-success-icon {
@@ -199,8 +329,10 @@
 
 /* Helper text */
 .input-helper-text {
-  @apply text-sm text-text-tertiary;
-  @apply bg-background-tertiary/30 px-3 py-2 rounded-lg;
+  @apply text-sm px-3 py-2 rounded-lg;
+  
+  color: var(--ihms-text-tertiary);
+  background-color: var(--ihms-bg-secondary);
 }
 
 
@@ -229,8 +361,10 @@
 }
 
 .phone-input-country-display {
-  @apply text-text-secondary text-sm font-semibold;
-  @apply bg-background-tertiary/30 px-2 py-1 rounded-md;
+  @apply text-sm font-semibold px-2 py-1 rounded-md;
+  
+  color: var(--ihms-text-secondary);
+  background-color: var(--ihms-bg-tertiary);
 }
 
 .phone-input-icon {
@@ -242,11 +376,12 @@
 }
 
 .phone-input-icon-error {
-  @apply text-error;
+  color: var(--ihms-error);
 }
 
 .phone-input-icon-default {
-  @apply text-text-tertiary transition-colors duration-200;
+  color: var(--ihms-text-tertiary);
+  @apply transition-colors duration-200;
 }
 
 /* Number Input */
@@ -256,10 +391,21 @@
 
 .number-input-control-button {
   @apply flex items-center justify-center;
-  @apply text-text-tertiary hover:text-primary-500 hover:bg-primary-50;
   @apply rounded-md transition-all duration-200;
   @apply disabled:opacity-50 disabled:cursor-not-allowed;
-  @apply disabled:hover:text-text-tertiary disabled:hover:bg-transparent;
+  @apply disabled:hover:bg-transparent;
+  
+  color: var(--ihms-text-tertiary);
+}
+
+.number-input-control-button:hover {
+  color: var(--ihms-primary-500);
+  background-color: var(--ihms-primary-50);
+}
+
+.number-input-control-button:disabled:hover {
+  color: var(--ihms-text-tertiary);
+  background-color: transparent;
 }
 
 .number-input-control-sm {
@@ -276,7 +422,7 @@
 
 /* TextArea Input */
 .textarea-input {
-  @apply resize-vertical;
+  resize: vertical;
 }
 
 .textarea-character-count {
@@ -284,7 +430,7 @@
 }
 
 .textarea-character-count-label {
-  @apply text-text-tertiary;
+  color: var(--ihms-text-tertiary);
 }
 
 .textarea-character-count-value {
@@ -292,22 +438,28 @@
 }
 
 .textarea-character-count-warning {
-  @apply text-warning;
+  color: var(--ihms-warning);
 }
 
 .textarea-character-count-error {
-  @apply text-error;
+  color: var(--ihms-error);
 }
 
 .textarea-character-count-default {
-  @apply text-text-tertiary;
+  color: var(--ihms-text-tertiary);
 }
 
 /* Password Input */
 .password-input-toggle {
   @apply absolute right-4 top-1/2 transform -translate-y-1/2;
-  @apply text-text-tertiary hover:text-primary-500 hover:bg-primary-50;
   @apply rounded-md p-1 transition-all duration-200;
+  
+  color: var(--ihms-text-tertiary);
+}
+
+.password-input-toggle:hover {
+  color: var(--ihms-primary-500);
+  background-color: var(--ihms-primary-50);
 }
 
 .password-input-toggle-size {
@@ -323,7 +475,8 @@
 }
 
 .password-strength-bar {
-  @apply flex-1 bg-background-tertiary rounded-full h-2 overflow-hidden;
+  @apply flex-1 rounded-full h-2 overflow-hidden;
+  background-color: var(--ihms-bg-tertiary);
 }
 
 .password-strength-bar-fill {
@@ -331,19 +484,19 @@
 }
 
 .password-strength-bar-weak {
-  @apply bg-error;
+  background-color: var(--ihms-error);
 }
 
 .password-strength-bar-fair {
-  @apply bg-warning;
+  background-color: var(--ihms-warning);
 }
 
 .password-strength-bar-good {
-  @apply bg-info;
+  background-color: var(--ihms-info);
 }
 
 .password-strength-bar-strong {
-  @apply bg-success;
+  background-color: var(--ihms-success);
 }
 
 .password-strength-label {
@@ -351,19 +504,23 @@
 }
 
 .password-strength-label-weak {
-  @apply text-error bg-error/10;
+  color: var(--ihms-error);
+  background-color: var(--ihms-error-light);
 }
 
 .password-strength-label-fair {
-  @apply text-warning bg-warning/10;
+  color: var(--ihms-warning);
+  background-color: var(--ihms-warning-light);
 }
 
 .password-strength-label-good {
-  @apply text-info bg-info/10;
+  color: var(--ihms-info);
+  background-color: var(--ihms-info-light);
 }
 
 .password-strength-label-strong {
-  @apply text-success bg-success/10;
+  color: var(--ihms-success);
+  background-color: var(--ihms-success-light);
 }
 
 /* Select Input */
@@ -372,7 +529,8 @@
 }
 
 .select-input-arrow-icon {
-  @apply text-text-tertiary transition-transform duration-200;
+  color: var(--ihms-text-tertiary);
+  @apply transition-transform duration-200;
 }
 
 .select-input-arrow-size {
@@ -381,8 +539,14 @@
 
 .select-input-clear {
   @apply absolute right-10 top-1/2 transform -translate-y-1/2;
-  @apply text-text-tertiary hover:text-primary-500 hover:bg-primary-50;
   @apply rounded-md p-1 transition-all duration-200;
+  
+  color: var(--ihms-text-tertiary);
+}
+
+.select-input-clear:hover {
+  color: var(--ihms-primary-500);
+  background-color: var(--ihms-primary-50);
 }
 
 .select-input-clear-size {
@@ -453,16 +617,32 @@
    ========================================================================== */
 
 @media (prefers-color-scheme: dark) {
+  :root {
+    /* Override colors for dark mode */
+    --ihms-text-primary: #FFFFFF;
+    --ihms-text-secondary: #D1D5DB;
+    --ihms-text-tertiary: #9CA3AF;
+    --ihms-text-placeholder: #9CA3AF;
+    
+    --ihms-bg-primary: #1F2937;
+    --ihms-bg-secondary: #374151;
+    --ihms-bg-tertiary: #4B5563;
+    
+    --ihms-border-primary: #374151;
+    --ihms-border-secondary: #4B5563;
+    --ihms-border-tertiary: #6B7280;
+  }
+  
   .input-field {
-    @apply bg-background-primary text-text-primary;
+    background: linear-gradient(135deg, var(--ihms-bg-primary) 0%, var(--ihms-bg-secondary) 100%);
   }
   
   .input-helper-text {
-    @apply bg-background-tertiary/50;
+    background-color: var(--ihms-bg-tertiary);
   }
   
   .phone-input-country-display {
-    @apply bg-background-tertiary/50;
+    background-color: var(--ihms-bg-tertiary);
   }
 }
 
@@ -471,15 +651,16 @@
    ========================================================================== */
 
 .input-field:focus-visible {
-  @apply outline-none ring-4 ring-primary-500 ring-opacity-20;
+  @apply outline-none;
+  box-shadow: 0 0 0 4px var(--ihms-border-focus-light);
 }
 
 .input-field[aria-invalid="true"] {
-  @apply border-error;
+  border-color: var(--ihms-border-error);
 }
 
 .input-field[aria-invalid="true"]:focus {
-  @apply ring-error;
+  box-shadow: 0 0 0 4px var(--ihms-border-error-light);
 }
 
 /* Screen reader only text */
@@ -522,7 +703,9 @@
 
 .input-prefix {
   @apply absolute left-4 top-1/2 transform -translate-y-1/2;
-  @apply text-text-tertiary pointer-events-none;
+  @apply pointer-events-none;
+  
+  color: var(--ihms-text-tertiary);
 }
 
 /* Input with icon suffix */
@@ -532,5 +715,7 @@
 
 .input-suffix {
   @apply absolute right-4 top-1/2 transform -translate-y-1/2;
-  @apply text-text-tertiary pointer-events-none;
+  @apply pointer-events-none;
+  
+  color: var(--ihms-text-tertiary);
 }

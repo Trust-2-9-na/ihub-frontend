@@ -40,7 +40,7 @@ export default function UserCard({
       case 'disabled':
         return 'bg-user-status-disabled-bg text-user-status-disabled';
       default:
-        return 'bg-secondary-100 text-secondary-800';
+        return 'bg-secondary-50 text-secondary-800';
     }
   };
 
@@ -55,7 +55,7 @@ export default function UserCard({
       case 'admin':
         return 'bg-roles-admin-bg text-roles-admin';
       default:
-        return 'bg-secondary-100 text-secondary-800';
+        return 'bg-secondary-50 text-secondary-800';
     }
   };
 
