@@ -46,6 +46,7 @@ export interface ProposalSubmission {
   windowTitle: string;
   studentId: string;
   studentName: string;
+  submitted_by?: string;
   files?: ProposalFile[];
   createdAt: string;
   updatedAt: string;
@@ -110,4 +111,25 @@ export interface ProposalSubmissionResponse {
   proposal_id: number;
   status: string;
   title: string;
+}
+
+
+
+
+
+
+/********************************************************************************
+ * Proposal Review Types
+ *********************************************************************************/
+export interface ProposalReviewRequest {
+  comments: string;
+  decision: 'Approved' | 'Rejected';
+  cohort_name: string;
+}
+
+export interface ProposalReviewResponse {
+  message: string;
+  proposal_id: number;
+  status: string;
+  review_id?: number;
 }

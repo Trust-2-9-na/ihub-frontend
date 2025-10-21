@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useRouter } from 'next/router';
 import DashboardLayout from '../../../../../layouts/DashboardLayout';
 import ProtectedRoute from '../../../../../guards/ProtectedRoute';
 import { useAuth } from '../../../../../context/AuthContext';
@@ -21,6 +22,7 @@ const mockSupervisors = [
 
 export default function OperationsAdminCohortsPage() {
   const { user } = useAuth();
+  const router = useRouter();
   const {
     cohorts,
     loading,
@@ -314,10 +316,12 @@ export default function OperationsAdminCohortsPage() {
 
                     <div className="mt-6 flex justify-end space-x-3">
                       <Buttons
-                        onClick={handleCloseDetails}
+                        onClick={() => {
+                          router.push(`/dashboard/admin/operations/cohorts/${selectedCohort.id}`);
+                        }}
                         className="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
                       >
-                        Close
+                        Manage
                       </Buttons>
                       <Buttons
                         onClick={() => {

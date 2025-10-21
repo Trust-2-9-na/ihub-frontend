@@ -1,6 +1,6 @@
 import React from 'react';
 import DashboardLayout from '../../layouts/DashboardLayout';
-import AuthBypassTest from '../../components/debug/AuthBypassTest';
+import AuthBypassTest from '../../components/323/AuthBypassTest';
 
 export default function ApiTestPage() {
   return (

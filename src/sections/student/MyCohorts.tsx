@@ -1,11 +1,43 @@
 import React from 'react';
 import CohortList from '../../components/cohort/CohortList';
-import { useCohortManagement } from '../../hooks/useCohortManagement';
+import { useStudentCohorts } from '../../hooks/useStudentCohorts';
+import { Cohort } from '../../types/cohort';
+import { CohortAPI } from '../../lib/api/cohorts';
 
 export default function MyCohorts() {
-  const { cohorts, loading: cohortsLoading, error: cohortsError } = useCohortManagement();
+  const { cohorts: apiCohorts, loading: cohortsLoading, error: cohortsError } = useStudentCohorts();
 
-  const handleViewCohortDetails = (cohort: any) => {
+  // Add safety check and debug logging
+  console.log('🔍 MyCohorts - apiCohorts:', apiCohorts, 'type:', typeof apiCohorts, 'isArray:', Array.isArray(apiCohorts));
+
+  // Ensure apiCohorts is an array before mapping
+  const safeApiCohorts = Array.isArray(apiCohorts) ? apiCohorts : [];
+
+  // Transform CohortAPI to Cohort format
+  const cohorts: Cohort[] = safeApiCohorts.map((apiCohort: CohortAPI): Cohort => ({
+    id: apiCohort.cohort_id.toString(),
+    name: apiCohort.name,
+    description: apiCohort.description,
+    startDate: apiCohort.start_date,
+    endDate: apiCohort.end_date,
+    status: apiCohort.is_archived ? 'inactive' : 'active',
+    createdBy: apiCohort.creator?.full_name || 'Unknown',
+    createdAt: apiCohort.created_at,
+    updatedAt: apiCohort.created_at, // API doesn't provide updated_at
+    currentMembers: apiCohort.students?.length || 0,
+    maxMembers: undefined,
+    supervisors: apiCohort.supervisors?.map(s => ({
+      id: s.user_id.toString(),
+      name: s.full_name,
+      email: '',
+      role: 'supervisor' as const,
+      avatar: null,
+      status: 'active' as const,
+      joinedAt: apiCohort.created_at,
+    })) || [],
+  }));
+
+  const handleViewCohortDetails = (cohort: Cohort) => {
     // Navigate to cohort details page
     window.location.href = `/dashboard/student/cohort/${cohort.id}`;
   };

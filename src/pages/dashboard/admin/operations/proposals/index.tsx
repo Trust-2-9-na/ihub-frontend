@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/router';
 import DashboardLayout from '../../../../../layouts/DashboardLayout';
 import ProtectedRoute from '../../../../../guards/ProtectedRoute';
 import { useAuth } from '../../../../../context/AuthContext';
@@ -6,6 +7,8 @@ import PrivilegeGuard from '../../../../../components/guards/PrivilegeGuard';
 import Toast from '../../../../../components/common/Toast';
 import { Buttons } from '../../../../../components/buttons/index';
 import { Header, Statistics, Filters, ProposalsTable } from '../../../../../sections/proposals-opsadmin';
+import { adminProposalApi } from '../../../../../lib/api/proposals';
+import { ProposalSubmission, ProposalFilters } from '../../../../../types/proposal';
 import {
   ClipboardList,
   Edit,
@@ -22,138 +25,47 @@ import {
   User
 } from 'lucide-react';
 
-// Mock data for Operations Admin - Full proposal management access
-const mockProposals = [
-  {
-    id: '1',
-    title: 'AI-Powered Learning Management System',
-    description: 'An intelligent system to enhance student learning through AI-driven personalization',
+// Helper function to transform API proposal to display format
+const transformProposalForDisplay = (apiProposal: ProposalSubmission) => {
+  return {
+    id: apiProposal.id,
+    title: apiProposal.title,
+    description: apiProposal.abstract || '',
     student: {
-      id: '1',
-      name: 'John Doe',
-      email: 'john.doe@university.edu',
-      year: 'Senior'
+      id: apiProposal.studentId,
+      name: apiProposal.submitted_by || 'Unknown Student',
+      email: '', // Not available in API response
+      year: 'Unknown' // Not available in API response
     },
     supervisor: {
-      id: '1',
-      name: 'Dr. Jane Smith',
-      email: 'jane.smith@university.edu'
+      id: '', // Not available in API response
+      name: 'Unknown Supervisor', // Not available in API response
+      email: '' // Not available in API response
     },
-    status: 'pending',
-    submissionDate: '2024-10-08',
-    deadline: '2024-12-15',
-    cohort: 'Fall 2024 Cohort',
-    category: 'Software Development',
-    budget: 5000,
-    duration: '6 months',
-    requirements: [
-      'Technical specifications document',
-      'Project timeline and milestones',
-      'Budget breakdown',
-      'Risk assessment'
-    ]
-  },
-  {
-    id: '2',
-    title: 'Blockchain-Based Academic Credential Verification',
-    description: 'A secure system for verifying academic credentials using blockchain technology',
-    student: {
-      id: '2',
-      name: 'Alice Johnson',
-      email: 'alice.johnson@university.edu',
-      year: 'Junior'
-    },
-    supervisor: {
-      id: '2',
-      name: 'Dr. Bob Wilson',
-      email: 'bob.wilson@university.edu'
-    },
-    status: 'approved',
-    submissionDate: '2024-10-05',
-    deadline: '2024-12-15',
-    cohort: 'Fall 2024 Cohort',
-    category: 'Blockchain Technology',
-    budget: 7500,
-    duration: '8 months',
-    requirements: [
-      'Technical specifications document',
-      'Project timeline and milestones',
-      'Budget breakdown',
-      'Risk assessment',
-      'Security analysis'
-    ]
-  },
-  {
-    id: '3',
-    title: 'IoT-Based Smart Campus Monitoring System',
-    description: 'A comprehensive IoT solution for monitoring campus facilities and resources',
-    student: {
-      id: '3',
-      name: 'Bob Smith',
-      email: 'bob.smith@university.edu',
-      year: 'Senior'
-    },
-    supervisor: {
-      id: '3',
-      name: 'Dr. Carol Davis',
-      email: 'carol.davis@university.edu'
-    },
-    status: 'rejected',
-    submissionDate: '2024-10-03',
-    deadline: '2024-12-15',
-    cohort: 'Fall 2024 Cohort',
-    category: 'IoT & Hardware',
-    budget: 12000,
-    duration: '10 months',
-    requirements: [
-      'Technical specifications document',
-      'Project timeline and milestones',
-      'Budget breakdown',
-      'Risk assessment',
-      'Hardware specifications'
-    ]
-  },
-  {
-    id: '4',
-    title: 'Machine Learning for Predictive Analytics in Education',
-    description: 'Using ML algorithms to predict student performance and optimize learning outcomes',
-    student: {
-      id: '4',
-      name: 'Sarah Wilson',
-      email: 'sarah.wilson@university.edu',
-      year: 'Graduate'
-    },
-    supervisor: {
-      id: '1',
-      name: 'Dr. Jane Smith',
-      email: 'jane.smith@university.edu'
-    },
-    status: 'draft',
-    submissionDate: '2024-10-10',
-    deadline: '2024-12-15',
-    cohort: 'Fall 2024 Cohort',
-    category: 'Machine Learning',
-    budget: 8000,
-    duration: '12 months',
-    requirements: [
-      'Technical specifications document',
-      'Project timeline and milestones',
-      'Budget breakdown',
-      'Risk assessment',
-      'Data privacy analysis'
-    ]
-  }
-];
+    status: apiProposal.status,
+    submissionDate: apiProposal.submittedAt || apiProposal.createdAt,
+    deadline: apiProposal.windowTitle || 'No deadline set',
+    cohort: apiProposal.windowTitle || 'No cohort assigned',
+    category: apiProposal.category || 'General',
+    budget: 0, // Not available in API response
+    duration: 'Unknown', // Not available in API response
+    requirements: apiProposal.files?.map(file => file.name) || []
+  };
+};
 
 export default function OperationsAdminProposalsPage() {
+  const router = useRouter();
   const { user } = useAuth();
-  const [proposals, setProposals] = useState(mockProposals);
+  const [proposals, setProposals] = useState<any[]>([]);
+  const [apiProposals, setApiProposals] = useState<ProposalSubmission[]>([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [totalCount, setTotalCount] = useState(0);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [categoryFilter, setCategoryFilter] = useState('all');
-  const [selectedProposal, setSelectedProposal] = useState<any>(null);
-  const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
 
   // Debug logging (development only)
@@ -162,6 +74,83 @@ export default function OperationsAdminProposalsPage() {
     console.log('OperationsAdminProposalsPage - User adminType:', user?.adminType);
     console.log('OperationsAdminProposalsPage - User role:', user?.role);
   }
+
+  // Fetch proposals from API
+  const fetchProposals = async (page?: number, size?: number, filters?: ProposalFilters) => {
+    setLoading(true);
+    setError(null);
+    
+    const targetPage = page ?? currentPage;
+    const targetPageSize = size ?? pageSize;
+    
+    try {
+      console.log('🔍 Fetching admin proposals with pagination:', { page: targetPage, pageSize: targetPageSize, filters });
+      
+      const response = await adminProposalApi.getProposals(targetPage, targetPageSize, filters);
+      
+      if (response.success && response.data) {
+        console.log('✅ Successfully fetched proposals:', response.data);
+        setApiProposals(response.data);
+        
+        // Transform API data to display format
+        const transformedProposals = response.data.map(transformProposalForDisplay);
+        setProposals(transformedProposals);
+        
+        // Update pagination state
+        setCurrentPage(targetPage);
+        setPageSize(targetPageSize);
+        
+        // Note: You may need to get total count from API response if available
+        // For now, we'll use the length of current data
+        setTotalCount(response.data.length);
+        
+        setToast({ 
+          message: `Successfully loaded ${response.data.length} proposals`, 
+          type: 'success' 
+        });
+      } else {
+        throw new Error(response.message || 'Failed to fetch proposals');
+      }
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to fetch proposals';
+      console.error('❌ Error fetching proposals:', errorMessage);
+      setError(errorMessage);
+      setToast({ 
+        message: `Error: ${errorMessage}`, 
+        type: 'error' 
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Load proposals on component mount
+  useEffect(() => {
+    fetchProposals();
+  }, []);
+
+  // Handle filter changes
+  useEffect(() => {
+    const filters: ProposalFilters = {};
+    
+    if (statusFilter !== 'all') {
+      filters.status = statusFilter as any;
+    }
+    
+    if (categoryFilter !== 'all') {
+      // Note: ProposalFilters doesn't have category field, we'll filter client-side
+      // You may need to add category to ProposalFilters interface or use search
+      filters.search = categoryFilter;
+    }
+    
+    if (searchTerm) {
+      // Note: The API might not support text search, so we'll filter client-side
+      // You may need to implement server-side search in your backend
+    }
+    
+    // Reset to first page when filters change
+    fetchProposals(1, pageSize, filters);
+  }, [statusFilter, categoryFilter]);
 
   const filteredProposals = proposals.filter(proposal => {
     const matchesSearch = searchTerm === '' ||
@@ -176,22 +165,84 @@ export default function OperationsAdminProposalsPage() {
     return matchesSearch && matchesStatus && matchesCategory;
   });
 
-  const handleApproveProposal = (proposalId: string) => {
-    setProposals(prev => prev.map(p =>
-      p.id === proposalId
-        ? { ...p, status: 'approved' }
-        : p
-    ));
-    setToast({ message: 'Proposal approved successfully', type: 'success' });
+  const handleApproveProposal = async (proposalId: string) => {
+    try {
+      setLoading(true);
+      console.log(`🔍 Approving proposal ${proposalId}`);
+      
+      // Find the proposal to get cohort information
+      const proposal = apiProposals.find(p => p.id === proposalId);
+      const cohortName = proposal?.windowTitle || 'NET'; // Default to NET if no cohort info
+      
+      const response = await adminProposalApi.approveProposal(proposalId, {
+        comments: 'Proposal approved by Operations Admin',
+        decision: 'Approved',
+        cohort_name: cohortName
+      });
+      
+      if (response.success) {
+        // Update local state
+        setProposals(prev => prev.map(p =>
+          p.id === proposalId
+            ? { ...p, status: 'approved' }
+            : p
+        ));
+        setApiProposals(prev => prev.map(p =>
+          p.id === proposalId
+            ? { ...p, status: 'approved' }
+            : p
+        ));
+        setToast({ message: 'Proposal approved successfully', type: 'success' });
+      } else {
+        throw new Error(response.message || 'Failed to approve proposal');
+      }
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to approve proposal';
+      console.error('❌ Error approving proposal:', errorMessage);
+      setToast({ message: `Error: ${errorMessage}`, type: 'error' });
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleRejectProposal = (proposalId: string) => {
-    setProposals(prev => prev.map(p =>
-      p.id === proposalId
-        ? { ...p, status: 'rejected' }
-        : p
-    ));
-    setToast({ message: 'Proposal rejected', type: 'info' });
+  const handleRejectProposal = async (proposalId: string) => {
+    try {
+      setLoading(true);
+      console.log(`🔍 Rejecting proposal ${proposalId}`);
+      
+      // Find the proposal to get cohort information
+      const proposal = apiProposals.find(p => p.id === proposalId);
+      const cohortName = proposal?.windowTitle || 'NET'; // Default to NET if no cohort info
+      
+      const response = await adminProposalApi.declineProposal(proposalId, {
+        comments: 'Proposal rejected by Operations Admin',
+        decision: 'Rejected',
+        cohort_name: cohortName
+      });
+      
+      if (response.success) {
+        // Update local state
+        setProposals(prev => prev.map(p =>
+          p.id === proposalId
+            ? { ...p, status: 'rejected' }
+            : p
+        ));
+        setApiProposals(prev => prev.map(p =>
+          p.id === proposalId
+            ? { ...p, status: 'rejected' }
+            : p
+        ));
+        setToast({ message: 'Proposal rejected', type: 'info' });
+      } else {
+        throw new Error(response.message || 'Failed to reject proposal');
+      }
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to reject proposal';
+      console.error('❌ Error rejecting proposal:', errorMessage);
+      setToast({ message: `Error: ${errorMessage}`, type: 'error' });
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleEnableProposal = (proposalId: string) => {
@@ -217,28 +268,34 @@ export default function OperationsAdminProposalsPage() {
   };
 
   const handleViewDetails = (proposal: any) => {
-    setSelectedProposal(proposal);
-    setShowDetailsModal(true);
+    router.push(`/dashboard/admin/operations/proposals/${proposal.id}`);
   };
 
-  const handleRefresh = () => {
-    setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      setToast({ message: 'Data refreshed successfully!', type: 'success' });
-    }, 1000);
+  const handleRefresh = async () => {
+    await fetchProposals(currentPage, pageSize);
   };
 
-  const handleCloseDetails = () => {
-    setShowDetailsModal(false);
-    setSelectedProposal(null);
+  const handlePageChange = (newPage: number) => {
+    if (newPage >= 1) {
+      fetchProposals(newPage, pageSize);
+    }
+  };
+
+  const handlePageSizeChange = (newPageSize: number) => {
+    if (newPageSize > 0) {
+      fetchProposals(1, newPageSize); // Reset to first page when changing page size
+    }
   };
 
   const clearFilters = () => {
     setSearchTerm('');
     setStatusFilter('all');
     setCategoryFilter('all');
+    // Reset to first page when clearing filters
+    fetchProposals(1, pageSize);
   };
+
+  
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -289,6 +346,9 @@ export default function OperationsAdminProposalsPage() {
         <DashboardLayout>
           <div className="space-y-6">
             <Header onRefresh={handleRefresh} />
+            
+            
+            
             <Statistics proposals={proposals} />
             <Filters
               searchTerm={searchTerm}
@@ -300,6 +360,30 @@ export default function OperationsAdminProposalsPage() {
               proposals={proposals}
               onClearFilters={clearFilters}
             />
+
+            {/* Error Display */}
+            {error && (
+              <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+                <div className="flex">
+                  <div className="flex-shrink-0">
+                    <XCircle className="h-5 w-5 text-red-400" />
+                  </div>
+                  <div className="ml-3">
+                    <h3 className="text-sm font-medium text-red-800">Error Loading Proposals</h3>
+                    <div className="mt-2 text-sm text-red-700">
+                      <p>{error}</p>
+                      <button
+                        onClick={() => fetchProposals()}
+                        className="mt-2 text-sm font-medium text-red-600 hover:text-red-500"
+                      >
+                        Try again
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
             <ProposalsTable
               proposals={filteredProposals}
               loading={loading}
@@ -309,113 +393,44 @@ export default function OperationsAdminProposalsPage() {
               onRejectProposal={handleRejectProposal}
             />
 
-            {/* Details Modal */}
-            {showDetailsModal && selectedProposal && (
-              <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-                <div className="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white">
-                  <div className="mt-3">
-                    <div className="flex items-center justify-between mb-4">
-                      <h3 className="text-lg font-medium text-gray-900">Proposal Details</h3>
-                      <Buttons onClick={handleCloseDetails} variant="text">
-                        <X size={20} />
-                      </Buttons>
-                    </div>
+            {/* Pagination Controls */}
+            {proposals.length > 0 && (
+              <div className="bg-white shadow rounded-lg p-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-2">
+                    <label className="text-sm text-gray-700">Page size:</label>
+                    <select
+                      value={pageSize}
+                      onChange={(e) => handlePageSizeChange(Number(e.target.value))}
+                      className="border border-gray-300 rounded-md px-2 py-1 text-sm"
+                    >
+                      <option value={5}>5</option>
+                      <option value={10}>10</option>
+                      <option value={20}>20</option>
+                      <option value={50}>50</option>
+                    </select>
+                  </div>
 
-                    <div className="space-y-4">
-                      <div>
-                        <h4 className="text-lg font-semibold text-gray-900">{selectedProposal.title}</h4>
-                        <p className="text-gray-600 mt-1">{selectedProposal.description}</p>
-                      </div>
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                          <label className="block text-sm font-medium text-gray-700">Student</label>
-                          <div className="flex items-center mt-1">
-                            <div className="flex-shrink-0 h-8 w-8">
-                              <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center">
-                                <span className="text-xs font-medium text-blue-600">
-                                  {selectedProposal.student.name.split(' ').map((n: string) => n[0]).join('')}
-                                </span>
-                              </div>
-                            </div>
-                            <div className="ml-3">
-                              <div className="text-sm font-medium text-gray-900">{selectedProposal.student.name}</div>
-                              <div className="text-sm text-gray-500">{selectedProposal.student.email}</div>
-                            </div>
-                          </div>
-                        </div>
-                        <div>
-                          <label className="block text-sm font-medium text-gray-700">Supervisor</label>
-                          <div className="flex items-center mt-1">
-                            <div className="flex-shrink-0 h-8 w-8">
-                              <div className="h-8 w-8 rounded-full bg-purple-100 flex items-center justify-center">
-                                <User size={16} className="text-purple-600" />
-                              </div>
-                            </div>
-                            <div className="ml-3">
-                              <div className="text-sm font-medium text-gray-900">{selectedProposal.supervisor.name}</div>
-                              <div className="text-sm text-gray-500">{selectedProposal.supervisor.email}</div>
-                            </div>
-                          </div>
-                        </div>
-                        <div>
-                          <label className="block text-sm font-medium text-gray-700">Status</label>
-                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(selectedProposal.status)}`}>
-                            {getStatusIcon(selectedProposal.status)}
-                            <span className="ml-1 capitalize">{selectedProposal.status}</span>
-                          </span>
-                        </div>
-                        <div>
-                          <label className="block text-sm font-medium text-gray-700">Category</label>
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
-                            {selectedProposal.category}
-                          </span>
-                        </div>
-                        <div>
-                          <label className="block text-sm font-medium text-gray-700">Budget</label>
-                          <p className="text-sm text-gray-900">${selectedProposal.budget.toLocaleString()}</p>
-                        </div>
-                        <div>
-                          <label className="block text-sm font-medium text-gray-700">Duration</label>
-                          <p className="text-sm text-gray-900">{selectedProposal.duration}</p>
-                        </div>
-                        <div>
-                          <label className="block text-sm font-medium text-gray-700">Submitted</label>
-                          <p className="text-sm text-gray-900">{new Date(selectedProposal.submissionDate).toLocaleDateString()}</p>
-                        </div>
-                        <div>
-                          <label className="block text-sm font-medium text-gray-700">Deadline</label>
-                          <p className="text-sm text-gray-900">{new Date(selectedProposal.deadline).toLocaleDateString()}</p>
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Requirements</label>
-                        <ul className="list-disc list-inside text-sm text-gray-900 space-y-1">
-                          {selectedProposal.requirements.map((req: string, index: number) => (
-                            <li key={index}>{req}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-
-                    <div className="mt-6 flex justify-end space-x-3">
-                      <Buttons
-                        onClick={handleCloseDetails}
-                        className="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
-                      >
-                        Close
-                      </Buttons>
-                      <Buttons
-                        onClick={() => {
-                          handleCloseDetails();
-                          handleEditProposal(selectedProposal);
-                        }}
-                        className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700"
-                      >
-                        Edit Proposal
-                      </Buttons>
-                    </div>
+                  <div className="flex items-center space-x-2">
+                    <button
+                      onClick={() => handlePageChange(currentPage - 1)}
+                      disabled={currentPage <= 1}
+                      className="px-3 py-1 border border-gray-300 rounded-md text-sm disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
+                    >
+                      Previous
+                    </button>
+                    
+                    <span className="text-sm text-gray-700">
+                      Page {currentPage} of {Math.ceil(totalCount / pageSize) || 1}
+                    </span>
+                    
+                    <button
+                      onClick={() => handlePageChange(currentPage + 1)}
+                      disabled={currentPage >= Math.ceil(totalCount / pageSize)}
+                      className="px-3 py-1 border border-gray-300 rounded-md text-sm disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
+                    >
+                      Next
+                    </button>
                   </div>
                 </div>
               </div>

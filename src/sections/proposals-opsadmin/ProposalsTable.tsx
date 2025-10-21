@@ -115,7 +115,6 @@ export default function ProposalsTable({
                       </div>
                       <div className="ml-3">
                         <div className="text-sm font-medium text-gray-900">{proposal.student.name}</div>
-                        <div className="text-sm text-gray-500">{proposal.student.year}</div>
                       </div>
                     </div>
                   </td>
@@ -150,22 +149,6 @@ export default function ProposalsTable({
                         <Eye size={16} />
                       </Buttons>
 
-                      {proposal.status === 'pending' && (
-                        <>
-                          <Buttons
-                            onClick={() => onApproveProposal(proposal.id)}
-                            className="text-green-600 hover:text-green-900"
-                          >
-                            <CheckCircle size={16} />
-                          </Buttons>
-                          <Buttons
-                            onClick={() => onRejectProposal(proposal.id)}
-                            className="text-red-600 hover:text-red-900"
-                          >
-                            <XCircle size={16} />
-                          </Buttons>
-                        </>
-                      )}
                     </div>
                   </td>
                 </tr>

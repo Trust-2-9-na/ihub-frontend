@@ -12,94 +12,21 @@ export const useStudentProposalSubmissions = (filters: ProposalFilters = {}) => 
     setError(null);
     
     try {
-      console.log('🔄 Using dummy proposals data');
+      console.log('🔄 Fetching proposals from API with filters:', filters);
       
-      // Simulate API delay
-      await new Promise(resolve => setTimeout(resolve, 500));
+      const response = await studentProposalApi.getProposals(filters);
       
-      // Dummy data
-      const dummyProposals: ProposalSubmission[] = [
-        {
-          id: '1',
-          title: 'AI-Powered Learning Management System',
-          subfield: 'Computer Science',
-          department: 'Computer Science',
-          category: 'Software Development',
-          abstract: 'An intelligent learning management system that adapts to individual student learning patterns using machine learning algorithms.',
-          status: 'draft',
-          submittedAt: '',
-          reviewedAt: undefined,
-          reviewedBy: undefined,
-          feedback: undefined,
-          windowId: '1',
-          windowTitle: 'Fall 2024 Research Proposals',
-          studentId: 'STU001',
-          studentName: 'John Doe',
-          files: [],
-          createdAt: '2024-09-01T10:00:00Z',
-          updatedAt: '2024-09-01T10:00:00Z'
-        },
-        {
-          id: '2',
-          title: 'Sustainable Energy Solutions',
-          subfield: 'Environmental Engineering',
-          department: 'Engineering',
-          category: 'Environmental Science',
-          abstract: 'Development of renewable energy solutions for rural communities in developing countries.',
-          status: 'pending',
-          submittedAt: '2024-09-15T14:30:00Z',
-          reviewedAt: undefined,
-          reviewedBy: undefined,
-          feedback: undefined,
-          windowId: '1',
-          windowTitle: 'Fall 2024 Research Proposals',
-          studentId: 'STU001',
-          studentName: 'John Doe',
-          files: [],
-          createdAt: '2024-09-10T09:00:00Z',
-          updatedAt: '2024-09-15T14:30:00Z'
-        },
-        {
-          id: '3',
-          title: 'Mobile Health Monitoring App',
-          subfield: 'Software Engineering',
-          department: 'Computer Science',
-          category: 'Mobile Development',
-          abstract: 'A comprehensive mobile application for monitoring patient health metrics and providing real-time alerts to healthcare providers.',
-          status: 'approved',
-          submittedAt: '2024-09-05T11:20:00Z',
-          reviewedAt: '2024-09-20T09:15:00Z',
-          reviewedBy: 'Dr. Smith',
-          feedback: 'Excellent proposal with clear methodology and realistic timeline.',
-          windowId: '1',
-          windowTitle: 'Fall 2024 Research Proposals',
-          studentId: 'STU001',
-          studentName: 'John Doe',
-          files: [],
-          createdAt: '2024-09-01T08:00:00Z',
-          updatedAt: '2024-09-20T09:15:00Z'
-        }
-      ];
-      
-      // Apply filters
-      let filteredProposals = dummyProposals;
-      if (filters.status) {
-        filteredProposals = filteredProposals.filter(p => p.status === filters.status);
+      if (response.success && response.data) {
+        console.log('✅ Proposals loaded successfully:', response.data);
+        setProposals(response.data);
+      } else {
+        console.error('❌ API returned error:', response.message);
+        setError(response.message || 'Failed to load proposals');
+        setProposals([]);
       }
-      if (filters.search) {
-        const searchTerm = filters.search.toLowerCase();
-        filteredProposals = filteredProposals.filter(p => 
-          p.title.toLowerCase().includes(searchTerm) ||
-          p.abstract.toLowerCase().includes(searchTerm) ||
-          p.subfield.toLowerCase().includes(searchTerm)
-        );
-      }
-      
-      console.log('✅ Dummy proposals loaded:', filteredProposals);
-      setProposals(filteredProposals);
     } catch (err) {
-      console.error('❌ Error loading dummy proposals:', err);
-      setError('Failed to load proposals');
+      console.error('❌ Error fetching proposals:', err);
+      setError(err instanceof Error ? err.message : 'Failed to load proposals');
       setProposals([]);
     } finally {
       setLoading(false);
@@ -111,105 +38,84 @@ export const useStudentProposalSubmissions = (filters: ProposalFilters = {}) => 
     setError(null);
     
     try {
-      console.log('🚀 Creating new proposal with dummy data:', data);
+      console.log('🚀 Submitting proposal via API:', data);
       
-      // Simulate API delay
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      const response = await studentProposalApi.submitProposal(data);
       
-      const newProposal: ProposalSubmission = {
-        id: Date.now().toString(),
-        title: data.title,
-        subfield: data.subfield || 'General',
-        department: data.subfield || 'General',
-        category: data.categories || 'General',
-        abstract: data.abstract || '',
-        status: 'draft',
-        submittedAt: '',
-        reviewedAt: undefined,
-        reviewedBy: undefined,
-        feedback: undefined,
-        windowId: data.window_id?.toString() || '1',
-        windowTitle: 'Fall 2024 Research Proposals',
-        studentId: 'STU001',
-        studentName: 'Current Student',
-        files: data.document_url ? [{
-          id: '1',
-          name: 'proposal.pdf',
-          url: data.document_url,
-          size: 0,
-          type: 'application/pdf',
-          uploadedAt: new Date().toISOString()
-        }] : [],
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-      };
-      
-      setProposals(prev => [newProposal, ...prev]);
-      console.log('✅ Proposal created successfully:', newProposal);
-      return true;
+      if (response.success) {
+        console.log('✅ Proposal submitted successfully:', response.data);
+        // Refresh the proposals list to get the updated data
+        await fetchProposals();
+        return true;
+      } else {
+        console.error('❌ API returned error:', response.message);
+        setError(response.message || 'Failed to submit proposal');
+        return false;
+      }
     } catch (err) {
-      console.error('❌ Error creating proposal:', err);
-      setError('Failed to create proposal');
+      console.error('❌ Error submitting proposal:', err);
+      setError(err instanceof Error ? err.message : 'Failed to submit proposal');
       return false;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [fetchProposals]);
 
   const updateProposal = useCallback(async (proposalId: string, data: UpdateProposalSubmissionRequest): Promise<boolean> => {
     setLoading(true);
     setError(null);
     
     try {
-      console.log('🔄 Updating proposal with dummy data:', data);
+      console.log('🔄 Updating proposal via API:', proposalId, data);
       
-      // Simulate API delay
-      await new Promise(resolve => setTimeout(resolve, 500));
+      const response = await studentProposalApi.updateProposal(proposalId, data);
       
-      setProposals(prev => prev.map(proposal => 
-        proposal.id === proposalId 
-          ? {
-              ...proposal,
-              title: data.title || proposal.title,
-              subfield: data.subfield || proposal.subfield,
-              abstract: data.abstract || proposal.abstract,
-              updatedAt: new Date().toISOString()
-            }
-          : proposal
-      ));
-      
-      console.log('✅ Proposal updated successfully');
-      return true;
+      if (response.success) {
+        console.log('✅ Proposal updated successfully:', response.data);
+        // Refresh the proposals list to get the updated data
+        await fetchProposals();
+        return true;
+      } else {
+        console.error('❌ API returned error:', response.message);
+        setError(response.message || 'Failed to update proposal');
+        return false;
+      }
     } catch (err) {
       console.error('❌ Error updating proposal:', err);
-      setError('Failed to update proposal');
+      setError(err instanceof Error ? err.message : 'Failed to update proposal');
       return false;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [fetchProposals]);
 
   const deleteProposal = useCallback(async (proposalId: string): Promise<boolean> => {
     setLoading(true);
     setError(null);
     
     try {
-      console.log('🗑️ Deleting proposal with dummy data:', proposalId);
+      console.log('🗑️ Deleting proposal via API:', proposalId);
       
-      // Simulate API delay
-      await new Promise(resolve => setTimeout(resolve, 300));
+      const response = await studentProposalApi.deleteProposal(proposalId);
       
-      setProposals(prev => prev.filter(proposal => proposal.id !== proposalId));
-      console.log('✅ Proposal deleted successfully');
-      return true;
+      if (response.success) {
+        console.log('✅ Proposal deleted successfully');
+        // Refresh the proposals list to get the updated data
+        await fetchProposals();
+        return true;
+      } else {
+        console.error('❌ API returned error:', response.message);
+        setError(response.message || 'Failed to delete proposal');
+        return false;
+      }
     } catch (err) {
       console.error('❌ Error deleting proposal:', err);
-      setError('Failed to delete proposal');
+      setError(err instanceof Error ? err.message : 'Failed to delete proposal');
       return false;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [fetchProposals]);
 
   const refreshProposals = useCallback(() => {
     fetchProposals();

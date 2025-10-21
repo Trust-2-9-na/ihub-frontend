@@ -1,6 +1,6 @@
 import React from 'react';
 import DashboardLayout from '../../layouts/DashboardLayout';
-import AuthStatusChecker from '../../components/debug/AuthStatusChecker';
+import AuthStatusChecker from '../../components/323/AuthStatusChecker';
 
 export default function AuthDebugPage() {
   return (

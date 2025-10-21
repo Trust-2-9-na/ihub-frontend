@@ -8,16 +8,11 @@ interface Cohort {
   name: string;
   description: string;
   status: string;
-  memberCount: number;
-  maxMembers: number;
+  currentMembers?: number;
+  maxMembers?: number;
   startDate: string;
   endDate: string;
-  department: string;
-  supervisor: string;
-  students: number;
-  mentors: number;
-  createdAt: string;
-  updatedAt: string;
+  department?: string;
 }
 
 interface CohortsTableProps {

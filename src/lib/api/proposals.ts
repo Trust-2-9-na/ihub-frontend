@@ -6,12 +6,14 @@ import {
   ProposalFilters, 
   ProposalStats,
   ProposalApiResponse,
-  ProposalSubmissionResponse
+  ProposalSubmissionResponse,
+  ProposalReviewRequest,
+  ProposalReviewResponse
 } from '../../types/proposal';
 
 // Helper function to transform backend proposal data to frontend format
 const transformProposalData = (backendProposal: any): ProposalSubmission => {
-  
+  console.log('🔄 Transforming backend proposal:', backendProposal);
   
   // Map status from API format to frontend format
   const mapStatus = (apiStatus: string) => {
@@ -40,6 +42,7 @@ const transformProposalData = (backendProposal: any): ProposalSubmission => {
     windowTitle: backendProposal.window?.title || backendProposal.window_title || '',
     studentId: backendProposal.student_id?.toString() || backendProposal.studentId?.toString() || '',
     studentName: backendProposal.student_name || backendProposal.studentName || '',
+    submitted_by: backendProposal.submitted_by || '',
     files: backendProposal.document_url ? [{
       id: '1',
       name: backendProposal.document_url.split('/').pop() || 'document.pdf',
@@ -66,7 +69,8 @@ const transformProposalResponse = (response: any): ProposalApiResponse<ProposalS
     const transformedProposals = response.data.map((proposal: any, index: number) => {
       
       return transformProposalData(proposal);
-    });console.log('✨ Transformed proposals:', transformedProposals);
+    });
+    console.log('✨ Transformed proposals:', transformedProposals);
     
     const result = {
       success: true,
@@ -122,8 +126,83 @@ const transformProposalResponse = (response: any): ProposalApiResponse<ProposalS
   }
 };
 
+// Common helper function for getProposalById
+const handleGetProposalById = async (endpoint: string, proposalId: string): Promise<ProposalApiResponse<ProposalSubmission>> => {
+  try {
+    console.log(`🔍 Fetching proposal with ID: ${proposalId} from ${endpoint}`);
+    
+    const response = await apiClient.get<any>(`${endpoint}/${proposalId}`);
+    console.log('📥 Proposal API response:', response);
+    
+    if (response.success && response.data) {
+      // Handle case where backend returns an array with one proposal
+      let proposalData = response.data;
+      
+      if (Array.isArray(proposalData)) {
+        if (proposalData.length === 0) {
+          return {
+            success: false,
+            message: 'Proposal not found',
+            status: 404
+          };
+        }
+        // Take the first proposal from the array
+        proposalData = proposalData[0];
+        console.log('📊 Extracted proposal from array:', proposalData);
+      }
+      
+      return {
+        success: response.success,
+        data: transformProposalData(proposalData),
+        message: response.message,
+        status: response.status
+      };
+    }
+    
+    return response;
+  } catch (error) {
+    console.error(`❌ Error fetching proposal ${proposalId}:`, error);
+    
+    return {
+      success: false,
+      message: error instanceof Error ? error.message : `Failed to fetch proposal ${proposalId}`,
+      status: 500
+    };
+  }
+};
+
+// Common helper function for error handling
+const createErrorResponse = (error: unknown, defaultMessage: string, status: number = 500): ProposalApiResponse<any> => {
+  console.error('❌ API Error:', error);
+  
+  return {
+    success: false,
+    message: error instanceof Error ? error.message : defaultMessage,
+    status
+  };
+};
+
+
+
+
+
+
+
+
+
+
+
+
+//********************************************************************************
+// Student Proposal APIs Functions
+// *******************************************************************************/
+
+
+
 // Student Proposal APIs
 export const studentProposalApi = {
+
+
   // GET /api/student/proposals - Get student's submitted proposals
   async getProposals(filters?: ProposalFilters): Promise<ProposalApiResponse<ProposalSubmission[]>> {
     try {
@@ -143,70 +222,13 @@ export const studentProposalApi = {
       
       return transformProposalResponse(response);
     } catch (error) {
-      console.error('❌ Error fetching student proposals:', error);
-      
-      // If the API endpoint doesn't exist (404 or network error), return mock data
-      if (error instanceof Error && (error.message.includes('404') || error.message.includes('NetworkError') || error.message.includes('fetch'))) {
-        console.warn('⚠️ Student proposals API not implemented yet, returning mock data');
-        
-        const mockProposals: ProposalSubmission[] = [
-          {
-            id: '1',
-            title: 'AI-Powered Learning Management System',
-            subfield: 'Computer Science',
-            department: 'Computer Science',
-            category: 'Software Development',
-            abstract: 'An intelligent learning management system that adapts to individual student learning patterns using machine learning algorithms.',
-            status: 'draft',
-            submittedAt: '',
-            reviewedAt: undefined,
-            reviewedBy: undefined,
-            feedback: undefined,
-            windowId: '1',
-            windowTitle: 'Fall 2024 Research Proposals',
-            studentId: 'STU001',
-            studentName: 'John Doe',
-            files: [],
-            createdAt: '2024-09-01T10:00:00Z',
-            updatedAt: '2024-09-01T10:00:00Z'
-          },
-          {
-            id: '2',
-            title: 'Sustainable Energy Solutions',
-            subfield: 'Environmental Engineering',
-            department: 'Engineering',
-            category: 'Environmental Science',
-            abstract: 'Development of renewable energy solutions for rural communities in developing countries.',
-            status: 'pending',
-            submittedAt: '2024-09-15T14:30:00Z',
-            reviewedAt: undefined,
-            reviewedBy: undefined,
-            feedback: undefined,
-            windowId: '1',
-            windowTitle: 'Fall 2024 Research Proposals',
-            studentId: 'STU001',
-            studentName: 'John Doe',
-            files: [],
-            createdAt: '2024-09-10T09:00:00Z',
-            updatedAt: '2024-09-15T14:30:00Z'
-          }
-        ];
-        
-        return {
-          success: true,
-          data: mockProposals,
-          message: 'Using mock data (API not implemented)',
-          status: 200
-        };
-      }
-      
-      return {
-        success: false,
-        message: error instanceof Error ? error.message : 'Failed to fetch proposals',
-        status: 500
-      };
+      return createErrorResponse(error, 'Failed to fetch proposals');
     }
   },
+
+
+
+  
 
   // POST /api/student/proposals - Submit new proposal
   async submitProposal(data: CreateProposalSubmissionRequest): Promise<ProposalApiResponse<ProposalSubmissionResponse>> {
@@ -233,50 +255,16 @@ export const studentProposalApi = {
         status: response.status || 500
       };
     } catch (error) {
-      console.error('❌ Error submitting proposal:', error);
-      
-      // If the API endpoint doesn't exist (404 or network error), simulate success
-      if (error instanceof Error && (error.message.includes('404') || error.message.includes('NetworkError') || error.message.includes('fetch'))) {
-        console.warn('⚠️ Submit proposal API not implemented yet, simulating success');
-        
-        return {
-          success: true,
-          data: {
-            message: 'Proposal submitted successfully (simulated)',
-            proposal_id: Date.now(),
-            status: 'draft',
-            title: data.title
-          },
-          message: 'Proposal submitted successfully (API not implemented)',
-          status: 200
-        };
-      }
-      
-      return {
-        success: false,
-        message: error instanceof Error ? error.message : 'Failed to submit proposal',
-        status: 500
-      };
+      return createErrorResponse(error, 'Failed to submit proposal');
     }
   },
-
-
 
 
 
   
   // GET /api/student/proposals/{proposal_id} - Get specific proposal
   async getProposalById(proposalId: string): Promise<ProposalApiResponse<ProposalSubmission>> {
-    const response = await apiClient.get<any>(`/api/student/proposals/${proposalId}`);
-    if (response.success && response.data) {
-      return {
-        success: response.success,
-        data: transformProposalData(response.data),
-        message: response.message,
-        status: response.status
-      };
-    }
-    return response;
+    return handleGetProposalById('/api/student/proposals', proposalId);
   },
 
 
@@ -285,38 +273,40 @@ export const studentProposalApi = {
 
   // PUT /api/student/proposals/{proposal_id} - Update proposal (if still in draft)
   async updateProposal(proposalId: string, data: UpdateProposalSubmissionRequest): Promise<ProposalApiResponse<ProposalSubmission>> {
-    
-    
-    // Transform frontend data to backend format
-    const backendData: any = {};
-    if (data.title !== undefined) backendData.title = data.title;
-    if (data.subfield !== undefined) backendData.subfield = data.subfield;
-    if (data.abstract !== undefined) backendData.abstract = data.abstract;
-    if (data.files !== undefined) backendData.files = data.files;
-    
-    const response = await apiClient.put<any>(`/api/student/proposals/${proposalId}`, backendData);
-    
-    if (response.success && response.data) {
-      const transformedProposal = transformProposalData(response.data);
-      return {
-        success: true,
-        data: transformedProposal,
-        message: response.message || 'Proposal updated successfully',
-        status: response.status
-      };
+    try {
+      // Transform frontend data to backend format
+      const backendData: any = {};
+      if (data.title !== undefined) backendData.title = data.title;
+      if (data.subfield !== undefined) backendData.subfield = data.subfield;
+      if (data.abstract !== undefined) backendData.abstract = data.abstract;
+      if (data.files !== undefined) backendData.files = data.files;
+      
+      const response = await apiClient.put<any>(`/api/student/proposals/${proposalId}`, backendData);
+      
+      if (response.success && response.data) {
+        const transformedProposal = transformProposalData(response.data);
+        return {
+          success: true,
+          data: transformedProposal,
+          message: response.message || 'Proposal updated successfully',
+          status: response.status
+        };
+      }
+      
+      return response;
+    } catch (error) {
+      return createErrorResponse(error, `Failed to update proposal ${proposalId}`);
     }
-    
-    return response;
   },
-
-
-
-
 
 
   // DELETE /api/student/proposals/{proposal_id} - Delete proposal (if still in draft)
   async deleteProposal(proposalId: string): Promise<ProposalApiResponse<void>> {
-    return apiClient.delete<void>(`/api/student/proposals/${proposalId}`);
+    try {
+      return await apiClient.delete<void>(`/api/student/proposals/${proposalId}`);
+    } catch (error) {
+      return createErrorResponse(error, `Failed to delete proposal ${proposalId}`);
+    }
   },
 
   // GET /api/student/proposals/stats - Get proposal statistics - NOT IMPLEMENTED IN BACKEND
@@ -329,3 +319,184 @@ export const studentProposalApi = {
     };
   },
 };
+
+
+
+
+
+
+
+
+
+
+
+//********************************************************************************
+// OpsAdmin Proposal APIs Functions
+// *******************************************************************************/
+
+// Admin/OpsAdmin Proposal APIs
+export const adminProposalApi = {
+
+
+
+  // GET /api/admin/proposals - Get all proposals for admin/opsadmin
+  async getProposals(page: number = 1, pageSize: number = 10, filters?: ProposalFilters): Promise<ProposalApiResponse<ProposalSubmission[]>> {
+    try {
+      const queryParams = new URLSearchParams();
+      
+      // Add pagination parameters
+      queryParams.append('page', page.toString());
+      queryParams.append('page_size', pageSize.toString());
+      
+      // Add filter parameters
+      if (filters) {
+        Object.entries(filters).forEach(([key, value]) => {
+          if (value !== undefined && value !== '') {
+            queryParams.append(key, value.toString());
+          }
+        });
+      }
+      
+      const endpoint = `/api/admin/proposals?${queryParams.toString()}`;
+      console.log('🔍 Fetching admin proposals from:', endpoint);
+      
+      const response = await apiClient.get<any>(endpoint);
+      console.log('📥 Admin proposals API response:', response);
+      
+      return transformProposalResponse(response);
+    } catch (error) {
+      return createErrorResponse(error, 'Failed to fetch proposals');
+    }
+  },
+
+
+
+
+  // GET /api/admin/proposals/{proposal_id} - Get specific proposal for admin
+  async getProposalById(proposalId: string): Promise<ProposalApiResponse<ProposalSubmission>> {
+    return handleGetProposalById('/api/admin/proposals', proposalId);
+  },
+
+
+
+
+  // PUT /api/admin/proposals/{proposal_id}/review - Review proposal (approve/reject)
+  async reviewProposal(proposalId: string, reviewData: { status: 'approved' | 'rejected'; feedback?: string }): Promise<ProposalApiResponse<ProposalSubmission>> {
+    try {
+      console.log(`🔍 Reviewing proposal ${proposalId} with status: ${reviewData.status}`);
+      
+      const response = await apiClient.put<any>(`/api/admin/proposals/${proposalId}/review`, reviewData);
+      console.log('📥 Review proposal API response:', response);
+      
+      if (response.success && response.data) {
+        return {
+          success: true,
+          data: transformProposalData(response.data),
+          message: response.message || 'Proposal reviewed successfully',
+          status: response.status
+        };
+      }
+      
+      return response;
+    } catch (error) {
+      return createErrorResponse(error, `Failed to review proposal ${proposalId}`);
+    }
+  },
+
+  // POST /api/admin/reviews - Approve proposal
+  async approveProposal(proposalId: string, reviewData: ProposalReviewRequest): Promise<ProposalApiResponse<ProposalReviewResponse>> {
+    try {
+      console.log(`✅ Approving proposal ${proposalId} with data:`, reviewData);
+      
+      const response = await apiClient.post<ProposalReviewResponse>(`/api/admin/reviews?related_proposal_id=${proposalId}`, reviewData);
+      console.log('📥 Approve proposal API response:', response);
+      
+      if (response.success && response.data) {
+        return {
+          success: true,
+          data: response.data,
+          message: response.data.message || 'Proposal approved successfully',
+          status: response.status || 200
+        };
+      }
+      
+      return {
+        success: false,
+        message: response.message || 'Failed to approve proposal',
+        status: response.status || 500
+      };
+    } catch (error) {
+      return createErrorResponse(error, `Failed to approve proposal ${proposalId}`);
+    }
+  },
+
+  // POST /api/admin/reviews - Decline proposal
+  async declineProposal(proposalId: string, reviewData: ProposalReviewRequest): Promise<ProposalApiResponse<ProposalReviewResponse>> {
+    try {
+      console.log(`❌ Declining proposal ${proposalId} with data:`, reviewData);
+      
+      const response = await apiClient.post<ProposalReviewResponse>(`/api/admin/reviews?related_proposal_id=${proposalId}`, reviewData);
+      console.log('📥 Decline proposal API response:', response);
+      
+      if (response.success && response.data) {
+        return {
+          success: true,
+          data: response.data,
+          message: response.data.message || 'Proposal declined successfully',
+          status: response.status || 200
+        };
+      }
+      
+      return {
+        success: false,
+        message: response.message || 'Failed to decline proposal',
+        status: response.status || 500
+      };
+    } catch (error) {
+      return createErrorResponse(error, `Failed to decline proposal ${proposalId}`);
+    }
+  },
+
+
+
+
+
+  // GET /api/admin/proposals/stats - Get proposal statistics for admin
+  async getProposalStats(): Promise<ProposalApiResponse<ProposalStats>> {
+    try {
+      console.log('🔍 Fetching admin proposal statistics');
+      
+      const response = await apiClient.get<any>('/api/admin/proposals/stats');
+      console.log('📥 Admin proposal stats API response:', response);
+      
+      if (response.success && response.data) {
+        return {
+          success: true,
+          data: response.data,
+          message: response.message || 'Proposal statistics retrieved successfully',
+          status: response.status
+        };
+      }
+      
+      return response;
+    } catch (error) {
+      return createErrorResponse(error, 'Failed to fetch proposal statistics');
+    }
+  },
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

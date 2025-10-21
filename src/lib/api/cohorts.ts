@@ -105,17 +105,11 @@ export function transformCohortAPI(apiCohort: CohortAPI): Cohort {
   }
 
 
-
-
   // Filter users by role
   const users = apiCohort.users || [];
   const students = users.filter(user => user.role === 'Student');
   const mentors = users.filter(user => user.role === 'Mentor');
   const supervisors = users.filter(user => user.role === 'Supervisor');
-      
-
-
-
 
 
   return {
@@ -144,7 +138,9 @@ export function transformCohortAPI(apiCohort: CohortAPI): Cohort {
 
 
 
-
+//********************************************************************************
+// Admin Cohorts API Functions
+// *******************************************************************************/
 
 
 // Fetch cohorts from API
@@ -188,13 +184,6 @@ export async function fetchCohorts(page: number = 1, pageSize: number = 10): Pro
 
 
 
-
-
-
-
-
-
-
 // Create a new cohort
 export async function createCohort(cohortData: Partial<Cohort>): Promise<CohortAPI> {
   try {
@@ -219,12 +208,6 @@ export async function createCohort(cohortData: Partial<Cohort>): Promise<CohortA
     throw new Error('Failed to create cohort');
   }
 }
-
-
-
-
-
-
 
 
 
@@ -260,12 +243,6 @@ export async function updateCohort(cohortId: string, cohortData: Partial<Cohort>
 
 
 
-
-
-
-
-
-
 // Delete single or multiple cohorts
 export async function deleteCohort(cohortIds: string | string[]): Promise<{ deleted_ids: number[] }> {
   try {
@@ -293,12 +270,6 @@ export async function deleteCohort(cohortIds: string | string[]): Promise<{ dele
     throw new Error('Failed to delete cohort(s)');
   }
 }
-
-
-
-
-
-
 
 
 
@@ -364,15 +335,6 @@ export async function fetchCohortById(cohortId: string): Promise<CohortAPI> {
 
 
 
-
-
-
-
-
-
-
-
-
 // Fallback function to fetch cohort from the list API
 async function fetchCohortFromList(cohortId: string): Promise<CohortAPI> {
   console.log(`🔄 Fetching cohort ${cohortId} from list API as fallback`);
@@ -405,15 +367,7 @@ export async function deleteSingleCohort(cohortId: string): Promise<void> {
 
 
 
-
-
-
-
-
-
-
-
-
+//******************************  Assignments API Functions  ****************************/
 
 // Assign a single supervisor to a cohort
 export async function assignSupervisorToCohort(cohortId: string, userId: string): Promise<{ success: boolean; message: string; data?: any }> {
@@ -467,8 +421,6 @@ export async function assignSupervisorToCohort(cohortId: string, userId: string)
 
 
 
-
-
 // Assign multiple supervisors to a cohort (calls assignSupervisorToCohort for each)
 export async function assignSupervisorsToCohort(cohortId: string, supervisorIds: string[]): Promise<{ success: boolean; message: string; results: any[] }> {
   try {
@@ -510,22 +462,6 @@ export async function assignSupervisorsToCohort(cohortId: string, supervisorIds:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // Remove supervisor from cohort
 export async function removeSupervisorFromCohort(cohortId: string, userId: string): Promise<void> {
   try {
@@ -556,15 +492,6 @@ export async function removeSupervisorFromCohort(cohortId: string, userId: strin
 
 
 
-
-
-
-
-
-
-
-
-
 // Assign students to a cohort
 export async function assignStudentsToCohort(cohortId: string, studentIds: string[]): Promise<void> {
   try {
@@ -590,14 +517,6 @@ export async function assignStudentsToCohort(cohortId: string, studentIds: strin
     console.warn('Student assignment failed, but continuing to prevent UI crash');
   }
 }
-
-
-
-
-
-
-
-
 
 
 
@@ -760,3 +679,292 @@ export async function getCohortMembers(cohortId: string): Promise<{
     return { supervisors: [], students: [] };
   }
 }
+
+
+
+
+
+// Supervisor Cohorts API Interfaces - Updated to match actual backend response
+export interface SupervisorAssignment {
+  cohort_id: number;
+  cohort_name: string;
+  supervisor: {
+    email: string;
+    id: number;
+    name: string;
+  };
+}
+
+export interface SupervisorCohortsResponse {
+  data: {
+    assignments: SupervisorAssignment[];
+  };
+  status: string;
+  status_code: number;
+}
+
+
+// Legacy interface for backward compatibility
+export interface SupervisorCohortAPI {
+  cohort_id: number;
+  name: string;
+  description: string;
+  start_date: string;
+  end_date: string;
+  is_archived: boolean;
+  created_at: string;
+  created_by: string;
+  creator?: {
+    full_name: string;
+  };
+  student_count?: number;
+  supervisor_count?: number;
+  mentor_count?: number;
+  status?: string;
+}
+
+
+
+
+
+
+// Transform supervisor assignment to our internal Cohort format
+export function transformSupervisorAssignment(assignment: SupervisorAssignment): Cohort {
+  return {
+    id: assignment.cohort_id.toString(),
+    name: assignment.cohort_name,
+    description: `Cohort supervised by ${assignment.supervisor.name}`,
+    status: 'active', // Default status since we don't have this info
+    memberCount: 0, // We don't have member count in the response
+    maxMembers: 30, // Default value
+    startDate: new Date().toISOString().split('T')[0], // Default to today
+    endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // Default to 1 year from now
+    department: 'General', // Default value
+    supervisor: assignment.supervisor.name,
+    students: 0, // We don't have student count
+    supervisors: 1, // At least the current supervisor
+    mentors: 0, // We don't have mentor count
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    createdBy: assignment.supervisor.name,
+  };
+}
+
+
+// Legacy transform function for backward compatibility
+export function transformSupervisorCohortAPI(apiCohort: SupervisorCohortAPI): Cohort {
+  const now = new Date();
+  const startDate = new Date(apiCohort.start_date);
+  const endDate = new Date(apiCohort.end_date);
+  
+  let status: 'active' | 'inactive' | 'draft' | 'completed';
+  if (apiCohort.is_archived) {
+    status = 'inactive';
+  } else if (now < startDate) {
+    status = 'draft';
+  } else if (now > endDate) {
+    status = 'completed';
+  } else {
+    status = 'active';
+  }
+
+  return {
+    id: apiCohort.cohort_id.toString(),
+    name: apiCohort.name,
+    description: apiCohort.description,
+    status,
+    memberCount: apiCohort.student_count || 0,
+    maxMembers: 30, // Default value
+    startDate: apiCohort.start_date,
+    endDate: apiCohort.end_date,
+    department: 'General', // Default value
+    supervisor: 'Current User', // Since this is for supervisor view
+    students: apiCohort.student_count || 0,
+    supervisors: apiCohort.supervisor_count || 1, // At least the current supervisor
+    mentors: apiCohort.mentor_count || 0,
+    createdAt: apiCohort.created_at,
+    updatedAt: apiCohort.created_at,
+    createdBy: apiCohort.creator?.full_name || 'Unknown',
+  };
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+//********************************************************************************
+// Supervisor Cohorts API Functions
+// *******************************************************************************/
+
+
+// Fetch cohorts assigned to the current supervisor
+export async function fetchSupervisorCohorts(page: number = 1, pageSize: number = 10): Promise<SupervisorCohortsResponse> {
+  try {
+    console.log(`🔍 Fetching supervisor cohorts (page: ${page}, size: ${pageSize})`);
+    
+    const response = await apiClient.request<SupervisorCohortsResponse>(`/api/supervisor/cohort/supervisors?page=${page}&page_size=${pageSize}`, {
+      method: 'GET',
+      requireAuth: true,
+    });
+
+    console.log(`📥 Supervisor cohorts API Response:`, {
+      success: response.success,
+      status: response.status,
+      message: response.message,
+      hasData: !!response.data,
+      assignmentCount: response.data?.data?.assignments?.length || 0
+    });
+
+    if (!response.success || !response.data) {
+      throw new Error(response.message || 'Failed to fetch supervisor cohorts');
+    }
+
+    // Log available cohort IDs for debugging
+    if (response.data.data.assignments) {
+      const cohortIds = response.data.data.assignments.map(a => a.cohort_id);
+      console.log(`📋 Available supervisor cohort IDs: [${cohortIds.join(', ')}]`);
+    }
+
+    return response.data;
+
+  } catch (error) {
+    console.error('Error fetching supervisor cohorts:', error);
+    throw new Error('Failed to fetch supervisor cohorts');
+  }
+}
+
+
+
+
+
+
+
+// Test function to check if supervisor cohorts API is available
+export async function testSupervisorCohortsAPI(): Promise<{ available: boolean; message: string }> {
+  try {
+    console.log('🧪 Testing supervisor cohorts API availability...');
+    
+    const response = await apiClient.request('/api/supervisor/cohort/supervisors?page=1&page_size=1', {
+      method: 'GET',
+      requireAuth: true,
+    });
+    
+    if (response.success) {
+      return { 
+        available: true, 
+        message: 'Supervisor cohorts API is available and working correctly' 
+      };
+    } else {
+      return { 
+        available: false, 
+        message: `Supervisor cohorts API returned error: ${response.message} (Status: ${response.status})` 
+      };
+    }
+  } catch (error) {
+    return { 
+      available: false, 
+      message: `Failed to test supervisor cohorts API: ${error instanceof Error ? error.message : 'Unknown error'}` 
+    };
+  }
+}
+
+
+
+
+
+// Fetch a single supervisor cohort by ID
+export async function fetchSupervisorCohortById(cohortId: string): Promise<SupervisorCohortAPI> {
+  try {
+    console.log(`🔍 Fetching supervisor cohort with ID: ${cohortId}`);
+    
+    const response = await apiClient.request<SupervisorCohortAPI>(`/api/supervisor/cohort/supervisors/${cohortId}`, {
+      method: 'GET',
+      requireAuth: true,
+    });
+
+    if (!response.success || !response.data) {
+      throw new Error(response.message || `Failed to fetch supervisor cohort ${cohortId}`);
+    }
+
+    return response.data;
+
+  } catch (error) {
+    console.error(`❌ Error fetching supervisor cohort ${cohortId}:`, error);
+    throw new Error(`Failed to fetch supervisor cohort ${cohortId}. Please try again or contact support.`);
+  }
+}
+
+
+
+
+//********************************************************************************
+// Student Cohorts API Functions
+// *******************************************************************************/
+
+/**
+ * Get assigned cohorts for a student
+ * @returns Promise<CohortAPI[]> - Array of cohorts assigned to the student
+ */
+export async function getStudentCohorts(): Promise<CohortAPI[]> {
+  try {
+    console.log('🔍 Fetching student cohorts...');
+    
+    const response = await apiClient.request('/api/student/cohorts', {
+      method: 'GET',
+      requireAuth: true,
+    });
+
+    console.log('📥 Student cohorts API response:', {
+      success: response.success,
+      status: response.status,
+      message: response.message,
+      hasData: !!response.data,
+      dataType: typeof response.data,
+      isArray: Array.isArray(response.data),
+      data: response.data
+    });
+
+    if (!response.success) {
+      throw new Error(response.message || 'Failed to fetch student cohorts');
+    }
+
+    // Handle different possible response structures
+    let cohorts: CohortAPI[] = [];
+    
+    if (Array.isArray(response.data)) {
+      // Direct array response
+      cohorts = response.data;
+    } else if (response.data && Array.isArray(response.data.data)) {
+      // Nested data structure
+      cohorts = response.data.data;
+    } else if (response.data && Array.isArray(response.data.cohorts)) {
+      // Cohorts property
+      cohorts = response.data.cohorts;
+    } else {
+      console.warn('⚠️ Unexpected response structure:', response.data);
+      cohorts = [];
+    }
+
+    console.log('✅ Student cohorts processed successfully:', cohorts);
+    return cohorts;
+
+  } catch (error) {
+    console.error('❌ Error fetching student cohorts:', error);
+    throw new Error('Failed to fetch student cohorts. Please try again or contact support.');
+  }
+}
+
+

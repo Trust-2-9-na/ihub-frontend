@@ -39,6 +39,7 @@ interface LinkItem {
 const roleLinks: Record<Role, LinkItem[]> = {
   student: [
     { label: "Home", href: "/dashboard/student", icon: <Home size={18} /> },
+    { label: "My Cohorts", href: "/dashboard/student/cohorts", icon: <Users size={18} /> },
     { label: "Proposals", href: "/dashboard/student/proposals", icon: <ClipboardList size={18} /> },
     { label: "Projects", href: "/projects", icon: <Folder size={18} /> },
     { label: "Profile", href: "/profile", icon: <User size={18} /> },

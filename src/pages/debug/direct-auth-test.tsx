@@ -1,6 +1,6 @@
 import React from 'react';
 import DashboardLayout from '../../layouts/DashboardLayout';
-import SimpleAuthTest from '../../components/debug/SimpleAuthTest';
+import SimpleAuthTest from '../../components/323/SimpleAuthTest';
 
 export default function DirectAuthTestPage() {
   return (
