@@ -1,9 +1,13 @@
 const BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:9000";
+  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:9000/api";
 
-/**
- * Generic helper to handle API responses in a consistent way
- */
+
+
+
+
+/*================================================================================
+ *        Generic helper to handle API responses in a consistent way
+ =================================================================================*/
 async function handleResponse(res: Response) {
   const contentType = res.headers.get("content-type");
   const isJSON = contentType && contentType.includes("application/json");
@@ -41,9 +45,14 @@ async function handleResponse(res: Response) {
   return result;
 }
 
-/**
- * 🔑 LOGIN
- */
+
+
+
+
+
+/********************************************************************************
+ *                                🔑 LOGIN
+ *******************************************************************************/
 export async function login(email: string, password: string) {
   const res = await fetch(`${BASE_URL}/login`, {
     method: "POST",
@@ -53,9 +62,14 @@ export async function login(email: string, password: string) {
   return handleResponse(res);
 }
 
-/**
- * 🎓 SIGNUP - STUDENT
- */
+
+
+
+
+
+/********************************************************************************
+ *                              🎓 SIGNUP - STUDENT
+ *******************************************************************************/
 export async function signupStudent(data: any) {
   const res = await fetch(`${BASE_URL}/signup/student`, {
     method: "POST",
@@ -65,9 +79,14 @@ export async function signupStudent(data: any) {
   return handleResponse(res);
 }
 
-/**
- * 🧑‍🏫 SIGNUP - MENTOR
- */
+
+
+
+
+
+/********************************************************************************
+ *                             🧑‍🏫 SIGNUP - MENTOR
+ *******************************************************************************/
 export async function signupMentor(data: any) {
   const res = await fetch(`${BASE_URL}/signup/mentor`, {
     method: "POST",
@@ -77,9 +96,14 @@ export async function signupMentor(data: any) {
   return handleResponse(res);
 }
 
-/**
- * 👨‍💼 SIGNUP - SUPERVISOR
- */
+
+
+
+
+
+/********************************************************************************
+ *                         👨‍💼 SIGNUP - SUPERVISOR
+ *******************************************************************************/
 export async function signupSupervisor(data: any) {
   const res = await fetch(`${BASE_URL}/signup/supervisor`, {
     method: "POST",

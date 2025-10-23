@@ -75,7 +75,7 @@ export default function GoogleLoginButton({
   };
 
   const buttonClasses = [
-    'flex items-center justify-center space-x-2 w-full',
+    'flex w-full',
     variant === 'outline' ? 'border-2 border-google-blue text-google-blue hover:bg-google-blue hover:text-white' : 
     variant === 'minimal' ? 'text-google-blue hover:bg-google-blue/10' : 
     'text-white hover:opacity-90',
@@ -89,8 +89,8 @@ export default function GoogleLoginButton({
     <Buttons type="button"
       onClick={handleGoogleSignIn}
       disabled={loading || disabled}
-      className={buttonClasses}
-      style={{ backgroundColor: colors.google.background }}
+      className={`${buttonClasses} flex items-center gap-2`}
+      style={{ backgroundColor: colors.google.background, gap: '8px' }}
       aria-label="Sign in with Google"
     >
       {loading ? (
@@ -101,9 +101,7 @@ export default function GoogleLoginButton({
       ) : (
         <>
           <svg
-            className=""
-            width="20"
-            height="20"
+            className="w-5 h-5"
             viewBox="0 0 24 24"
             xmlns="http://www.w3.org/2000/svg"
           >

@@ -195,7 +195,7 @@ export default function OperationsAdminCohortsPage() {
         }
       >
         <DashboardLayout>
-          <div className="space-y-6">
+          <div className="space-y-6 p-6">
             <Header 
               onRefresh={handleRefresh} 
               onCreateCohort={handleCreateCohort} 

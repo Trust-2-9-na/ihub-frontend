@@ -200,7 +200,7 @@ export default function SystemAdminUsersPage() {
         }
       >
         <DashboardLayout>
-          <div className="space-y-6">
+          <div className="space-y-6 p-6">
             {/* Error Display */}
             {error && (
               <div className="bg-red-50 border border-red-200 rounded-md p-4">

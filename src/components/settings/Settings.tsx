@@ -27,69 +27,100 @@ export default function Settings() {
 
   if (!user) {
     return (
-      <div className="">
-        <div className="">
-          <p>Please log in to access settings.</p>
+      <div className="min-h-screen bg-background-secondary flex items-center justify-center">
+        <div className="max-w-md w-full mx-auto p-6">
+          <div className="text-center">
+            <div className="w-16 h-16 mx-auto mb-4 bg-primary-100 rounded-full flex items-center justify-center">
+              <Shield className="w-8 h-8 text-primary-700" />
+            </div>
+            <h2 className="text-xl font-semibold text-text-primary mb-2">Authentication Required</h2>
+            <p className="text-text-secondary">Please log in to access settings.</p>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="">
-      <div className="">
-        <h1 className="">Settings</h1>
-        <p className="">Manage your account settings and preferences</p>
-      </div>
-
-      {/* Message Display */}
-      {message && (
-        <div className={`p-4 rounded-lg ${
-          message.type === 'success' ? 'bg-success/10 text-success border border-success/20' :
-          'bg-error/10 text-error border border-error/20'
-        }`}>
-          <span>{message.text}</span>
-        </div>
-      )}
-
-      <div className="">
-        {/* Sidebar Navigation */}
-        <div className="">
-          <nav className="">
-            {tabs.map((tab) => (
-              <Buttons key={tab.id}
-                className={`flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors-fast ${
-                  activeTab === tab.id 
-                    ? 'bg-primary-500 text-white' 
-                    : 'text-text-secondary hover:text-text-primary hover:bg-background-secondary'
-                }`}
-                onClick={() => setActiveTab(tab.id)}
-              >
-                <span className="">{tab.icon}</span>
-                <span className="">{tab.label}</span>
-              </Buttons>
-            ))}
-          </nav>
+    <div className="min-h-screen bg-background-secondary">
+      <div className="max-w-6xl mx-auto p-6 space-y-8">
+        {/* Page Header */}
+        <div className="text-center">
+          <h1 className="text-3xl font-bold text-text-primary mb-2">Settings</h1>
+          <p className="text-text-secondary">Manage your account settings and preferences</p>
         </div>
 
-        {/* Main Content */}
-        <div className="">
-          <div className="">
-            <h2 className="">
-              {tabs.find(tab => tab.id === activeTab)?.label}
-            </h2>
+        {/* Message Display */}
+        {message && (
+          <div className={`flex items-center gap-3 p-4 rounded-lg border transition-all duration-300 ${
+            message.type === 'success' 
+              ? 'bg-green-50 text-green-800 border-green-200' 
+              : 'bg-red-50 text-red-800 border-red-200'
+          }`}>
+            {message.type === 'success' ? (
+              <div className="w-5 h-5 rounded-full bg-green-600 flex items-center justify-center">
+                <div className="w-2 h-2 bg-white rounded-full"></div>
+              </div>
+            ) : (
+              <div className="w-5 h-5 rounded-full bg-red-600 flex items-center justify-center">
+                <div className="w-2 h-2 bg-white rounded-full"></div>
+              </div>
+            )}
+            <span className="font-medium">{message.text}</span>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+          {/* Sidebar Navigation */}
+          <div className="lg:col-span-1">
+            <div className="bg-white rounded-xl shadow-soft border border-border-primary p-4 sticky top-6">
+              <nav className="space-y-2">
+                {tabs.map((tab) => (
+                  <Buttons 
+                    key={tab.id}
+                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200 ${
+                      activeTab === tab.id 
+                        ? 'bg-primary-500 text-white shadow-medium' 
+                        : 'text-text-secondary hover:text-text-primary hover:bg-background-secondary'
+                    }`}
+                    onClick={() => setActiveTab(tab.id)}
+                  >
+                    <span className="flex-shrink-0">{tab.icon}</span>
+                    <span>{tab.label}</span>
+                  </Buttons>
+                ))}
+              </nav>
+            </div>
           </div>
 
-          <div className="">
-            {activeTab === "preferences" && (
-              <PreferencesSettings />
-            )}
-            {activeTab === "security" && (
-              <SecuritySettings />
-            )}
-            {activeTab === "notifications" && (
-              <NotificationsSettings />
-            )}
+          {/* Main Content */}
+          <div className="lg:col-span-3">
+            <div className="bg-white rounded-xl shadow-soft border border-border-primary p-6">
+              <div className="space-y-6">
+                <div className="border-b border-border-primary pb-4">
+                  <h2 className="text-2xl font-semibold text-text-primary">
+                    {tabs.find(tab => tab.id === activeTab)?.label}
+                  </h2>
+                  <p className="text-text-secondary mt-1">
+                    {activeTab === "preferences" && "Customize your application experience"}
+                    {activeTab === "security" && "Manage your account security and privacy"}
+                    {activeTab === "notifications" && "Configure your notification preferences"}
+                  </p>
+                </div>
+
+                <div>
+                  {activeTab === "preferences" && (
+                    <PreferencesSettings />
+                  )}
+                  {activeTab === "security" && (
+                    <SecuritySettings />
+                  )}
+                  {activeTab === "notifications" && (
+                    <NotificationsSettings />
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -114,13 +145,13 @@ function PreferencesSettings() {
   };
 
   return (
-    <div className="">
-      <div className="">
-        <h3 className="">Appearance & Language</h3>
-        <p className="">Customize how the application looks and behaves</p>
+    <div className="space-y-8">
+      <div className="space-y-2">
+        <h3 className="text-lg font-semibold text-text-primary">Appearance & Language</h3>
+        <p className="text-text-secondary">Customize how the application looks and behaves</p>
       </div>
 
-      <div className="">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <SelectInput
           label="Theme"
           name="theme"
@@ -192,53 +223,59 @@ function SecuritySettings() {
   };
 
   return (
-    <div className="">
-      <div className="">
-        <h3 className="">Security & Privacy</h3>
-        <p className="">Manage your account security and privacy settings</p>
+    <div className="space-y-8">
+      <div className="space-y-2">
+        <h3 className="text-lg font-semibold text-text-primary">Security & Privacy</h3>
+        <p className="text-text-secondary">Manage your account security and privacy settings</p>
       </div>
 
-      <div className="space-y-4">
-        <CheckboxInput
-          label="Two-Factor Authentication"
-          name="twoFactorAuth"
-          checked={securitySettings.twoFactorAuth}
-          onChange={(checked) => handleSecurityChange('twoFactorAuth', checked)}
-          helperText="Add an extra layer of security to your account"
-        />
+      <div className="space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <CheckboxInput
+            label="Two-Factor Authentication"
+            name="twoFactorAuth"
+            checked={securitySettings.twoFactorAuth}
+            onChange={(checked) => handleSecurityChange('twoFactorAuth', checked)}
+            helperText="Add an extra layer of security to your account"
+          />
 
-        <CheckboxInput
-          label="Login Alerts"
-          name="loginAlerts"
-          checked={securitySettings.loginAlerts}
-          onChange={(checked) => handleSecurityChange('loginAlerts', checked)}
-          helperText="Get notified when someone logs into your account"
-        />
+          <CheckboxInput
+            label="Login Alerts"
+            name="loginAlerts"
+            checked={securitySettings.loginAlerts}
+            onChange={(checked) => handleSecurityChange('loginAlerts', checked)}
+            helperText="Get notified when someone logs into your account"
+          />
+        </div>
 
-        <SelectInput
-          label="Session Timeout"
-          name="sessionTimeout"
-          value={securitySettings.sessionTimeout}
-          onChange={(value) => handleSecurityChange('sessionTimeout', parseInt(value as string))}
-          options={[
-            { value: 15, label: "15 minutes" },
-            { value: 30, label: "30 minutes" },
-            { value: 60, label: "1 hour" },
-            { value: 120, label: "2 hours" },
-          ]}
-          helperText="Automatically log out after inactivity"
-        />
+        <div className="max-w-md">
+          <SelectInput
+            label="Session Timeout"
+            name="sessionTimeout"
+            value={securitySettings.sessionTimeout}
+            onChange={(value) => handleSecurityChange('sessionTimeout', parseInt(value as string))}
+            options={[
+              { value: 15, label: "15 minutes" },
+              { value: 30, label: "30 minutes" },
+              { value: 60, label: "1 hour" },
+              { value: 120, label: "2 hours" },
+            ]}
+            helperText="Automatically log out after inactivity"
+          />
+        </div>
       </div>
 
-      <div className="">
-        <Buttons className="">
-          <Key size={16} />
-          Change Password
-        </Buttons>
-        <Buttons className="">
-          <Globe size={16} />
-          Export Data
-        </Buttons>
+      <div className="pt-6 border-t border-border-primary">
+        <div className="flex flex-col sm:flex-row gap-4">
+          <Buttons className="btn-outline btn-md">
+            <Key size={16} />
+            Change Password
+          </Buttons>
+          <Buttons className="btn-outline btn-md">
+            <Globe size={16} />
+            Export Data
+          </Buttons>
+        </div>
       </div>
     </div>
   );
@@ -260,60 +297,62 @@ function NotificationsSettings() {
   };
 
   return (
-    <div className="">
-      <div className="">
-        <h3 className="">Notification Preferences</h3>
-        <p className="">Choose how and when you want to be notified</p>
+    <div className="space-y-8">
+      <div className="space-y-2">
+        <h3 className="text-lg font-semibold text-text-primary">Notification Preferences</h3>
+        <p className="text-text-secondary">Choose how and when you want to be notified</p>
       </div>
 
-      <div className="space-y-4">
-        <CheckboxInput
-          label="Email Notifications"
-          name="emailNotifications"
-          checked={notifications.emailNotifications}
-          onChange={(checked) => handleNotificationChange('emailNotifications', checked)}
-          helperText="Receive notifications via email"
-        />
+      <div className="space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <CheckboxInput
+            label="Email Notifications"
+            name="emailNotifications"
+            checked={notifications.emailNotifications}
+            onChange={(checked) => handleNotificationChange('emailNotifications', checked)}
+            helperText="Receive notifications via email"
+          />
 
-        <CheckboxInput
-          label="Push Notifications"
-          name="pushNotifications"
-          checked={notifications.pushNotifications}
-          onChange={(checked) => handleNotificationChange('pushNotifications', checked)}
-          helperText="Receive push notifications in your browser"
-        />
+          <CheckboxInput
+            label="Push Notifications"
+            name="pushNotifications"
+            checked={notifications.pushNotifications}
+            onChange={(checked) => handleNotificationChange('pushNotifications', checked)}
+            helperText="Receive push notifications in your browser"
+          />
 
-        <CheckboxInput
-          label="SMS Notifications"
-          name="smsNotifications"
-          checked={notifications.smsNotifications}
-          onChange={(checked) => handleNotificationChange('smsNotifications', checked)}
-          helperText="Receive notifications via SMS"
-        />
+          <CheckboxInput
+            label="SMS Notifications"
+            name="smsNotifications"
+            checked={notifications.smsNotifications}
+            onChange={(checked) => handleNotificationChange('smsNotifications', checked)}
+            helperText="Receive notifications via SMS"
+          />
 
-        <CheckboxInput
-          label="Marketing Emails"
-          name="marketingEmails"
-          checked={notifications.marketingEmails}
-          onChange={(checked) => handleNotificationChange('marketingEmails', checked)}
-          helperText="Receive promotional and marketing emails"
-        />
+          <CheckboxInput
+            label="Marketing Emails"
+            name="marketingEmails"
+            checked={notifications.marketingEmails}
+            onChange={(checked) => handleNotificationChange('marketingEmails', checked)}
+            helperText="Receive promotional and marketing emails"
+          />
 
-        <CheckboxInput
-          label="System Updates"
-          name="systemUpdates"
-          checked={notifications.systemUpdates}
-          onChange={(checked) => handleNotificationChange('systemUpdates', checked)}
-          helperText="Get notified about system updates and maintenance"
-        />
+          <CheckboxInput
+            label="System Updates"
+            name="systemUpdates"
+            checked={notifications.systemUpdates}
+            onChange={(checked) => handleNotificationChange('systemUpdates', checked)}
+            helperText="Get notified about system updates and maintenance"
+          />
 
-        <CheckboxInput
-          label="Security Alerts"
-          name="securityAlerts"
-          checked={notifications.securityAlerts}
-          onChange={(checked) => handleNotificationChange('securityAlerts', checked)}
-          helperText="Get notified about security-related events"
-        />
+          <CheckboxInput
+            label="Security Alerts"
+            name="securityAlerts"
+            checked={notifications.securityAlerts}
+            onChange={(checked) => handleNotificationChange('securityAlerts', checked)}
+            helperText="Get notified about security-related events"
+          />
+        </div>
       </div>
     </div>
   );

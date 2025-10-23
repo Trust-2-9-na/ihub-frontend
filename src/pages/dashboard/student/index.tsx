@@ -8,7 +8,7 @@ export default function StudentDashboard() {
   return (
     <RoleRedirect allowedRoles={["student"]}>
       <DashboardLayout>
-        <div className="space-y-6">
+        <div className="space-y-6 p-6">
           <StudentHeader />
           <QuickActions />
           <RecentActivity />

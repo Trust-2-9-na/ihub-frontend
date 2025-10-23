@@ -7,11 +7,13 @@ import RoleRedirect from '../../guards/RoleRedirect';
 
 export default function SettingsPage() {
 
-  
+
   return (
     <RoleRedirect allowedRoles={["student", "mentor", "supervisor", "admin"]}>
       <DashboardLayout>
-        <Settings />
+        <div className="p-6">
+          <Settings />
+        </div>
       </DashboardLayout>
     </RoleRedirect>
   );

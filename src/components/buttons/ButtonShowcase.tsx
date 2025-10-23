@@ -127,6 +127,40 @@ export default function ButtonShowcase() {
           </div>
         </section>
 
+        {/* Buttons with Icons */}
+        <section className="mb-12">
+          <h2 className="text-2xl font-semibold text-gray-800 mb-6">Buttons with Icons</h2>
+          <div className="bg-white p-6 rounded-lg shadow-sm border">
+            <p className="text-gray-600 mb-4">Buttons with properly aligned icons and text:</p>
+            <div className="flex flex-wrap gap-4">
+              <Buttons variant="contained" color="add" onClick={() => alert('Add clicked!')}>
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                </svg>
+                Add New Item
+              </Buttons>
+              <Buttons variant="outlined" color="success" onClick={() => alert('Approve clicked!')}>
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                </svg>
+                Approve Request
+              </Buttons>
+              <Buttons variant="text" color="error" onClick={() => alert('Cancel clicked!')}>
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+                Cancel Action
+              </Buttons>
+              <Buttons variant="contained" color="success" size="large" onClick={() => alert('Success clicked!')}>
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Confirm Changes
+              </Buttons>
+            </div>
+          </div>
+        </section>
+
         {/* Interactive Demo */}
         <section className="mb-12">
           <h2 className="text-2xl font-semibold text-gray-800 mb-6">Interactive Demo</h2>

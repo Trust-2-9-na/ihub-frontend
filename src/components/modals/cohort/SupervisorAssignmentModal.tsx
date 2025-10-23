@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Cohort, User } from '../../../types/cohort';
-import { adminUserApi } from '../../../lib/api/adminUsers';
+import { adminUserApi } from '../../../lib/api/users';
 
 import { Buttons } from '../../buttons/index';
 interface SupervisorAssignmentModalProps {

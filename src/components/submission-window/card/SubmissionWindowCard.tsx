@@ -1,5 +1,5 @@
 import React from 'react';
-import { StudentSubmissionWindow, getTimeRemaining } from '../../../lib/api/studentWindows';
+import { ProposalWindow as StudentSubmissionWindow, getTimeRemaining } from '../../../lib/api/windows';
 import { Buttons } from '../../buttons';
 import { 
   Calendar, 
@@ -29,7 +29,7 @@ export function SubmissionWindowCard({
   compact = false
 }: SubmissionWindowCardProps) {
   const isSelected = selectedWindowId === window.id;
-  const timeRemaining = getTimeRemaining(window.endDate);
+  const timeRemaining = getTimeRemaining(window.deadline);
 
   const getStatusIcon = (status: string) => {
     switch (status) {
@@ -129,7 +129,7 @@ export function SubmissionWindowCard({
           </div>
           <div className="flex items-center space-x-2 text-sm text-gray-600">
             <Calendar className="w-4 h-4" />
-            <span>End: {new Date(window.endDate).toLocaleDateString()}</span>
+            <span>End: {new Date(window.deadline).toLocaleDateString()}</span>
           </div>
         </div>
 
@@ -138,7 +138,12 @@ export function SubmissionWindowCard({
           <div className="mb-4 p-3 bg-blue-50 rounded-lg">
             <div className="flex items-center space-x-2 text-sm text-blue-700">
               <Clock className="w-4 h-4" />
-              <span className="font-medium">Time Remaining: {timeRemaining}</span>
+              <span className="font-medium">
+                {timeRemaining.isExpired ? 'Expired' : 
+                 timeRemaining.days > 0 ? `${timeRemaining.days}d ${timeRemaining.hours}h remaining` :
+                 timeRemaining.hours > 0 ? `${timeRemaining.hours}h ${timeRemaining.minutes}m remaining` :
+                 `${timeRemaining.minutes}m remaining`}
+              </span>
             </div>
           </div>
         )}

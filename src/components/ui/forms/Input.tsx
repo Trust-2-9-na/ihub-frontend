@@ -1,4 +1,5 @@
 import React from 'react';
+import { TextInput, EmailInput, PasswordInput, NumberInput } from '../../inputs';
 
 interface InputProps {
   type?: 'text' | 'email' | 'password' | 'number' | 'tel' | 'url';
@@ -7,8 +8,12 @@ interface InputProps {
   placeholder?: string;
   disabled?: boolean;
   className?: string;
-  error?: boolean;
+  error?: string | boolean;
   size?: 'small' | 'medium' | 'large';
+  label?: string;
+  name?: string;
+  required?: boolean;
+  helperText?: string;
 }
 
 export default function Input({
@@ -19,28 +24,41 @@ export default function Input({
   disabled = false,
   className = '',
   error = false,
-  size = 'medium'
+  size = 'medium',
+  label,
+  name,
+  required,
+  helperText,
+  ...props
 }: InputProps) {
-  const sizeClasses = {
-    small: 'px-2 py-1 text-sm',
-    medium: 'px-3 py-2 text-sm',
-    large: 'px-4 py-3 text-base'
+  const errorMessage = typeof error === 'string' ? error : error ? 'Invalid input' : undefined;
+  
+  const commonProps = {
+    value,
+    onChange,
+    placeholder,
+    disabled,
+    className,
+    error: errorMessage,
+    label,
+    name: name || 'input',
+    required,
+    helperText,
+    ...props
   };
 
-  return (
-    <input
-      type={type}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      placeholder={placeholder}
-      disabled={disabled}
-      className={`
-        w-full border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500
-        ${sizeClasses[size]}
-        ${error ? 'border-red-300 focus:ring-red-500 focus:border-red-500' : 'border-gray-300'}
-        ${disabled ? 'bg-gray-50 text-gray-500 cursor-not-allowed' : 'bg-white'}
-        ${className}
-      `.trim()}
-    />
-  );
+  switch (type) {
+    case 'email':
+      return <EmailInput {...commonProps} />;
+    case 'password':
+      return <PasswordInput {...commonProps} />;
+    case 'number':
+      return <NumberInput {...commonProps} />;
+    case 'tel':
+      return <TextInput {...commonProps} type="tel" />;
+    case 'url':
+      return <TextInput {...commonProps} type="url" />;
+    default:
+      return <TextInput {...commonProps} />;
+  }
 }

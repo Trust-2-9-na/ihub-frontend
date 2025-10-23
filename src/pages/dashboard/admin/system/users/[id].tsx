@@ -4,7 +4,7 @@ import ProtectedRoute from '../../../../../guards/ProtectedRoute';
 import PrivilegeGuard from '../../../../../components/guards/PrivilegeGuard';
 import DashboardLayout from '../../../../../layouts/DashboardLayout';
 import { User } from '../../../../../types/user';
-import { getUserProfile } from '../../../../../lib/api/users';
+import { getUserProfileById } from '../../../../../lib/api/users';
 import { Buttons } from '../../../../../components/buttons';
 import { ArrowLeft } from 'lucide-react';
 
@@ -30,8 +30,8 @@ export default function AdminUserDetailPage() {
       try {
         setLoading(true);
         setError(null);
-        const data = await getUserProfile(id);
-        setUser(data);
+        const data = await getUserProfileById(id);
+        setUser(data as any);
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'Failed to load user';
         setError(msg);
@@ -66,8 +66,8 @@ export default function AdminUserDetailPage() {
     switch (status) {
       case 'active':
         return 'bg-green-100 text-green-800';
-      case 'pending':
-        return 'bg-yellow-100 text-yellow-800';
+      case 'disabled':
+        return 'bg-gray-100 text-gray-800';
       default:
         return 'bg-gray-100 text-gray-800';
     }
@@ -104,7 +104,7 @@ export default function AdminUserDetailPage() {
     <ProtectedRoute allowedRoles={["admin"]}>
       <PrivilegeGuard privilegeId="user_read" requireSystemAdmin={true} fallback={<div className="p-6">Access denied</div>}>
         <DashboardLayout>
-          <div className="space-y-6">
+          <div className="space-y-6 p-6">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <Buttons onClick={() => router.back()} className="inline-flex items-center px-3 py-2 border border-gray-300 rounded-md text-sm bg-white">

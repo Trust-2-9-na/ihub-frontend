@@ -5,6 +5,7 @@ import { apiClient } from "../lib/api/apiClient";
 
 export interface User {
   id: string;
+  user_id?: number; // Add user_id field for database compatibility
   username: string;
   email: string;
   role: "student" | "mentor" | "supervisor" | "admin";
@@ -86,6 +87,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       
       // Update state with normalized user data
       const normalizedUser = normalizeUserData(tokenData.user);
+      console.log('🔐 Login - User data after normalization:', normalizedUser);
+      console.log('🔐 Login - Username:', normalizedUser?.username);
       setUser(normalizedUser);
       setToken(tokenData.token);
     } catch (error) {
@@ -137,6 +140,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         if (tokenData && tokenStorage.isTokenValid()) {
           // Normalize user data when loading from storage
           const normalizedUser = normalizeUserData(tokenData.user);
+          console.log('🔄 Load Auth State - User data after normalization:', normalizedUser);
+          console.log('🔄 Load Auth State - Username:', normalizedUser?.username);
           setUser(normalizedUser);
           setToken(tokenData.token);
         } else {

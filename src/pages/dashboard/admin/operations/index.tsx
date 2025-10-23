@@ -124,7 +124,7 @@ export default function OperationsAdminDashboard() {
         }
       >
         <DashboardLayout>
-          <div className="space-y-6">
+          <div className="space-y-6 p-6">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
               <div>

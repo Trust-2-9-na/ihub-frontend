@@ -5,6 +5,9 @@ import { useAuth } from '../../context/AuthContext';
 
 export default function StudentHeader() {
   const { user } = useAuth();
+  
+  console.log('🎓 StudentHeader - User data:', user);
+  console.log('🎓 StudentHeader - Username:', user?.username);
 
   return (
     <div className="bg-gradient-to-r from-white via-blue-50 to-indigo-50 rounded-xl shadow-lg border border-gray-200 overflow-hidden">

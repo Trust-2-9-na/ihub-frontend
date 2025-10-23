@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { supervisorProposalReviewApi } from '../lib/api/proposalReview';
+import { supervisorProposalReviewApi } from '../lib/api/proposals';
 import { 
   ProposalReview, 
   ProposalReviewFilters, 

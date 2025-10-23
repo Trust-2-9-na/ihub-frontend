@@ -81,6 +81,9 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
   const { user } = useAuth();
   const currentPath = router.pathname;
   
+  console.log('📱 Sidebar - User data:', user);
+  console.log('📱 Sidebar - Username:', user?.username);
+  
   // Get user's role from auth context
   const userRole = user?.role as Role;
   

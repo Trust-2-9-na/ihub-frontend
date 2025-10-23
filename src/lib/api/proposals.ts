@@ -1,4 +1,4 @@
- import { apiClient, ApiResponse } from './apiClient';
+import { apiClient, ApiResponse } from './apiClient';
 import { 
   ProposalSubmission, 
   CreateProposalSubmissionRequest, 
@@ -10,6 +10,31 @@ import {
   ProposalReviewRequest,
   ProposalReviewResponse
 } from '../../types/proposal';
+import { 
+  ProposalReview, 
+  ReviewDecision, 
+  ProposalReviewFilters, 
+  ProposalReviewStats,
+  WindowWithProposals,
+  ProposalReviewApiResponse 
+} from '../../types/proposalReview';
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// =====================================================
+//                    HELPER FUNCTIONS
+// =====================================================
 
 // Helper function to transform backend proposal data to frontend format
 const transformProposalData = (backendProposal: any): ProposalSubmission => {
@@ -58,6 +83,63 @@ const transformProposalData = (backendProposal: any): ProposalSubmission => {
   console.log('✨ Transformed proposal:', transformed);
   return transformed;
 };
+
+
+
+
+
+
+// Helper function to transform backend proposal review data to frontend format
+const transformProposalReviewData = (backendProposal: any): ProposalReview => {
+  
+  // Map status from API format to frontend format
+  const mapStatus = (apiStatus: string) => {
+    switch (apiStatus?.toLowerCase()) {
+      case 'submitted': return 'pending';
+      case 'draft': return 'draft';
+      case 'approved': return 'approved';
+      case 'rejected': return 'rejected';
+      default: return 'pending';
+    }
+  };
+  
+  const transformed = {
+    id: backendProposal.review_id?.toString() || backendProposal.proposal_id?.toString() || backendProposal.id?.toString() || '',
+    proposalId: backendProposal.proposal_id?.toString() || backendProposal.proposalId?.toString() || '',
+    studentId: backendProposal.student_id?.toString() || backendProposal.studentId?.toString() || '',
+    studentName: backendProposal.submitted_by || backendProposal.student_name || backendProposal.studentName || '',
+    studentEmail: backendProposal.student_email || backendProposal.studentEmail || '',
+    windowId: backendProposal.window_id?.toString() || backendProposal.windowId?.toString() || '',
+    windowTitle: backendProposal.window_title || backendProposal.windowTitle || '',
+    title: backendProposal.title || '',
+    subfield: backendProposal.subfield || '',
+    abstract: backendProposal.abstract || '',
+    status: mapStatus(backendProposal.status) as 'approved' | 'rejected' | 'pending',
+    submittedAt: backendProposal.created_at || backendProposal.submitted_at || backendProposal.submittedAt || '',
+    reviewedAt: backendProposal.reviewed_at || backendProposal.reviewedAt,
+    reviewedBy: backendProposal.reviewed_by?.toString() || backendProposal.reviewedBy?.toString(),
+    reviewerName: backendProposal.reviewer_name || backendProposal.reviewerName,
+    feedback: backendProposal.feedback,
+    files: backendProposal.document_url ? [{
+      id: '1',
+      name: backendProposal.document_url.split('/').pop() || 'document.pdf',
+      url: backendProposal.document_url,
+      size: 0,
+      type: 'application/pdf',
+      uploadedAt: backendProposal.created_at || ''
+    }] : [],
+    createdAt: backendProposal.created_at || backendProposal.createdAt || '',
+    updatedAt: backendProposal.updated_at || backendProposal.updatedAt || backendProposal.created_at || backendProposal.createdAt || '',
+  };
+  
+  console.log('✨ Transformed proposal review:', transformed);
+  return transformed;
+};
+
+
+
+
+
 
 // Helper function to transform backend response
 const transformProposalResponse = (response: any): ProposalApiResponse<ProposalSubmission[]> => {
@@ -126,6 +208,140 @@ const transformProposalResponse = (response: any): ProposalApiResponse<ProposalS
   }
 };
 
+
+
+
+
+
+// Helper function to transform backend response for proposals grouped by windows
+const transformWindowProposalsResponse = (response: any): ProposalReviewApiResponse<WindowWithProposals[]> => {
+  
+  
+  // Check if response.data has proposals array directly (supervisor API format)
+  if (response.data && Array.isArray(response.data.proposals)) {
+    
+    // Group proposals by window
+    const windowMap = new Map<string, any>();
+    
+    response.data.proposals.forEach((proposal: any) => {
+      const windowTitle = proposal.window_title || 'Unknown Window';
+      const windowId = proposal.window_id?.toString() || 'unknown';
+      
+      if (!windowMap.has(windowTitle)) {
+        windowMap.set(windowTitle, {
+          windowId: windowId,
+          windowTitle: windowTitle,
+          startDate: '', // Not provided in this API
+          deadline: '', // Not provided in this API
+          status: 'active',
+          proposals: [],
+          stats: {
+            total: 0,
+            pending: 0,
+            approved: 0,
+            rejected: 0,
+          }
+        });
+      }
+      
+      const window = windowMap.get(windowTitle)!;
+      const transformedProposal = transformProposalReviewData(proposal);
+      window.proposals.push(transformedProposal);
+    });
+    
+    // Convert map to array and update stats
+    const transformedWindows = Array.from(windowMap.values()).map(window => ({
+      ...window,
+      stats: {
+        total: window.proposals.length,
+        pending: window.proposals.filter((p: any) => p.status === 'pending').length,
+        approved: window.proposals.filter((p: any) => p.status === 'approved').length,
+        rejected: window.proposals.filter((p: any) => p.status === 'rejected').length,
+      }
+    }));
+    
+    console.log('✨ Transformed windows:', transformedWindows);
+    
+    return {
+      success: true,
+      data: transformedWindows,
+      message: 'Proposals retrieved successfully',
+      status: 200
+    };
+  }
+  // Check if response.data has windows (raw backend format)
+  else if (response.data && response.data.windows) {
+    
+    const transformedWindows = response.data.windows.map((window: any) => {
+      const proposals = (window.proposals || []).map(transformProposalReviewData);
+      
+      return {
+        windowId: window.window_id?.toString() || window.id?.toString() || '',
+        windowTitle: window.title || window.window_title || '',
+        startDate: window.start_date || window.startDate || '',
+        deadline: window.deadline || '',
+        status: window.status || 'active',
+        proposals: proposals,
+        stats: {
+          total: proposals.length,
+          pending: proposals.filter((p: any) => p.status === 'pending').length,
+          approved: proposals.filter((p: any) => p.status === 'approved').length,
+          rejected: proposals.filter((p: any) => p.status === 'rejected').length,
+        }
+      };
+    });
+    
+    return {
+      success: true,
+      data: transformedWindows,
+      message: response.data.status || 'Proposals retrieved successfully',
+      status: response.data.status_code || 200
+    };
+  } else if (response.data && response.data.data && response.data.data.windows) {
+    // API client wrapped the response, so backend data is nested
+    
+    const transformedWindows = response.data.data.windows.map((window: any) => {
+      const proposals = (window.proposals || []).map(transformProposalReviewData);
+      
+      return {
+        windowId: window.window_id?.toString() || window.id?.toString() || '',
+        windowTitle: window.title || window.window_title || '',
+        startDate: window.start_date || window.startDate || '',
+        deadline: window.deadline || '',
+        status: window.status || 'active',
+        proposals: proposals,
+        stats: {
+          total: proposals.length,
+          pending: proposals.filter((p: any) => p.status === 'pending').length,
+          approved: proposals.filter((p: any) => p.status === 'approved').length,
+          rejected: proposals.filter((p: any) => p.status === 'rejected').length,
+        }
+      };
+    });
+    
+    return {
+      success: true,
+      data: transformedWindows,
+      message: response.data.data.status || 'Proposals retrieved successfully',
+      status: response.data.data.status_code || 200
+    };
+  } else {
+    // Fallback for other formats
+    return {
+      success: response.success || false,
+      data: [],
+      message: response.message || response.status || 'Unknown response format',
+      status: response.status || response.status_code || 500
+    };
+  }
+};
+
+
+
+
+
+
+
 // Common helper function for getProposalById
 const handleGetProposalById = async (endpoint: string, proposalId: string): Promise<ProposalApiResponse<ProposalSubmission>> => {
   try {
@@ -171,6 +387,11 @@ const handleGetProposalById = async (endpoint: string, proposalId: string): Prom
   }
 };
 
+
+
+
+
+
 // Common helper function for error handling
 const createErrorResponse = (error: unknown, defaultMessage: string, status: number = 500): ProposalApiResponse<any> => {
   console.error('❌ API Error:', error);
@@ -193,15 +414,20 @@ const createErrorResponse = (error: unknown, defaultMessage: string, status: num
 
 
 
-//********************************************************************************
-// Student Proposal APIs Functions
-// *******************************************************************************/
 
 
+
+
+/*************************************************************************************************************
+**************************************************************************************************************
+***************                                                                              ***************** 
+***************                           STUDENT PROPOSAL API                              *****************
+***************                                                                              *****************
+************************************************************************************************************** 
+*************************************************************************************************************/
 
 // Student Proposal APIs
 export const studentProposalApi = {
-
 
   // GET /api/student/proposals - Get student's submitted proposals
   async getProposals(filters?: ProposalFilters): Promise<ProposalApiResponse<ProposalSubmission[]>> {
@@ -228,7 +454,8 @@ export const studentProposalApi = {
 
 
 
-  
+
+
 
   // POST /api/student/proposals - Submit new proposal
   async submitProposal(data: CreateProposalSubmissionRequest): Promise<ProposalApiResponse<ProposalSubmissionResponse>> {
@@ -261,15 +488,13 @@ export const studentProposalApi = {
 
 
 
-  
+
+
+
   // GET /api/student/proposals/{proposal_id} - Get specific proposal
   async getProposalById(proposalId: string): Promise<ProposalApiResponse<ProposalSubmission>> {
     return handleGetProposalById('/api/student/proposals', proposalId);
   },
-
-
-
-
 
   // PUT /api/student/proposals/{proposal_id} - Update proposal (if still in draft)
   async updateProposal(proposalId: string, data: UpdateProposalSubmissionRequest): Promise<ProposalApiResponse<ProposalSubmission>> {
@@ -300,6 +525,10 @@ export const studentProposalApi = {
   },
 
 
+
+
+
+
   // DELETE /api/student/proposals/{proposal_id} - Delete proposal (if still in draft)
   async deleteProposal(proposalId: string): Promise<ProposalApiResponse<void>> {
     try {
@@ -318,6 +547,8 @@ export const studentProposalApi = {
       status: 501
     };
   },
+
+
 };
 
 
@@ -330,16 +561,63 @@ export const studentProposalApi = {
 
 
 
-//********************************************************************************
-// OpsAdmin Proposal APIs Functions
-// *******************************************************************************/
-
-// Admin/OpsAdmin Proposal APIs
-export const adminProposalApi = {
 
 
 
-  // GET /api/admin/proposals - Get all proposals for admin/opsadmin
+
+/************************************************************************************************************* 
+************************************************************************************************************** 
+***************                                                                              *****************
+***************                         SYSTEM ADMIN PROPOSAL API                           *****************
+***************                                                                              *****************
+**************************************************************************************************************
+*************************************************************************************************************/
+
+// System Admin Proposal Management APIs
+export const systemAdminProposalApi = {
+
+  // GET /api/admin/proposals - Get all proposals (system admin)
+  async getAllProposals(): Promise<ProposalApiResponse<ProposalSubmission[]>> {
+    
+    try {
+      const response = await apiClient.get<any>('/api/admin/proposals');
+      
+      
+      if (response.success && response.data) {
+        // Transform the response data to match our frontend format
+        const proposals = Array.isArray(response.data) 
+          ? response.data 
+          : response.data.proposals || [];
+        
+        return {
+          success: true,
+          data: proposals,
+          message: response.message || 'Proposals fetched successfully',
+          status: response.status || 200
+        };
+      }
+      
+      return {
+        success: false,
+        message: response.message || 'Failed to fetch proposals',
+        status: response.status || 500
+      };
+    } catch (error) {
+      
+      return {
+        success: false,
+        message: error instanceof Error ? error.message : 'Failed to fetch proposals',
+        status: 500
+      };
+    }
+  },
+
+
+
+
+
+
+  // GET /api/admin/proposals - Get all proposals for system admin with pagination
   async getProposals(page: number = 1, pageSize: number = 10, filters?: ProposalFilters): Promise<ProposalApiResponse<ProposalSubmission[]>> {
     try {
       const queryParams = new URLSearchParams();
@@ -358,10 +636,10 @@ export const adminProposalApi = {
       }
       
       const endpoint = `/api/admin/proposals?${queryParams.toString()}`;
-      console.log('🔍 Fetching admin proposals from:', endpoint);
+      console.log('🔍 Fetching system admin proposals from:', endpoint);
       
       const response = await apiClient.get<any>(endpoint);
-      console.log('📥 Admin proposals API response:', response);
+      console.log('📥 System admin proposals API response:', response);
       
       return transformProposalResponse(response);
     } catch (error) {
@@ -372,10 +650,53 @@ export const adminProposalApi = {
 
 
 
-  // GET /api/admin/proposals/{proposal_id} - Get specific proposal for admin
+
+
+  // GET /api/admin/proposals/{proposal_id} - Get specific proposal for system admin
   async getProposalById(proposalId: string): Promise<ProposalApiResponse<ProposalSubmission>> {
     return handleGetProposalById('/api/admin/proposals', proposalId);
   },
+
+
+
+
+
+  // PUT /api/admin/proposals/{id}/status - Update proposal status
+  async updateProposalStatus(proposalId: string, status: 'approved' | 'rejected' | 'pending'): Promise<ProposalApiResponse<ProposalSubmission>> {
+    
+    
+    try {
+      const response = await apiClient.put<any>(`/api/admin/proposals/${proposalId}/status`, {
+        status
+      });
+      
+      
+      
+      if (response.success && response.data) {
+        return {
+          success: true,
+          data: response.data,
+          message: response.message || 'Proposal status updated successfully',
+          status: response.status || 200
+        };
+      }
+      
+      return {
+        success: false,
+        message: response.message || 'Failed to update proposal status',
+        status: response.status || 500
+      };
+    } catch (error) {
+      
+      return {
+        success: false,
+        message: error instanceof Error ? error.message : 'Failed to update proposal status',
+        status: 500
+      };
+    }
+  },
+
+
 
 
 
@@ -403,6 +724,11 @@ export const adminProposalApi = {
     }
   },
 
+
+
+
+
+
   // POST /api/admin/reviews - Approve proposal
   async approveProposal(proposalId: string, reviewData: ProposalReviewRequest): Promise<ProposalApiResponse<ProposalReviewResponse>> {
     try {
@@ -429,6 +755,12 @@ export const adminProposalApi = {
       return createErrorResponse(error, `Failed to approve proposal ${proposalId}`);
     }
   },
+
+
+
+
+
+
 
   // POST /api/admin/reviews - Decline proposal
   async declineProposal(proposalId: string, reviewData: ProposalReviewRequest): Promise<ProposalApiResponse<ProposalReviewResponse>> {
@@ -461,13 +793,460 @@ export const adminProposalApi = {
 
 
 
-  // GET /api/admin/proposals/stats - Get proposal statistics for admin
+
+
+  // DELETE /api/admin/proposals - Soft delete proposal (system admin) - SEND TO TRASH
+  async deleteProposal(proposalId: string): Promise<ProposalApiResponse<void>> {
+    
+    
+    try {
+      const response = await apiClient.delete<any>('/api/admin/proposals', {
+        body: {
+          proposal_ids: [parseInt(proposalId)],
+          action: 'soft_delete'
+        }
+      });
+      
+      
+      if (response.success) {
+        return {
+          success: true,
+          message: 'Proposal moved to trash successfully',
+          status: response.status || 200
+        };
+      }
+      
+      return {
+        success: false,
+        message: response.message || 'Failed to move proposal to trash',
+        status: response.status || 500
+      };
+    } catch (error) {
+      
+      return {
+        success: false,
+        message: error instanceof Error ? error.message : 'Failed to move proposal to trash',
+        status: 500
+      };
+    }
+  },
+
+
+
+
+
+
+
+  // DELETE /api/admin/proposals/batch - Soft delete multiple proposals (system admin) - SEND TO TRASH
+  async deleteProposals(proposalIds: string[]): Promise<ProposalApiResponse<{ deleted_ids: string[] }>> {
+    
+    
+    try {
+      const response = await apiClient.delete<any>('/api/admin/proposals/batch', {
+        body: {
+          proposal_ids: proposalIds.map(id => parseInt(id)),
+          action: 'soft_delete'
+        }
+      });
+      
+      
+      
+      if (response.success) {
+        return {
+          success: true,
+          data: { deleted_ids: proposalIds },
+          message: 'Proposals moved to trash successfully',
+          status: response.status || 200
+        };
+      }
+      
+      return {
+        success: false,
+        message: response.message || 'Failed to move proposals to trash',
+        status: response.status || 500
+      };
+    } catch (error) {
+      
+      return {
+        success: false,
+        message: error instanceof Error ? error.message : 'Failed to move proposals to trash',
+        status: 500
+      };
+    }
+  },
+
+
+
+
+
+
+
+  // GET /api/admin/proposals/stats - Get proposal statistics for system admin
   async getProposalStats(): Promise<ProposalApiResponse<ProposalStats>> {
     try {
-      console.log('🔍 Fetching admin proposal statistics');
+      console.log('🔍 Fetching system admin proposal statistics');
       
       const response = await apiClient.get<any>('/api/admin/proposals/stats');
-      console.log('📥 Admin proposal stats API response:', response);
+      console.log('📥 System admin proposal stats API response:', response);
+      
+      if (response.success && response.data) {
+        return {
+          success: true,
+          data: response.data,
+          message: response.message || 'Proposal statistics retrieved successfully',
+          status: response.status
+        };
+      }
+      
+      return response;
+    } catch (error) {
+      return createErrorResponse(error, 'Failed to fetch proposal statistics');
+    }
+  },
+
+
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/************************************************************************************************************* 
+************************************************************************************************************** 
+***************                                                                              *****************
+***************                       OPERATIONS ADMIN PROPOSAL API                         *****************
+***************                                                                              *****************
+**************************************************************************************************************
+*************************************************************************************************************/
+
+// Operations Admin Proposal Management APIs
+export const operationsAdminProposalApi = {
+
+  // GET /api/admin/proposals - Get all proposals (operations admin)
+  async getAllProposals(): Promise<ProposalApiResponse<ProposalSubmission[]>> {
+    
+    try {
+      const response = await apiClient.get<any>('/api/admin/proposals');
+      
+      
+      if (response.success && response.data) {
+        // Transform the response data to match our frontend format
+        const proposals = Array.isArray(response.data) 
+          ? response.data 
+          : response.data.proposals || [];
+        
+        return {
+          success: true,
+          data: proposals,
+          message: response.message || 'Proposals fetched successfully',
+          status: response.status || 200
+        };
+      }
+      
+      return {
+        success: false,
+        message: response.message || 'Failed to fetch proposals',
+        status: response.status || 500
+      };
+    } catch (error) {
+      
+      return {
+        success: false,
+        message: error instanceof Error ? error.message : 'Failed to fetch proposals',
+        status: 500
+      };
+    }
+  },
+
+
+
+
+
+
+
+  // GET /api/admin/proposals - Get all proposals for operations admin with pagination
+  async getProposals(page: number = 1, pageSize: number = 10, filters?: ProposalFilters): Promise<ProposalApiResponse<ProposalSubmission[]>> {
+    try {
+      const queryParams = new URLSearchParams();
+      
+      // Add pagination parameters
+      queryParams.append('page', page.toString());
+      queryParams.append('page_size', pageSize.toString());
+      
+      // Add filter parameters
+      if (filters) {
+        Object.entries(filters).forEach(([key, value]) => {
+          if (value !== undefined && value !== '') {
+            queryParams.append(key, value.toString());
+          }
+        });
+      }
+      
+      const endpoint = `/api/admin/proposals?${queryParams.toString()}`;
+      console.log('🔍 Fetching operations admin proposals from:', endpoint);
+      
+      const response = await apiClient.get<any>(endpoint);
+      console.log('📥 Operations admin proposals API response:', response);
+      
+      return transformProposalResponse(response);
+    } catch (error) {
+      return createErrorResponse(error, 'Failed to fetch proposals');
+    }
+  },
+
+
+
+
+
+
+
+  // GET /api/admin/proposals/{proposal_id} - Get specific proposal for operations admin
+  async getProposalById(proposalId: string): Promise<ProposalApiResponse<ProposalSubmission>> {
+    return handleGetProposalById('/api/admin/proposals', proposalId);
+  },
+
+
+
+
+
+
+
+  // PUT /api/admin/proposals/{id}/status - Update proposal status
+  async updateProposalStatus(proposalId: string, status: 'approved' | 'rejected' | 'pending'): Promise<ProposalApiResponse<ProposalSubmission>> {
+    
+    
+    try {
+      const response = await apiClient.put<any>(`/api/admin/proposals/${proposalId}/status`, {
+        status
+      });
+      
+      
+      
+      if (response.success && response.data) {
+        return {
+          success: true,
+          data: response.data,
+          message: response.message || 'Proposal status updated successfully',
+          status: response.status || 200
+        };
+      }
+      
+      return {
+        success: false,
+        message: response.message || 'Failed to update proposal status',
+        status: response.status || 500
+      };
+    } catch (error) {
+      
+      return {
+        success: false,
+        message: error instanceof Error ? error.message : 'Failed to update proposal status',
+        status: 500
+      };
+    }
+  },
+
+
+
+
+
+
+
+  // PUT /api/admin/proposals/{proposal_id}/review - Review proposal (approve/reject)
+  async reviewProposal(proposalId: string, reviewData: { status: 'approved' | 'rejected'; feedback?: string }): Promise<ProposalApiResponse<ProposalSubmission>> {
+    try {
+      console.log(`🔍 Reviewing proposal ${proposalId} with status: ${reviewData.status}`);
+      
+      const response = await apiClient.put<any>(`/api/admin/proposals/${proposalId}/review`, reviewData);
+      console.log('📥 Review proposal API response:', response);
+      
+      if (response.success && response.data) {
+        return {
+          success: true,
+          data: transformProposalData(response.data),
+          message: response.message || 'Proposal reviewed successfully',
+          status: response.status
+        };
+      }
+      
+      return response;
+    } catch (error) {
+      return createErrorResponse(error, `Failed to review proposal ${proposalId}`);
+    }
+  },
+
+
+
+
+
+
+  // POST /api/admin/reviews - Approve proposal
+  async approveProposal(proposalId: string, reviewData: ProposalReviewRequest): Promise<ProposalApiResponse<ProposalReviewResponse>> {
+    try {
+      console.log(`✅ Approving proposal ${proposalId} with data:`, reviewData);
+      
+      const response = await apiClient.post<ProposalReviewResponse>(`/api/admin/reviews?related_proposal_id=${proposalId}`, reviewData);
+      console.log('📥 Approve proposal API response:', response);
+      
+      if (response.success && response.data) {
+        return {
+          success: true,
+          data: response.data,
+          message: response.data.message || 'Proposal approved successfully',
+          status: response.status || 200
+        };
+      }
+      
+      return {
+        success: false,
+        message: response.message || 'Failed to approve proposal',
+        status: response.status || 500
+      };
+    } catch (error) {
+      return createErrorResponse(error, `Failed to approve proposal ${proposalId}`);
+    }
+  },
+
+
+
+
+
+
+  // POST /api/admin/reviews - Decline proposal
+  async declineProposal(proposalId: string, reviewData: ProposalReviewRequest): Promise<ProposalApiResponse<ProposalReviewResponse>> {
+    try {
+      console.log(`❌ Declining proposal ${proposalId} with data:`, reviewData);
+      
+      const response = await apiClient.post<ProposalReviewResponse>(`/api/admin/reviews?related_proposal_id=${proposalId}`, reviewData);
+      console.log('📥 Decline proposal API response:', response);
+      
+      if (response.success && response.data) {
+        return {
+          success: true,
+          data: response.data,
+          message: response.data.message || 'Proposal declined successfully',
+          status: response.status || 200
+        };
+      }
+      
+      return {
+        success: false,
+        message: response.message || 'Failed to decline proposal',
+        status: response.status || 500
+      };
+    } catch (error) {
+      return createErrorResponse(error, `Failed to decline proposal ${proposalId}`);
+    }
+  },
+
+
+
+
+
+
+  // DELETE /api/admin/proposals - Soft delete proposal (operations admin) - SEND TO TRASH
+  async deleteProposal(proposalId: string): Promise<ProposalApiResponse<void>> {
+    
+    
+    try {
+      const response = await apiClient.delete<any>('/api/admin/proposals', {
+        body: {
+          proposal_ids: [parseInt(proposalId)],
+          action: 'soft_delete'
+        }
+      });
+      
+      
+      if (response.success) {
+        return {
+          success: true,
+          message: 'Proposal moved to trash successfully',
+          status: response.status || 200
+        };
+      }
+      
+      return {
+        success: false,
+        message: response.message || 'Failed to move proposal to trash',
+        status: response.status || 500
+      };
+    } catch (error) {
+      
+      return {
+        success: false,
+        message: error instanceof Error ? error.message : 'Failed to move proposal to trash',
+        status: 500
+      };
+    }
+  },
+
+
+
+
+
+
+  // DELETE /api/admin/proposals/batch - Soft delete multiple proposals (operations admin) - SEND TO TRASH
+  async deleteProposals(proposalIds: string[]): Promise<ProposalApiResponse<{ deleted_ids: string[] }>> {
+    
+    
+    try {
+      const response = await apiClient.delete<any>('/api/admin/proposals/batch', {
+        body: {
+          proposal_ids: proposalIds.map(id => parseInt(id)),
+          action: 'soft_delete'
+        }
+      });
+      
+      
+      
+      if (response.success) {
+        return {
+          success: true,
+          data: { deleted_ids: proposalIds },
+          message: 'Proposals moved to trash successfully',
+          status: response.status || 200
+        };
+      }
+      
+      return {
+        success: false,
+        message: response.message || 'Failed to move proposals to trash',
+        status: response.status || 500
+      };
+    } catch (error) {
+      
+      return {
+        success: false,
+        message: error instanceof Error ? error.message : 'Failed to move proposals to trash',
+        status: 500
+      };
+    }
+  },
+
+
+
+
+
+
+  // GET /api/admin/proposals/stats - Get proposal statistics for operations admin
+  async getProposalStats(): Promise<ProposalApiResponse<ProposalStats>> {
+    try {
+      console.log('🔍 Fetching operations admin proposal statistics');
+      
+      const response = await apiClient.get<any>('/api/admin/proposals/stats');
+      console.log('📥 Operations admin proposal stats API response:', response);
       
       if (response.success && response.data) {
         return {
@@ -498,5 +1277,150 @@ export const adminProposalApi = {
 
 
 
+/*************************************************************************************************************
+**************************************************************************************************************
+***************                                                                              *****************
+***************                         SUPERVISOR PROPOSAL REVIEW API                      *****************
+***************                                                                              *****************
+************************************************************************************************************** 
+*************************************************************************************************************/
+
+// Supervisor Proposal Review APIs
+export const supervisorProposalReviewApi = {
+  
+  // GET /api/supervisor/proposals - Get all proposals grouped by windows
+  async getProposalsByWindows(filters?: ProposalReviewFilters): Promise<ProposalReviewApiResponse<WindowWithProposals[]>> {
+    const queryParams = new URLSearchParams();
+    if (filters) {
+      Object.entries(filters).forEach(([key, value]) => {
+        if (value !== undefined && value !== '') {
+          queryParams.append(key, value.toString());
+        }
+      });
+    }
+    const endpoint = `/api/supervisor/proposals${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+    const response = await apiClient.get<any>(endpoint);
+    return transformWindowProposalsResponse(response);
+  },
 
 
+
+
+
+
+  // GET /api/supervisor/proposals/{proposal_id} - Get specific proposal details
+  async getProposalById(proposalId: string): Promise<ProposalReviewApiResponse<ProposalReview>> {
+    const response = await apiClient.get<any>(`/api/supervisor/proposals/${proposalId}`);
+    if (response.success && response.data) {
+      return {
+        success: response.success,
+        data: transformProposalReviewData(response.data),
+        message: response.message,
+        status: response.status
+      };
+    }
+    return response;
+  },
+
+
+
+
+
+
+  // POST /api/supervisor/proposals/{proposal_id}/review - Review a proposal (approve/reject)
+  async reviewProposal(proposalId: string, decision: ReviewDecision): Promise<ProposalReviewApiResponse<ProposalReview>> {
+    
+    try {
+      const response = await apiClient.post<any>(`/api/supervisor/proposals/${proposalId}/review`, decision);
+      
+      
+      if (response.success && response.data) {
+        const transformedProposal = transformProposalReviewData(response.data);
+       
+        
+        return {
+          success: true,
+          data: transformedProposal,
+          message: response.data.status || 'Proposal reviewed successfully',
+          status: response.data.status_code || 200
+        };
+      }
+      
+      return {
+        success: false,
+        message: response.message || response.data?.status || 'Failed to review proposal',
+        status: response.status || response.data?.status_code || 500
+      };
+    } catch (error) {
+      
+      return {
+        success: false,
+        message: error instanceof Error ? error.message : 'Failed to review proposal',
+        status: 500
+      };
+    }
+  },
+
+
+
+
+
+
+  // GET /api/supervisor/proposals/stats - Get proposal review statistics
+  async getProposalStats(): Promise<ProposalReviewApiResponse<ProposalReviewStats>> {
+    return apiClient.get<ProposalReviewStats>('/api/supervisor/proposals/stats');
+  },
+
+
+
+
+
+
+  // GET /api/supervisor/proposals/window/{window_id} - Get proposals for specific window
+  async getProposalsByWindow(windowId: string, filters?: ProposalReviewFilters): Promise<ProposalReviewApiResponse<ProposalReview[]>> {
+    const queryParams = new URLSearchParams();
+    if (filters) {
+      Object.entries(filters).forEach(([key, value]) => {
+        if (value !== undefined && value !== '') {
+          queryParams.append(key, value.toString());
+        }
+      });
+    }
+    const endpoint = `/api/supervisor/proposals/window/${windowId}${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+    const response = await apiClient.get<any>(endpoint);
+    
+    if (response.success && response.data) {
+      const proposals = Array.isArray(response.data) 
+        ? response.data.map(transformProposalReviewData)
+        : (response.data.proposals || []).map(transformProposalReviewData);
+      
+      return {
+        success: true,
+        data: proposals,
+        message: response.message || 'Proposals retrieved successfully',
+        status: response.status
+      };
+    }
+    
+    return response;
+  },
+
+
+};
+
+
+
+
+
+
+
+
+
+
+
+// =====================================================
+//                    LEGACY EXPORTS
+// =====================================================
+
+// For backward compatibility, export the old adminProposalApi as an alias
+export const adminProposalApi = systemAdminProposalApi;

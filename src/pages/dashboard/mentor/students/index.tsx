@@ -264,7 +264,7 @@ export default function AssignedStudentsPage() {
   return (
     <ProtectedRoute allowedRoles={['mentor']}>
       <DashboardLayout>
-        <div className="space-y-6">
+        <div className="space-y-6 p-6">
           <Header 
             onRefresh={handleRefresh}
             onToggleFilters={() => setShowFilters(!showFilters)}

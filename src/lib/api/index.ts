@@ -1,8 +1,10 @@
 export * from "./auth";
 export * from "./cohorts";
-export * from "./users";
 export * from "./proposals";
-export * from "./proposalReview";
 export * from "./messages";
 export * from "./notifications";
-export * from "./adminUsers";
+
+// Explicit re-exports to resolve naming conflicts
+export { 
+  removeSupervisorFromCohort as removeSupervisorFromCohortUser 
+} from "./users";

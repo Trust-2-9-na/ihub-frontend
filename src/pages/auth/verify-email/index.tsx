@@ -44,7 +44,7 @@ export default function EmailVerification() {
 
     try {
       // TODO: Replace with actual API call
-      const response = await fetch('/api/auth/resend-verification', {
+      const response = await fetch('/api/resend-verification', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

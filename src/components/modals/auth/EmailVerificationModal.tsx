@@ -32,7 +32,7 @@ export default function EmailVerificationModal({
 
     try {
       
-      const response = await fetch('/api/auth/resend-verification', {
+      const response = await fetch('/api/resend-verification', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

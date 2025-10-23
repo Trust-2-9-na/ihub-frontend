@@ -34,7 +34,7 @@ export default function Buttons({
 }: ButtonProps) {
   // Base classes
   const baseClasses = [
-    "relative inline-flex items-center justify-center gap-3 font-semibold text-sm rounded-lg outline-none border-none cursor-pointer transition-all duration-200 transform translate-y-0 overflow-hidden",
+    "relative inline-flex font-semibold text-sm rounded-lg outline-none border-none cursor-pointer transition-all duration-200 transform translate-y-0 overflow-hidden",
     "focus:outline-none focus:ring-2 focus:ring-offset-2 focus:scale-105",
     "active:translate-y-px",
     "disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none",
@@ -113,13 +113,13 @@ export default function Buttons({
       type={type}
       onClick={onClick}
       disabled={disabled || loading}
-      className={finalClasses}
+      className={`${finalClasses} flex items-center gap-2`}
       title={title}
-      style={style}
+      style={{ ...style, gap: '8px' }}
     >
       {loading && (
         <svg
-          className="w-4 h-4 animate-spin mr-2"
+          className="w-4 h-4 animate-spin"
           fill="none"
           viewBox="0 0 24 24"
         >
@@ -138,7 +138,7 @@ export default function Buttons({
           />
         </svg>
       )}
-      <span className={loading ? "opacity-50" : ""}>{children}</span>
+      {children}
     </button>
   );
 }

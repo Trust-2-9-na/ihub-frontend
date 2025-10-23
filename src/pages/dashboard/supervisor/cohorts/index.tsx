@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/router';
 import DashboardLayout from '../../../../layouts/DashboardLayout';
 import ProtectedRoute from '../../../../guards/ProtectedRoute';
 import { useSupervisorCohorts } from '../../../../hooks/useSupervisorCohorts';
@@ -55,6 +56,7 @@ const convertAPICohortToModalCohort = (apiCohort: APICohort): ModalCohort => ({
   updatedAt: apiCohort.updatedAt,
 });
 export default function SupervisorCohortsPage() {
+  const router = useRouter();
   const [filters, setFilters] = useState<CohortFilters>({});
   const [selectedCohort, setSelectedCohort] = useState<APICohort | null>(null);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
@@ -82,12 +84,8 @@ export default function SupervisorCohortsPage() {
   const cohorts = apiCohorts.map(convertAPICohortToTableCohort);
 
   const handleViewDetails = (cohort: TableCohort) => {
-    // Find the original API cohort for the modal
-    const apiCohort = apiCohorts.find(ac => ac.id === cohort.id);
-    if (apiCohort) {
-      setSelectedCohort(apiCohort);
-      setShowDetailsModal(true);
-    }
+    // Navigate to the detailed cohort page instead of showing modal
+    router.push(`/dashboard/supervisor/cohorts/${cohort.id}`);
   };
 
   const handleRefresh = () => {

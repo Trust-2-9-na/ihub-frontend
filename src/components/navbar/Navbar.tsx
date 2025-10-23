@@ -18,6 +18,9 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
     const [userDropdownOpen, setUserDropdownOpen] = useState(false);
     const { user, logout } = useAuth();
     const router = useRouter();
+    
+    console.log('🧭 Navbar - User data:', user);
+    console.log('🧭 Navbar - Username:', user?.username);
     const dropdownRef = useRef<HTMLDivElement>(null);
     const { notifications, unreadCount, markAsRead, markAsUnread, archiveNotification, deleteNotification, markAllAsRead } = useNotifications();
 

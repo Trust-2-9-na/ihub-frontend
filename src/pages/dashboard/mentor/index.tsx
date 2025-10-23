@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import DashboardLayout from '../../../layouts/DashboardLayout';
 import ProtectedRoute from '../../../guards/ProtectedRoute';
+import ProfileCompletionGuard from '../../../components/guards/ProfileCompletionGuard';
 import { Student } from '../../../types/cohort';
 import { Buttons } from '../../../components/buttons/index';
 
@@ -200,7 +201,7 @@ export default function MentorDashboardPage() {
   if (loading) {
     return (
       <ProtectedRoute allowedRoles={['mentor']}>
-        <DashboardLayout>
+          <DashboardLayout>
           <div className="space-y-6">
             <div className="animate-pulse">
               <div className="h-8 bg-gray-200 rounded w-64 mb-4"></div>
@@ -213,15 +214,15 @@ export default function MentorDashboardPage() {
               <div className="h-96 bg-gray-200 rounded-xl"></div>
             </div>
           </div>
-        </DashboardLayout>
+          </DashboardLayout>
       </ProtectedRoute>
     );
   }
 
   return (
     <ProtectedRoute allowedRoles={['mentor']}>
-      <DashboardLayout>
-        <div className="space-y-6">
+        <DashboardLayout>
+        <div className="space-y-6 p-6">
           {/* Page Header */}
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
             <div className="flex items-center justify-between">
@@ -448,7 +449,7 @@ export default function MentorDashboardPage() {
             </div>
           </div>
         </div>
-      </DashboardLayout>
+        </DashboardLayout>
     </ProtectedRoute>
   );
 }

@@ -63,14 +63,16 @@ export default function LoginPage() {
       // Check if we need to access nested data
       const actualData = data?.data || data;
 
+      console.log('🔍 Login response debugging:', {
+        fullResponse: response,
+        data: data,
+        actualData: actualData,
+        actualDataKeys: actualData ? Object.keys(actualData) : 'no data'
+      });
+
       // Validate response structure
       if (!actualData || !actualData.token || !actualData.role) {
-        console.error("Response validation failed:", {
-          hasData: !!actualData,
-          hasToken: !!actualData?.token,
-          hasRole: !!actualData?.role,
-          dataKeys: actualData ? Object.keys(actualData) : 'no data'
-        });
+        
         throw new Error("Invalid response from server");
       }
 
@@ -82,6 +84,8 @@ export default function LoginPage() {
 
       // Extract user information from JWT
       const userInfo = extractUserFromJWT(actualData.token);
+      
+      
       if (!userInfo) {
         throw new Error("Failed to extract user information from token");
       }
@@ -93,9 +97,28 @@ export default function LoginPage() {
       }
 
       // Create user object for AuthContext
+      // Try to get username from multiple sources
+      let username = '';
+      
+      // Check backend response fields
+      if (actualData.full_name && actualData.full_name.trim()) {
+        username = actualData.full_name.trim();
+      } else if (actualData.username && actualData.username.trim()) {
+        username = actualData.username.trim();
+      } else if (actualData.name && actualData.name.trim()) {
+        username = actualData.name.trim();
+      } else if (actualData.first_name && actualData.last_name) {
+        username = `${actualData.first_name} ${actualData.last_name}`.trim();
+      } else if (actualData.first_name) {
+        username = actualData.first_name.trim();
+      } else {
+        username = email.split('@')[0]; // Fallback to email prefix
+      }
+
+
       const user = {
         id: userInfo.id,
-        username: actualData.full_name || email.split('@')[0], // Use full_name from backend or email prefix as fallback
+        username: username,
         email: email,
         role: actualData.role.toLowerCase() as "student" | "mentor" | "supervisor" | "admin",
         adminType: userInfo.adminType as "SystemAdmin" | "OpsAdmin" | undefined,

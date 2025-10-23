@@ -142,6 +142,122 @@ export function transformCohortAPI(apiCohort: CohortAPI): Cohort {
 // Admin Cohorts API Functions
 // *******************************************************************************/
 
+// Test backend health endpoint
+export async function testBackendHealth(): Promise<{
+  healthy: boolean;
+  message: string;
+  backendUrl: string;
+  details?: any;
+}> {
+  try {
+    const backendUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:9000';
+    console.log('🏥 Testing backend health endpoint...');
+    
+    // Try common health check endpoints
+    const healthEndpoints = ['/health', '/api/health', '/status', '/api/status'];
+    
+    for (const endpoint of healthEndpoints) {
+      try {
+        const response = await apiClient.request(endpoint, {
+          method: 'GET',
+          requireAuth: false,
+        });
+        
+        if (response.success || response.status === 200) {
+          return {
+            healthy: true,
+            message: `Backend health check passed at ${endpoint}`,
+            backendUrl,
+            details: response.data
+          };
+        }
+      } catch (error) {
+        // Continue to next endpoint
+        continue;
+      }
+    }
+    
+    return {
+      healthy: false,
+      message: 'No health check endpoint found or accessible',
+      backendUrl
+    };
+  } catch (error) {
+    const backendUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:9000';
+    return {
+      healthy: false,
+      message: `Health check failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      backendUrl
+    };
+  }
+}
+
+// Test backend connectivity
+export async function testBackendConnectivity(): Promise<{ 
+  connected: boolean; 
+  message: string; 
+  backendUrl: string;
+}> {
+  try {
+    const backendUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:9000';
+    console.log('🔍 Testing backend connectivity to:', backendUrl);
+    
+    // Try to make a simple request to check if backend is reachable
+    const response = await apiClient.request('/api/admin/cohorts', {
+      method: 'GET',
+      requireAuth: false, // Don't require auth for connectivity test
+    });
+    
+    if (response.status === 401 || response.status === 403) {
+      // These status codes mean the backend is reachable but auth is required
+      return {
+        connected: true,
+        message: 'Backend is reachable and responding (authentication required)',
+        backendUrl
+      };
+    } else if (response.status === 404) {
+      // 404 means backend is reachable but endpoint doesn't exist
+      return {
+        connected: true,
+        message: 'Backend is reachable but cohort endpoint may not be implemented',
+        backendUrl
+      };
+    } else if (response.status && response.status >= 200 && response.status < 500) {
+      return {
+        connected: true,
+        message: 'Backend is reachable and responding',
+        backendUrl
+      };
+    } else {
+      return {
+        connected: false,
+        message: `Backend responded with status ${response.status || 'unknown'}: ${response.message}`,
+        backendUrl
+      };
+    }
+  } catch (error) {
+    const backendUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:9000';
+    console.error('❌ Backend connectivity test failed:', error);
+    
+    let message = 'Backend server is not reachable';
+    if (error instanceof Error) {
+      if (error.message.includes('fetch')) {
+        message = 'Network error: Unable to connect to backend server. Please check if the server is running.';
+      } else if (error.message.includes('CORS')) {
+        message = 'CORS error: Backend server is running but blocking requests from this domain.';
+      } else {
+        message = `Connection error: ${error.message}`;
+      }
+    }
+    
+    return {
+      connected: false,
+      message,
+      backendUrl
+    };
+  }
+}
+
 
 // Fetch cohorts from API
 export async function fetchCohorts(page: number = 1, pageSize: number = 10): Promise<CohortAPIResponse> {
@@ -157,7 +273,7 @@ export async function fetchCohorts(page: number = 1, pageSize: number = 10): Pro
       status: response.status,
       message: response.message,
       hasData: !!response.data,
-      cohortCount: response.data?.data?.cohorts?.length || 0
+      cohortCount: (response.data as CohortAPIResponse)?.data?.cohorts?.length || 0
     });
 
     if (!response.success || !response.data) {
@@ -166,8 +282,8 @@ export async function fetchCohorts(page: number = 1, pageSize: number = 10): Pro
 
 
     // Log available cohort IDs for debugging
-    if (response.data.data.cohorts) {
-      const cohortIds = response.data.data.cohorts.map(c => c.cohort_id);
+    if (response.data && (response.data as CohortAPIResponse).data?.cohorts) {
+      const cohortIds = (response.data as CohortAPIResponse).data.cohorts.map((c: any) => c.cohort_id);
       console.log(`📋 Available cohort IDs: [${cohortIds.join(', ')}]`);
     }
 
@@ -187,25 +303,87 @@ export async function fetchCohorts(page: number = 1, pageSize: number = 10): Pro
 // Create a new cohort
 export async function createCohort(cohortData: Partial<Cohort>): Promise<CohortAPI> {
   try {
+    // Validate required fields before making the API call
+    if (!cohortData.name || !cohortData.description || !cohortData.startDate || !cohortData.endDate) {
+      throw new Error('Missing required fields: name, description, startDate, and endDate are required');
+    }
+
+    // Validate date format and logic
+    const startDate = new Date(cohortData.startDate);
+    const endDate = new Date(cohortData.endDate);
+    
+    if (isNaN(startDate.getTime())) {
+      throw new Error('Invalid start date format');
+    }
+    
+    if (isNaN(endDate.getTime())) {
+      throw new Error('Invalid end date format');
+    }
+    
+    if (startDate >= endDate) {
+      throw new Error('Start date must be before end date');
+    }
+
+    const requestBody = {
+      name: cohortData.name,
+      description: cohortData.description,
+      start_date: cohortData.startDate,
+      end_date: cohortData.endDate,
+    };
+
+    console.log('🚀 Creating cohort with validated data:', requestBody);
+    console.log('🌐 Making request to: /api/admin/cohorts');
+    console.log('🔑 Authentication required: true');
+
     const response = await apiClient.request<CohortAPI>('/api/admin/cohorts', {
       method: 'POST',
       requireAuth: true,
-      body: {
-        name: cohortData.name,
-        description: cohortData.description,
-        start_date: cohortData.startDate,
-        end_date: cohortData.endDate,
-      },
+      body: requestBody,
+    });
+
+    console.log('📥 Create cohort API response:', {
+      success: response.success,
+      status: response.status,
+      message: response.message,
+      hasData: !!response.data,
+      data: response.data,
+      isServerError: response.isServerError,
+      isClientError: response.isClientError,
+      isNotFound: response.isNotFound
     });
 
     if (!response.success || !response.data) {
-      throw new Error(response.message || 'Failed to create cohort');
+      // Provide more specific error information
+      let errorMessage = 'Failed to create cohort';
+      
+      if (response.status === 500) {
+        errorMessage = 'Server error: The backend server encountered an internal error. Please check if the backend server is running and try again.';
+      } else if (response.status === 404) {
+        errorMessage = 'API endpoint not found: The cohort creation endpoint is not available. Please check your backend configuration.';
+      } else if (response.status === 401) {
+        errorMessage = 'Authentication error: Please log in again and try creating the cohort.';
+      } else if (response.status === 403) {
+        errorMessage = 'Permission denied: You do not have permission to create cohorts.';
+      } else if (response.status === 400) {
+        errorMessage = `Validation error: ${response.message || 'Invalid data provided'}`;
+      } else if (response.message) {
+        errorMessage = response.message;
+      }
+      
+      throw new Error(errorMessage);
     }
 
+    console.log('✅ Cohort created successfully:', response.data);
     return response.data;
   } catch (error) {
-    console.error('Error creating cohort:', error);
-    throw new Error('Failed to create cohort');
+    console.error('❌ Error creating cohort:', error);
+    
+    // Re-throw the error with more context if it's not already a detailed error
+    if (error instanceof Error && !error.message.includes('Server error') && !error.message.includes('API endpoint')) {
+      throw new Error(`Failed to create cohort: ${error.message}`);
+    }
+    
+    throw error;
   }
 }
 
@@ -963,6 +1141,20 @@ export async function getStudentCohorts(): Promise<CohortAPI[]> {
 
   } catch (error) {
     console.error('❌ Error fetching student cohorts:', error);
+    
+    // Provide more specific error messages based on the error type
+    if (error instanceof Error) {
+      if (error.message.includes('500')) {
+        throw new Error('Server error: The backend server is experiencing issues. Please try again later.');
+      } else if (error.message.includes('404')) {
+        throw new Error('API endpoint not found: The student cohorts endpoint is not available.');
+      } else if (error.message.includes('401') || error.message.includes('403')) {
+        throw new Error('Authentication error: Please log in again to access your cohorts.');
+      } else if (error.message.includes('Network') || error.message.includes('fetch')) {
+        throw new Error('Network error: Unable to connect to the server. Please check your internet connection.');
+      }
+    }
+    
     throw new Error('Failed to fetch student cohorts. Please try again or contact support.');
   }
 }

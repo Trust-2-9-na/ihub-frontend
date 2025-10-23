@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { adminWindowApi } from '../lib/api/adminWindows';
+import { adminWindowApi } from '../lib/api/windows';
 import { ProposalWindow, WindowFilters, CreateProposalWindowRequest, UpdateProposalWindowRequest } from '../types/window';
 
 export const useWindowManagement = (filters: WindowFilters = {}) => {

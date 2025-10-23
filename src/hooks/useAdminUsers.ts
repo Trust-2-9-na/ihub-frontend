@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { adminUserApi } from '../lib/api/adminUsers';
+import { systemAdminUserApi } from '../lib/api/users';
 import { User, UserStats, UserFilters } from '../types/user';
 
 export function useAdminUsers() {

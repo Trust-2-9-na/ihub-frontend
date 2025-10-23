@@ -1,4 +1,5 @@
 import React from 'react';
+import { SelectInput } from '../../inputs';
 
 interface Option {
   value: string;
@@ -13,8 +14,12 @@ interface SelectProps {
   placeholder?: string;
   disabled?: boolean;
   className?: string;
-  error?: boolean;
+  error?: string | boolean;
   size?: 'small' | 'medium' | 'large';
+  label?: string;
+  name?: string;
+  required?: boolean;
+  helperText?: string;
 }
 
 export default function Select({
@@ -25,41 +30,29 @@ export default function Select({
   disabled = false,
   className = '',
   error = false,
-  size = 'medium'
+  size = 'medium',
+  label,
+  name,
+  required,
+  helperText,
+  ...props
 }: SelectProps) {
-  const sizeClasses = {
-    small: 'px-2 py-1 text-sm',
-    medium: 'px-3 py-2 text-sm',
-    large: 'px-4 py-3 text-base'
-  };
-
+  const errorMessage = typeof error === 'string' ? error : error ? 'Invalid selection' : undefined;
+  
   return (
-    <select
+    <SelectInput
       value={value}
-      onChange={(e) => onChange(e.target.value)}
+      onChange={onChange}
+      options={options}
+      placeholder={placeholder}
       disabled={disabled}
-      className={`
-        w-full border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500
-        ${sizeClasses[size]}
-        ${error ? 'border-red-300 focus:ring-red-500 focus:border-red-500' : 'border-gray-300'}
-        ${disabled ? 'bg-gray-50 text-gray-500 cursor-not-allowed' : 'bg-white'}
-        ${className}
-      `.trim()}
-    >
-      {placeholder && (
-        <option value="" disabled>
-          {placeholder}
-        </option>
-      )}
-      {options.map((option) => (
-        <option
-          key={option.value}
-          value={option.value}
-          disabled={option.disabled}
-        >
-          {option.label}
-        </option>
-      ))}
-    </select>
+      className={className}
+      error={errorMessage}
+      label={label}
+      name={name || 'select'}
+      required={required}
+      helperText={helperText}
+      {...props}
+    />
   );
 }

@@ -41,7 +41,7 @@ Handles all trash-related API operations:
 ### Soft Delete Integration
 The system integrates with existing entity APIs to use soft delete:
 - **Cohorts**: `src/lib/api/cohorts.ts` - `deleteCohort()` now uses `action: 'soft_delete'`
-- **Submission Windows**: `src/lib/api/adminWindows.ts` - `deleteWindow()` now uses `action: 'soft_delete'`
+- **Submission Windows**: `src/lib/api/windows.ts` - `systemAdminWindowApi.deleteWindow()` now uses `action: 'soft_delete'`
 - **Proposals**: `src/lib/api/adminProposals.ts` - New API for admin proposal management with soft delete
 
 ## Usage

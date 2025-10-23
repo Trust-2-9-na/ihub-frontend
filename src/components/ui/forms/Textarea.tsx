@@ -1,4 +1,5 @@
 import React from 'react';
+import { TextAreaInput } from '../../inputs';
 
 interface TextareaProps {
   value: string;
@@ -6,9 +7,13 @@ interface TextareaProps {
   placeholder?: string;
   disabled?: boolean;
   className?: string;
-  error?: boolean;
+  error?: string | boolean;
   rows?: number;
   resize?: 'none' | 'vertical' | 'horizontal' | 'both';
+  label?: string;
+  name?: string;
+  required?: boolean;
+  helperText?: string;
 }
 
 export default function Textarea({
@@ -19,22 +24,29 @@ export default function Textarea({
   className = '',
   error = false,
   rows = 4,
-  resize = 'vertical'
+  resize = 'vertical',
+  label,
+  name,
+  required,
+  helperText,
+  ...props
 }: TextareaProps) {
+  const errorMessage = typeof error === 'string' ? error : error ? 'Invalid input' : undefined;
+  
   return (
-    <textarea
+    <TextAreaInput
       value={value}
-      onChange={(e) => onChange(e.target.value)}
+      onChange={onChange}
       placeholder={placeholder}
       disabled={disabled}
+      className={className}
+      error={errorMessage}
       rows={rows}
-      className={`
-        w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500
-        ${error ? 'border-red-300 focus:ring-red-500 focus:border-red-500' : 'border-gray-300'}
-        ${disabled ? 'bg-gray-50 text-gray-500 cursor-not-allowed' : 'bg-white'}
-        ${className}
-      `.trim()}
-      style={{ resize }}
+      label={label}
+      name={name || 'textarea'}
+      required={required}
+      helperText={helperText}
+      {...props}
     />
   );
 }

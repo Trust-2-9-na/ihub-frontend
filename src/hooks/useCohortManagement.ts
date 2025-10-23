@@ -4,7 +4,8 @@ import {
   adminCohortApi, 
   supervisorCohortApi, 
   studentCohortApi, 
-  mentorCohortApi 
+  mentorCohortApi,
+  testBackendConnectivity
 } from '../lib/api/cohorts';
 import { 
   Cohort, 
@@ -135,6 +136,20 @@ export function useCohortManagement(filters?: CohortFilters): UseCohortManagemen
     try {
       setError(null);
       console.log('🚀 Creating cohort with data:', data);
+      
+      // First test backend connectivity
+      console.log('🔍 Testing backend connectivity before creating cohort...');
+      const connectivityTest = await testBackendConnectivity();
+      
+      if (!connectivityTest.connected) {
+        const errorMessage = `Backend server is not reachable: ${connectivityTest.message}. Please check if the backend server is running at ${connectivityTest.backendUrl}`;
+        console.error('❌ Backend connectivity test failed:', errorMessage);
+        setError(errorMessage);
+        return false;
+      }
+      
+      console.log('✅ Backend connectivity test passed:', connectivityTest.message);
+      
       const response = await (api as any).createCohort(data);
       console.log('📥 Create cohort response:', response);
       

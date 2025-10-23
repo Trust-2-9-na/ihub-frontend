@@ -3,12 +3,13 @@ import React from 'react';
 import Link from 'next/link';
 import DashboardLayout from '../../../layouts/DashboardLayout';
 import ProtectedRoute from '../../../guards/ProtectedRoute';
+import ProfileCompletionGuard from '../../../components/guards/ProfileCompletionGuard';
 
 export default function SupervisorDashboard() {
   return (
     <ProtectedRoute allowedRoles={["supervisor"]}>
-      <DashboardLayout>
-        <div className="space-y-6">
+        <DashboardLayout>
+        <div className="space-y-6 p-6">
           <div>
             <h1 className="text-2xl font-bold text-blue-700">Welcome, Supervisor!</h1>
             <p className="text-gray-600">Manage your cohorts and proposal submission windows.</p>
@@ -95,7 +96,7 @@ export default function SupervisorDashboard() {
             </div>
           </div>
         </div>
-      </DashboardLayout>
+        </DashboardLayout>
     </ProtectedRoute>
   );
 }

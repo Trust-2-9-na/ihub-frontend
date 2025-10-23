@@ -2,6 +2,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { decodeJWTPayload } from "../lib/utils/jwtDecoder";
+import { isProfileComplete } from "../lib/utils/profileCompletion";
 
 type Role = "student" | "mentor" | "supervisor" | "admin";
 
@@ -194,6 +195,26 @@ export function middleware(req: NextRequest) {
     // Invalid token or user data, redirect to login
     return NextResponse.redirect(new URL("/auth/login", req.url));
 
+  }
+
+  // Check profile completion for dashboard routes (except profile-completion page itself)
+  if (req.nextUrl.pathname.startsWith('/dashboard') && req.nextUrl.pathname !== '/profile-completion') {
+    try {
+      if (userCookie) {
+        const user = JSON.parse(userCookie);
+        
+        // Check if profile is complete
+        if (!isProfileComplete(user)) {
+          if (process.env.NODE_ENV === 'development') {
+            console.log('⚠️ Profile incomplete, redirecting to profile completion page');
+          }
+          return NextResponse.redirect(new URL("/profile-completion", req.url));
+        }
+      }
+    } catch (error) {
+      // If we can't parse user data, let the route guards handle it
+      console.error('Error checking profile completion:', error);
+    }
   }
 
   // Handle admin-specific dashboard routes FIRST (before general route checks)

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { AdminType } from '../../types/user';
 import { getDefaultPrivileges } from '../../../lib/admin/privileges';
-import { adminUserApi } from '../../../lib/api/adminUsers';
+import { systemAdminUserApi } from '../../../lib/api/users';
 import { Buttons } from '../../buttons/index';
 import Toast from '../../common/Toast';
 

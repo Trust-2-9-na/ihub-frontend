@@ -8,6 +8,8 @@ import { useAuth } from '../../../../../context/AuthContext';
 import { CreateCohortRequest } from "../../../../../types/cohort";
 import { CohortForm } from '../../../../../components/cohort';
 import { Buttons } from '../../../../../components/buttons/index';
+import BackendConnectivityTest from '../../../../../components/debug/BackendConnectivityTest';
+import AuthenticationDebugger from '../../../../../components/debug/AuthenticationDebugger';
 import { ArrowLeft, Users, Calendar, FileText } from "lucide-react";
 
 export default function AdminCreateCohortPage() {
@@ -69,15 +71,23 @@ export default function AdminCreateCohortPage() {
 
                     {/* Error Display */}
                     {error && (
-                        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-                            <div className="flex">
-                                <div className="ml-3">
-                                    <h3 className="text-sm font-medium text-red-800">Error</h3>
-                                    <div className="mt-2 text-sm text-red-700">
-                                        <p>{error}</p>
+                        <div className="space-y-4">
+                            <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+                                <div className="flex">
+                                    <div className="ml-3">
+                                        <h3 className="text-sm font-medium text-red-800">Error</h3>
+                                        <div className="mt-2 text-sm text-red-700">
+                                            <p>{error}</p>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
+                            
+                            {/* Backend Connectivity Test */}
+                            <BackendConnectivityTest />
+                            
+                            {/* Authentication Debugger */}
+                            <AuthenticationDebugger />
                         </div>
                     )}
 

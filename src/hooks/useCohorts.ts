@@ -33,11 +33,25 @@ export function useCohorts(initialPage: number = 1, initialPageSize: number = 10
       
       const response: CohortAPIResponse = await fetchCohorts(page, size);
       
+      // Check if response and data exist
+      if (!response || !response.data) {
+        throw new Error('Invalid response structure: missing data');
+      }
+      
+      // Handle the correct data structure - cohorts array is at response.data.cohorts
+      let cohortsArray: any[] = [];
+      if (response.data && response.data.cohorts && Array.isArray(response.data.cohorts)) {
+        cohortsArray = response.data.cohorts;
+      } else {
+        console.warn('No cohorts array found in response:', response.data);
+        cohortsArray = [];
+      }
+      
       // Transform API data to our internal format
-      const transformedCohorts = response.data.cohorts.map(transformCohortAPI);
+      const transformedCohorts = cohortsArray.map(transformCohortAPI);
       
       setCohorts(transformedCohorts);
-      setTotalCount(response.data.cohort_count);
+      setTotalCount(response.data.cohort_count || 0);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to fetch cohorts';
       setError(errorMessage);

@@ -29,12 +29,8 @@ class ApiClient {
   private refreshPromise: Promise<string | null> | null = null;
 
   constructor() {
-    this.baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:9000';
-    // Ensure baseUrl doesn't end with /api to avoid double /api in URLs
-    if (this.baseUrl.endsWith('/api')) {
-      this.baseUrl = this.baseUrl.replace('/api', '');
-    }
-    
+    this.baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:9000/api';
+    // Keep the /api suffix for proper API endpoint construction
   }
 
   /**
@@ -77,7 +73,7 @@ class ApiClient {
       }
 
       // Construct the full URL
-      // If the endpoint is a Next.js API/proxy path, use a relative URL to leverage rewrites and avoid CORS
+      // If the endpoint already starts with /api/, use it as is, otherwise prepend the base URL
       const fullUrl = endpoint.startsWith('/api/') ? endpoint : `${this.baseUrl}${endpoint}`;
       
       // Debug logging

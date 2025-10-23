@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { studentWindowApi, StudentSubmissionWindow, isWindowAcceptingSubmissions, getTimeRemaining } from '../lib/api/studentWindows';
+import { studentWindowApi, ProposalWindow as StudentSubmissionWindow, isWindowAcceptingSubmissions, getTimeRemaining } from '../lib/api/windows';
 
 export interface UseStudentSubmissionWindowsReturn {
   windows: StudentSubmissionWindow[];
