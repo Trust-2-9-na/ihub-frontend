@@ -1,6 +1,8 @@
 import React from 'react';
 import { useFeedback } from '../../hooks/useFeedback';
 
+import { Buttons } from '../../components/buttons';
+
 const FeedbackDemo: React.FC = () => {
   const {
     showError,
@@ -30,115 +32,140 @@ const FeedbackDemo: React.FC = () => {
             <div className="space-y-4">
               <h2 className="text-xl font-semibold text-gray-800 mb-4">Basic Types</h2>
               
-              <button
+              <Buttons 
+                variant="contained" 
+                color="error" 
                 onClick={() => showError('Error', 'Something went wrong! Please try again.')}
-                className="w-full bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors"
+                fullWidth
               >
                 Show Error
-              </button>
+              </Buttons>
               
-              <button
+              <Buttons 
+                variant="contained" 
+                color="warning" 
                 onClick={() => showWarning('Warning', 'Please check your input before proceeding.')}
-                className="w-full bg-yellow-600 text-white px-4 py-2 rounded-lg hover:bg-yellow-700 transition-colors"
+                fullWidth
               >
                 Show Warning
-              </button>
+              </Buttons>
               
-              <button
+              <Buttons
+                variant="contained"
+                color="info"
                 onClick={() => showInfo('Information', 'Here is some helpful information for you.')}
-                className="w-full bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+                fullWidth
               >
                 Show Info
-              </button>
+              </Buttons>
               
-              <button
+              <Buttons
+                variant="contained"
+                color="success"
                 onClick={() => showSuccess('Success', 'Operation completed successfully!')}
-                className="w-full bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors"
+                fullWidth
               >
                 Show Success
-              </button>
+              </Buttons>
             </div>
 
             {/* Convenience Methods */}
             <div className="space-y-4">
               <h2 className="text-xl font-semibold text-gray-800 mb-4">Convenience Methods</h2>
               
-              <button
+              <Buttons
+                variant="contained"
+                color="error"
                 onClick={() => showValidationError('This field is required.')}
-                className="w-full bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors"
+                fullWidth
               >
                 Validation Error
-              </button>
+              </Buttons>
               
-              <button
+              <Buttons
+                variant="contained"
+                color="error"
                 onClick={() => showNetworkError()}
-                className="w-full bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors"
+                fullWidth
               >
                 Network Error
-              </button>
+              </Buttons>
               
-              <button
+              <Buttons
+                variant="contained"
+                color="success"
                 onClick={() => showSaveSuccess()}
-                className="w-full bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition-colors"
+                fullWidth
               >
                 Save Success
-              </button>
+              </Buttons>
               
-              <button
+              <Buttons
+                variant="contained"
+                color="success"
                 onClick={() => showDeleteSuccess('User account deleted.')}
-                className="w-full bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition-colors"
+                fullWidth
               >
                 Delete Success
-              </button>
+              </Buttons>
             </div>
 
             {/* Special Cases */}
             <div className="space-y-4">
               <h2 className="text-xl font-semibold text-gray-800 mb-4">Special Cases</h2>
               
-              <button
+              <Buttons
+                variant="contained"
+                color="info"
                 onClick={() => showLoadingInfo('Processing your request...')}
-                className="w-full bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors"
+                fullWidth
               >
                 Loading Info (No Auto-hide)
-              </button>
+              </Buttons>
               
-              <button
+              <Buttons
+                variant="contained"
+                color="error"
                 onClick={() => showFormError('Please fill in all required fields.')}
-                className="w-full bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors"
+                fullWidth
               >
                 Form Error
-              </button>
+              </Buttons>
               
-              <button
+              <Buttons
+                variant="contained"
+                color="success"
                 onClick={() => showFormSuccess('Your form has been submitted successfully!')}
-                className="w-full bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition-colors"
+                fullWidth
               >
                 Form Success
-              </button>
+              </Buttons>
               
-              <button
+              <Buttons
+                variant="contained"
+                color="secondary"
                 onClick={() => {
                   // Show multiple feedbacks at once
                   showInfo('Multiple', 'First message');
                   setTimeout(() => showWarning('Multiple', 'Second message'), 500);
                   setTimeout(() => showSuccess('Multiple', 'Third message'), 1000);
                 }}
-                className="w-full bg-purple-500 text-white px-4 py-2 rounded-lg hover:bg-purple-600 transition-colors"
+                fullWidth
               >
                 Multiple Messages
-              </button>
+              </Buttons>
             </div>
           </div>
 
           {/* Clear All Button */}
           <div className="mt-8 text-center">
-            <button
+            <Buttons 
+              variant="contained" 
+              color="default" 
               onClick={clearAllFeedback}
-              className="bg-gray-600 text-white px-6 py-3 rounded-lg hover:bg-gray-700 transition-colors"
             >
               Clear All Feedback
-            </button>
+            </Buttons>
           </div>
 
           {/* Usage Instructions */}
@@ -169,7 +196,7 @@ const MyComponent = () => {
     }
   };
   
-  return <button onClick={handleSubmit}>Submit</button>;
+  return <Buttons variant="outlined" color="default" onClick={handleSubmit}>Submit</Buttons>;
 };`}
               </pre>
             </div>

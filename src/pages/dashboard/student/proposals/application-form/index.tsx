@@ -1,11 +1,14 @@
 import React, { useMemo, useState } from "react";
 import DashboardLayout from '../../../../../layouts/DashboardLayout';
 import ProtectedRoute from '../../../../../guards/ProtectedRoute';
-import { CheckCircle, AlertCircle, FileText, Clock } from "lucide-react";
+import { CheckCircle, AlertCircle, FileText, Clock, FileEdit } from "lucide-react";
 import { useRouter } from "next/router";
 import { studentProposalApi } from "../../../../../lib/api/proposals";
 import { CreateProposalSubmissionRequest } from "../../../../../types/proposal";
 
+import { Buttons } from '../../../../../components/buttons';
+import { TextInput, TextAreaInput, SelectInput, FileUploadInput } from '../../../../../components/inputs';
+import { Card } from '../../../../../components/ui';
 
 interface ApplicationData {
   projectTitle: string;
@@ -27,7 +30,7 @@ export default function StudentApplication() {
   const [category, setCategory] = useState("");
   const [abstract, setAbstract] = useState("");
   const [documentUrl, setDocumentUrl] = useState("");
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const windowIdParam = useMemo(() => {
     const q = router.query?.windowId;
     return Array.isArray(q) ? q[0] : q;
@@ -50,8 +53,9 @@ export default function StudentApplication() {
       }
       // Ensure document_url contains a file extension if a file was selected
       let urlToSend = documentUrl;
-      if (selectedFile) {
-        const name = selectedFile.name || '';
+      if (selectedFiles.length > 0) {
+        const file = selectedFiles[0];
+        const name = file.name || '';
         const extMatch = name.match(/\.[a-zA-Z0-9]+$/);
         const ext = extMatch ? extMatch[0] : '';
         if (ext && !urlToSend.toLowerCase().includes(ext.toLowerCase())) {
@@ -93,28 +97,28 @@ export default function StudentApplication() {
   return (
     <ProtectedRoute allowedRoles={["student"]}>
       <DashboardLayout>
-        <div className="">
+        <div className="p-6">
           {/* Header */}
-          <div className="">
-            <div className="">
-              <div className="">
-                <FileText size={32} className="" />
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+            <div className="flex items-center gap-4 mb-4 md:mb-0">
+              <div className="flex items-center justify-center w-12 h-12 rounded-lg bg-primary-50 text-primary-700">
+                <FileText size={24} className="text-primary-700" />
               </div>
               <div>
-                <h1 className="">Project Application</h1>
-                <p className="">
-                  Submit your project proposal for review and approval
+                <h1 className="text-2xl font-bold text-gray-900">Proposal Application</h1>
+                <p className="text-gray-600 mt-1">
+                  Submit your proposal for review and evaluation.
                 </p>
               </div>
             </div>
 
             {/* Status Indicators */}
-            <div className="">
-              <div className={`px-3 py-1 rounded-full text-sm font-medium ${submitStatus === 'draft' ? 'bg-warning/10 text-warning border border-warning/20' : 'bg-background-tertiary text-text-tertiary border border-border-secondary'}`}>
+            <div className="flex gap-2">
+              <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-all ${submitStatus === 'draft' ? 'bg-warning/10 text-warning border border-warning/20' : 'bg-gray-100 text-gray-600 border border-gray-200'}`}>
                 <Clock size={16} />
                 <span>Draft</span>
               </div>
-              <div className={`px-3 py-1 rounded-full text-sm font-medium ${submitStatus === 'success' ? 'bg-success/10 text-success border border-success/20' : 'bg-background-tertiary text-text-tertiary border border-border-secondary'}`}>
+              <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-all ${submitStatus === 'success' ? 'bg-success/10 text-success border border-success/20' : 'bg-gray-100 text-gray-600 border border-gray-200'}`}>
                 <CheckCircle size={16} />
                 <span>Submitted</span>
               </div>
@@ -123,125 +127,148 @@ export default function StudentApplication() {
 
           {/* Status Message */}
           {message && (
-            <div className={`p-4 rounded-lg ${submitStatus === 'success' ? 'bg-success/10 text-success border border-success/20' : submitStatus === 'error' ? 'bg-error/10 text-error border border-error/20' : 'bg-background-tertiary text-text-tertiary border border-border-secondary'}`}>
+            <div className={`flex items-center gap-3 p-4 rounded-lg border mb-6 ${
+              submitStatus === 'success' 
+                ? 'bg-success/10 text-success border-success/20' 
+                : submitStatus === 'error' 
+                  ? 'bg-error/10 text-error border-error/20' 
+                  : 'bg-warning/10 text-warning border-warning/20'
+            }`}>
               {submitStatus === 'success' ? (
-                <CheckCircle size={20} />
+                <CheckCircle size={20} className="flex-shrink-0" />
               ) : submitStatus === 'error' ? (
-                <AlertCircle size={20} />
+                <AlertCircle size={20} className="flex-shrink-0" />
               ) : (
-                <Clock size={20} />
+                <Clock size={20} className="flex-shrink-0" />
               )}
-              <span>{message}</span>
+              <span className="text-sm font-medium">{message}</span>
             </div>
           )}
 
           {/* Application Form */}
-          <div className="bg-white rounded-lg shadow p-6">
-            <h2 className="text-xl font-semibold mb-4">Project Application Form</h2>
-            <p className="text-gray-600 mb-4">Form is being loaded...</p>
-
+          <Card variant="default" padding="large" className="bg-white">
+            {/* Form Header */}
+            <div className="mb-8 pb-6 border-b-2 border-gray-100">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-gradient-to-br from-primary-500 to-primary-700 text-white shadow-sm">
+                  <FileEdit size={20} />
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold text-gray-900">
+                    Application Details
+                  </h2>
+                  <p className="text-sm text-gray-500 mt-0.5">
+                    Please complete all required fields below
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2 mt-3">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary-50 text-primary-700 rounded-full text-xs font-medium border border-primary-100">
+                  <CheckCircle size={14} />
+                  Required fields
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-gray-50 text-gray-600 rounded-full text-xs font-medium border border-gray-200">
+                  <FileText size={14} />
+                  PDF/DOCX files
+                </span>
+              </div>
+            </div>
 
             <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700">Project Title</label>
-                <input
-                  type="text"
-                  className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2"
-                  placeholder="Enter project title"
-                  value={projectTitle}
-                  onChange={(e) => setProjectTitle(e.target.value)}
-                />
-              </div>
+              <TextInput
+                name="projectTitle"
+                label="Project Title"
+                placeholder="Enter project title"
+                value={projectTitle}
+                onChange={setProjectTitle}
+                required
+              />
 
-              
+              <TextInput
+                name="subfield"
+                label="Subfield"
+                placeholder="Enter subfield"
+                value={subfield}
+                onChange={setSubfield}
+                required
+              />
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700">Subfield</label>
-                <input
-                  type="text"
-                  className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2"
-                  placeholder="Enter subfield"
-                  value={subfield}
-                  onChange={(e) => setSubfield(e.target.value)}
-                />
-              </div>
+              <SelectInput
+                name="category"
+                label="Category"
+                placeholder="Select a category"
+                value={category}
+                onChange={(value) => setCategory(String(value))}
+                required
+                options={[
+                  { value: "research", label: "Research" },
+                  { value: "development", label: "Development" },
+                  { value: "innovation", label: "Innovation" },
+                  { value: "entrepreneurship", label: "Entrepreneurship" },
+                  { value: "social-impact", label: "Social Impact" },
+                  { value: "technology", label: "Technology" },
+                  { value: "other", label: "Other" },
+                ]}
+              />
 
+              <TextAreaInput
+                name="abstract"
+                label="Abstract"
+                placeholder="Enter project abstract"
+                value={abstract}
+                onChange={setAbstract}
+                required
+                rows={6}
+                helperText="Provide a brief overview of your project"
+              />
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700">Category</label>
-                <select
-                  className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2"
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                >
-                  <option value="">Select a category</option>
-                  <option value="research">Research</option>
-                  <option value="development">Development</option>
-                  <option value="innovation">Innovation</option>
-                  <option value="entrepreneurship">Entrepreneurship</option>
-                  <option value="social-impact">Social Impact</option>
-                  <option value="technology">Technology</option>
-                  <option value="other">Other</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700">Abstract</label>
-                <input
-                  type="text"
-                  className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2"
-                  placeholder="Abstract"
-                  value={abstract}
-                  onChange={(e) => setAbstract(e.target.value)}
-                />
-              </div>
-
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700">Upload Proposal Document</label>
-                <input
-                  type="file"
-                  className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2"
-                  accept=".pdf,.docx"
-                  onChange={(e) => {
-                    const file = e.target.files && e.target.files[0] ? e.target.files[0] : null;
-                    setSelectedFile(file);
-                    if (file) {
-                      // Use a temporary object URL for now. Replace with upload endpoint when available.
-                      const tempUrl = URL.createObjectURL(file);
-                      const name = file.name || '';
-                      const extMatch = name.match(/\.[a-zA-Z0-9]+$/);
-                      const ext = extMatch ? extMatch[0] : '';
-                      setDocumentUrl(ext ? `${tempUrl}${ext}` : tempUrl);
-                    } else {
-                      setDocumentUrl("");
-                    }
-                  }}
-                />
-                {selectedFile && (
-                  <p className="mt-2 text-sm text-gray-600">Selected: {selectedFile.name}</p>
-                )}
-              </div>
+              <FileUploadInput
+                name="proposalDocument"
+                label="Upload Proposal Document"
+                value={selectedFiles}
+                onChange={(files) => {
+                  setSelectedFiles(files);
+                  if (files.length > 0) {
+                    const file = files[0];
+                    // Use a temporary object URL for now. Replace with upload endpoint when available.
+                    const tempUrl = URL.createObjectURL(file);
+                    const name = file.name || '';
+                    const extMatch = name.match(/\.[a-zA-Z0-9]+$/);
+                    const ext = extMatch ? extMatch[0] : '';
+                    setDocumentUrl(ext ? `${tempUrl}${ext}` : tempUrl);
+                  } else {
+                    setDocumentUrl("");
+                  }
+                }}
+                accept=".pdf,.docx"
+                maxFiles={1}
+                maxSize={10}
+                helperText="Accepted formats: PDF, DOCX (max 10MB)"
+              />
 
 
               <div className="flex space-x-3">
-                <button
-                  className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-60"
-                  onClick={(e) => { e.preventDefault(); if (!isSubmitting) handleSubmit(false); }}
+                <Buttons 
+                  variant="contained" 
+                  color="primary"
+                  size="medium"
+                  onClick={() => { if (!isSubmitting) handleSubmit(false); }}
                   disabled={isSubmitting}
                 >
                   Save as Draft
-                </button>
-                <button
-                  className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 disabled:opacity-60"
-                  onClick={(e) => { e.preventDefault(); if (!isSubmitting) handleSubmit(true); }}
+                </Buttons>
+                <Buttons 
+                  variant="contained" 
+                  color="primary"
+                  size="medium"
+                  onClick={() => { if (!isSubmitting) handleSubmit(true); }}
                   disabled={isSubmitting}
                 >
                   Submit Application
-                </button>
+                </Buttons>
               </div>
             </div>
-          </div>
+          </Card>
 
 
 

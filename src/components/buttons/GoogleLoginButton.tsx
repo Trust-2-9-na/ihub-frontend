@@ -89,7 +89,7 @@ export default function GoogleLoginButton({
     <Buttons type="button"
       onClick={handleGoogleSignIn}
       disabled={loading || disabled}
-      className={`${buttonClasses} flex items-center gap-2`}
+      className={`${buttonClasses} flex items-center justify-center gap-2`}
       style={{ backgroundColor: colors.google.background, gap: '8px' }}
       aria-label="Sign in with Google"
     >

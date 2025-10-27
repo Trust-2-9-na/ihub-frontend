@@ -95,6 +95,7 @@ export default function UsersTable({
             onViewUser={onViewDetails}
             onEditUser={handleEditUser}
             onToggleUserStatus={handleToggleUserStatus}
+            viewOnly={true}
           />
         </div>
       </div>
@@ -106,7 +107,12 @@ export default function UsersTable({
             <div className="mt-3">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-medium text-gray-900">User Details</h3>
-                <Buttons onClick={onCloseDetails} variant="text">
+                <Buttons 
+                  onClick={onCloseDetails}
+                  variant="contained"
+                  color="error"
+                  size="medium"
+                >
                   <X size={20} />
                 </Buttons>
               </div>
@@ -202,7 +208,9 @@ export default function UsersTable({
               <div className="mt-6 flex justify-end">
                 <Buttons
                   onClick={onCloseDetails}
-                  className="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
+                  variant="contained"
+                  color="error"
+                  size="medium"
                 >
                   Close
                 </Buttons>

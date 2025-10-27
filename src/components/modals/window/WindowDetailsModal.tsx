@@ -163,7 +163,7 @@ export default function WindowDetailsModal({
             >
               Edit Window
             </Buttons>
-            <Buttons variant="contained" color="error"onClick={onDelete}
+            <Buttons variant="contained" color="error" onClick={onDelete}
               
             >
               Delete Window

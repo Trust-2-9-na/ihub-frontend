@@ -128,10 +128,10 @@ export default function CohortInfo({ cohort }: CohortInfoProps) {
             <Buttons variant="contained" color="add">
               View Assignments
             </Buttons>
-            <Buttons className="w-full px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors">
+            <Buttons variant="contained" color="default" fullWidth>
               Download Resources
             </Buttons>
-            <Buttons className="w-full px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors">
+            <Buttons variant="contained" color="default" fullWidth>
               View Calendar
             </Buttons>
           </div>

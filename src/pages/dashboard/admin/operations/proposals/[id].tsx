@@ -64,24 +64,49 @@ export default function ProposalDetailsPage() {
         setError(null);
 
         try {
-            const response = await adminProposalApi.getProposalById(id);
-            console.log('📥 Proposal API response:', response);
+            console.log('🔍 Fetching proposal with ID:', id);
+            
+            // Since the backend doesn't have a specific endpoint for single proposals,
+            // we'll get all proposals and filter by ID
+            const response = await adminProposalApi.getProposals(1, 100); // Get up to 100 proposals
+            console.log('📥 All proposals API response:', response);
+            console.log('📊 Response success:', response.success);
+            console.log('📊 Response data:', response.data);
+            console.log('📊 Response message:', response.message);
             
             if (response.success && response.data) {
-                console.log('✅ Setting proposal data:', response.data);
-                setProposal(response.data);
-                setApiProposal(response.data);
+                // Find the specific proposal by ID
+                const foundProposal = response.data.find((proposal: any) => 
+                    proposal.id === id || proposal.proposal_id?.toString() === id
+                );
+                
+                if (foundProposal) {
+                    console.log('✅ Found specific proposal:', foundProposal);
+                    console.log('📋 Proposal title:', foundProposal.title);
+                    console.log('📋 Proposal status:', foundProposal.status);
+                    setProposal(foundProposal);
+                    setApiProposal(foundProposal);
+                } else {
+                    console.error('❌ Proposal not found in list');
+                    setError('Proposal not found');
+                    setToast({
+                        message: 'Proposal not found',
+                        type: 'error'
+                    });
+                }
             } else {
                 console.error('❌ API returned error:', response.message);
-                setError(response.message || 'Failed to fetch proposal');
+                console.error('❌ Response structure:', response);
+                setError(response.message || 'Failed to fetch proposals');
                 setToast({
-                    message: `Error: ${response.message || 'Failed to fetch proposal'}`,
+                    message: `Error: ${response.message || 'Failed to fetch proposals'}`,
                     type: 'error'
                 });
             }
         } catch (err) {
-            console.error('❌ Error fetching proposal:', err);
-            const errorMessage = err instanceof Error ? err.message : 'Failed to fetch proposal';  
+            console.error('❌ Error fetching proposals:', err);
+            console.error('❌ Error details:', err);
+            const errorMessage = err instanceof Error ? err.message : 'Failed to fetch proposals';  
             setError(errorMessage);
             setToast({
                 message: `Error: ${errorMessage}`,
@@ -327,7 +352,16 @@ export default function ProposalDetailsPage() {
         );
     }
 
+    // Debug logging
+    console.log('🔍 Render state check:');
+    console.log('📊 Loading:', loading);
+    console.log('📊 Error:', error);
+    console.log('📊 Proposal:', proposal);
+    console.log('📊 Proposal exists:', !!proposal);
+    console.log('📊 Proposal title:', proposal?.title);
+
     if (error || !proposal) {
+        console.log('❌ Showing error/not found state');
         return (
             <ProtectedRoute allowedRoles={["admin"]}>
                 <PrivilegeGuard
@@ -744,12 +778,11 @@ export default function ProposalDetailsPage() {
                                                 Assign Student to Cohort
                                             </h3>
                                         </div>
-                                        <button
-                                            onClick={() => setShowCohortModal(false)}
+                                        <Buttons variant="outlined" color="default" onClick={() => setShowCohortModal(false)}
                                             className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors duration-200"
                                         >
                                             <XCircle size={24} />
-                                        </button>
+                                        </Buttons>
                                     </div>
 
                                     <div className="p-8 space-y-6">

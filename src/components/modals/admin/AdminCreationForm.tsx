@@ -100,13 +100,12 @@ export default function AdminCreationForm({
       <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-xl font-semibold">Create New Admin</h2>
-          <button
-            onClick={onClose}
+          <Buttons variant="outlined" color="default" onClick={onClose}
             className="text-gray-500 hover:text-gray-700"
             disabled={loading}
           >
             ✕
-          </button>
+          </Buttons>
         </div>
 
         {error && <Toast message={error} type="error" />}

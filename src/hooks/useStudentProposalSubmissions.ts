@@ -12,20 +12,24 @@ export const useStudentProposalSubmissions = (filters: ProposalFilters = {}) => 
     setError(null);
     
     try {
-      console.log('🔄 Fetching proposals from API with filters:', filters);
+      console.log('🔄 Hook: Fetching proposals from API with filters:', filters);
       
       const response = await studentProposalApi.getProposals(filters);
+      console.log('📥 Hook: API response:', response);
+      console.log('📥 Hook: Response success:', response.success);
+      console.log('📥 Hook: Response data:', response.data);
+      console.log('📥 Hook: Response data length:', response.data?.length);
       
       if (response.success && response.data) {
-        console.log('✅ Proposals loaded successfully:', response.data);
+        console.log('✅ Hook: Proposals loaded successfully:', response.data);
         setProposals(response.data);
       } else {
-        console.error('❌ API returned error:', response.message);
+        console.error('❌ Hook: API returned error:', response.message);
         setError(response.message || 'Failed to load proposals');
         setProposals([]);
       }
     } catch (err) {
-      console.error('❌ Error fetching proposals:', err);
+      console.error('❌ Hook: Error fetching proposals:', err);
       setError(err instanceof Error ? err.message : 'Failed to load proposals');
       setProposals([]);
     } finally {

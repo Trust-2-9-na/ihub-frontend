@@ -1,5 +1,6 @@
 import React, { useState, useRef, forwardRef } from 'react';
 import { Upload, Camera, X, AlertCircle, CheckCircle, User } from 'lucide-react';
+import { Buttons } from '../buttons';
 
 export interface AvatarUploadInputProps {
   label?: string;
@@ -203,26 +204,30 @@ const AvatarUploadInput = forwardRef<HTMLDivElement, AvatarUploadInputProps>(
 
             {/* Action Buttons */}
             <div className="flex gap-2">
-              <button
+              <Buttons
                 type="button"
                 onClick={() => !disabled && fileInputRef.current?.click()}
                 disabled={disabled}
-                className="btn-outline btn-sm"
+                variant="outlined"
+                color="default"
+                size="small"
               >
                 <Upload size={14} />
                 Choose File
-              </button>
+              </Buttons>
               
               {avatarSrc && (
-                <button
+                <Buttons
                   type="button"
                   onClick={removeAvatar}
                   disabled={disabled}
-                  className="btn-outline btn-sm text-error hover:bg-error/10"
+                  variant="outlined"
+                  color="error"
+                  size="small"
                 >
                   <X size={14} />
                   Remove
-                </button>
+                </Buttons>
               )}
             </div>
           </div>

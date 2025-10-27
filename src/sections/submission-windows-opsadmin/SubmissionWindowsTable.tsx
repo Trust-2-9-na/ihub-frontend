@@ -178,17 +178,21 @@ export default function SubmissionWindowsTable({
                       <div className="flex justify-end space-x-1">
                         <Buttons 
                           onClick={() => onViewDetails(window)} 
-                          className="p-2 text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-all duration-200 group"
+                          variant="contained"
+                          color="primary"
+                          size="medium"
                           title="View Details"
                         >
-                          <Eye size={18} className="group-hover:scale-110 transition-transform duration-200" />
+                          <Eye size={18} />
                         </Buttons>
                         <Buttons 
                           onClick={() => onEditWindow(window)} 
-                          className="p-2 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-all duration-200 group"
+                          variant="contained"
+                          color="primary"
+                          size="medium"
                           title="Edit Window"
                         >
-                          <Edit size={18} className="group-hover:scale-110 transition-transform duration-200" />
+                          <Edit size={18} />
                         </Buttons>
                         <Buttons 
                           onClick={() => {
@@ -196,10 +200,12 @@ export default function SubmissionWindowsTable({
                               onArchiveWindow(window.id);
                             }
                           }} 
-                          className="p-2 text-orange-600 hover:text-orange-700 hover:bg-orange-50 rounded-lg transition-all duration-200 group"
+                          variant="contained"
+                          color="primary"
+                          size="medium"
                           title="Archive Window"
                         >
-                          <X size={18} className="group-hover:scale-110 transition-transform duration-200" />
+                          <X size={18} />
                         </Buttons>
                         <Buttons 
                           onClick={() => {
@@ -207,23 +213,23 @@ export default function SubmissionWindowsTable({
                               onDeleteWindow(window.id);
                             }
                           }} 
-                          className="p-2 text-red-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition-all duration-200 group"
+                          variant="contained"
+                          color="primary"
+                          size="medium"
                           title="Permanently Delete Window"
                         >
-                          <Trash2 size={18} className="group-hover:scale-110 transition-transform duration-200" />
+                          <Trash2 size={18} />
                         </Buttons>
                         <Buttons 
                           onClick={() => onToggleStatus(window.id, window.status)} 
-                          className={`p-2 rounded-lg transition-all duration-200 group ${
-                            window.status === 'active' 
-                              ? 'text-orange-600 hover:text-orange-700 hover:bg-orange-50' 
-                              : 'text-green-600 hover:text-green-700 hover:bg-green-50'
-                          }`}
+                          variant="contained"
+                          color="primary"
+                          size="medium"
                           title={window.status === 'active' ? 'Deactivate' : 'Activate'}
                         >
                           {window.status === 'active' ? 
-                            <Ban size={18} className="group-hover:scale-110 transition-transform duration-200" /> : 
-                            <Play size={18} className="group-hover:scale-110 transition-transform duration-200" />
+                            <Ban size={18} /> : 
+                            <Play size={18} />
                           }
                         </Buttons>
                       </div>

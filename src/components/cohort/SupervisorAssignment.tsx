@@ -95,11 +95,16 @@ export default function SupervisorAssignment({
       console.log('🗑️ Removing supervisor from cohort:', cohortId, supervisorId);
 
       // Use the API service for removal
-      await removeSupervisorFromCohort(cohortId, supervisorId);
+      const response = await removeSupervisorFromCohort(cohortId, supervisorId);
       
-      console.log('✅ Supervisor removed successfully');
-      // Also call the parent callback for any additional handling
-      await onRemoveSupervisor(supervisorId);
+      if (response.success) {
+        console.log('✅ Supervisor removed successfully:', response.message);
+        // Also call the parent callback for any additional handling
+        await onRemoveSupervisor(supervisorId);
+      } else {
+        console.error('❌ Failed to remove supervisor:', response.message);
+        setError(response.message || 'Failed to remove supervisor');
+      }
     } catch (err) {
       console.error('❌ Error removing supervisor:', err);
       setError(err instanceof Error ? err.message : 'Failed to remove supervisor');

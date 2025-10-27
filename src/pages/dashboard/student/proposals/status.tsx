@@ -11,6 +11,7 @@ import {
   AlertCircle
 } from "lucide-react";
 import Link from "next/link";
+import { Buttons } from '../../../../components/buttons';
 
 interface StatusSummary {
   total: number;
@@ -174,10 +175,15 @@ export default function ProposalsStatus() {
                 </p>
               </div>
               <div className="flex space-x-3">
-                <Link href="/dashboard/student/application" className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2">
+                <Buttons
+                  onClick={() => window.location.href = '/dashboard/student/application'}
+                  variant="contained"
+                  color="primary"
+                  size="medium"
+                >
                   <FileText size={20} />
                   <span>New Proposal</span>
-                </Link>
+                </Buttons>
               </div>
             </div>
           </div>
@@ -252,18 +258,22 @@ export default function ProposalsStatus() {
 
           {/* Quick Actions */}
           <div className="mt-8 flex flex-wrap gap-4">
-            <Link 
-              href="/dashboard/student/proposals" 
-              className="bg-blue-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors"
+            <Buttons 
+              onClick={() => window.location.href = '/dashboard/student/proposals'}
+              variant="contained"
+              color="primary"
+              size="medium"
             >
               View All Proposals
-            </Link>
-            <Link 
-              href="/dashboard/student/application" 
-              className="bg-green-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-green-700 transition-colors"
+            </Buttons>
+            <Buttons 
+              onClick={() => window.location.href = '/dashboard/student/application'}
+              variant="contained"
+              color="primary"
+              size="medium"
             >
               Submit New Proposal
-            </Link>
+            </Buttons>
           </div>
         </div>
       </DashboardLayout>

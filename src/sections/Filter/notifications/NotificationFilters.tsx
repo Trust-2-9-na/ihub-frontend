@@ -27,7 +27,7 @@ export default function NotificationFilters({
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-lg font-medium text-gray-900">Filters</h3>
         {hasActiveFilters && (
-          <Buttons variant="text" color="add"onClick={onClearFilters}
+          <Buttons variant="text" color="add" onClick={onClearFilters}
             
           >
             Clear all filters

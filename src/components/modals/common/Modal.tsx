@@ -61,10 +61,10 @@ export default function Modal({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50" onClick={handleOverlayClick}>
-      <div className={`bg-background-primary rounded-lg shadow-lg w-full ${sizeClasses[size]} ${className}`}>
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 overflow-y-auto" onClick={handleOverlayClick}>
+      <div className={`bg-background-primary rounded-lg shadow-lg w-full max-h-[90vh] flex flex-col ${sizeClasses[size]} ${className}`}>
         {(title || showCloseButton) && (
-          <div className="flex items-center justify-between p-6 border-b border-border-primary">
+          <div className="flex items-center justify-between p-6 border-b border-border-primary flex-shrink-0">
             {title && <h2 className="text-xl font-semibold text-text-primary">{title}</h2>}
             {showCloseButton && (
               <button
@@ -90,7 +90,7 @@ export default function Modal({
           </div>
         )}
         
-        <div className="p-6">
+        <div className="p-6 overflow-y-auto flex-1">
           {children}
         </div>
       </div>

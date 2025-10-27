@@ -62,7 +62,7 @@ export default function CohortBulkActions({
             </div>
           </div>
           <div className="flex items-center space-x-2">
-            <Buttons variant="contained" color="add"onClick={onClearSelection}
+            <Buttons variant="contained" color="add" onClick={onClearSelection}
               
             >
               Clear Selection
@@ -132,7 +132,7 @@ export default function CohortBulkActions({
                 >
                   Cancel
                 </Buttons>
-                <Buttons variant="contained" color="error"onClick={handleDeleteConfirm}
+                <Buttons variant="contained" color="error" onClick={handleDeleteConfirm}
                   disabled={isDeleting}
                   
                 >

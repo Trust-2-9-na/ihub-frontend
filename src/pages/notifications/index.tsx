@@ -334,7 +334,7 @@ export default function NotificationsPage() {
                     </div>
                   )}
                   
-                  <Buttons variant="contained" color="add"onClick={handleMarkAllAsRead}
+                  <Buttons variant="contained" color="add" onClick={handleMarkAllAsRead}
                     
                   >
                     Mark All Read
@@ -370,7 +370,7 @@ export default function NotificationsPage() {
                     </h3>
                   </div>
                   
-                  <Buttons variant="text" color="add"onClick={loadNotifications}
+                  <Buttons variant="text" color="add" onClick={loadNotifications}
                     
                   >
                     Refresh
@@ -409,7 +409,7 @@ export default function NotificationsPage() {
                       }
                     </p>
                     {Object.keys(filters).length > 0 && (
-                      <Buttons variant="text" color="add"onClick={handleClearFilters}
+                      <Buttons variant="text" color="add" onClick={handleClearFilters}
                         
                       >
                         Clear filters

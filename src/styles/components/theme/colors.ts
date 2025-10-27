@@ -1,6 +1,6 @@
 /**
  * Comprehensive Color System
- * Centralized color definitions for the Innovation Hub Management System
+ * Centralized color definitions for the iHub Management System
  * Brand Colors: Orange (#F29620), Blue (#0C1E74), White (#FFFFFF), Black (#050505)
  */
 

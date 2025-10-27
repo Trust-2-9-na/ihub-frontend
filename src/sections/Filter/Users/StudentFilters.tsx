@@ -29,7 +29,7 @@ export default function StudentFilters({
           <h3 className="text-lg font-semibold text-gray-900">Filter Students</h3>
         </div>
         {hasActiveFilters && (
-          <Buttons variant="contained" color="error"onClick={onClearFilters}
+          <Buttons variant="contained" color="error" onClick={onClearFilters}
             
           >
             <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">

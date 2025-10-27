@@ -18,13 +18,13 @@ export default function UserManagementHeader({ onAddUser, onExportData }: UserMa
 
 
       <div className="flex gap-3">
-        <Buttons variant="contained" color="success"onClick={onAddUser}
+        <Buttons variant="contained" color="success" onClick={onAddUser}
           
         >
           <UserPlus size={16} className="mr-2" />
           Add User
         </Buttons>
-        <Buttons variant="contained" color="add"onClick={onExportData}
+        <Buttons variant="contained" color="add" onClick={onExportData}
           
         >
           <Download size={16} className="mr-2" />

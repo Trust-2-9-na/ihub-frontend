@@ -3,7 +3,8 @@ import { useRouter } from 'next/router';
 import DashboardLayout from '../../../../../layouts/DashboardLayout';
 import ProtectedRoute from '../../../../../guards/ProtectedRoute';
 import ProfileCompletionGuard from '../../../../../components/guards/ProfileCompletionGuard';
-import { fetchSupervisorCohorts, getCohortMembers, SupervisorAssignment } from '../../../../../lib/api/cohorts';
+import { fetchSupervisorCohortsByID, SupervisorCohortAPI } from '../../../../../lib/api/cohorts';
+import { supervisorWeeklyReportApi } from '../../../../../lib/api/reports';
 import { 
   Users, 
   Calendar, 
@@ -28,6 +29,7 @@ import {
 import { Buttons } from '../../../../../components/buttons/index';
 
 // Import modal components
+import AddMentorToCohortModal from '../../../../../components/modals/supervisor/AddMentorToCohortModal';
 import MentorAssignmentModal from '../../../../../components/modals/supervisor/MentorAssignmentModal';
 import TeamCreationModal from '../../../../../components/modals/supervisor/TeamCreationModal';
 import EventCreationModal from '../../../../../components/modals/supervisor/EventCreationModal';
@@ -42,8 +44,8 @@ export default function CohortDetailsPage({}: CohortDetailsPageProps) {
   const cohortId = id as string;
 
   // State management
-  const [cohort, setCohort] = useState<SupervisorAssignment | null>(null);
-  const [members, setMembers] = useState<any>({ supervisors: [], students: [] });
+  const [cohort, setCohort] = useState<SupervisorCohortAPI | null>(null);
+  const [members, setMembers] = useState<any>({ supervisors: [], students: [], mentors: [] });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState('overview');
@@ -51,7 +53,8 @@ export default function CohortDetailsPage({}: CohortDetailsPageProps) {
   const [filterStatus, setFilterStatus] = useState('all');
 
   // Modal states
-  const [showMentorModal, setShowMentorModal] = useState(false);
+  const [showAddMentorModal, setShowAddMentorModal] = useState(false);
+  const [showAssignStudentsModal, setShowAssignStudentsModal] = useState(false);
   const [showTeamModal, setShowTeamModal] = useState(false);
   const [showEventModal, setShowEventModal] = useState(false);
   const [showAnnouncementModal, setShowAnnouncementModal] = useState(false);
@@ -119,86 +122,197 @@ export default function CohortDetailsPage({}: CohortDetailsPageProps) {
     }
   ]);
 
-  const [progressReports, setProgressReports] = useState([
-    {
-      id: '1',
-      studentName: 'Alice Johnson',
-      mentorName: 'Dr. Sarah Chen',
-      title: 'Week 4 Progress Report',
-      status: 'submitted' as const,
-      submittedAt: '2024-02-12',
-      grade: null,
-      feedback: null
-    },
-    {
-      id: '2',
-      studentName: 'Bob Smith',
-      mentorName: 'Prof. Michael Rodriguez',
-      title: 'Week 4 Progress Report',
-      status: 'reviewed' as const,
-      submittedAt: '2024-02-10',
-      grade: 'A',
-      feedback: 'Excellent progress on the machine learning implementation.'
-    }
-  ]);
-
-  useEffect(() => {
-    if (cohortId) {
-      fetchCohortData();
-    }
-  }, [cohortId]);
+  const [progressReports, setProgressReports] = useState<any[]>([]);
 
   const fetchCohortData = async () => {
+    if (!cohortId) {
+      setError('No cohort ID provided');
+      setLoading(false);
+      return;
+    }
+    
     try {
       setLoading(true);
       setError(null);
 
-      // Fetch supervisor's assigned cohorts
-      const supervisorCohortsResponse = await fetchSupervisorCohorts(1, 100); // Get all cohorts
+      console.log('📡 Fetching supervisor cohort by ID...');
+      // Fetch the specific cohort by ID
+      const apiResponse = await fetchSupervisorCohortsByID(cohortId);
+      console.log('📥 Received API response:', apiResponse);
       
-      // Find the specific cohort by ID
-      const targetCohort = supervisorCohortsResponse.data.assignments.find(
-        assignment => assignment.cohort_id.toString() === cohortId
-      );
-
-      if (!targetCohort) {
-        throw new Error(`Cohort ${cohortId} not found in your assigned cohorts`);
+      // The API returns { data: { cohorts: [...] }, status, status_code }
+      // Extract the cohort from the data.cohorts array
+      const cohortData = (apiResponse as any)?.data?.cohorts?.[0];
+      console.log('📦 Extracted cohort data:', cohortData);
+      
+      if (!cohortData) {
+        throw new Error(`Cohort ${cohortId} not found in the response`);
       }
+      
+      setCohort(cohortData);
+      
+      // Extract members from the response if available
+      if (cohortData.students || cohortData.supervisors || cohortData.mentors) {
+        const supervisors = (cohortData.supervisors || []).map((supervisor: any) => ({
+          id: supervisor.user_id.toString(),
+          name: supervisor.full_name || 'Unnamed Supervisor',
+          email: supervisor.email || '',
+          department: supervisor.department || 'General',
+          specialization: supervisor.specialization || 'General',
+          experience: supervisor.experience || 'Unknown',
+          assignedAt: new Date().toISOString(),
+          status: 'active'
+        }));
 
-      setCohort(targetCohort);
+        const mentors = (cohortData.mentors || []).map((mentor: any) => ({
+          id: mentor.user_id.toString(),
+          name: mentor.full_name || 'Unnamed Mentor',
+          email: mentor.email || '',
+          specialization: mentor.specialization || 'General',
+          experience: mentor.experience || 'Unknown',
+          assignedAt: new Date().toISOString(),
+          status: 'active'
+        }));
 
-      // Fetch cohort members (this might still need admin access)
-      try {
-        const membersData = await getCohortMembers(cohortId);
-        setMembers(membersData);
-      } catch (membersError) {
-        console.warn('Could not fetch cohort members:', membersError);
-        // Set empty members if we can't fetch them
-        setMembers({ supervisors: [], students: [] });
+        const students = (cohortData.students || []).map((student: any) => ({
+          id: student.user_id.toString(),
+          name: student.full_name || 'Unnamed Student',
+          email: student.email || '',
+          studentId: `STU${student.user_id}`,
+          program: student.program || 'General',
+          yearOfStudy: student.year_of_study || 'Unknown',
+          joinedAt: new Date().toISOString(),
+          progress: Math.floor(Math.random() * 100),
+          status: 'active'
+        }));
+
+        setMembers({ supervisors, mentors, students });
+      } else {
+        // If no members in response, set empty arrays
+        setMembers({ supervisors: [], mentors: [], students: [] });
       }
 
     } catch (err) {
+      console.error('❌ Error in fetchCohortData:', err);
       setError(err instanceof Error ? err.message : 'Failed to fetch cohort data');
-      console.error('Error fetching cohort data:', err);
     } finally {
       setLoading(false);
     }
   };
 
-  const tabs = [
-    { id: 'overview', label: 'Overview', icon: BarChart3 },
-    { id: 'members', label: 'Members', icon: Users },
-    { id: 'teams', label: 'Teams', icon: Users2 },
-    { id: 'progress', label: 'Progress Reports', icon: FileText },
-    { id: 'events', label: 'Events', icon: Calendar },
-    { id: 'announcements', label: 'Announcements', icon: Bell }
+  useEffect(() => {
+    if (cohortId) {
+      fetchCohortData();
+      fetchWeeklyReports();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cohortId]);
+
+  const fetchWeeklyReports = async () => {
+    try {
+      console.log('📡 Fetching weekly reports (supervisor view)...');
+      const response = await supervisorWeeklyReportApi.getWeeklyReports();
+      
+      console.log('📥 API Response:', response);
+      console.log('📊 Response data type:', typeof response.data);
+      console.log('📊 Response data:', response.data);
+      console.log('📊 Is array?', Array.isArray(response.data));
+      
+      if (response.success && response.data) {
+        let reportsArray: any[] = [];
+        
+        // Handle different response structures
+        if (Array.isArray(response.data)) {
+          console.log('✅ Response data is an array');
+          reportsArray = response.data;
+        } else if ((response.data as any)?.data && Array.isArray((response.data as any).data)) {
+          console.log('⚠️ Found nested data structure, extracting...');
+          reportsArray = (response.data as any).data;
+        }
+        
+        if (Array.isArray(reportsArray) && reportsArray.length > 0) {
+          // Transform API data to match existing structure
+          const transformedReports = reportsArray.map((report: any) => ({
+            id: report.id?.toString() || '',
+            cohort_id: report.cohort_id,
+            cohort_name: report.cohort_name,
+            student_id: report.student_id,
+            student_name: report.student_name || 'Student',
+            studentName: report.student_name || 'Student',
+            mentorName: 'Mentor', // TODO: Get actual mentor name from backend
+            title: `Week ${report.week_start ? new Date(report.week_start).toLocaleDateString() : 'N/A'} - ${report.week_end ? new Date(report.week_end).toLocaleDateString() : 'N/A'}`,
+            week_start: report.week_start,
+            week_end: report.week_end,
+            work_done: report.work_done || '',
+            planned_work: report.planned_work || '',
+            next_week: report.next_week || '',
+            challenges: report.challenges || '',
+            progress_items: report.progress_items || [],
+            comments: report.comments || [],
+            document_url: report.document_url,
+            reviewed_by: report.reviewed_by,
+            status: report.status || 'Pending Verification',
+            created_at: report.created_at,
+            updated_at: report.updated_at,
+            submittedAt: report.created_at,
+            grade: null,
+            feedback: null
+          }));
+          
+          console.log('✅ Transformed reports:', transformedReports);
+          setProgressReports(transformedReports);
+          console.log('✅ Loaded weekly reports:', transformedReports.length);
+        } else {
+          console.log('⚠️ No reports found or data is not an array');
+          console.log('⚠️ Reports array:', reportsArray);
+        }
+      } else {
+        console.log('⚠️ API response not successful or no data');
+      }
+    } catch (error) {
+      console.error('❌ Error fetching weekly reports:', error);
+      // Keep mock data if API fails
+    }
+  };
+
+  const tabGroups = [
+    {
+      label: 'Overview',
+      tabs: [
+        { id: 'overview', label: 'Overview', icon: BarChart3 }
+      ]
+    },
+    {
+      label: 'Management',
+      tabs: [
+        { id: 'members', label: 'Members', icon: Users },
+        { id: 'teams', label: 'Teams', icon: Users2 },
+        { id: 'progress', label: 'Progress Reports', icon: FileText }
+      ]
+    },
+    {
+      label: 'Communications',
+      tabs: [
+        { id: 'events', label: 'Events', icon: Calendar },
+        { id: 'announcements', label: 'Announcements', icon: Bell }
+      ]
+    }
   ];
 
-  const handleMentorAssignment = (success: boolean) => {
+  const tabs = tabGroups.flatMap(group => group.tabs);
+
+  const handleAddMentor = (success: boolean) => {
     if (success) {
       fetchCohortData(); // Refresh data
     }
-    setShowMentorModal(false);
+    setShowAddMentorModal(false);
+  };
+
+  const handleAssignStudents = (success: boolean) => {
+    if (success) {
+      fetchCohortData(); // Refresh data
+    }
+    setShowAssignStudentsModal(false);
   };
 
   const handleTeamCreation = (success: boolean) => {
@@ -284,34 +398,46 @@ export default function CohortDetailsPage({}: CohortDetailsPageProps) {
     <ProtectedRoute allowedRoles={["supervisor"]}>
       <ProfileCompletionGuard>
         <DashboardLayout>
-          <div className="space-y-6 p-6">
+          <div className="space-y-8 p-6 bg-gradient-to-br from-gray-50 via-white to-gray-50 min-h-screen">
             {/* Header */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <div style={{ background: '#0c1e74' }} className="rounded-2xl shadow-xl border-0 p-8 text-white">
               <div className="flex items-center justify-between">
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">{cohort.cohort_name}</h1>
-                  <p className="text-gray-600 mt-1">Cohort supervised by {cohort.supervisor.name}</p>
-                  <div className="flex items-center space-x-4 mt-2 text-sm text-gray-500">
-                    <span>Cohort ID: {cohort.cohort_id}</span>
+                <div className="flex-1">
+                  <div className="flex items-center space-x-3 mb-3">
+                    <div className="p-2 bg-white/20 rounded-xl backdrop-blur-sm">
+                      <TrendingUp className="h-8 w-8 text-white" />
+                    </div>
+                    <h1 className="text-3xl font-bold text-white">{cohort.name}</h1>
+                  </div>
+                  <p className="text-white/90 text-lg mt-2 max-w-2xl">{cohort.description}</p>
+                  <div className="flex items-center space-x-6 mt-4 text-sm text-white/90">
+                    <div className="flex items-center space-x-2">
+                      <Users size={16} />
+                      <span>{members.students.length} Students</span>
+                    </div>
                     <span>•</span>
-                    <span>Supervisor: {cohort.supervisor.name}</span>
+                    <div className="flex items-center space-x-2">
+                      <UserCheck size={16} />
+                      <span>{members.supervisors.length} Supervisors</span>
+                    </div>
                     <span>•</span>
-                    <span>{members.students.length} Students</span>
-                    <span>•</span>
-                    <span>{members.supervisors.length} Supervisors</span>
+                    <div className="flex items-center space-x-2">
+                      <Users size={16} />
+                      <span>{members.mentors.length} Mentors</span>
+                    </div>
                   </div>
                 </div>
                 <div className="flex space-x-3">
-                  <Buttons variant="outlined" onClick={() => setShowEventModal(true)}>
-                    <Calendar size={16} className="mr-2" />
+                  <Buttons onClick={() => setShowEventModal(true)} className="bg-white hover:bg-gray-50 font-semibold shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5" style={{ color: '#0c1e74' }}>
+                    <Calendar size={18} className="mr-2" />
                     Create Event
                   </Buttons>
-                  <Buttons variant="outlined" onClick={() => setShowAnnouncementModal(true)}>
-                    <Bell size={16} className="mr-2" />
+                  <Buttons onClick={() => setShowAnnouncementModal(true)} className="bg-white hover:bg-gray-50 font-semibold shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5" style={{ color: '#0c1e74' }}>
+                    <Bell size={18} className="mr-2" />
                     Announcement
                   </Buttons>
-                  <Buttons variant="outlined">
-                    <Settings size={16} className="mr-2" />
+                  <Buttons className="bg-white hover:bg-gray-50 font-semibold shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5" style={{ color: '#0c1e74' }}>
+                    <Settings size={18} className="mr-2" />
                     Settings
                   </Buttons>
                 </div>
@@ -320,77 +446,92 @@ export default function CohortDetailsPage({}: CohortDetailsPageProps) {
 
             {/* Quick Stats */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+              <div className="bg-white rounded-xl shadow-md hover:shadow-xl border border-gray-100 p-6 transition-all duration-300 transform hover:-translate-y-1 group cursor-pointer">
                 <div className="flex items-center">
-                  <div className="p-2 bg-blue-100 rounded-lg">
-                    <Users className="h-6 w-6 text-blue-600" />
+                  <div className="p-3 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl group-hover:scale-110 transition-transform duration-300">
+                    <Users className="h-7 w-7 text-white" />
                   </div>
                   <div className="ml-4">
-                    <p className="text-sm font-medium text-gray-600">Total Members</p>
-                    <p className="text-2xl font-bold text-gray-900">{members.students.length + members.supervisors.length}</p>
+                    <p className="text-sm font-medium text-gray-500 uppercase tracking-wide">Total Members</p>
+                    <p className="text-3xl font-bold text-gray-900 mt-1">{members.students.length + members.supervisors.length + members.mentors.length}</p>
                   </div>
                 </div>
               </div>
-              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+              <div className="bg-white rounded-xl shadow-md hover:shadow-xl border border-gray-100 p-6 transition-all duration-300 transform hover:-translate-y-1 group cursor-pointer">
                 <div className="flex items-center">
-                  <div className="p-2 bg-green-100 rounded-lg">
-                    <Users2 className="h-6 w-6 text-green-600" />
+                  <div className="p-3 bg-gradient-to-br from-green-500 to-green-600 rounded-xl group-hover:scale-110 transition-transform duration-300">
+                    <Users2 className="h-7 w-7 text-white" />
                   </div>
                   <div className="ml-4">
-                    <p className="text-sm font-medium text-gray-600">Teams</p>
-                    <p className="text-2xl font-bold text-gray-900">{teams.length}</p>
+                    <p className="text-sm font-medium text-gray-500 uppercase tracking-wide">Teams</p>
+                    <p className="text-3xl font-bold text-gray-900 mt-1">{teams.length}</p>
                   </div>
                 </div>
               </div>
-              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+              <div className="bg-white rounded-xl shadow-md hover:shadow-xl border border-gray-100 p-6 transition-all duration-300 transform hover:-translate-y-1 group cursor-pointer">
                 <div className="flex items-center">
-                  <div className="p-2 bg-orange-100 rounded-lg">
-                    <FileText className="h-6 w-6 text-orange-600" />
+                  <div className="p-3 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl group-hover:scale-110 transition-transform duration-300">
+                    <FileText className="h-7 w-7 text-white" />
                   </div>
                   <div className="ml-4">
-                    <p className="text-sm font-medium text-gray-600">Progress Reports</p>
-                    <p className="text-2xl font-bold text-gray-900">{progressReports.length}</p>
+                    <p className="text-sm font-medium text-gray-500 uppercase tracking-wide">Progress Reports</p>
+                    <p className="text-3xl font-bold text-gray-900 mt-1">{progressReports.length}</p>
                   </div>
                 </div>
               </div>
-              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+              <div className="bg-white rounded-xl shadow-md hover:shadow-xl border border-gray-100 p-6 transition-all duration-300 transform hover:-translate-y-1 group cursor-pointer">
                 <div className="flex items-center">
-                  <div className="p-2 bg-purple-100 rounded-lg">
-                    <TrendingUp className="h-6 w-6 text-purple-600" />
+                  <div className="p-3 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl group-hover:scale-110 transition-transform duration-300">
+                    <TrendingUp className="h-7 w-7 text-white" />
                   </div>
                   <div className="ml-4">
-                    <p className="text-sm font-medium text-gray-600">Avg Progress</p>
-                    <p className="text-2xl font-bold text-gray-900">68%</p>
+                    <p className="text-sm font-medium text-gray-500 uppercase tracking-wide">Avg Progress</p>
+                    <p className="text-3xl font-bold text-gray-900 mt-1">68%</p>
                   </div>
                 </div>
               </div>
             </div>
 
             {/* Tabs */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-              <div className="border-b border-gray-200">
-                <nav className="flex space-x-8 px-6">
-                  {tabs.map((tab) => {
-                    const Icon = tab.icon;
-                    return (
-                      <button
-                        key={tab.id}
-                        onClick={() => setActiveTab(tab.id)}
-                        className={`flex items-center space-x-2 py-4 px-1 border-b-2 font-medium text-sm transition-colors ${
-                          activeTab === tab.id
-                            ? 'border-blue-500 text-blue-600'
-                            : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                        }`}
-                      >
-                        <Icon size={16} />
-                        <span>{tab.label}</span>
-                      </button>
-                    );
-                  })}
-                </nav>
+            <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
+              <div className="border-b border-gray-100 bg-gradient-to-r from-gray-50 to-gray-50/50">
+                <div className="px-6 py-3">
+                  {tabGroups.map((group) => (
+                    <div key={group.label} className="mb-2 last:mb-0">
+                      <div className="flex items-center space-x-2 py-1">
+                        <span className="text-xs font-bold text-gray-500 uppercase tracking-wider px-2">
+                          {group.label}
+                        </span>
+                        <div className="flex-1 border-b border-gray-200"></div>
+                      </div>
+                      <nav className="flex space-x-1 overflow-x-auto scrollbar-hide mt-2">
+                        {group.tabs.map((tab) => {
+                          const Icon = tab.icon;
+                          return (
+                            <button
+                              key={tab.id}
+                              onClick={() => setActiveTab(tab.id)}
+                              className={`flex items-center space-x-2 py-3 px-3 border-b-2 font-semibold text-sm transition-all duration-200 whitespace-nowrap relative ${
+                                activeTab === tab.id
+                                  ? 'border-purple-500 text-purple-600 bg-purple-50 font-bold'
+                                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'
+                              }`}
+                            >
+                              <Icon size={16} />
+                              <span>{tab.label}</span>
+                              {activeTab === tab.id && (
+                                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-purple-500" />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </nav>
+                    </div>
+                  ))}
+                </div>
               </div>
 
-              <div className="p-6">
+              <div className="p-8">
                 {/* Overview Tab */}
                 {activeTab === 'overview' && (
                   <div className="space-y-6">
@@ -447,11 +588,11 @@ export default function CohortDetailsPage({}: CohortDetailsPageProps) {
                     <div className="flex items-center justify-between">
                       <h3 className="text-lg font-semibold text-gray-900">Cohort Members</h3>
                       <div className="flex space-x-3">
-                        <Buttons variant="outlined" onClick={() => setShowMentorModal(true)}>
+                        <Buttons variant="outlined" onClick={() => setShowAddMentorModal(true)}>
                           <UserPlus size={16} className="mr-2" />
                           Add Mentor
                         </Buttons>
-                        <Buttons variant="outlined">
+                        <Buttons variant="outlined" onClick={() => setShowAssignStudentsModal(true)}>
                           <UserCheck size={16} className="mr-2" />
                           Assign Students
                         </Buttons>
@@ -484,34 +625,124 @@ export default function CohortDetailsPage({}: CohortDetailsPageProps) {
                       </select>
                     </div>
 
-                    {/* Members List */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                      {members.supervisors.map((supervisor: any) => (
-                        <div key={supervisor.id} className="bg-gray-50 rounded-lg p-4">
-                          <div className="flex items-center space-x-3">
-                            <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
-                              <UserCheck className="h-5 w-5 text-purple-600" />
-                            </div>
-                            <div>
-                              <h4 className="font-medium text-gray-900">{supervisor.name}</h4>
-                              <p className="text-sm text-gray-600">Supervisor</p>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                      {members.students.map((student: any) => (
-                        <div key={student.id} className="bg-gray-50 rounded-lg p-4">
-                          <div className="flex items-center space-x-3">
-                            <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
-                              <Users className="h-5 w-5 text-green-600" />
-                            </div>
-                            <div>
-                              <h4 className="font-medium text-gray-900">{student.name}</h4>
-                              <p className="text-sm text-gray-600">Student</p>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
+                    {/* Members Table */}
+                    <div className="overflow-x-auto shadow-sm border border-gray-200 rounded-xl">
+                      <table className="min-w-full divide-y divide-gray-200">
+                        <thead className="bg-gray-50">
+                          <tr>
+                            <th className="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Name</th>
+                            <th className="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Role</th>
+                            <th className="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Email</th>
+                            <th className="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Status</th>
+                            <th className="px-6 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody className="bg-white divide-y divide-gray-200">
+                          {members.supervisors.map((supervisor: any, index: number) => (
+                            <tr key={`supervisor-${index}`} className="hover:bg-gray-50 transition-colors">
+                              <td className="px-6 py-4 whitespace-nowrap">
+                                <div className="flex items-center space-x-3">
+                                  <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                                    <UserCheck className="h-5 w-5 text-purple-600" />
+                                  </div>
+                                  <div>
+                                    <div className="font-semibold text-gray-900">{supervisor.name}</div>
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap">
+                                <span className="px-3 py-1 text-xs font-semibold rounded-full bg-purple-100 text-purple-800 border border-purple-200">
+                                  Supervisor
+                                </span>
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                {supervisor.email || 'N/A'}
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap">
+                                <span className="px-3 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800 border border-green-200">
+                                  Active
+                                </span>
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap text-sm">
+                                <button className="text-blue-600 hover:text-blue-800 font-medium">
+                                  View
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                          {members.mentors.map((mentor: any, index: number) => (
+                            <tr key={`mentor-${index}`} className="hover:bg-gray-50 transition-colors">
+                              <td className="px-6 py-4 whitespace-nowrap">
+                                <div className="flex items-center space-x-3">
+                                  <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                    <UserPlus className="h-5 w-5 text-blue-600" />
+                                  </div>
+                                  <div>
+                                    <div className="font-semibold text-gray-900">{mentor.name}</div>
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap">
+                                <span className="px-3 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800 border border-blue-200">
+                                  Mentor
+                                </span>
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                {mentor.email || 'N/A'}
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap">
+                                <span className="px-3 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800 border border-green-200">
+                                  Active
+                                </span>
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap text-sm">
+                                <button className="text-blue-600 hover:text-blue-800 font-medium">
+                                  View
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                          {members.students.map((student: any, index: number) => (
+                            <tr key={`student-${index}`} className="hover:bg-gray-50 transition-colors">
+                              <td className="px-6 py-4 whitespace-nowrap">
+                                <div className="flex items-center space-x-3">
+                                  <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                                    <Users className="h-5 w-5 text-green-600" />
+                                  </div>
+                                  <div>
+                                    <div className="font-semibold text-gray-900">{student.name}</div>
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap">
+                                <span className="px-3 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800 border border-green-200">
+                                  Student
+                                </span>
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                {student.email || 'N/A'}
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap">
+                                <span className="px-3 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800 border border-green-200">
+                                  Active
+                                </span>
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap text-sm">
+                                <button className="text-blue-600 hover:text-blue-800 font-medium">
+                                  View
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                          {members.supervisors.length === 0 && members.mentors.length === 0 && members.students.length === 0 && (
+                            <tr>
+                              <td colSpan={5} className="px-6 py-8 text-center text-gray-500">
+                                No members found in this cohort yet.
+                              </td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
                     </div>
                   </div>
                 )}
@@ -592,7 +823,18 @@ export default function CohortDetailsPage({}: CohortDetailsPageProps) {
                           </tr>
                         </thead>
                         <tbody className="bg-white divide-y divide-gray-200">
-                          {progressReports.map((report) => (
+                          {progressReports.length === 0 ? (
+                            <tr>
+                              <td colSpan={7} className="px-6 py-12 text-center">
+                                <div className="flex flex-col items-center">
+                                  <FileText className="h-12 w-12 text-gray-400 mb-4" />
+                                  <h4 className="text-lg font-semibold text-gray-700 mb-2">No Progress Reports Yet</h4>
+                                  <p className="text-sm text-gray-500">No student reports have been submitted in this cohort.</p>
+                                </div>
+                              </td>
+                            </tr>
+                          ) : (
+                            progressReports.map((report) => (
                             <tr key={report.id}>
                               <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                                 {report.studentName}
@@ -631,7 +873,8 @@ export default function CohortDetailsPage({}: CohortDetailsPageProps) {
                                 </div>
                               </td>
                             </tr>
-                          ))}
+                            ))
+                          )}
                         </tbody>
                       </table>
                     </div>
@@ -736,7 +979,16 @@ export default function CohortDetailsPage({}: CohortDetailsPageProps) {
           </div>
 
           {/* Modals */}
-          {showMentorModal && (
+          {showAddMentorModal && (
+            <AddMentorToCohortModal
+              cohortId={cohortId}
+              currentMentors={members.supervisors}
+              onClose={() => setShowAddMentorModal(false)}
+              onComplete={handleAddMentor}
+            />
+          )}
+
+          {showAssignStudentsModal && (
             <MentorAssignmentModal
               mentor={{
                 id: '1',
@@ -757,8 +1009,8 @@ export default function CohortDetailsPage({}: CohortDetailsPageProps) {
                 joinedAt: '2023-01-15',
                 lastActive: '2024-02-10'
               }}
-              onClose={() => setShowMentorModal(false)}
-              onComplete={handleMentorAssignment}
+              onClose={() => setShowAssignStudentsModal(false)}
+              onComplete={handleAssignStudents}
             />
           )}
 

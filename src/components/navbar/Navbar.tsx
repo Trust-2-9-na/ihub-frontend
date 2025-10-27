@@ -98,13 +98,13 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
     }, [userDropdownOpen]);
 
     return (
-        <nav className="bg-primary-700 border-b border-primary-600 px-4 py-3 flex items-center justify-between">
+        <nav className="bg-primary-700 px-4 py-2 flex items-center justify-between">
             <Link href="/" className="flex items-center">
                 <Image 
                     src={logo} 
                     alt="Inno Logo" 
-                    width={80} 
-                    height={40}
+                    width={60} 
+                    height={30}
                     priority
                 />
             </Link>

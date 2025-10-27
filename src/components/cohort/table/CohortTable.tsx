@@ -110,17 +110,7 @@ export function CohortTable({
   }
 
   if (cohorts.length === 0) {
-    return (
-      <div className="text-center py-12 bg-background-primary rounded-lg border border-border-primary">
-        <div className="w-16 h-16 mx-auto bg-background-tertiary rounded-full flex items-center justify-center mb-4">
-          <Users size={32} className="text-text-tertiary" />
-        </div>
-        <h3 className="text-lg font-medium text-text-primary mb-2">No cohorts found</h3>
-        <p className="text-text-secondary mb-6">
-          Get started by creating your first cohort to organize and manage groups of students.
-        </p>
-      </div>
-    );
+    return null; // Let the parent component handle the empty state
   }
 
   return (
@@ -208,7 +198,9 @@ export function CohortTable({
                   <div className="flex items-center space-x-2">
                     <Buttons
                       onClick={() => onViewDetails(cohort)}
-                      className="text-blue-600 hover:text-blue-900 p-1"
+                      variant="contained"
+                      color="primary"
+                      size="medium"
                       title="Manage Cohort"
                     >
                       <Eye size={16} />
@@ -216,7 +208,9 @@ export function CohortTable({
                     {showEdit && onEdit && (
                       <Buttons
                         onClick={() => onEdit(cohort)}
-                        className="text-green-600 hover:text-green-900 p-1"
+                        variant="contained"
+                        color="primary"
+                        size="medium"
                         title="Edit Cohort"
                       >
                         <Edit size={16} />
@@ -225,7 +219,9 @@ export function CohortTable({
                     {showDelete && onDelete && (
                       <Buttons
                         onClick={() => onDelete(cohort.id)}
-                        className="text-red-600 hover:text-red-900 p-1"
+                        variant="contained"
+                        color="error"
+                        size="medium"
                         title="Delete Cohort"
                       >
                         <Trash2 size={16} />
@@ -234,7 +230,9 @@ export function CohortTable({
                     {showManageWindows && onManageWindows && (
                       <Buttons
                         onClick={() => onManageWindows(cohort)}
-                        className="text-purple-600 hover:text-purple-900 p-1"
+                        variant="contained"
+                        color="primary"
+                        size="medium"
                         title="Manage Windows"
                       >
                         <Settings size={16} />

@@ -5,9 +5,11 @@ import RoleRedirect from '../../../../guards/RoleRedirect';
 import MentorFeedbackForm from '../../../../components/mentor/MentorFeedbackForm';
 import { MentorFeedback, MentorFeedbackFormData, MentorFeedbackStats } from '../../../../types/mentorFeedback';
 import Toast from '../../../../components/common/Toast';
+import { Buttons } from '../../../../components/buttons';
+import { Inputs } from '../../../../components/inputs';
+
 import { 
   Plus, 
-  Search, 
   Filter, 
   Download, 
   Eye, 
@@ -397,16 +399,17 @@ export default function MentorFeedbackPage() {
           <div className="min-h-screen bg-gray-50">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
               <div className="mb-6">
-                <button
+                <Buttons
+                  variant="text"
+                  color="default"
                   onClick={() => {
                     setShowForm(false);
                     setSelectedStudent(null);
                   }}
-                  className="flex items-center gap-2 text-gray-600 hover:text-gray-800 transition-colors"
                 >
                   <ArrowLeft size={20} />
                   Back to Feedback List
-                </button>
+                </Buttons>
               </div>
               
               <MentorFeedbackForm
@@ -437,16 +440,17 @@ export default function MentorFeedbackPage() {
                   <p className="text-gray-600">Manage and provide feedback for your students</p>
                 </div>
                 
-                <button
+                <Buttons
+                  variant="contained"
+                  color="add"
                   onClick={() => {
                     setSelectedStudent({ id: 'new-student', name: 'New Student' });
                     setShowForm(true);
                   }}
-                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
                 >
                   <Plus size={20} />
                   New Feedback
-                </button>
+                </Buttons>
               </div>
             </div>
           </div>
@@ -503,35 +507,34 @@ export default function MentorFeedbackPage() {
             <div className="bg-white rounded-lg border p-6">
               <div className="flex flex-col md:flex-row gap-4">
                 <div className="flex-1">
-                  <div className="relative">
-                    <Search size={20} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
-                    <input
-                      type="text"
-                      placeholder="Search by student name or feedback content..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    />
-                  </div>
+                  <Inputs.TextInput
+                    name="search"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    placeholder="Search by student name or feedback content..."
+                    className="w-full"
+                  />
                 </div>
                 
                 <div className="flex gap-4">
-                  <select
+                  <Inputs.SelectInput
+                    name="statusFilter"
                     value={statusFilter}
-                    onChange={(e) => setStatusFilter(e.target.value)}
-                    className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  >
-                    <option value="all">All Status</option>
-                    <option value="draft">Draft</option>
-                    <option value="submitted">Submitted</option>
-                    <option value="under_review">Under Review</option>
-                    <option value="approved">Approved</option>
-                  </select>
+                    onChange={(value) => setStatusFilter(value as string)}
+                    options={[
+                      { value: 'all', label: 'All Status' },
+                      { value: 'draft', label: 'Draft' },
+                      { value: 'submitted', label: 'Submitted' },
+                      { value: 'under_review', label: 'Under Review' },
+                      { value: 'approved', label: 'Approved' }
+                    ]}
+                    className="min-w-[150px]"
+                  />
                   
-                  <button className="flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors">
+                  <Buttons variant="contained" color="default">
                     <Filter size={20} />
                     More Filters
-                  </button>
+                  </Buttons>
                 </div>
               </div>
             </div>
@@ -549,15 +552,16 @@ export default function MentorFeedbackPage() {
                   <FileText size={48} className="mx-auto text-gray-400 mb-4" />
                   <h3 className="text-lg font-medium text-gray-900 mb-2">No feedback found</h3>
                   <p className="text-gray-600 mb-6">Start by creating your first feedback or adjust your search criteria.</p>
-                  <button
+                  <Buttons 
+                    variant="contained" 
+                    color="add" 
                     onClick={() => {
                       setSelectedStudent({ id: 'new-student', name: 'New Student' });
                       setShowForm(true);
                     }}
-                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
                   >
                     Create Feedback
-                  </button>
+                  </Buttons>
                 </div>
               ) : (
                 filteredFeedbacks.map((feedback) => (
@@ -596,27 +600,33 @@ export default function MentorFeedbackPage() {
                       </div>
                       
                       <div className="flex items-center gap-2 ml-4">
-                        <button
+                        <Buttons
+                          variant="text"
+                          color="info"
                           onClick={() => router.push(`/dashboard/mentor/feedback/${feedback.id}`)}
-                          className="p-2 text-gray-400 hover:text-blue-600 transition-colors"
                           title="View Details"
+                          size="small"
                         >
                           <Eye size={20} />
-                        </button>
-                        <button
+                        </Buttons>
+                        <Buttons
+                          variant="text"
+                          color="warning"
                           onClick={() => handleEditFeedback(feedback)}
-                          className="p-2 text-gray-400 hover:text-yellow-600 transition-colors"
                           title="Edit Feedback"
+                          size="small"
                         >
                           <Edit size={20} />
-                        </button>
-                        <button
+                        </Buttons>
+                        <Buttons
+                          variant="text"
+                          color="error"
                           onClick={() => handleDeleteFeedback(feedback.id)}
-                          className="p-2 text-gray-400 hover:text-red-600 transition-colors"
                           title="Delete Feedback"
+                          size="small"
                         >
                           <Trash2 size={20} />
-                        </button>
+                        </Buttons>
                       </div>
                     </div>
                   </div>

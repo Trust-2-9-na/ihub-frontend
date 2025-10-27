@@ -5,10 +5,11 @@ import { useAuth } from '../../../../../context/AuthContext';
 import PrivilegeGuard from '../../../../../components/guards/PrivilegeGuard';
 import Toast from '../../../../../components/common/Toast';
 import { Buttons } from '../../../../../components/buttons/index';
+import { TextInput } from '../../../../../components/inputs';
 import { Header, Statistics, Filters, SubmissionWindowsTable } from '../../../../../sections/submission-windows-opsadmin';
 import { useWindowManagement } from '../../../../../hooks/useWindowManagement';
 import { ProposalWindow, WindowFilters as ApiWindowFilters } from '../../../../../types/window';
-import { Calendar, X, CheckCircle } from 'lucide-react';
+import { Calendar, X, CheckCircle, Plus, Edit3 } from 'lucide-react';
 
 
 // Extended ProposalWindow interface for UI display
@@ -38,6 +39,17 @@ export default function OperationsAdminSubmissionWindowsPage() {
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [selectedWindows, setSelectedWindows] = useState<string[]>([]);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
+  
+  // Form state
+  const [formData, setFormData] = useState({
+    title: '',
+    startDate: '',
+    deadline: '',
+    school: '',
+    program: '',
+    yearOfStudy: ''
+  });
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
   // Use the real API hook
   const {
@@ -83,44 +95,186 @@ export default function OperationsAdminSubmissionWindowsPage() {
     });
   }, [submissionWindows, filters]);
 
-  const handleCreateSubmissionWindow = useCallback(async (data: Omit<SubmissionWindow, 'id' | 'createdAt' | 'updatedAt' | 'currentSubmissions'>) => {
-    console.log('🚀 Creating submission window with data:', data);
+  // Form validation
+  const validateForm = () => {
+    const errors: Record<string, string> = {};
+    
+    if (!formData.title.trim()) {
+      errors.title = 'Title is required';
+    }
+    if (!formData.startDate) {
+      errors.startDate = 'Start date is required';
+    }
+    if (!formData.deadline) {
+      errors.deadline = 'Deadline is required';
+    }
+    
+    // Date validation
+    if (formData.startDate && formData.deadline) {
+      const startDate = new Date(formData.startDate);
+      const deadline = new Date(formData.deadline);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0); // Reset time to start of day for comparison
+      
+      if (startDate >= deadline) {
+        errors.deadline = 'Deadline must be after start date';
+      }
+      
+      if (startDate < today) {
+        errors.startDate = 'Start date cannot be in the past';
+      }
+      
+      if (deadline < today) {
+        errors.deadline = 'Deadline cannot be in the past';
+      }
+    }
+    
+    setFormErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  // Real-time validation for date fields
+  const validateDateField = (field: 'startDate' | 'deadline', value: string) => {
+    const errors = { ...formErrors };
+    
+    if (field === 'startDate') {
+      if (!value) {
+        errors.startDate = 'Start date is required';
+      } else {
+        const startDate = new Date(value);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        
+        if (startDate < today) {
+          errors.startDate = 'Start date cannot be in the past';
+        } else {
+          delete errors.startDate;
+        }
+        
+        // Check deadline relationship
+        if (formData.deadline) {
+          const deadline = new Date(formData.deadline);
+          if (startDate >= deadline) {
+            errors.deadline = 'Deadline must be after start date';
+          } else {
+            delete errors.deadline;
+          }
+        }
+      }
+    }
+    
+    if (field === 'deadline') {
+      if (!value) {
+        errors.deadline = 'Deadline is required';
+      } else {
+        const deadline = new Date(value);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        
+        if (deadline < today) {
+          errors.deadline = 'Deadline cannot be in the past';
+        } else {
+          delete errors.deadline;
+        }
+        
+        // Check start date relationship
+        if (formData.startDate) {
+          const startDate = new Date(formData.startDate);
+          if (startDate >= deadline) {
+            errors.deadline = 'Deadline must be after start date';
+          } else {
+            delete errors.deadline;
+          }
+        }
+      }
+    }
+    
+    setFormErrors(errors);
+  };
+
+  // Reset form when modal opens/closes
+  const resetForm = () => {
+    setFormData({
+      title: '',
+      startDate: '',
+      deadline: '',
+      school: '',
+      program: '',
+      yearOfStudy: ''
+    });
+    setFormErrors({});
+  };
+
+  const handleCreateSubmissionWindow = useCallback(async () => {
+    if (!validateForm()) return;
+    
+    console.log('🚀 Creating submission window with data:', formData);
     
     const success = await createWindow({
-      title: data.title,
-      startDate: data.startDate,
-      deadline: data.deadline,
-      school: data.school || undefined,
-      program: data.program || undefined,
-      yearOfStudy: data.yearOfStudy || undefined
+      title: formData.title,
+      startDate: formData.startDate,
+      deadline: formData.deadline,
+      school: formData.school || undefined,
+      program: formData.program || undefined,
+      yearOfStudy: formData.yearOfStudy || undefined
     });
 
     if (success) {
       setShowCreateForm(false);
+      resetForm();
       setToast({ message: 'Submission window created successfully!', type: 'success' });
     } else {
       setToast({ message: 'Failed to create submission window', type: 'error' });
     }
-  }, [createWindow]);
+  }, [createWindow, formData]);
 
-  const handleUpdateSubmissionWindow = useCallback(async (id: string, data: Partial<SubmissionWindow>) => {
-    const success = await updateWindow(id, {
-      title: data.title || '',
-      startDate: data.startDate || '',
-      deadline: data.deadline || '',
-      school: data.school || '',
-      program: data.program || '',
-      yearOfStudy: data.yearOfStudy || ''
+  const handleUpdateSubmissionWindow = useCallback(async () => {
+    if (!editingWindow || !validateForm()) return;
+    
+    const success = await updateWindow(editingWindow.id, {
+      title: formData.title,
+      startDate: formData.startDate,
+      deadline: formData.deadline,
+      school: formData.school || '',
+      program: formData.program || '',
+      yearOfStudy: formData.yearOfStudy || ''
     });
 
     if (success) {
       setEditingWindow(null);
       setShowCreateForm(false);
+      resetForm();
       setToast({ message: 'Submission window updated successfully!', type: 'success' });
     } else {
       setToast({ message: 'Failed to update submission window', type: 'error' });
     }
-  }, [updateWindow]);
+  }, [updateWindow, editingWindow, formData]);
+
+  const handleOpenCreateModal = () => {
+    resetForm();
+    setEditingWindow(null);
+    setShowCreateForm(true);
+  };
+
+  const handleOpenEditModal = (window: SubmissionWindow) => {
+    setFormData({
+      title: window.title,
+      startDate: window.startDate,
+      deadline: window.deadline,
+      school: window.school || '',
+      program: window.program || '',
+      yearOfStudy: window.yearOfStudy || ''
+    });
+    setFormErrors({});
+    setEditingWindow(window);
+    setShowCreateForm(true);
+  };
+
+  const handleCloseModal = () => {
+    setShowCreateForm(false);
+    setEditingWindow(null);
+    resetForm();
+  };
 
   const handleDeleteSubmissionWindow = useCallback(async (id: string) => {
     const success = await deleteWindow(id);
@@ -178,8 +332,7 @@ export default function OperationsAdminSubmissionWindowsPage() {
   };
 
   const handleEditWindow = (window: SubmissionWindow) => {
-    setEditingWindow(window);
-    setShowCreateForm(true);
+    handleOpenEditModal(window);
   };
 
   const handleSelectWindow = (windowId: string, isSelected: boolean) => {
@@ -239,7 +392,7 @@ export default function OperationsAdminSubmissionWindowsPage() {
             <div className="space-y-6 p-6">
               <Header
                 onRefresh={handleRefresh}
-                onCreateWindow={() => { setEditingWindow(null); setShowCreateForm(true); }}
+                onCreateWindow={handleOpenCreateModal}
                 loading={loading}
               />
               <Statistics stats={stats} />
@@ -266,133 +419,205 @@ export default function OperationsAdminSubmissionWindowsPage() {
             </div>
           </div>
 
+
+
+
+
+
           {/* Create/Edit Window Modal */}
           {(showCreateForm || editingWindow) && (
-            <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50 flex justify-center items-center">
-              <div className="bg-white p-8 rounded-lg shadow-xl max-w-lg w-full m-4">
-                <h3 className="text-xl font-semibold text-gray-900 mb-4">
+            <div className="fixed inset-0 bg-black bg-opacity-50 overflow-y-auto h-full w-full z-50 flex justify-center items-center p-4">
+              <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+                {/* Modal Header */}
+                <div className="flex items-center justify-between p-6 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-t-xl">
+                  <div className="flex items-center space-x-3">
+                    <div className="p-2 bg-blue-100 rounded-lg">
+                      {editingWindow ? (
+                        <Edit3 className="w-6 h-6 text-blue-600" />
+                      ) : (
+                        <Plus className="w-6 h-6 text-blue-600" />
+                      )}
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-bold text-gray-900">
                   {editingWindow ? 'Edit Submission Window' : 'Create New Submission Window'}
                 </h3>
-                <form onSubmit={(e) => {
-                  e.preventDefault();
-                  const formData = new FormData(e.currentTarget);
-                  
-                  // Helper function to convert empty strings to undefined
-                  const getValue = (value: string | null) => {
-                    return value && value.trim() !== '' ? value : undefined;
-                  };
-                  
-                  const data = {
-                    title: formData.get('title') as string,
-                    startDate: formData.get('startDate') as string,
-                    deadline: formData.get('deadline') as string,
-                    school: getValue(formData.get('school') as string),
-                    program: getValue(formData.get('program') as string),
-                    yearOfStudy: getValue(formData.get('yearOfStudy') as string),
-                    status: 'upcoming' as const,
-                    cohortId: '',
-                    createdBy: user?.username || 'Unknown User',
-                  };
-                  
-                  console.log('📝 Form data being submitted:', data);
-                  
-                  if (editingWindow) {
-                    handleUpdateSubmissionWindow(editingWindow.id, data);
-                  } else {
-                    handleCreateSubmissionWindow(data);
-                  }
-                }}>
-                  <div className="mb-4">
-                    <label htmlFor="title" className="block text-sm font-medium text-gray-700">Title *</label>
-                    <input
-                      type="text"
-                      id="title"
+                      <p className="text-sm text-gray-600 mt-1">
+                        {editingWindow ? 'Update the submission window details' : 'Set up a new submission window for proposals'}
+                      </p>
+                    </div>
+                  </div>
+                  <Buttons
+                    onClick={handleCloseModal}
+                    variant="contained"
+                    color="error"
+                    size="medium"
+                    className="p-2"
+                  >
+                    <X size={20} />
+                  </Buttons>
+                </div>
+
+                {/* Modal Body */}
+                <div className="p-6 space-y-6">
+                  {/* Basic Information */}
+                  <div className="space-y-4">
+                    <div className="flex items-center space-x-2 mb-4">
+                      <Calendar className="w-5 h-5 text-blue-600" />
+                      <h4 className="text-lg font-semibold text-gray-900">Basic Information</h4>
+                    </div>
+                    
+                    <TextInput
+                      label="Window Title"
                       name="title"
-                      defaultValue={editingWindow?.title || ''}
-                      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
+                      value={formData.title}
+                      onChange={(value) => setFormData(prev => ({ ...prev, title: value }))}
+                      placeholder="Enter submission window title"
                       required
+                      error={formErrors.title}
+                      helperText="Choose a clear and descriptive title for this submission window"
                     />
-                  </div>
 
-                  <div className="grid grid-cols-2 gap-4 mb-4">
-                    <div>
-                      <label htmlFor="startDate" className="block text-sm font-medium text-gray-700">Start Date *</label>
-                      <input
-                        type="date"
-                        id="startDate"
-                        name="startDate"
-                        defaultValue={editingWindow?.startDate || ''}
-                        className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
-                        required
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="deadline" className="block text-sm font-medium text-gray-700">Deadline *</label>
-                      <input
-                        type="date"
-                        id="deadline"
-                        name="deadline"
-                        defaultValue={editingWindow?.deadline || ''}
-                        className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <p className="text-sm font-medium text-gray-700 mb-4">Filter Details</p>
-
-                    {/*hidden inputs for filter details*/}
-                    <div>
-                    <div className="mb-4">
-                      <label htmlFor="school" className="block text-sm font-medium text-gray-700">School</label>
-                      <input
-                        type="text"
-                        id="school"
-                        name="school"
-                        defaultValue={editingWindow?.school || ''}
-                        className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
-                      />
-                    </div>
-                    <div className="mb-4">
-                      <label htmlFor="program" className="block text-sm font-medium text-gray-700">Program</label>
-                      <input
-                        type="text"
-                        id="program"
-                        name="program"
-                        defaultValue={editingWindow?.program || ''}
-                        className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
-                      />
-                    </div>
-                      <div className="mb-4">
-                        <label htmlFor="yearOfStudy" className="block text-sm font-medium text-gray-700">Year of Study</label>
-                        <input
-                          type="text"
-                          id="yearOfStudy"
-                          name="yearOfStudy"
-                          defaultValue={editingWindow?.yearOfStudy || ''}
-                          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
-                          placeholder="e.g., 1st Year, 2nd Year, etc."
-                        />
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="input-container">
+                        <label htmlFor="startDate" className="input-label">
+                          Start Date<span className="input-label-required">*</span>
+                        </label>
+                        <div className="input-wrapper">
+                          <input
+                            id="startDate"
+                            name="startDate"
+                            type="date"
+                            value={formData.startDate}
+                            min={new Date().toISOString().split('T')[0]}
+                            onChange={(e) => {
+                              const value = e.target.value;
+                              setFormData(prev => ({ ...prev, startDate: value }));
+                              validateDateField('startDate', value);
+                            }}
+                            required
+                            className={`input-field ${formErrors.startDate ? 'input-field-error' : 'input-field-default'}`}
+                          />
+                        </div>
+                        {formErrors.startDate && (
+                          <div className="input-message-container">
+                            <div className="input-error-message">
+                              <span className="input-error-text">{formErrors.startDate}</span>
+                            </div>
+                          </div>
+                        )}
+                        {!formErrors.startDate && (
+                          <div className="input-message-container">
+                            <div className="input-helper-text">When submissions will open</div>
+                          </div>
+                        )}
+                      </div>
+                      <div className="input-container">
+                        <label htmlFor="deadline" className="input-label">
+                          Deadline<span className="input-label-required">*</span>
+                        </label>
+                        <div className="input-wrapper">
+                          <input
+                            id="deadline"
+                            name="deadline"
+                            type="date"
+                            value={formData.deadline}
+                            min={formData.startDate || new Date().toISOString().split('T')[0]}
+                            onChange={(e) => {
+                              const value = e.target.value;
+                              setFormData(prev => ({ ...prev, deadline: value }));
+                              validateDateField('deadline', value);
+                            }}
+                            required
+                            className={`input-field ${formErrors.deadline ? 'input-field-error' : 'input-field-default'}`}
+                          />
+                        </div>
+                        {formErrors.deadline && (
+                          <div className="input-message-container">
+                            <div className="input-error-message">
+                              <span className="input-error-text">{formErrors.deadline}</span>
+                            </div>
+                          </div>
+                        )}
+                        {!formErrors.deadline && (
+                          <div className="input-message-container">
+                            <div className="input-helper-text">When submissions will close</div>
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
-                  <div className="flex justify-end space-x-3">
+
+                  {/* Filter Details */}
+                  <div className="space-y-4">
+                    <div className="flex items-center space-x-2 mb-4">
+                      <CheckCircle className="w-5 h-5 text-green-600" />
+                      <h4 className="text-lg font-semibold text-gray-900">Filter Details</h4>
+                      <span className="text-sm text-gray-500">(Optional)</span>
+                    </div>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <TextInput
+                        label="School"
+                        name="school"
+                        value={formData.school}
+                        onChange={(value) => setFormData(prev => ({ ...prev, school: value }))}
+                        placeholder="e.g., School of Engineering"
+                        helperText="Target specific school or department"
+                      />
+                      <TextInput
+                        label="Program"
+                        name="program"
+                        value={formData.program}
+                        onChange={(value) => setFormData(prev => ({ ...prev, program: value }))}
+                        placeholder="e.g., Computer Science"
+                        helperText="Target specific program or major"
+                      />
+                    </div>
+                    
+                    <TextInput
+                      label="Year of Study"
+                          name="yearOfStudy"
+                      value={formData.yearOfStudy}
+                      onChange={(value) => setFormData(prev => ({ ...prev, yearOfStudy: value }))}
+                          placeholder="e.g., 1st Year, 2nd Year, etc."
+                      helperText="Target specific year level of students"
+                        />
+                      </div>
+                    </div>
+
+                {/* Modal Footer */}
+                <div className="flex items-center justify-end space-x-3 p-6 border-t border-gray-200 bg-gray-50 rounded-b-xl">
                     <Buttons
                       type="button"
-                      onClick={() => { setShowCreateForm(false); setEditingWindow(null); }}
-                      className="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
+                    onClick={handleCloseModal}
+                    variant="contained"
+                    color="error"
+                    size="medium"
                     >
                       Cancel
                     </Buttons>
                     <Buttons
-                      type="submit"
-                      className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700"
-                    >
-                      {editingWindow ? 'Update Window' : 'Create Window'}
+                    type="button"
+                    onClick={editingWindow ? handleUpdateSubmissionWindow : handleCreateSubmissionWindow}
+                    variant="contained"
+                    color="primary"
+                    size="medium"
+                    disabled={loading}
+                  >
+                    {loading ? (
+                      <div className="flex items-center space-x-2">
+                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                        <span>{editingWindow ? 'Updating...' : 'Creating...'}</span>
+                      </div>
+                    ) : (
+                      <div className="flex items-center space-x-2">
+                        {editingWindow ? <Edit3 size={16} /> : <Plus size={16} />}
+                        <span>{editingWindow ? 'Update Window' : 'Create Window'}</span>
+                      </div>
+                    )}
                     </Buttons>
                   </div>
-                </form>
               </div>
             </div>
           )}
@@ -404,7 +629,12 @@ export default function OperationsAdminSubmissionWindowsPage() {
                 <div className="mt-3">
                   <div className="flex items-center justify-between mb-4">
                     <h3 className="text-lg font-medium text-gray-900">Window Details</h3>
-                    <Buttons onClick={() => { setShowDetailsModal(false); setSelectedWindow(null); }} className="text-gray-400 hover:text-gray-600">
+                    <Buttons 
+                      onClick={() => { setShowDetailsModal(false); setSelectedWindow(null); }} 
+                      variant="contained" 
+                      color="primary" 
+                      size="medium"
+                    >
                       <X size={20} />
                     </Buttons>
                   </div>
@@ -462,7 +692,9 @@ export default function OperationsAdminSubmissionWindowsPage() {
                   <div className="mt-6 flex justify-end space-x-3">
                     <Buttons
                       onClick={() => { setShowDetailsModal(false); setSelectedWindow(null); }}
-                      className="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
+                      variant="contained"
+                      color="primary"
+                      size="medium"
                     >
                       Close
                     </Buttons>
@@ -472,7 +704,9 @@ export default function OperationsAdminSubmissionWindowsPage() {
                         setSelectedWindow(null);
                         handleEditWindow(selectedWindow);
                       }}
-                      className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700"
+                      variant="contained"
+                      color="primary"
+                      size="medium"
                     >
                       Edit Window
                     </Buttons>

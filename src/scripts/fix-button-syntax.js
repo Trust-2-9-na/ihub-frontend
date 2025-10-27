@@ -1,99 +1,86 @@
-import { Buttons } from '../components/buttons/index';
 const fs = require('fs');
 const path = require('path');
 
-// Function to fix button syntax issues
-function fixButtonSyntax(content) {
-  // Fix the main issue: <Buttons type= to <Buttons type=
-  content = content.replace(/<Buttons type=/g, '<Buttons type=');
-  
-  // Fix any other similar issues
-  content = content.replace(/<Buttons([^>]*?)>/g, (match, attrs) => {
-    // Ensure proper spacing around attributes
-    return `<Buttons${attrs}>`;
-  });
-  
-  // Fix any remaining button tags that weren't converted
-  content = content.replace(/<button\s+([^>]*?)>/g, '<Buttons $1>');
-  content = content.replace(/<\/button>/g, '</Buttons>');
-  
-  return content;
-}
-
-// Function to process a single file
-function processFile(filePath) {
+function fixButtonSyntaxIssues(filePath) {
   try {
     let content = fs.readFileSync(filePath, 'utf8');
-    const originalContent = content;
+    let hasChanges = false;
     
-    content = fixButtonSyntax(content);
+    // Fix missing space between attributes (e.g., color="default"key={value})
+    const missingSpacePattern = /(\w+="[^"]*")(\w+={[^}]*})/g;
+    const spaceFixedContent = content.replace(missingSpacePattern, (match, attr1, attr2) => {
+      hasChanges = true;
+      return `${attr1} ${attr2}`;
+    });
     
-    if (content !== originalContent) {
-      fs.writeFileSync(filePath, content, 'utf8');
-      console.log(`✅ Fixed: ${filePath}`);
+    // Fix cases where <Buttons> is followed by </button>
+    const mismatchedClosingPattern = /<Buttons([^>]*?)>([\s\S]*?)<\/button>/g;
+    const closingFixedContent = spaceFixedContent.replace(mismatchedClosingPattern, (match, attributes, innerContent) => {
+      hasChanges = true;
+      return `<Buttons${attributes}>${innerContent}</Buttons>`;
+    });
+    
+    // Fix cases where <button> is followed by </Buttons>
+    const mismatchedOpeningPattern = /<button\s+([^>]*?)>([\s\S]*?)<\/Buttons>/g;
+    const openingFixedContent = closingFixedContent.replace(mismatchedOpeningPattern, (match, attributes, innerContent) => {
+      hasChanges = true;
+      return `<Buttons variant="outlined" color="default"${attributes}>${innerContent}</Buttons>`;
+    });
+    
+    if (hasChanges) {
+      fs.writeFileSync(filePath, openingFixedContent, 'utf8');
+      console.log(`✅ Fixed syntax issues: ${filePath}`);
       return true;
     }
     
     return false;
   } catch (error) {
-    console.error(`❌ Error processing ${filePath}:`, error.message);
+    console.error(`❌ Error fixing ${filePath}:`, error.message);
     return false;
   }
 }
 
-// Function to recursively find all TypeScript/JavaScript files
-function findFiles(dir, extensions = ['.tsx', '.ts', '.jsx', '.js']) {
-  let files = [];
+function findTsxFiles(dir) {
+  const files = [];
   
-  try {
-    const items = fs.readdirSync(dir);
+  function traverse(currentDir) {
+    const items = fs.readdirSync(currentDir);
     
     for (const item of items) {
-      const fullPath = path.join(dir, item);
+      const fullPath = path.join(currentDir, item);
       const stat = fs.statSync(fullPath);
       
-      if (stat.isDirectory()) {
-        // Skip node_modules and other irrelevant directories
-        if (!['node_modules', '.git', '.next', 'dist', 'build'].includes(item)) {
-          files = files.concat(findFiles(fullPath, extensions));
-        }
-      } else if (extensions.some(ext => item.endsWith(ext))) {
+      if (stat.isDirectory() && !item.startsWith('.') && item !== 'node_modules') {
+        traverse(fullPath);
+      } else if (item.endsWith('.tsx') || item.endsWith('.ts')) {
         files.push(fullPath);
       }
     }
-  } catch (error) {
-    console.error(`Error reading directory ${dir}:`, error.message);
   }
   
+  traverse(dir);
   return files;
 }
 
-// Main execution
 function main() {
-  console.log('🔧 Fixing button syntax issues...\n');
-  
   const srcDir = path.join(__dirname, '..');
-  const files = findFiles(srcDir);
+  const tsxFiles = findTsxFiles(srcDir);
   
-  let processedCount = 0;
-  let modifiedCount = 0;
+  console.log(`🔍 Checking ${tsxFiles.length} TypeScript files for button syntax issues...`);
   
-  for (const file of files) {
-    processedCount++;
-    if (processFile(file)) {
-      modifiedCount++;
+  let fixedCount = 0;
+  
+  for (const file of tsxFiles) {
+    if (fixButtonSyntaxIssues(file)) {
+      fixedCount++;
     }
   }
   
-  console.log(`\n📊 Summary:`);
-  console.log(`   Files processed: ${processedCount}`);
-  console.log(`   Files modified: ${modifiedCount}`);
-  console.log(`\n🎉 Button syntax fixes completed!`);
+  console.log(`\n✨ Fix complete! Fixed ${fixedCount} files.`);
 }
 
-// Run the script
 if (require.main === module) {
   main();
 }
 
-module.exports = { processFile, findFiles };
+module.exports = { fixButtonSyntaxIssues };

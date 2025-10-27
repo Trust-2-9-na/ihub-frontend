@@ -256,8 +256,7 @@ export default function MentorEventCreationModal({
                 Target Audience *
               </label>
               <div className="grid grid-cols-2 gap-4 mb-4">
-                <button
-                  onClick={() => handleInputChange('targetType', 'students')}
+                <Buttons variant="outlined" color="default" onClick={() => handleInputChange('targetType', 'students')}
                   className={`p-3 rounded-lg border transition-colors ${
                     eventData.targetType === 'students'
                       ? 'border-blue-500 bg-blue-50'
@@ -268,9 +267,8 @@ export default function MentorEventCreationModal({
                     <Users size={16} />
                     <span className="text-sm font-medium">Students ({assignedStudents.length})</span>
                   </div>
-                </button>
-                <button
-                  onClick={() => handleInputChange('targetType', 'teams')}
+                </Buttons>
+                <Buttons variant="outlined" color="default" onClick={() => handleInputChange('targetType', 'teams')}
                   className={`p-3 rounded-lg border transition-colors ${
                     eventData.targetType === 'teams'
                       ? 'border-blue-500 bg-blue-50'
@@ -281,7 +279,7 @@ export default function MentorEventCreationModal({
                     <Target size={16} />
                     <span className="text-sm font-medium">Teams ({assignedTeams.length})</span>
                   </div>
-                </button>
+                </Buttons>
               </div>
 
               {/* Select All */}

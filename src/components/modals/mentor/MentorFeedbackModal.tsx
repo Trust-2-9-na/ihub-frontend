@@ -157,8 +157,7 @@ export default function MentorFeedbackModal({
               </label>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                 {grades.map((grade) => (
-                  <button
-                    key={grade.value}
+                  <Buttons variant="outlined" color="default" key={grade.value}
                     onClick={() => handleInputChange('grade', grade.value)}
                     className={`flex items-center justify-center space-x-2 p-3 rounded-lg border transition-colors ${
                       feedbackData.grade === grade.value
@@ -168,7 +167,7 @@ export default function MentorFeedbackModal({
                   >
                     <Star size={16} className={grade.color} />
                     <span className="text-sm font-medium text-gray-700">{grade.value}</span>
-                  </button>
+                  </Buttons>
                 ))}
               </div>
             </div>

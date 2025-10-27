@@ -1,6 +1,8 @@
 import React from 'react';
 import { Activity, User, Calendar, Clock, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 
+import { Buttons } from '../buttons';
+
 interface CohortActivityLogProps {
   activities: any[];
   loading: boolean;
@@ -250,9 +252,9 @@ export default function CohortActivityLog({ activities, loading }: CohortActivit
           </div>
           
           <div className="mt-4 flex justify-end">
-            <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium">
+            <Buttons variant="contained" color="add">
               Apply Filters
-            </button>
+            </Buttons>
           </div>
         </div>
       </div>

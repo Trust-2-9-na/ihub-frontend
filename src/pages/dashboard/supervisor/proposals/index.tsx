@@ -99,7 +99,7 @@ export default function SupervisorProposalsPage() {
 
           <button>
             
-          </button>
+          </Buttons>
 
           {/* Stats */}
           {stats && <ProposalReviewStats stats={stats} loading={loading} />}

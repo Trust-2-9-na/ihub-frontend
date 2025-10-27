@@ -114,7 +114,7 @@ export default function MessageNotification({
 
         {/* Actions */}
         <div className="flex items-center justify-between mt-3 pt-2 border-t border-gray-100">
-          <Buttons variant="text" color="add"onClick={handleClick}
+          <Buttons variant="text" color="add" onClick={handleClick}
             
           >
             View Message

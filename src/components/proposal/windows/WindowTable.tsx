@@ -183,18 +183,27 @@ export default function WindowTable({
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                   <div className="flex items-center justify-end space-x-2">
-                    <Buttons onClick={() => onViewDetails(window)}
-                      className="text-blue-600 hover:text-blue-900"
+                    <Buttons 
+                      onClick={() => onViewDetails(window)}
+                      variant="contained"
+                      color="primary"
+                      size="medium"
                     >
                       View
                     </Buttons>
-                    <Buttons onClick={() => onEdit(window)}
-                      className="text-indigo-600 hover:text-indigo-900"
+                    <Buttons 
+                      onClick={() => onEdit(window)}
+                      variant="contained"
+                      color="primary"
+                      size="medium"
                     >
                       Edit
                     </Buttons>
-                    <Buttons onClick={() => onDelete(window.id)}
-                      className="text-red-600 hover:text-red-900"
+                    <Buttons 
+                      onClick={() => onDelete(window.id)}
+                      variant="contained"
+                      color="primary"
+                      size="medium"
                     >
                       Delete
                     </Buttons>

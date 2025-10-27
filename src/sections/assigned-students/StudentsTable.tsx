@@ -104,13 +104,11 @@ export default function StudentsTable({
             {hasActiveFilters ? 'No students match your current filters.' : 'You don\'t have any students assigned to you yet.'}
           </p>
           {hasActiveFilters ? (
-            <Buttons onClick={onClearFilters}
-              className="inline-flex items-center px-4 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-200"
-            >
+            <Buttons onClick={onClearFilters} variant="contained" color="primary" size="medium">
               Clear Filters
             </Buttons>
           ) : (
-            <Buttons className="inline-flex items-center px-4 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-200">
+            <Buttons variant="contained" color="primary" size="medium">
               <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
               </svg>

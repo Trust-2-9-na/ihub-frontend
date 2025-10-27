@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { TextInput, TextAreaInput, DateInput } from '../../inputs';
+import { TextInput, TextAreaInput } from '../../inputs';
 import { Buttons } from '../../buttons';
+import { Calendar, X, Plus, Edit3, Users } from 'lucide-react';
 
 interface Cohort {
   id: string;
@@ -35,6 +36,7 @@ export function CohortForm({ cohort, onSubmit, onCancel, title }: CohortFormProp
   });
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
     if (cohort) {
@@ -47,6 +49,65 @@ export function CohortForm({ cohort, onSubmit, onCancel, title }: CohortFormProp
     }
   }, [cohort]);
 
+  // Real-time validation for date fields
+  const validateDateField = (field: 'startDate' | 'endDate', value: string) => {
+    const errors = { ...formErrors };
+
+    if (field === 'startDate') {
+      if (!value) {
+        errors.startDate = 'Start date is required';
+      } else {
+        const startDate = new Date(value);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        if (startDate < today) {
+          errors.startDate = 'Start date cannot be in the past';
+        } else {
+          delete errors.startDate;
+        }
+
+        // Check end date relationship
+        if (formData.endDate) {
+          const endDate = new Date(formData.endDate);
+          if (startDate >= endDate) {
+            errors.endDate = 'End date must be after start date';
+          } else {
+            delete errors.endDate;
+          }
+        }
+      }
+    }
+
+    if (field === 'endDate') {
+      if (!value) {
+        errors.endDate = 'End date is required';
+      } else {
+        const endDate = new Date(value);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        if (endDate < today) {
+          errors.endDate = 'End date cannot be in the past';
+        } else {
+          delete errors.endDate;
+        }
+
+        // Check start date relationship
+        if (formData.startDate) {
+          const startDate = new Date(formData.startDate);
+          if (startDate >= endDate) {
+            errors.endDate = 'End date must be after start date';
+          } else {
+            delete errors.endDate;
+          }
+        }
+      }
+    }
+
+    setFormErrors(errors);
+  };
+
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
 
@@ -58,12 +119,29 @@ export function CohortForm({ cohort, onSubmit, onCancel, title }: CohortFormProp
       newErrors.description = 'Description is required';
     }
 
+    // Validate dates using the same logic as validateDateField
     if (!formData.startDate) {
       newErrors.startDate = 'Start date is required';
+    } else {
+      const startDate = new Date(formData.startDate);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      if (startDate < today) {
+        newErrors.startDate = 'Start date cannot be in the past';
+      }
     }
 
     if (!formData.endDate) {
       newErrors.endDate = 'End date is required';
+    } else {
+      const endDate = new Date(formData.endDate);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      if (endDate < today) {
+        newErrors.endDate = 'End date cannot be in the past';
+      }
     }
 
     if (formData.startDate && formData.endDate && formData.startDate >= formData.endDate) {
@@ -71,6 +149,7 @@ export function CohortForm({ cohort, onSubmit, onCancel, title }: CohortFormProp
     }
 
     setErrors(newErrors);
+    setFormErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
@@ -108,67 +187,155 @@ export function CohortForm({ cohort, onSubmit, onCancel, title }: CohortFormProp
     if (errors[name]) {
       setErrors(prev => ({ ...prev, [name]: '' }));
     }
+    if (formErrors[name]) {
+      setFormErrors(prev => ({ ...prev, [name]: '' }));
+    }
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 overflow-y-auto h-full w-full z-50 flex items-center justify-center p-4">
-      <div className="relative mx-auto w-full max-w-2xl bg-white rounded-lg shadow-lg">
-        <div className="p-6">
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
-            <Buttons 
-              onClick={onCancel}
-              className="text-gray-400 hover:text-gray-600"
-            >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </Buttons>
+    <div className="fixed inset-0 bg-black bg-opacity-50 overflow-y-auto h-full w-full z-50 flex justify-center items-center p-4">
+      <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        {/* Modal Header */}
+        <div className="flex items-center justify-between p-6 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-t-xl">
+          <div className="flex items-center space-x-3">
+            <div className="p-2 bg-blue-100 rounded-lg">
+              {cohort ? (
+                <Edit3 className="w-6 h-6 text-blue-600" />
+              ) : (
+                <Plus className="w-6 h-6 text-blue-600" />
+              )}
+            </div>
+            <div>
+              <h3 className="text-xl font-bold text-gray-900">
+                {cohort ? 'Edit Cohort' : 'Create New Cohort'}
+              </h3>
+              <p className="text-sm text-gray-600 mt-1">
+                {cohort ? 'Update the cohort details' : 'Set up a new cohort for students'}
+              </p>
+            </div>
           </div>
+          <Buttons
+            onClick={onCancel}
+            variant="contained"
+            color="error"
+            size="medium"
+            className="p-2"
+          >
+            <X size={20} />
+          </Buttons>
+        </div>
+
+        {/* Modal Body */}
+        <div className="p-6 space-y-6">
 
           <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Name */}
-            <TextInput
-              label="Cohort Name"
-              name="name"
-              value={formData.name}
-              onChange={(value) => handleChange('name', value)}
-              placeholder="Enter cohort name"
-              required
-              error={errors.name}
-            />
+            {/* Basic Information */}
+            <div className="space-y-4">
+              <div className="flex items-center space-x-2 mb-4">
+                <Users className="w-5 h-5 text-blue-600" />
+                <h4 className="text-lg font-semibold text-gray-900">Basic Information</h4>
+              </div>
 
-            {/* Description */}
-            <TextAreaInput
-              label="Description"
-              name="description"
-              value={formData.description}
-              onChange={(value) => handleChange('description', value)}
-              rows={4}
-              placeholder="Enter cohort description"
-              required
-              error={errors.description}
-            />
-
-            {/* Date Range */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <DateInput
-                label="Start Date"
-                name="startDate"
-                value={formData.startDate}
-                onChange={(value) => handleChange('startDate', value)}
+              <TextInput
+                label="Cohort Name"
+                name="name"
+                value={formData.name}
+                onChange={(value) => handleChange('name', value)}
+                placeholder="Enter cohort name"
                 required
-                error={errors.startDate}
+                error={errors.name}
+                helperText="Choose a clear and descriptive name for this cohort"
               />
 
-              <DateInput
-                label="End Date"
-                name="endDate"
-                value={formData.endDate}
-                onChange={(value) => handleChange('endDate', value)}
+              <TextAreaInput
+                label="Description"
+                name="description"
+                value={formData.description}
+                onChange={(value) => handleChange('description', value)}
+                rows={4}
+                placeholder="Enter cohort description"
                 required
-                error={errors.endDate}
+                error={errors.description}
+                helperText="Provide a detailed description of the cohort's purpose and goals"
               />
+            </div>
+
+            {/* Timeline */}
+            <div className="space-y-4">
+              <div className="flex items-center space-x-2 mb-4">
+                <Calendar className="w-5 h-5 text-blue-600" />
+                <h4 className="text-lg font-semibold text-gray-900">Timeline</h4>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="input-container">
+                  <label htmlFor="startDate" className="input-label">
+                    Start Date<span className="input-label-required">*</span>
+                  </label>
+                  <div className="input-wrapper">
+                    <input
+                      id="startDate"
+                      name="startDate"
+                      type="date"
+                      value={formData.startDate}
+                      min={new Date().toISOString().split('T')[0]}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        setFormData(prev => ({ ...prev, startDate: value }));
+                        validateDateField('startDate', value);
+                      }}
+                      required
+                      className={`input-field ${formErrors.startDate ? 'input-field-error' : 'input-field-default'}`}
+                    />
+                  </div>
+                  {formErrors.startDate && (
+                    <div className="input-message-container">
+                      <div className="input-error-message">
+                        <span className="input-error-text">{formErrors.startDate}</span>
+                      </div>
+                    </div>
+                  )}
+                  {!formErrors.startDate && (
+                    <div className="input-message-container">
+                      <div className="input-helper-text">When the cohort will begin</div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="input-container">
+                  <label htmlFor="endDate" className="input-label">
+                    End Date<span className="input-label-required">*</span>
+                  </label>
+                  <div className="input-wrapper">
+                    <input
+                      id="endDate"
+                      name="endDate"
+                      type="date"
+                      value={formData.endDate}
+                      min={formData.startDate || new Date().toISOString().split('T')[0]}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        setFormData(prev => ({ ...prev, endDate: value }));
+                        validateDateField('endDate', value);
+                      }}
+                      required
+                      className={`input-field ${formErrors.endDate ? 'input-field-error' : 'input-field-default'}`}
+                    />
+                  </div>
+                  {formErrors.endDate && (
+                    <div className="input-message-container">
+                      <div className="input-error-message">
+                        <span className="input-error-text">{formErrors.endDate}</span>
+                      </div>
+                    </div>
+                  )}
+                  {!formErrors.endDate && (
+                    <div className="input-message-container">
+                      <div className="input-helper-text">When the cohort will end</div>
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
 
             {/* Form Actions */}
@@ -176,14 +343,18 @@ export function CohortForm({ cohort, onSubmit, onCancel, title }: CohortFormProp
               <Buttons 
                 type="button"
                 onClick={onCancel}
-                className="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
+                variant="contained"
+                color="error"
+                size="medium"
               >
                 Cancel
               </Buttons>
               <Buttons 
                 type="submit"
                 disabled={loading}
-                className="px-4 py-2 border border-transparent rounded-md text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50"
+                variant="contained"
+                color="primary"
+                size="medium"
               >
                 {loading ? 'Saving...' : (cohort ? 'Update Cohort' : 'Create Cohort')}
               </Buttons>

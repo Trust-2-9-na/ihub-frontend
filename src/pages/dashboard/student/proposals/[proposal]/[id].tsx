@@ -4,6 +4,7 @@ import DashboardLayout from '../../../../../layouts/DashboardLayout';
 import RoleRedirect from '../../../../../guards/RoleRedirect';
 import { FileText, ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import { Buttons } from '../../../../../components/buttons';
 import { ProposalDetail } from "../../../../../types/proposal.js";
 import ProposalDetailHeader from "../../../../../sections/header/proposal/ProposalDetailHeader";
 import ProposalDetailCard from "../../../../../components/cards/proposal/ProposalDetailCard";
@@ -91,10 +92,15 @@ export default function ProposalDetails() {
             <p className="text-gray-600 mb-6">
               The proposal you're looking for doesn't exist or has been removed.
             </p>
-            <Link href="/dashboard/student/proposals" className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2">
+            <Buttons
+              onClick={() => window.location.href = '/dashboard/student/proposals'}
+              variant="contained"
+              color="primary"
+              size="medium"
+            >
               <ArrowLeft size={20} />
               <span>Back to Proposals</span>
-            </Link>
+            </Buttons>
           </div>
         </DashboardLayout>
       </RoleRedirect>

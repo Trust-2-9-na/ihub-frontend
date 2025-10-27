@@ -27,12 +27,13 @@ import { Buttons } from '../../buttons';
 interface UserTableProps {
   users: User[];
   onViewUser: (user: User) => void;
-  onEditUser: (user: User) => void;
-  onToggleUserStatus: (userId: string, currentStatus: string) => void;
+  onEditUser?: (user: User) => void;
+  onToggleUserStatus?: (userId: string, currentStatus: string) => void;
   loading?: boolean;
   selectable?: boolean;
   selectedUsers?: string[];
   onSelectionChange?: (selectedIds: string[]) => void;
+  viewOnly?: boolean; // For Operations Admin - view only mode
 }
 
 export function UserTable({ 
@@ -43,7 +44,8 @@ export function UserTable({
   loading = false,
   selectable = false,
   selectedUsers = [],
-  onSelectionChange
+  onSelectionChange,
+  viewOnly = false
 }: UserTableProps) {
   const getRoleIcon = (role: string) => {
     switch (role) {
@@ -111,7 +113,7 @@ export function UserTable({
 
   if (loading) {
     return (
-      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-lg overflow-hidden">
         <div className="p-8">
           <div className="animate-pulse space-y-4">
             {[...Array(5)].map((_, index) => (
@@ -131,7 +133,7 @@ export function UserTable({
 
   if (users.length === 0) {
     return (
-      <div className="text-center py-12 bg-white rounded-lg border border-gray-200">
+      <div className="text-center py-12 bg-white rounded-lg">
         <Users size={48} className="mx-auto text-gray-400 mb-4" />
         <h3 className="text-lg font-medium text-gray-900 mb-2">No users found</h3>
         <p className="text-gray-600 mb-6">
@@ -142,11 +144,11 @@ export function UserTable({
   }
 
   return (
-    <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+    <div className="bg-white rounded-lg overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full">
-          <thead className="bg-gray-50">
-            <tr>
+          <thead>
+            <tr className="border-b border-gray-200">
               {selectable && (
                 <th className="px-6 py-3 text-left">
                   <input
@@ -157,12 +159,11 @@ export function UserTable({
                   />
                 </th>
               )}
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contact</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Login</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+              <th className="px-6 py-3 text-left text-sm font-medium text-gray-900">Name</th>
+              <th className="px-6 py-3 text-left text-sm font-medium text-gray-900">Title</th>
+              <th className="px-6 py-3 text-left text-sm font-medium text-gray-900">Status</th>
+              <th className="px-6 py-3 text-left text-sm font-medium text-gray-900">Role</th>
+              <th className="px-6 py-3 text-right text-sm font-medium text-gray-900">Action</th>
             </tr>
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
@@ -181,8 +182,8 @@ export function UserTable({
                 <td className="px-6 py-4 whitespace-nowrap">
                   <div className="flex items-center">
                     <div className="flex-shrink-0 h-10 w-10">
-                      <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center">
-                        <span className="text-sm font-medium text-blue-600">
+                      <div className="h-10 w-10 rounded-full bg-gray-100 flex items-center justify-center">
+                        <span className="text-sm font-medium text-gray-600">
                           {user.firstName.charAt(0)}{user.lastName.charAt(0)}
                         </span>
                       </div>
@@ -191,60 +192,48 @@ export function UserTable({
                       <div className="text-sm font-medium text-gray-900">
                         {user.firstName} {user.lastName}
                       </div>
-                      <div className="text-sm text-gray-500">@{user.username}</div>
+                      <div className="text-sm text-gray-500">{user.email}</div>
                     </div>
                   </div>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap">
-                  <div className="flex items-center">
-                    {getRoleIcon(user.role)}
-                    <span className={`ml-2 inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getRoleColor(user.role)}`}>
-                      {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
-                    </span>
+                  <div>
+                    <div className="text-sm font-medium text-gray-900">
+                      {user.role === 'student' ? 'Student' : 
+                       user.role === 'supervisor' ? 'Supervisor' :
+                       user.role === 'mentor' ? 'Mentor' : 
+                       user.role === 'admin' ? 'Administrator' : 'User'}
+                    </div>
+                    <div className="text-sm text-gray-500">
+                      {user.role === 'student' ? 'Academic Program' : 
+                       user.role === 'supervisor' ? 'Faculty' :
+                       user.role === 'mentor' ? 'Industry Expert' : 
+                       user.role === 'admin' ? 'System Management' : 'General'}
+                    </div>
                   </div>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap">
-                  <div className="text-sm text-gray-900">{user.email}</div>
-                  {user.phone && (
-                    <div className="text-sm text-gray-500">{user.phone}</div>
-                  )}
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(user.status)}`}>
-                    {user.status.charAt(0).toUpperCase() + user.status.slice(1)}
+                  <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(user.status)}`}>
+                    {user.status === 'active' ? 'Active' : 
+                     user.status === 'disabled' ? 'Inactive' : 
+                     user.status === 'pending' ? 'Pending' : user.status}
                   </span>
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                  {user.lastLogin ? new Date(user.lastLogin).toLocaleDateString() : 'Never'}
+                <td className="px-6 py-4 whitespace-nowrap">
+                  <div className="text-sm text-gray-900">
+                    {user.role === 'student' ? 'Student' : 
+                     user.role === 'supervisor' ? 'Supervisor' :
+                     user.role === 'mentor' ? 'Mentor' : 
+                     user.role === 'admin' ? 'Administrator' : user.role}
+                  </div>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                  <div className="flex items-center gap-2">
-                    <Buttons 
-                      onClick={() => onViewUser(user)}
-                      className="text-blue-600 hover:text-blue-900 p-1"
-                      title="View Details"
-                    >
-                      <Eye size={16} />
-                    </Buttons>
-                    <Buttons 
-                      onClick={() => onEditUser(user)}
-                      className="text-green-600 hover:text-green-900 p-1" 
-                      title="Edit User"
-                    >
-                      <Edit size={16} />
-                    </Buttons>
-                    <Buttons 
-                      onClick={() => onToggleUserStatus(user.id, user.status)}
-                      className={`p-1 ${
-                        user.status === "active" 
-                          ? "text-red-600 hover:text-red-900" 
-                          : "text-green-600 hover:text-green-900"
-                      }`}
-                      title={user.status === "active" ? "Disable User" : "Enable User"}
-                    >
-                      {user.status === "active" ? <UserX size={16} /> : <UserCheck2 size={16} />}
-                    </Buttons>
-                  </div>
+                  <button
+                    onClick={() => viewOnly ? onViewUser(user) : (onEditUser ? onEditUser(user) : onViewUser(user))}
+                    className="text-indigo-600 hover:text-indigo-900 font-medium"
+                  >
+                    {viewOnly ? 'View' : 'Edit'}
+                  </button>
                 </td>
               </tr>
             ))}

@@ -306,7 +306,7 @@ export default function CohortResources({ cohortId }: CohortResourcesProps) {
                       <span>•</span>
                       <span>{resource.downloadCount} downloads</span>
                     </div>
-                    <Buttons className="px-4 py-2 bg-teal-600 text-white text-sm font-medium rounded-lg hover:bg-teal-700 transition-colors opacity-0 group-hover:opacity-100">
+                    <Buttons variant="contained" color="success" size="small" className="opacity-0 group-hover:opacity-100">
                       {resource.type === 'video' ? 'Watch' : 'Download'}
                     </Buttons>
                   </div>

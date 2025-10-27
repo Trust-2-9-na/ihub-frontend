@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { User } from '../../context/AuthContext';
 import { isProfileComplete } from '../../lib/utils/profileCompletion';
 import ProfileCompletionModal from '../modals/ProfileCompletionModal';
+import { studentUserApi, mentorUserApi, supervisorUserApi, systemAdminUserApi } from '../../lib/api/users';
 
 interface ProfileCompletionGuardProps {
   children: React.ReactNode;
@@ -14,10 +15,115 @@ export default function ProfileCompletionGuard({
   children, 
   redirectTo 
 }: ProfileCompletionGuardProps) {
-  const { user, isLoading } = useAuth();
+  const { user, isLoading, logout } = useAuth();
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [showWarningModal, setShowWarningModal] = useState(false);
   const [isChecking, setIsChecking] = useState(true);
+  const [freshUserData, setFreshUserData] = useState<User | null>(null);
+
+  // Helper function to get user_id from user object (same as ProfileCompletionModal)
+  const getUserDatabaseId = (user: any): string => {
+    if (user.user_id && typeof user.user_id === 'number') {
+      return user.user_id.toString();
+    }
+
+    const uuidToIdMap: { [key: string]: string } = {
+      'dd49567b-3041-4792-9168-5637d23518bd': '1', // sysadmin@domain.com
+      '597a6bb5-692e-4b43-97a3-6fbd0217a802': '2', // tnachokwe@gmail.com
+      '64fcb3e9-aea6-41aa-95c7-ee036a6ebfaa': '3', // phali@gmail.com
+    };
+
+    const mappedId = uuidToIdMap[user.id];
+    if (mappedId) {
+      return mappedId;
+    }
+
+    return user.id;
+  };
+
+  // Function to fetch fresh profile data
+  const fetchFreshProfileData = async () => {
+    if (!user) return null;
+
+    try {
+      console.log('🔍 ProfileCompletionGuard: Fetching fresh profile data for:', { userId: user.id, role: user.role });
+      
+      let response;
+      
+      // Use role-specific API calls (same as ProfileCompletionModal)
+      switch (user.role) {
+        case 'student':
+          response = await studentUserApi.getProfile();
+          break;
+        case 'mentor':
+          response = await mentorUserApi.getProfile();
+          break;
+        case 'supervisor':
+          response = await supervisorUserApi.getProfile();
+          break;
+        case 'admin':
+          const userIdToUse = getUserDatabaseId(user);
+          response = await systemAdminUserApi.getProfile(userIdToUse);
+          break;
+        default:
+          console.warn('⚠️ Unsupported user role for profile check:', user.role);
+          return user; // Return original user data
+      }
+
+      console.log('📡 ProfileCompletionGuard: API response:', response);
+
+      if (response.success) {
+        // Parse the response data (same logic as ProfileCompletionModal)
+        let profileData: any;
+        
+        if (response.data && (response.data as any).profiles && Array.isArray((response.data as any).profiles) && (response.data as any).profiles.length > 0) {
+          profileData = (response.data as any).profiles[0];
+        } else if (response.data && response.data.profile) {
+          profileData = response.data.profile;
+        } else if (response.data && (response.data as any).data && (response.data as any).data.profiles && Array.isArray((response.data as any).data.profiles) && (response.data as any).data.profiles.length > 0) {
+          profileData = (response.data as any).data.profiles[0];
+        } else if (response.user) {
+          profileData = response.user;
+        } else if (response.data) {
+          profileData = response.data;
+        } else {
+          console.warn('⚠️ No valid profile data found, using original user data');
+          return user;
+        }
+
+        // Create enhanced user object with fresh profile data
+        const enhancedUser: User = {
+          ...user,
+          first_name: profileData.first_name || user.first_name,
+          last_name: profileData.last_name || user.last_name,
+          phone: profileData.phone || user.phone,
+          address: profileData.address || user.address,
+          bio: profileData.bio || user.bio,
+          // Role-specific fields
+          ...(user.role === 'student' && {
+            school: profileData.student?.school || profileData.school || user.school,
+            program: profileData.student?.program || profileData.program || user.program,
+            year_of_study: profileData.student?.year_of_study || profileData.year_of_study || user.year_of_study,
+          }),
+          ...((user.role === 'mentor' || user.role === 'supervisor') && {
+            department: profileData.mentor?.department || profileData.supervisor?.department || profileData.department || user.department,
+            organization: profileData.mentor?.organization || profileData.supervisor?.organization || profileData.organization || user.organization,
+            expertise: profileData.mentor?.expertise || profileData.supervisor?.expertise || profileData.expertise || user.expertise,
+            years_exp: profileData.mentor?.years_exp || profileData.supervisor?.years_exp || profileData.years_exp || user.years_exp,
+          }),
+        };
+
+        console.log('✅ ProfileCompletionGuard: Enhanced user data:', enhancedUser);
+        return enhancedUser;
+      } else {
+        console.warn('⚠️ Failed to fetch profile data, using original user data');
+        return user;
+      }
+    } catch (error) {
+      console.error('❌ Error fetching fresh profile data:', error);
+      return user; // Fallback to original user data
+    }
+  };
 
   useEffect(() => {
     // Only run on client side
@@ -32,14 +138,28 @@ export default function ProfileCompletionGuard({
       return;
     }
 
-    // Check if profile is complete
-    const profileComplete = isProfileComplete(user);
-    
-    if (!profileComplete) {
-      setShowWarningModal(true);
-    }
-    
-    setIsChecking(false);
+    // Fetch fresh profile data and check completion
+    const checkProfileCompletion = async () => {
+      console.log('🔍 ProfileCompletionGuard: Checking profile completion for user:', user);
+      
+      const freshData = await fetchFreshProfileData();
+      setFreshUserData(freshData);
+      
+      if (freshData) {
+        const profileComplete = isProfileComplete(freshData);
+        console.log('📋 ProfileCompletionGuard: Profile complete?', profileComplete);
+        console.log('📋 ProfileCompletionGuard: Fresh user data:', freshData);
+        
+        if (!profileComplete) {
+          console.log('⚠️ ProfileCompletionGuard: Profile incomplete, showing warning modal');
+          setShowWarningModal(true);
+        }
+      }
+      
+      setIsChecking(false);
+    };
+
+    checkProfileCompletion();
   }, [user, isLoading]);
 
   // Show loading state while checking
@@ -55,7 +175,8 @@ export default function ProfileCompletionGuard({
   }
 
   // If profile is incomplete, show modal and block access
-  if (!isProfileComplete(user)) {
+  const userToCheck = freshUserData || user;
+  if (!isProfileComplete(userToCheck)) {
     return (
       <>
         {/* Profile Completion Form Modal */}
@@ -100,9 +221,14 @@ export default function ProfileCompletionGuard({
                   Complete Profile
                 </button>
                 <button
-                  onClick={() => {
-                    // Logout user if they don't want to complete profile
-                    window.location.href = '/auth/login';
+                  onClick={async () => {
+                    try {
+                      await logout();
+                      window.location.href = '/auth/login';
+                    } catch (error) {
+                      console.error('Error during logout:', error);
+                      window.location.href = '/auth/login';
+                    }
                   }}
                   className="flex-1 bg-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-400 transition-colors focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
                 >

@@ -15,8 +15,16 @@ export default function SubmittedProposalsTable({
   onViewDetails, 
   onEditProposal 
 }: SubmittedProposalsTableProps) {
+  // Debug logging
+  console.log('📊 Table: Received proposals:', proposals);
+  console.log('📊 Table: Number of proposals:', proposals.length);
+  console.log('📊 Table: Loading state:', loading);
+  console.log('📊 Table: First proposal:', proposals[0]);
+  
   // Filter out drafts
   const nonDraftProposals = proposals.filter(p => p.status !== 'draft');
+  console.log('📊 Table: Non-draft proposals:', nonDraftProposals.length);
+  console.log('📊 Table: Non-draft proposals:', nonDraftProposals);
 
   if (loading && proposals.length === 0) {
     return (
@@ -40,13 +48,17 @@ export default function SubmittedProposalsTable({
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Buttons
             onClick={() => window.location.href = '/dashboard/student/proposals'}
-            className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-6 py-3 rounded-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5"
+            variant="contained"
+            color="primary"
+            size="medium"
           >
             Create Your First Proposal
           </Buttons>
           <Buttons
             onClick={() => window.location.href = '/dashboard/student/application'}
-            className="border border-gray-300 shadow-sm text-gray-700 bg-white hover:bg-gray-50 px-6 py-3 rounded-lg font-semibold transition-all duration-200"
+            variant="contained"
+            color="primary"
+            size="medium"
           >
             Application Form
           </Buttons>
@@ -139,14 +151,18 @@ export default function SubmittedProposalsTable({
                 <div className="flex items-center justify-end space-x-2">
                   <Buttons
                     onClick={() => onViewDetails(proposal)}
-                    className="text-blue-600 hover:text-blue-900 text-sm font-medium"
+                    variant="contained"
+                    color="primary"
+                    size="medium"
                   >
                     View
                   </Buttons>
                   {proposal.status === 'draft' && (
                     <Buttons
                       onClick={() => onEditProposal(proposal)}
-                      className="text-gray-600 hover:text-gray-900 text-sm font-medium"
+                      variant="contained"
+                      color="primary"
+                      size="medium"
                     >
                       Edit
                     </Buttons>

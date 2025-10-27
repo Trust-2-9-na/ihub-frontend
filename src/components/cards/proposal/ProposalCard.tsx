@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Eye, User, Building, Calendar } from 'lucide-react';
 import { ProposalSubmission } from '../../types/proposal';
 import ProposalStatusBadge from '../../proposal/common/ProposalStatusBadge';
+import { Buttons } from '../../buttons';
 
 interface ProposalCardProps {
   proposal: ProposalSubmission;
@@ -51,19 +52,26 @@ export default function ProposalCard({ proposal }: ProposalCardProps) {
 
       {/* Actions */}
       <div className="flex gap-2">
-        <Link
-          href={`/dashboard/student/proposals/${proposal.id}`}
-          className="flex-1 bg-blue-600 text-white px-3 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors flex items-center justify-center"
-        >
-          <Eye size={14} className="mr-1" />
-          View Details
+        <Link href={`/dashboard/student/proposals/${proposal.id}`} className="flex-1">
+          <Buttons
+            variant="contained"
+            color="primary"
+            size="small"
+            fullWidth
+          >
+            <Eye size={14} className="mr-1" />
+            View Details
+          </Buttons>
         </Link>
         {proposal.status === "draft" && (
-          <Link
-            href={`/dashboard/student/application?edit=${proposal.id}`}
-            className="bg-gray-600 text-white px-3 py-2 rounded-lg text-sm font-medium hover:bg-gray-700 transition-colors flex items-center justify-center"
-          >
-            Edit
+          <Link href={`/dashboard/student/application?edit=${proposal.id}`}>
+            <Buttons
+              variant="contained"
+              color="default"
+              size="small"
+            >
+              Edit
+            </Buttons>
           </Link>
         )}
       </div>

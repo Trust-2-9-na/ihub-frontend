@@ -569,7 +569,7 @@ function FeedbackStep({
                   className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
                   onKeyPress={(e) => e.key === 'Enter' && handleAddRecommendation()}
                 />
-                <Buttons variant="contained" color="add"type="button"
+                <Buttons variant="contained" color="add" type="button"
                   onClick={handleAddRecommendation}
                   
                 >

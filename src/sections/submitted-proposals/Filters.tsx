@@ -116,7 +116,9 @@ export default function Filters({ filters, onFilterChange, onClearFilters }: Fil
         <div className="mt-6 pt-4 border-t border-gray-200">
           <Buttons 
             onClick={onClearFilters}
-            className="inline-flex items-center px-4 py-2 text-sm font-semibold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 rounded-lg transition-all duration-200"
+            variant="contained"
+            color="primary"
+            size="medium"
           >
             <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />

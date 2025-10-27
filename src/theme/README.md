@@ -1,6 +1,6 @@
 # Theme System Documentation
 
-This document explains how to use the centralized color system in the Innovation Hub Management System (IHMS).
+This document explains how to use the centralized color system in the iHub Management System (IHMS).
 
 ## Brand Colors
 

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import DashboardLayout from '../../../../../layouts/DashboardLayout';
 import ProtectedRoute from '../../../../../guards/ProtectedRoute';
 import { useAuth } from '../../../../../context/AuthContext';
@@ -16,56 +16,13 @@ import {
   Calendar,
   Activity
 } from 'lucide-react';
-
-// Mock data for System Admin - Read-only cohort access
-const mockCohorts = [
-  {
-    id: '1',
-    name: 'Fall 2024 Cohort',
-    description: 'Main cohort for Fall 2024 semester projects',
-    status: 'active',
-    memberCount: 25,
-    maxMembers: 30,
-    startDate: '2024-09-01',
-    endDate: '2024-12-15',
-    department: 'Computer Science',
-    supervisor: 'Dr. Jane Smith',
-    students: 20,
-    mentors: 5
-  },
-  {
-    id: '2',
-    name: 'Spring 2025 Cohort',
-    description: 'Early cohort for Spring 2025 semester',
-    status: 'draft',
-    memberCount: 0,
-    maxMembers: 35,
-    startDate: '2025-01-15',
-    endDate: '2025-04-30',
-    department: 'Engineering',
-    supervisor: 'Dr. Bob Johnson',
-    students: 0,
-    mentors: 0
-  },
-  {
-    id: '3',
-    name: 'Summer 2025 Research Cohort',
-    description: 'Research-focused cohort for summer projects',
-    status: 'inactive',
-    memberCount: 15,
-    maxMembers: 20,
-    startDate: '2025-06-01',
-    endDate: '2025-08-31',
-    department: 'Mathematics',
-    supervisor: 'Dr. Alice Brown',
-    students: 12,
-    mentors: 3
-  }
-];
+import { fetchCohorts, transformCohortAPI, Cohort } from '../../../../../lib/api/cohorts';
 
 export default function SystemAdminCohortsPage() {
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
+  const [cohorts, setCohorts] = useState<Cohort[]>([]);
+  const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [showFilters, setShowFilters] = useState(false);
@@ -78,7 +35,43 @@ export default function SystemAdminCohortsPage() {
     console.log('SystemAdminCohortsPage - User role:', user?.role);
   }
 
-  const filteredCohorts = mockCohorts.filter(cohort => {
+  // Load cohorts from API
+  const loadCohorts = async () => {
+    setLoading(true);
+    setError(null); // Clear previous errors
+    try {
+      console.log('📡 Fetching cohorts from API...');
+      const response = await fetchCohorts(1, 100); // Fetch up to 100 cohorts
+      
+      if (response.data && response.data.cohorts) {
+        // Transform API cohort data to internal format
+        const transformedCohorts = response.data.cohorts.map(transformCohortAPI);
+        setCohorts(transformedCohorts);
+        console.log('✅ Cohorts loaded successfully:', transformedCohorts.length);
+      } else {
+        console.warn('⚠️ No cohorts data in response');
+        setCohorts([]);
+      }
+    } catch (error) {
+      console.error('❌ Error loading cohorts:', error);
+      const errorMessage = error instanceof Error ? error.message : 'Failed to load cohorts';
+      setError(errorMessage);
+      setToast({ 
+        message: errorMessage, 
+        type: 'error' 
+      });
+      setCohorts([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Load cohorts on mount
+  useEffect(() => {
+    loadCohorts();
+  }, []);
+
+  const filteredCohorts = cohorts.filter(cohort => {
     const matchesSearch = searchTerm === '' || 
       cohort.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       cohort.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -89,12 +82,9 @@ export default function SystemAdminCohortsPage() {
     return matchesSearch && matchesStatus;
   });
 
-  const handleRefresh = () => {
-    setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      setToast({ message: 'Data refreshed successfully!', type: 'success' });
-    }, 1000);
+  const handleRefresh = async () => {
+    await loadCohorts();
+    setToast({ message: 'Data refreshed successfully!', type: 'success' });
   };
 
   const handleViewDetails = (cohort: any) => {
@@ -108,11 +98,11 @@ export default function SystemAdminCohortsPage() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'active': return 'bg-green-100 text-green-800';
-      case 'inactive': return 'bg-red-100 text-red-800';
-      case 'draft': return 'bg-yellow-100 text-yellow-800';
-      case 'completed': return 'bg-blue-100 text-blue-800';
-      default: return 'bg-gray-100 text-gray-800';
+      case 'active': return 'bg-green-50 text-green-700 border border-green-200';
+      case 'inactive': return 'bg-red-50 text-red-700 border border-red-200';
+      case 'draft': return 'bg-yellow-50 text-yellow-700 border border-yellow-200';
+      case 'completed': return 'bg-blue-50 text-blue-700 border border-blue-200';
+      default: return 'bg-gray-50 text-gray-700 border border-gray-200';
     }
   };
 
@@ -139,242 +129,312 @@ export default function SystemAdminCohortsPage() {
         }
       >
         <DashboardLayout>
-          <div className="space-y-6 p-6">
+          <div className="space-y-8 p-6 bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
             {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <div className="flex items-center space-x-3">
-                  <Shield className="h-8 w-8 text-purple-600" />
-                  <div>
-                    <h1 className="text-2xl font-bold text-gray-900">Cohort Information (Read-Only)</h1>
-                    <p className="mt-1 text-sm text-gray-500">
-                      View cohort information and statistics only - no editing capabilities
-                    </p>
+            <div className="rounded-2xl shadow-xl p-8 text-white" style={{ backgroundColor: '#0C1E74' }}>
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <div className="flex items-center space-x-3 mb-2">
+                    <div className="bg-white/20 backdrop-blur-sm rounded-xl p-2">
+                      <Shield className="h-8 w-8" />
+                    </div>
+                    <h1 className="text-3xl font-bold">Cohort Management</h1>
                   </div>
+                  <p className="text-purple-100 text-base mt-2">
+                    View and manage all cohort information and statistics
+                  </p>
                 </div>
-              </div>
-              <div className="mt-4 sm:mt-0 flex space-x-3">
-                <Buttons
-                  onClick={handleRefresh}
-                  className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-                >
-                  <RefreshCw size={16} className="mr-2" />
-                  Refresh
-                </Buttons>
-                <Buttons
-                  onClick={() => setShowFilters(!showFilters)}
-                  className={`inline-flex items-center px-4 py-2 border rounded-md shadow-sm text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 ${
-                    showFilters || hasActiveFilters
-                      ? 'border-blue-300 text-blue-700 bg-blue-50 hover:bg-blue-100'
-                      : 'border-gray-300 text-gray-700 bg-white hover:bg-gray-50'
-                  }`}
-                >
-                  <Filter size={16} className="mr-2" />
-                  Filters
-                  {hasActiveFilters && (
-                    <span className="ml-1 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                      Active
-                    </span>
-                  )}
-                </Buttons>
+                <div className="mt-6 sm:mt-0 flex space-x-3">
+                  <Buttons
+                    onClick={handleRefresh}
+                    className="inline-flex items-center px-6 py-3 border border-white/30 rounded-xl shadow-lg text-sm font-semibold bg-white/10 backdrop-blur-sm hover:bg-white/20 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-white/50"
+                  >
+                    <RefreshCw size={16} className="mr-2" />
+                    Refresh
+                  </Buttons>
+                  <Buttons
+                    onClick={() => setShowFilters(!showFilters)}
+                    className={`inline-flex items-center px-6 py-3 border rounded-xl shadow-lg text-sm font-semibold backdrop-blur-sm transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-white/50 ${
+                      showFilters || hasActiveFilters
+                        ? 'border-white/40 text-white bg-white/20 hover:bg-white/30'
+                        : 'border-white/30 text-white bg-white/10 hover:bg-white/20'
+                    }`}
+                  >
+                    <Filter size={16} className="mr-2" />
+                    Filters
+                    {hasActiveFilters && (
+                      <span className="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/20 backdrop-blur-sm text-white">
+                        Active
+                      </span>
+                    )}
+                  </Buttons>
+                </div>
               </div>
             </div>
 
             
             {/* Statistics */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-              <div className="bg-white rounded-lg shadow p-6">
-                <div className="flex items-center">
-                  <div className="flex-shrink-0 bg-blue-500 rounded-md p-3">
-                    <Users className="h-6 w-6 text-white" />
+              <div className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 border border-gray-100 overflow-hidden group">
+                <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                <div className="relative p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl p-4 shadow-lg transform group-hover:scale-110 transition-transform duration-300">
+                      <Users className="h-6 w-6 text-white" />
+                    </div>
+                    <span className="text-xs font-semibold text-blue-600 bg-blue-100 px-3 py-1 rounded-full">Total</span>
                   </div>
-                  <div className="ml-4">
-                    <p className="text-sm font-medium text-gray-500">Total Cohorts</p>
-                    <p className="text-2xl font-semibold text-gray-900">{mockCohorts.length}</p>
-                  </div>
+                  <h3 className="text-sm font-medium text-gray-600 mb-1">Total Cohorts</h3>
+                  <p className="text-3xl font-bold text-gray-900">{cohorts.length}</p>
                 </div>
               </div>
-              <div className="bg-white rounded-lg shadow p-6">
-                <div className="flex items-center">
-                  <div className="flex-shrink-0 bg-green-500 rounded-md p-3">
-                    <Activity className="h-6 w-6 text-white" />
+              <div className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 border border-gray-100 overflow-hidden group">
+                <div className="absolute inset-0 bg-gradient-to-br from-green-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                <div className="relative p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-2xl p-4 shadow-lg transform group-hover:scale-110 transition-transform duration-300">
+                      <Activity className="h-6 w-6 text-white" />
+                    </div>
+                    <span className="text-xs font-semibold text-green-600 bg-green-100 px-3 py-1 rounded-full">Active</span>
                   </div>
-                  <div className="ml-4">
-                    <p className="text-sm font-medium text-gray-500">Active Cohorts</p>
-                    <p className="text-2xl font-semibold text-gray-900">
-                      {mockCohorts.filter(c => c.status === 'active').length}
-                    </p>
-                  </div>
+                  <h3 className="text-sm font-medium text-gray-600 mb-1">Active Cohorts</h3>
+                  <p className="text-3xl font-bold text-gray-900">
+                    {cohorts.filter(c => c.status === 'active').length}
+                  </p>
                 </div>
               </div>
-              <div className="bg-white rounded-lg shadow p-6">
-                <div className="flex items-center">
-                  <div className="flex-shrink-0 bg-purple-500 rounded-md p-3">
-                    <Calendar className="h-6 w-6 text-white" />
+              <div className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 border border-gray-100 overflow-hidden group">
+                <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                <div className="relative p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-2xl p-4 shadow-lg transform group-hover:scale-110 transition-transform duration-300">
+                      <Calendar className="h-6 w-6 text-white" />
+                    </div>
+                    <span className="text-xs font-semibold text-purple-600 bg-purple-100 px-3 py-1 rounded-full">Members</span>
                   </div>
-                  <div className="ml-4">
-                    <p className="text-sm font-medium text-gray-500">Total Members</p>
-                    <p className="text-2xl font-semibold text-gray-900">
-                      {mockCohorts.reduce((sum, c) => sum + c.memberCount, 0)}
-                    </p>
-                  </div>
+                  <h3 className="text-sm font-medium text-gray-600 mb-1">Total Members</h3>
+                  <p className="text-3xl font-bold text-gray-900">
+                    {cohorts.reduce((sum, c) => sum + c.memberCount, 0)}
+                  </p>
                 </div>
               </div>
-              <div className="bg-white rounded-lg shadow p-6">
-                <div className="flex items-center">
-                  <div className="flex-shrink-0 bg-orange-500 rounded-md p-3">
-                    <Users className="h-6 w-6 text-white" />
+              <div className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 border border-gray-100 overflow-hidden group">
+                <div className="absolute inset-0 bg-gradient-to-br from-orange-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                <div className="relative p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-2xl p-4 shadow-lg transform group-hover:scale-110 transition-transform duration-300">
+                      <Users className="h-6 w-6 text-white" />
+                    </div>
+                    <span className="text-xs font-semibold text-orange-600 bg-orange-100 px-3 py-1 rounded-full">Capacity</span>
                   </div>
-                  <div className="ml-4">
-                    <p className="text-sm font-medium text-gray-500">Max Capacity</p>
-                    <p className="text-2xl font-semibold text-gray-900">
-                      {mockCohorts.reduce((sum, c) => sum + c.maxMembers, 0)}
-                    </p>
-                  </div>
+                  <h3 className="text-sm font-medium text-gray-600 mb-1">Max Capacity</h3>
+                  <p className="text-3xl font-bold text-gray-900">
+                    {cohorts.reduce((sum, c) => sum + c.maxMembers, 0)}
+                  </p>
                 </div>
               </div>
             </div>
 
             {/* Filters */}
             {showFilters && (
-              <div className="bg-white shadow rounded-lg p-4">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-medium text-gray-900">Filter Cohorts</h3>
-                  <div className="flex items-center space-x-2">
-                    {hasActiveFilters && (
+              <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden animate-in fade-in duration-300">
+                <div className="bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200 px-6 py-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-lg font-semibold text-gray-900">Filter Cohorts</h3>
+                    <div className="flex items-center space-x-3">
+                      {hasActiveFilters && (
+                        <Buttons
+                          onClick={clearFilters}
+                          className="inline-flex items-center px-4 py-2 border border-orange-200 rounded-lg text-sm font-medium text-orange-700 bg-orange-50 hover:bg-orange-100 transition-colors duration-200"
+                        >
+                          <X size={16} className="mr-1" />
+                          Clear All
+                        </Buttons>
+                      )}
                       <Buttons
-                        onClick={clearFilters}
-                        className="inline-flex items-center px-3 py-1.5 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
+                        onClick={() => setShowFilters(false)}
+                        className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors duration-200"
                       >
                         <X size={16} className="mr-1" />
-                        Clear All
+                        Close
                       </Buttons>
-                    )}
-                    <Buttons
-                      onClick={() => setShowFilters(false)}
-                      className="inline-flex items-center px-3 py-1.5 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
-                    >
-                      <X size={16} className="mr-1" />
-                      Close
-                    </Buttons>
-                  </div>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Search</label>
-                    <div className="relative">
-                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-                      <input
-                        type="text"
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        placeholder="Search by name, description, or department..."
-                        className="pl-10 w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      />
                     </div>
                   </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Status</label>
-                    <select
-                      value={statusFilter}
-                      onChange={(e) => setStatusFilter(e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    >
-                      <option value="all">All Statuses</option>
-                      <option value="active">Active</option>
-                      <option value="inactive">Inactive</option>
-                      <option value="draft">Draft</option>
-                      <option value="completed">Completed</option>
-                    </select>
+                </div>
+                <div className="p-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">Search Cohorts</label>
+                      <div className="relative">
+                        <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+                        <input
+                          type="text"
+                          value={searchTerm}
+                          onChange={(e) => setSearchTerm(e.target.value)}
+                          placeholder="Search by name, description, or department..."
+                          className="pl-12 w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">Filter by Status</label>
+                      <select
+                        value={statusFilter}
+                        onChange={(e) => setStatusFilter(e.target.value)}
+                        className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200 bg-white"
+                      >
+                        <option value="all">All Statuses</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                        <option value="draft">Draft</option>
+                        <option value="completed">Completed</option>
+                      </select>
+                    </div>
                   </div>
                 </div>
               </div>
             )}
 
             {/* Cohorts Table */}
-            <div className="bg-white shadow rounded-lg">
-              <div className="px-6 py-4 border-b border-gray-200">
-                <h3 className="text-lg font-medium text-gray-900">Cohorts (Read-Only View)</h3>
-                <p className="text-sm text-gray-500 mt-1">View-only access - editing and management features are disabled</p>
+            <div className="bg-white shadow-xl rounded-2xl border border-gray-100 overflow-hidden">
+              <div className="bg-gradient-to-r from-gray-900 to-gray-800 px-8 py-6">
+                <h3 className="text-xl font-bold text-white">Cohort Directory</h3>
+                <p className="text-gray-300 mt-1 flex items-center gap-2">
+                  <span>View-only access</span>
+                  <span className="text-gray-500">•</span>
+                  <span>{filteredCohorts.length} {filteredCohorts.length === 1 ? 'cohort' : 'cohorts'}</span>
+                </p>
               </div>
               
               {loading ? (
-                <div className="p-8 text-center">
-                  <div className="inline-flex items-center">
-                    <RefreshCw className="animate-spin h-5 w-5 text-blue-600 mr-2" />
-                    <span className="text-gray-600">Loading cohorts...</span>
+                <div className="p-20 text-center">
+                  <div className="inline-flex flex-col items-center">
+                    <div className="relative">
+                      <div className="w-16 h-16 border-4 border-purple-200 rounded-full"></div>
+                      <div className="absolute top-0 left-0 w-16 h-16 border-4 border-purple-600 rounded-full border-t-transparent animate-spin"></div>
+                    </div>
+                    <p className="text-gray-600 font-medium mt-6">Loading cohorts...</p>
+                    <p className="text-sm text-gray-400 mt-2">Please wait while we fetch the data</p>
+                  </div>
+                </div>
+              ) : error ? (
+                <div className="p-20 text-center">
+                  <div className="inline-flex flex-col items-center max-w-md">
+                    <div className="bg-red-100 rounded-full p-4 mb-6">
+                      <X size={48} className="text-red-600" />
+                    </div>
+                    <h3 className="text-2xl font-bold text-gray-900 mb-3">Error Loading Cohorts</h3>
+                    <p className="text-red-600 mb-8 px-4">{error}</p>
+                    <Buttons
+                      onClick={() => {
+                        setError(null);
+                        loadCohorts();
+                      }}
+                      className="inline-flex items-center px-6 py-3 border border-red-300 rounded-xl shadow-lg text-sm font-semibold text-red-700 bg-red-50 hover:bg-red-100 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+                    >
+                      <RefreshCw size={16} className="mr-2" />
+                      Try Again
+                    </Buttons>
                   </div>
                 </div>
               ) : filteredCohorts.length === 0 ? (
-                <div className="p-8 text-center">
-                  <Users size={48} className="mx-auto text-gray-400 mb-4" />
-                  <h3 className="text-lg font-medium text-gray-900 mb-2">No cohorts found</h3>
-                  <p className="text-gray-500 mb-4">
-                    {hasActiveFilters 
-                      ? 'Try adjusting your search criteria or filters'
-                      : 'No cohorts are currently available'
-                    }
-                  </p>
+                <div className="p-20 text-center">
+                  <div className="inline-flex flex-col items-center max-w-md">
+                    <div className="bg-gray-100 rounded-full p-6 mb-6">
+                      <Users size={56} className="text-gray-400" />
+                    </div>
+                    <h3 className="text-2xl font-bold text-gray-900 mb-3">No cohorts found</h3>
+                    <p className="text-gray-600 mb-4">
+                      {hasActiveFilters 
+                        ? 'Try adjusting your search criteria or clearing the filters'
+                        : 'No cohorts are currently available in the system'
+                      }
+                    </p>
+                    {hasActiveFilters && (
+                      <Buttons
+                        onClick={clearFilters}
+                        className="inline-flex items-center px-6 py-3 bg-purple-600 text-white rounded-xl shadow-lg text-sm font-semibold hover:bg-purple-700 transition-all duration-200 mt-2"
+                      >
+                        Clear Filters
+                      </Buttons>
+                    )}
+                  </div>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="min-w-full divide-y divide-gray-200">
-                    <thead className="bg-gray-50">
+                    <thead className="bg-gradient-to-r from-gray-100 to-gray-50">
                       <tr>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Cohort</th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Members</th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Timeline</th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Supervisor</th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                        <th className="px-8 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Cohort</th>
+                        <th className="px-8 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Status</th>
+                        <th className="px-8 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Members</th>
+                        <th className="px-8 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Department</th>
+                        <th className="px-8 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Timeline</th>
+                        <th className="px-8 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Supervisor</th>
+                        <th className="px-8 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="bg-white divide-y divide-gray-200">
-                      {filteredCohorts.map((cohort) => (
-                        <tr key={cohort.id} className="hover:bg-gray-50">
-                          <td className="px-6 py-4">
-                            <div>
-                              <div className="text-sm font-medium text-gray-900">{cohort.name}</div>
-                              <div className="text-sm text-gray-500 max-w-xs truncate">{cohort.description}</div>
+                    <tbody className="bg-white divide-y divide-gray-100">
+                      {filteredCohorts.map((cohort, index) => (
+                        <tr 
+                          key={cohort.id} 
+                          className="hover:bg-gradient-to-r hover:from-purple-50/50 hover:to-blue-50/50 transition-all duration-200 border-l-4 border-transparent hover:border-purple-500 group"
+                        >
+                          <td className="px-8 py-5">
+                            <div className="flex items-center">
+                              <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-br from-purple-100 to-blue-100 rounded-xl flex items-center justify-center mr-3 group-hover:from-purple-200 group-hover:to-blue-200 transition-colors duration-200">
+                                <Users className="h-5 w-5 text-purple-600" />
+                              </div>
+                              <div>
+                                <div className="text-sm font-semibold text-gray-900 group-hover:text-purple-700 transition-colors duration-200">{cohort.name}</div>
+                                <div className="text-sm text-gray-500 max-w-xs truncate mt-1">{cohort.description}</div>
+                              </div>
                             </div>
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(cohort.status)}`}>
-                              {cohort.status}
+                          <td className="px-8 py-5 whitespace-nowrap">
+                            <span className={`inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-semibold shadow-sm ${getStatusColor(cohort.status)}`}>
+                              {cohort.status.charAt(0).toUpperCase() + cohort.status.slice(1)}
                             </span>
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <div className="text-sm text-gray-900">
+                          <td className="px-8 py-5 whitespace-nowrap">
+                            <div className="text-sm font-semibold text-gray-900 mb-2">
                               {cohort.memberCount} / {cohort.maxMembers}
                             </div>
-                            <div className="w-full bg-gray-200 rounded-full h-2 mt-1">
+                            <div className="w-32 bg-gray-200 rounded-full h-2.5 overflow-hidden">
                               <div 
-                                className="bg-blue-600 h-2 rounded-full" 
+                                className="bg-gradient-to-r from-blue-500 to-purple-500 h-2.5 rounded-full transition-all duration-300 shadow-sm" 
                                 style={{ 
                                   width: `${Math.min((cohort.memberCount / cohort.maxMembers) * 100, 100)}%` 
                                 }}
                               ></div>
                             </div>
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <div className="text-sm text-gray-900">{cohort.department}</div>
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <div className="text-sm text-gray-900">
-                              <div>Start: {new Date(cohort.startDate).toLocaleDateString()}</div>
-                              <div>End: {new Date(cohort.endDate).toLocaleDateString()}</div>
+                          <td className="px-8 py-5 whitespace-nowrap">
+                            <div className="inline-flex items-center px-3 py-1 rounded-lg bg-gray-100 text-sm font-medium text-gray-700">
+                              {cohort.department}
                             </div>
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <div className="text-sm text-gray-900">{cohort.supervisor}</div>
+                          <td className="px-8 py-5 whitespace-nowrap">
+                            <div className="text-sm text-gray-900 space-y-1">
+                              <div className="flex items-center text-gray-600">
+                                <Calendar className="h-3.5 w-3.5 mr-1.5 text-purple-500" />
+                                Start: {new Date(cohort.startDate).toLocaleDateString()}
+                              </div>
+                              <div className="flex items-center text-gray-600">
+                                <Calendar className="h-3.5 w-3.5 mr-1.5 text-purple-500" />
+                                End: {new Date(cohort.endDate).toLocaleDateString()}
+                              </div>
+                            </div>
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                          <td className="px-8 py-5 whitespace-nowrap">
+                            <div className="text-sm font-medium text-gray-900">{cohort.supervisor}</div>
+                          </td>
+                          <td className="px-8 py-5 whitespace-nowrap text-right text-sm font-medium">
                             <Buttons
                               onClick={() => handleViewDetails(cohort)}
-                              className="text-blue-600 hover:text-blue-900"
+                              className="inline-flex items-center px-4 py-2 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 font-semibold transition-all duration-200 shadow-sm hover:shadow-md"
                             >
-                              <Eye size={16} className="mr-1" />
+                              <Eye size={16} className="mr-2" />
                               View Details
                             </Buttons>
                           </td>

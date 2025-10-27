@@ -75,34 +75,10 @@ const mockCohorts = [
   }
 ];
 
-const mockSubmissionWindows = [
-  {
-    id: '1',
-    title: 'Fall 2024 Submission Window',
-    description: 'Main submission window for Fall 2024 cohort',
-    status: 'active',
-    startDate: '2024-09-01',
-    deadline: '2024-12-15',
-    cohortName: 'Fall 2024 Cohort',
-    currentSubmissions: 25,
-    maxSubmissions: 100
-  },
-  {
-    id: '2',
-    title: 'Spring 2025 Submission Window',
-    description: 'Early submission window for Spring 2025 cohort',
-    status: 'inactive',
-    startDate: '2025-01-15',
-    deadline: '2025-04-30',
-    cohortName: 'Spring 2025 Cohort',
-    currentSubmissions: 0,
-    maxSubmissions: 150
-  }
-];
 
 export default function SystemAdminDashboard() {
   const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState<'overview' | 'users' | 'cohorts' | 'submission-windows'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'users' | 'cohorts'>('overview');
   const [searchTerm, setSearchTerm] = useState('');
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
 
@@ -187,7 +163,6 @@ export default function SystemAdminDashboard() {
                   { id: 'overview', name: 'Overview', icon: <Activity size={16} /> },
                   { id: 'users', name: 'User Management', icon: <Users size={16} /> },
                   { id: 'cohorts', name: 'Cohorts (Read-Only)', icon: <Eye size={16} /> },
-                  { id: 'submission-windows', name: 'Submission Windows (Read-Only)', icon: <Eye size={16} /> },
                 ].map((tab) => (
                   <Buttons key={tab.id}
                     onClick={() => setActiveTab(tab.id as any)}
@@ -208,7 +183,7 @@ export default function SystemAdminDashboard() {
             {activeTab === 'overview' && (
               <div className="space-y-6 ">
                 {/* Statistics */}
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   <div className="bg-white rounded-lg shadow p-6">
                     <div className="flex items-center">
                       <div className="flex-shrink-0 bg-blue-500 rounded-md p-3">
@@ -241,17 +216,6 @@ export default function SystemAdminDashboard() {
                       <div className="ml-4">
                         <p className="text-sm font-medium text-gray-500">Total Cohorts</p>
                         <p className="text-2xl font-semibold text-gray-900">{mockCohorts.length}</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="bg-white rounded-lg shadow p-6">
-                    <div className="flex items-center">
-                      <div className="flex-shrink-0 bg-orange-500 rounded-md p-3">
-                        <Settings className="h-6 w-6 text-white" />
-                      </div>
-                      <div className="ml-4">
-                        <p className="text-sm font-medium text-gray-500">Submission Windows</p>
-                        <p className="text-2xl font-semibold text-gray-900">{mockSubmissionWindows.length}</p>
                       </div>
                     </div>
                   </div>
@@ -374,9 +338,9 @@ export default function SystemAdminDashboard() {
                               </td>
                               <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                 <div className="flex justify-end space-x-2">
-                                  <Buttons className="text-blue-600 hover:text-blue-900">View</Buttons>
-                                  <Buttons className="text-green-600 hover:text-green-900">Edit</Buttons>
-                                  <Buttons className="text-red-600 hover:text-red-900">Disable</Buttons>
+                                  <Buttons variant="text" color="info" size="small">View</Buttons>
+                                  <Buttons variant="text" color="success" size="small">Edit</Buttons>
+                                  <Buttons variant="text" color="error" size="small">Disable</Buttons>
                                 </div>
                               </td>
                             </tr>
@@ -447,7 +411,7 @@ export default function SystemAdminDashboard() {
                               </div>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                              <Buttons className="text-blue-600 hover:text-blue-900">View Details</Buttons>
+                              <Buttons variant="text" color="info" size="small">View Details</Buttons>
                             </td>
                           </tr>
                         ))}
@@ -458,79 +422,6 @@ export default function SystemAdminDashboard() {
               </div>
             )}
 
-            {/* Submission Windows Tab - Read Only */}
-            {activeTab === 'submission-windows' && (
-              <div className="space-y-6">
-                <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
-                  <div className="flex items-center">
-                    <div className="flex-shrink-0">
-                      <Eye size={20} className="text-purple-600" />
-                    </div>
-                    <div className="ml-3">
-                      <h4 className="text-sm font-medium text-purple-800">Read-Only Access</h4>
-                      <p className="text-sm text-purple-700 mt-1">
-                        You can only view submission window information. For submission window management operations, contact an Operations Admin.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-white rounded-lg shadow">
-                  <div className="px-6 py-4 border-b border-gray-200">
-                    <h3 className="text-lg font-medium text-gray-900">Submission Windows (Read-Only View)</h3>
-                    <p className="text-sm text-gray-500 mt-1">View-only access - editing and management features are disabled</p>
-                  </div>
-                  <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-gray-200">
-                      <thead className="bg-gray-50">
-                        <tr>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Window</th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Cohort</th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Timeline</th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Submissions</th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody className="bg-white divide-y divide-gray-200">
-                        {mockSubmissionWindows.map((window) => (
-                          <tr key={window.id}>
-                            <td className="px-6 py-4">
-                              <div>
-                                <div className="text-sm font-medium text-gray-900">{window.title}</div>
-                                <div className="text-sm text-gray-500">{window.description}</div>
-                              </div>
-                            </td>
-                            <td className="px-6 py-4 whitespace-nowrap">
-                              <div className="text-sm text-gray-900">{window.cohortName}</div>
-                            </td>
-                            <td className="px-6 py-4 whitespace-nowrap">
-                              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(window.status)}`}>
-                                {window.status}
-                              </span>
-                            </td>
-                            <td className="px-6 py-4 whitespace-nowrap">
-                              <div className="text-sm text-gray-900">
-                                <div>Start: {new Date(window.startDate).toLocaleDateString()}</div>
-                                <div>Deadline: {new Date(window.deadline).toLocaleDateString()}</div>
-                              </div>
-                            </td>
-                            <td className="px-6 py-4 whitespace-nowrap">
-                              <div className="text-sm text-gray-900">
-                                {window.currentSubmissions} / {window.maxSubmissions}
-                              </div>
-                            </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                              <Buttons className="text-blue-600 hover:text-blue-900">View Details</Buttons>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-            )}
 
             {/* Toast */}
             {toast && (

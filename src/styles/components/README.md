@@ -1,6 +1,6 @@
 # Input Components Styles
 
-This directory contains centralized CSS styles for all input components in the Innovation Hub Management System.
+This directory contains centralized CSS styles for all input components in the iHub Management System.
 
 ## File Structure
 

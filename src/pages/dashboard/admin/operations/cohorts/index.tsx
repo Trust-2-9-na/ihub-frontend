@@ -218,7 +218,9 @@ export default function OperationsAdminCohortsPage() {
                   <p className="text-sm text-red-700">{error}</p>
                   <Buttons
                     onClick={refetch}
-                    className="ml-auto px-3 py-1 text-sm bg-red-100 text-red-700 rounded hover:bg-red-200"
+                    variant="contained"
+                    color="primary"
+                    size="medium"
                   >
                     Retry
                   </Buttons>
@@ -236,34 +238,10 @@ export default function OperationsAdminCohortsPage() {
               hasActiveFilters={hasActiveFilters}
             />
 
-            {/* Create/Edit Form Modal */}
-            {showCreateForm && (
-              <CohortForm
-                cohort={editingCohort}
-                onSubmit={async (data) => {
-                  try {
-                    if (editingCohort) {
-                      await updateCohortAPI(editingCohort.id, data);
-                      setToast({ message: 'Cohort updated successfully!', type: 'success' });
-                    } else {
-                      await createCohortAPI(data);
-                      setToast({ message: 'Cohort created successfully!', type: 'success' });
-                    }
-                    await refetch();
-                    return true;
-                  } catch (error) {
-                    console.error('Error saving cohort:', error);
-                    setToast({ 
-                      message: error instanceof Error ? error.message : 'An error occurred', 
-                      type: 'error' 
-                    });
-                    return false;
-                  }
-                }}
-                onCancel={handleCloseForm}
-                title={editingCohort ? 'Edit Cohort' : 'Create New Cohort'}
-              />
-            )}
+
+
+
+
 
             {/* Details Modal */}
             {showDetailsModal && selectedCohort && (
@@ -272,7 +250,7 @@ export default function OperationsAdminCohortsPage() {
                   <div className="mt-3">
                     <div className="flex items-center justify-between mb-4">
                       <h3 className="text-lg font-medium text-gray-900">Cohort Details</h3>
-                      <Buttons onClick={handleCloseDetails} className="text-gray-400 hover:text-gray-600">
+                      <Buttons onClick={handleCloseDetails} variant="text" color="default" size="small">
                         <X size={20} />
                       </Buttons>
                     </div>
@@ -319,7 +297,9 @@ export default function OperationsAdminCohortsPage() {
                         onClick={() => {
                           router.push(`/dashboard/admin/operations/cohorts/${selectedCohort.id}`);
                         }}
-                        className="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
+                        variant="contained"
+                        color="primary"
+                        size="medium"
                       >
                         Manage
                       </Buttons>
@@ -328,7 +308,9 @@ export default function OperationsAdminCohortsPage() {
                           handleCloseDetails();
                           handleEditCohort(selectedCohort);
                         }}
-                        className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700"
+                        variant="contained"
+                        color="primary"
+                        size="medium"
                       >
                         Edit Cohort
                       </Buttons>
@@ -348,6 +330,35 @@ export default function OperationsAdminCohortsPage() {
             )}
           </div>
         </DashboardLayout>
+
+        {/* Create/Edit Form Modal - Outside DashboardLayout for proper positioning */}
+        {showCreateForm && (
+          <CohortForm
+            cohort={editingCohort}
+            onSubmit={async (data) => {
+              try {
+                if (editingCohort) {
+                  await updateCohortAPI(editingCohort.id, data);
+                  setToast({ message: 'Cohort updated successfully!', type: 'success' });
+                } else {
+                  await createCohortAPI(data);
+                  setToast({ message: 'Cohort created successfully!', type: 'success' });
+                }
+                await refetch();
+                return true;
+              } catch (error) {
+                console.error('Error saving cohort:', error);
+                setToast({ 
+                  message: error instanceof Error ? error.message : 'An error occurred', 
+                  type: 'error' 
+                });
+                return false;
+              }
+            }}
+            onCancel={handleCloseForm}
+            title={editingCohort ? 'Edit Cohort' : 'Create New Cohort'}
+          />
+        )}
       </PrivilegeGuard>
     </ProtectedRoute>
   );

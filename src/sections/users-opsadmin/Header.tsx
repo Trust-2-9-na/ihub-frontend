@@ -24,7 +24,9 @@ export default function Header({ onRefresh }: HeaderProps) {
           </div>
           <Buttons 
             onClick={onRefresh}
-            className="inline-flex items-center px-6 py-3 border-2 border-gray-300 text-gray-700 font-semibold rounded-xl shadow-lg bg-white hover:bg-gray-50 hover:border-gray-400 focus:outline-none focus:ring-4 focus:ring-gray-200 transition-all duration-200 transform hover:-translate-y-0.5 hover:shadow-xl"
+            variant="contained"
+            color="primary"
+            size="medium"
           >
             <RefreshCw className="w-5 h-5 mr-2" strokeWidth={2} />
             Refresh

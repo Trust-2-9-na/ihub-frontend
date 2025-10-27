@@ -21,7 +21,7 @@ async function handleResponse(res: Response) {
     // Re-throw with backend error message + status code
     throw {
       status: res.status,
-      message: responseData?.message || "Request failed",
+      message: responseData?.message || responseData?.status || "Request failed",
       error: responseData?.error || null,
       raw: responseData,
     };
@@ -109,6 +109,35 @@ export async function signupSupervisor(data: any) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
+  });
+  return handleResponse(res);
+}
+
+
+
+
+/********************************************************************************
+ *                      🔧 SIGNUP - OPSADMIN
+ *******************************************************************************/
+export async function signupOpsAdmin(data: any) {
+  const res = await fetch(`${BASE_URL}/signup/opsadmin`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  return handleResponse(res);
+}
+
+
+
+/********************************************************************************
+ *                    🔑 FORGOT PASSWORD
+ *******************************************************************************/
+export async function forgotPassword(email: string) {
+  const res = await fetch(`${BASE_URL}/auth/forgot-password`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email }),
   });
   return handleResponse(res);
 }

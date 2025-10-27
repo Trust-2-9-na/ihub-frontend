@@ -274,7 +274,7 @@ export default function NotificationCard({
       {/* Action Button */}
       {notification.isActionable && notification.actionText && (
         <div className="mt-3 pt-3 border-t border-gray-200">
-          <Buttons variant="contained" color="add"onClick={handleAction}
+          <Buttons variant="contained" color="add" onClick={handleAction}
             
           >
             {notification.actionText}

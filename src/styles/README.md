@@ -1,6 +1,6 @@
-# Innovation Hub Design System
+# iHub Design System
 
-A comprehensive, unified styling system for the Innovation Hub Management System built with Tailwind CSS v3.
+A comprehensive, unified styling system for the iHub Management System built with Tailwind CSS v3.
 
 ## 🎨 Overview
 
@@ -371,4 +371,4 @@ Built-in accessibility features:
 
 ## 📄 License
 
-This design system is part of the Innovation Hub Management System.
+This design system is part of the iHub Management System.

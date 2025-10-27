@@ -45,13 +45,12 @@ export default function ReportFilters({
         {/* Report Type Tabs */}
         <div className="flex flex-wrap gap-2">
           {availableReportTypes.map((type) => (
-            <Buttons key={type.value}
+            <Buttons 
+              key={type.value}
               onClick={() => handleInputChange('reportType', type.value)}
-              className={`inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                filters.reportType === type.value
-                  ? 'bg-blue-600 text-white shadow-sm'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
+              variant={filters.reportType === type.value ? "contained" : "outlined"}
+              color={filters.reportType === type.value ? "primary" : "primary"}
+              size="medium"
             >
               <span className="mr-2">{type.icon}</span>
               {type.label}

@@ -70,6 +70,20 @@ export interface SupervisorProfileData extends BaseProfileData {
   years_exp: number;
 }
 
+// Create user request interface
+export interface CreateUserRequest {
+  email: string;
+  password?: string; // Optional - not required for supervisor and opsadmin accounts
+  role_name: string; // Backend expects 'role_name' field
+  FirstName: string;
+  LastName: string;
+  // Supervisor/OpsAdmin specific fields
+  Department?: string;
+  Organization?: string;
+  Expertise?: string;
+  YearsExp?: number;
+}
+
 // Union type for all profile data
 export type ProfileUpdateData = StudentProfileData | MentorProfileData | SupervisorProfileData;
 
@@ -117,7 +131,7 @@ const transformUserData = (backendUser: any): User => {
   
   // Handle the actual API response format
   const profile = backendUser.profile || {};
-  const supervisorProfile = backendUser.supervisor_profile || {};
+  const roleInfo = backendUser.role_info || {};
   const isActive = backendUser.is_active !== undefined ? backendUser.is_active : true;
   
   const transformed: any = {
@@ -134,26 +148,46 @@ const transformUserData = (backendUser: any): User => {
       address: profile.address || '',
       bio: profile.bio || '',
     },
-    // Additional fields for different user types
-    student_profile: backendUser.student_profile,
-    mentor_profile: backendUser.mentor_profile,
-    supervisor_profile: backendUser.supervisor_profile,
+    // Additional fields for different user types based on role_info
+    student_profile: backendUser.role === 'Student' ? {
+      StudentProfileID: backendUser.user_id,
+      UserID: backendUser.user_id,
+      school: roleInfo.school || '',
+      program: roleInfo.program || '',
+      year_of_study: roleInfo.year_of_study || ''
+    } : undefined,
+    mentor_profile: backendUser.role === 'Mentor' ? {
+      MentorProfileID: backendUser.user_id,
+      UserID: backendUser.user_id,
+      department: roleInfo.department || '',
+      organization: roleInfo.organization || '',
+      expertise: roleInfo.expertise || '',
+      years_exp: roleInfo.years_exp || 0
+    } : undefined,
+    supervisor_profile: backendUser.role === 'Supervisor' ? {
+      SupervisorID: backendUser.user_id,
+      UserID: backendUser.user_id,
+      department: roleInfo.department || '',
+      expertise: roleInfo.expertise || '',
+      years_exp: roleInfo.years_exp || 0,
+      organization: roleInfo.organization || ''
+    } : undefined,
     // Legacy fields for compatibility
     id: backendUser.user_uuid || backendUser.user_id?.toString() || backendUser.id?.toString() || '',
     firstName: profile.first_name || '',
     lastName: profile.last_name || '',
     phone: profile.phone || '',
-    department: supervisorProfile.department || profile.department || '',
-    school: profile.school || profile.institution || '',
-    program: profile.program || profile.study_program || '',
-    yearOfStudy: profile.year_of_study?.toString() || profile.yearOfStudy?.toString() || '',
-    organization: supervisorProfile.organization || profile.organization || profile.company || '',
-    expertise: supervisorProfile.expertise || profile.expertise || profile.specialization || '',
-    yearsExp: supervisorProfile.years_exp || profile.years_exp || profile.yearsOfExperience || 0,
+    department: roleInfo.department || '',
+    school: roleInfo.school || '',
+    program: roleInfo.program || '',
+    yearOfStudy: roleInfo.year_of_study?.toString() || '',
+    organization: roleInfo.organization || '',
+    expertise: roleInfo.expertise || '',
+    yearsExp: roleInfo.years_exp || 0,
     status: (isActive ? 'active' : 'disabled') as 'active' | 'disabled' | 'pending',
     createdAt: backendUser.created_at || backendUser.createdAt || backendUser.registration_date || '',
     lastLogin: backendUser.last_login || backendUser.lastLogin || backendUser.last_active || '',
-    image: profile.image || profile.avatar || profile.profile_picture || '',
+    image: profile.avatar_url || profile.image || profile.avatar || profile.profile_picture || '',
     adminType: backendUser.admin_type || undefined,
     privileges: backendUser.privileges || undefined,
     createdBy: backendUser.created_by || undefined,
@@ -171,8 +205,18 @@ const transformUserData = (backendUser: any): User => {
 // Helper function to transform backend response
 const transformUserResponse = (response: any, userType: string) => {
   
-  // Check if response.data has users (actual API format)
-  if (response.data && response.data.users && Array.isArray(response.data.users)) {
+  // Check if response.data.data has users (actual API format)
+  if (response.data && response.data.data && response.data.data.users && Array.isArray(response.data.data.users)) {
+    
+    const transformedUsers = response.data.data.users.map(transformUserData);
+    
+    return {
+      success: true,
+      data: transformedUsers,
+      message: response.data.status || `${userType} retrieved successfully`,
+      status: response.data.status_code || 200
+    };
+  } else if (response.data && response.data.users && Array.isArray(response.data.users)) {
     
     const transformedUsers = response.data.users.map(transformUserData);
     
@@ -496,6 +540,42 @@ export const supervisorUserApi = {
 
 // System Admin User Management APIs
 export const systemAdminUserApi = {
+
+
+  // POST /api/admin/user/create - Create new user (supports supervisor and opsadmin)
+  async createUser(userData: CreateUserRequest): Promise<{ success: boolean; data?: any; message?: string; status?: number }> {
+    try {
+      console.log('🔨 Creating user with data:', JSON.stringify(userData, null, 2));
+      
+      const response = await apiClient.post<any>('/api/admin/user/create', userData);
+      
+      console.log('📥 Backend response:', JSON.stringify(response, null, 2));
+      
+      if (response.success) {
+        return {
+          success: true,
+          data: response.data,
+          message: response.message || 'User created successfully',
+          status: response.status || 201
+        };
+      }
+      
+      return {
+        success: false,
+        message: response.message || 'Failed to create user',
+        status: response.status || 500
+      };
+    } catch (error) {
+      console.error('❌ Error creating user:', error);
+      return {
+        success: false,
+        message: error instanceof Error ? error.message : 'Failed to create user',
+        status: 500
+      };
+    }
+  },
+
+
 
 
   // GET /api/admin/users - Get all users
@@ -1454,47 +1534,13 @@ export async function updateUserByAdmin(userId: number, payload: any) {
 }
 
 /**
- * Assign supervisors to a cohort (legacy function)
+ * Legacy assignment functions - re-exported from userAssignments.ts
+ * These are kept for backward compatibility
  */
-async function assignSupervisorsToCohort(
-  cohortId: string, 
-  supervisorIds: string[]
-): Promise<{ success: boolean; message: string }> {
-  try {
-    // Import the function from cohorts.ts to avoid circular dependency
-    const { assignSupervisorsToCohort: assignFromCohorts } = await import('./cohorts');
-    return await assignFromCohorts(cohortId, supervisorIds);
-  } catch (error) {
-    console.error('Error assigning supervisors:', error);
-    throw new Error(error instanceof Error ? error.message : 'Failed to assign supervisors');
-  }
-}
-
-/**
- * Remove supervisor from cohort (legacy function)
- */
-export async function removeSupervisorFromCohort(
-  cohortId: string,
-  supervisorId: string
-): Promise<{ success: boolean; message: string }> {
-  try {
-    const response = await apiClient.delete(
-      `/api/admin/supervisors/${supervisorId}/cohort/${cohortId}`
-    );
-
-    if (!response.success) {
-      throw new Error(response.message || 'Failed to remove supervisor');
-    }
-
-    return {
-      success: true,
-      message: 'Supervisor removed successfully'
-    };
-  } catch (error) {
-    console.error('Error removing supervisor:', error);
-    throw new Error(error instanceof Error ? error.message : 'Failed to remove supervisor');
-  }
-}
+export { 
+  assignSupervisorsToCohort,
+  removeSupervisorFromCohort
+} from './userAssignments';
 
 /**
  * Get supervisors assigned to a specific cohort (legacy function)

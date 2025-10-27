@@ -206,13 +206,9 @@ export default function SubmissionWindowCard({
             <Buttons
               onClick={() => onSelectWindow?.(window.id)}
               disabled={!canSubmit}
-              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-                canSubmit
-                  ? isSelected
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-blue-600 text-white hover:bg-blue-700'
-                  : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-              }`}
+              variant="contained"
+              color="primary"
+              size="medium"
             >
               {isSelected ? 'Selected' : canSubmit ? 'Select Window' : 'Window Closed'}
             </Buttons>

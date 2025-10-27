@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { FileText, Upload, X, Calendar, BookOpen, Target } from 'lucide-react';
-import { Buttons } from '../../buttons/index';
+import { studentWeeklyReportApi, CreateWeeklyReportRequest } from '../../../lib/api/reports';
 
 interface StudentProgressSubmissionModalProps {
   cohortId: string;
@@ -14,20 +14,22 @@ export default function StudentProgressSubmissionModal({
   onComplete 
 }: StudentProgressSubmissionModalProps) {
   const [submissionData, setSubmissionData] = useState({
-    title: '',
-    week: '',
-    period: '',
-    content: '',
-    achievements: '',
+    cohort_id: parseInt(cohortId) || 0,
+    team_id: 202,
+    week_start: '',
+    week_end: '',
+    work_done: '',
+    planned_work: '',
+    next_week: '',
     challenges: '',
-    nextSteps: '',
+    progress_item_ids: [] as number[],
+    document_url: '',
     attachments: [] as File[],
     isDraft: false
   });
   const [saving, setSaving] = useState(false);
-
-  const weeks = Array.from({ length: 16 }, (_, i) => `Week ${i + 1}`);
-  const periods = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState(false);
 
   const handleInputChange = (field: string, value: any) => {
     setSubmissionData(prev => ({
@@ -52,25 +54,52 @@ export default function StudentProgressSubmissionModal({
   };
 
   const handleSave = async () => {
-    if (!submissionData.title.trim() || !submissionData.content.trim()) {
-      alert('Please fill in all required fields.');
+    if (!submissionData.week_start || !submissionData.week_end || !submissionData.work_done.trim()) {
+      setError('Please fill in all required fields (week dates and work done).');
       return;
     }
 
     try {
       setSaving(true);
+      setError(null);
+      setSuccess(false);
 
-      // Mock API call - replace with actual API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      // Prepare the request data
+      const reportData: CreateWeeklyReportRequest = {
+        cohort_id: submissionData.cohort_id,
+        team_id: submissionData.team_id,
+        week_start: submissionData.week_start,
+        week_end: submissionData.week_end,
+        work_done: submissionData.work_done,
+        planned_work: submissionData.planned_work || '',
+        next_week: submissionData.next_week || '',
+        challenges: submissionData.challenges || '',
+        progress_item_ids: submissionData.progress_item_ids,
+        document_url: submissionData.document_url || undefined
+      };
+
+      console.log('📤 Submitting progress report:', reportData);
       
-      console.log('Submitting progress report:', {
-        cohortId,
-        ...submissionData
-      });
+      // Call the API
+      const response = await studentWeeklyReportApi.createWeeklyReport(reportData);
+      
+      console.log('📥 Progress report response:', response);
 
-      onComplete(true);
+      if (response.success) {
+        setSuccess(true);
+        console.log('✅ Progress report submitted successfully');
+        
+        // Wait a moment to show success message, then close
+        setTimeout(() => {
+          onComplete(true);
+        }, 1500);
+      } else {
+        setError(response.message || 'Failed to submit progress report');
+        onComplete(false);
+      }
     } catch (err) {
-      console.error('Error submitting progress report:', err);
+      console.error('❌ Error submitting progress report:', err);
+      setError(err instanceof Error ? err.message : 'Failed to submit progress report');
       onComplete(false);
     } finally {
       setSaving(false);
@@ -79,98 +108,91 @@ export default function StudentProgressSubmissionModal({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-xl shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
+      <div className="bg-white rounded-xl shadow-xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-gray-200 bg-gray-50">
+        <div className="px-6 py-4 border-b border-gray-200 bg-gray-50 flex-shrink-0">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-xl font-bold text-gray-900">Submit Progress Report</h2>
               <p className="text-sm text-gray-600 mt-1">
-                Document your progress and achievements for cohort {cohortId}
+                Document your progress and achievements 
               </p>
             </div>
-            <Buttons onClick={onClose}
-              className="text-gray-400 hover:text-gray-600 transition-colors"
+            <button 
+              onClick={onClose}
+              className="text-gray-400 hover:text-gray-600 transition-colors p-1"
             >
               <X size={24} />
-            </Buttons>
+            </button>
           </div>
         </div>
 
         {/* Form */}
-        <div className="px-6 py-4 max-h-96 overflow-y-auto">
+        <div className="px-6 py-4 flex-1 overflow-y-auto">
           <div className="space-y-6">
-            {/* Title and Period */}
+            {/* Week Range */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Report Title *
+                  Week Start Date * <span className="text-gray-500 font-normal">(YYYY-MM-DD)</span>
                 </label>
                 <input
-                  type="text"
-                  value={submissionData.title}
-                  onChange={(e) => handleInputChange('title', e.target.value)}
-                  placeholder="e.g., Week 4 Progress Report"
+                  type="date"
+                  value={submissionData.week_start}
+                  onChange={(e) => handleInputChange('week_start', e.target.value)}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Week
+                  Week End Date * <span className="text-gray-500 font-normal">(YYYY-MM-DD)</span>
                 </label>
-                <select
-                  value={submissionData.week}
-                  onChange={(e) => handleInputChange('week', e.target.value)}
+                <input
+                  type="date"
+                  value={submissionData.week_end}
+                  onChange={(e) => handleInputChange('week_end', e.target.value)}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                >
-                  <option value="">Select Week</option>
-                  {weeks.map((week) => (
-                    <option key={week} value={week}>{week}</option>
-                  ))}
-                </select>
+                />
               </div>
             </div>
 
-            {/* Period */}
+            {/* Work Done */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Period
-              </label>
-              <select
-                value={submissionData.period}
-                onChange={(e) => handleInputChange('period', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-              >
-                <option value="">Select Period</option>
-                {periods.map((period) => (
-                  <option key={period} value={period}>{period}</option>
-                ))}
-              </select>
-            </div>
-
-            {/* Main Content */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Progress Summary *
+                Work Done * <span className="text-gray-500 font-normal">(What you completed this week)</span>
               </label>
               <textarea
-                value={submissionData.content}
-                onChange={(e) => handleInputChange('content', e.target.value)}
-                placeholder="Describe what you accomplished this period, including key milestones, completed tasks, and any significant progress made..."
-                rows={6}
+                value={submissionData.work_done}
+                onChange={(e) => handleInputChange('work_done', e.target.value)}
+                placeholder="Describe the work you completed during this week, including completed tasks, deliverables, and progress made..."
+                rows={4}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               />
             </div>
 
-            {/* Achievements */}
+            {/* Planned Work */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Key Achievements
+                Planned Work <span className="text-gray-500 font-normal">(What you planned to do)</span>
               </label>
               <textarea
-                value={submissionData.achievements}
-                onChange={(e) => handleInputChange('achievements', e.target.value)}
-                placeholder="List your main achievements, completed deliverables, and any notable accomplishments..."
+                value={submissionData.planned_work}
+                onChange={(e) => handleInputChange('planned_work', e.target.value)}
+                placeholder="Describe what you planned to accomplish during this week..."
+                rows={4}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              />
+            </div>
+
+            {/* Next Week */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Plans for Next Week <span className="text-gray-500 font-normal">(What you'll do next)</span>
+              </label>
+              <textarea
+                value={submissionData.next_week}
+                onChange={(e) => handleInputChange('next_week', e.target.value)}
+                placeholder="Outline your plans and goals for the upcoming week..."
                 rows={4}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               />
@@ -179,27 +201,13 @@ export default function StudentProgressSubmissionModal({
             {/* Challenges */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Challenges Faced
+                Challenges <span className="text-gray-500 font-normal">(Issues or blockers faced)</span>
               </label>
               <textarea
                 value={submissionData.challenges}
                 onChange={(e) => handleInputChange('challenges', e.target.value)}
                 placeholder="Describe any challenges, obstacles, or difficulties you encountered and how you addressed them..."
-                rows={4}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-              />
-            </div>
-
-            {/* Next Steps */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Next Steps
-              </label>
-              <textarea
-                value={submissionData.nextSteps}
-                onChange={(e) => handleInputChange('nextSteps', e.target.value)}
-                placeholder="Outline your plans for the next period, upcoming tasks, and goals you want to achieve..."
-                rows={4}
+                rows={3}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               />
             </div>
@@ -244,12 +252,12 @@ export default function StudentProgressSubmissionModal({
                         <span className="text-sm text-gray-900">{file.name}</span>
                         <span className="text-xs text-gray-500">({(file.size / 1024 / 1024).toFixed(2)} MB)</span>
                       </div>
-                      <Buttons
+                      <button
                         onClick={() => removeFile(index)}
-                        className="text-red-600 hover:text-red-800"
+                        className="text-red-600 hover:text-red-800 p-1"
                       >
                         <X size={16} />
-                      </Buttons>
+                      </button>
                     </div>
                   ))}
                 </div>
@@ -274,27 +282,46 @@ export default function StudentProgressSubmissionModal({
           </div>
         </div>
 
+        {/* Success Message */}
+        {success && (
+          <div className="px-6 py-4 bg-green-50 border-l-4 border-green-500 flex-shrink-0">
+            <p className="text-sm text-green-800 font-medium">
+              ✅ Progress report submitted successfully!
+            </p>
+          </div>
+        )}
+
+        {/* Error Message */}
+        {error && (
+          <div className="px-6 py-4 bg-red-50 border-l-4 border-red-500 flex-shrink-0">
+            <p className="text-sm text-red-800 font-medium">
+              ❌ {error}
+            </p>
+          </div>
+        )}
+
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-gray-200 bg-gray-50 flex items-center justify-between">
+        <div className="px-6 py-4 border-t border-gray-200 bg-gray-50 flex items-center justify-between flex-shrink-0">
           <div className="text-sm text-gray-600">
             {submissionData.attachments.length > 0 && (
               <span>{submissionData.attachments.length} file(s) attached</span>
             )}
           </div>
           <div className="flex space-x-3">
-            <Buttons onClick={onClose}
+            <button 
+              onClick={onClose}
               className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
             >
               Cancel
-            </Buttons>
-            <Buttons 
-              variant="contained" 
-              color="add"
+            </button>
+            <button 
               onClick={handleSave}
-              disabled={!submissionData.title.trim() || !submissionData.content.trim() || saving}
+              disabled={!submissionData.week_start || !submissionData.week_end || !submissionData.work_done.trim() || saving}
+              className="px-4 py-2 text-sm font-semibold text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              style={{ background: '#0c1e74' }}
             >
               {saving ? 'Submitting...' : submissionData.isDraft ? 'Save as Draft' : 'Submit Report'}
-            </Buttons>
+            </button>
           </div>
         </div>
       </div>

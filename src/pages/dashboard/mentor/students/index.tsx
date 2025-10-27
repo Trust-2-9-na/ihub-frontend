@@ -6,6 +6,7 @@ import Header from '../../../../sections/assigned-students/Header';
 import Filters from '../../../../sections/assigned-students/Filters';
 import StudentsTable from '../../../../sections/assigned-students/StudentsTable';
 import NotesModal from '../../../../components/modals/mentor/NotesModal';
+import { Buttons } from '../../../../components/buttons';
 
 export default function AssignedStudentsPage() {
   const [students, setStudents] = useState<Student[]>([]);
@@ -249,12 +250,11 @@ export default function AssignedStudentsPage() {
             </div>
             <h3 className="text-lg font-semibold text-gray-900 mb-2">Error Loading Students</h3>
             <p className="text-sm text-gray-500 mb-4">{error}</p>
-            <button
-              onClick={handleRefresh}
-              className="inline-flex items-center px-4 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-200"
+            <Buttons variant="outlined" color="default" onClick={handleRefresh}
+              
             >
               Try Again
-            </button>
+            </Buttons>
           </div>
         </DashboardLayout>
       </ProtectedRoute>

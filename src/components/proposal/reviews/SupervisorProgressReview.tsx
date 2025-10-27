@@ -153,8 +153,10 @@ export default function SupervisorProgressReview({
         <div className="flex items-center gap-2">
           <div className="flex gap-1">
             {[1, 2, 3, 4, 5].map((value) => (
-              <button
+              <Buttons 
                 key={value}
+                variant="outlined" 
+                color="default"
                 type="button"
                 onClick={() => handleScoreChange(category, value)}
                 className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-colors ${
@@ -164,7 +166,7 @@ export default function SupervisorProgressReview({
                 }`}
               >
                 {value}
-              </button>
+              </Buttons>
             ))}
           </div>
           <span className={`text-lg font-bold min-w-[3rem] text-center ${getScoreColor(score)}`}>
@@ -255,8 +257,7 @@ export default function SupervisorProgressReview({
             { id: 'actions', label: 'Actions', icon: Target },
             { id: 'submission', label: 'Submission Details', icon: FileText }
           ].map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
+            <Buttons variant="outlined" color="default" key={id}
               type="button"
               onClick={() => toggleSection(id)}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
@@ -268,7 +269,7 @@ export default function SupervisorProgressReview({
               <Icon size={16} />
               {label}
               {expandedSections.has(id) ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-            </button>
+            </Buttons>
           ))}
         </div>
       </div>

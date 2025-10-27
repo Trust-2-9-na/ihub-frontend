@@ -232,20 +232,18 @@ export default function CommentSection({
             />
             <div className="flex items-center justify-between mt-2">
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
+                <Buttons variant="outlined" color="default" type="button"
                   className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
                   title="Attach file"
                 >
                   <Paperclip size={16} />
-                </button>
-                <button
-                  type="button"
+                </Buttons>
+                <Buttons variant="outlined" color="default" type="button"
                   className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
                   title="Add emoji"
                 >
                   <Smile size={16} />
-                </button>
+                </Buttons>
               </div>
               <Buttons
                 type="button"
@@ -333,29 +331,26 @@ export default function CommentSection({
 
                 {/* Comment Actions */}
                 <div className="flex items-center gap-4 mb-3">
-                  <button
-                    onClick={() => onReactionToggle(thread.comment.id, 'like')}
+                  <Buttons variant="outlined" color="default" onClick={() => onReactionToggle(thread.comment.id, 'like')}
                     className="flex items-center gap-1 text-sm text-gray-500 hover:text-blue-600 transition-colors"
                   >
                     <ThumbsUp size={14} />
                     {thread.comment.reactions.filter(r => r.reactionType === 'like').length}
-                  </button>
+                  </Buttons>
                   
-                  <button
-                    onClick={() => setShowReactions(showReactions === thread.comment.id ? null : thread.comment.id)}
+                  <Buttons variant="outlined" color="default" onClick={() => setShowReactions(showReactions === thread.comment.id ? null : thread.comment.id)}
                     className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 transition-colors"
                   >
                     <Smile size={14} />
                     {thread.comment.reactions.length}
-                  </button>
+                  </Buttons>
                   
-                  <button
-                    onClick={() => setReplyingTo(replyingTo === thread.comment.id ? null : thread.comment.id)}
+                  <Buttons variant="outlined" color="default" onClick={() => setReplyingTo(replyingTo === thread.comment.id ? null : thread.comment.id)}
                     className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 transition-colors"
                   >
                     <Reply size={14} />
                     Reply
-                  </button>
+                  </Buttons>
 
                   {canEditComment(thread.comment) && (
                     <button
@@ -453,13 +448,12 @@ export default function CommentSection({
                 {/* Replies */}
                 {thread.replies.length > 0 && (
                   <div className="ml-4 border-l-2 border-gray-100 pl-4">
-                    <button
-                      onClick={() => toggleCommentExpansion(thread.comment.id)}
+                    <Buttons variant="outlined" color="default" onClick={() => toggleCommentExpansion(thread.comment.id)}
                       className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 transition-colors mb-2"
                     >
                       {expandedComments.has(thread.comment.id) ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                       {thread.totalReplies} {thread.totalReplies === 1 ? 'reply' : 'replies'}
-                    </button>
+                    </Buttons>
                     
                     {expandedComments.has(thread.comment.id) && (
                       <div className="space-y-4">

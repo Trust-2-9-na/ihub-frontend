@@ -1,6 +1,8 @@
 import React from 'react';
 import { Calendar, Clock, User, Building, TrendingUp, BarChart3, Users, UserCheck, GraduationCap } from 'lucide-react';
 
+import { Buttons } from '../buttons';
+
 interface CohortOverviewProps {
   cohort: any;
   loading: boolean;
@@ -233,7 +235,7 @@ export default function CohortOverview({ cohort, loading, onRefresh }: CohortOve
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <button className="group p-6 bg-gradient-to-br from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200 rounded-xl border border-blue-200 hover:border-blue-300 transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+          <Buttons variant="outlined" color="default">
             <div className="text-center">
               <div className="bg-blue-200 group-hover:bg-blue-300 rounded-lg p-3 w-fit mx-auto mb-4 transition-colors duration-300">
                 <GraduationCap className="text-blue-600" size={28} />
@@ -241,9 +243,9 @@ export default function CohortOverview({ cohort, loading, onRefresh }: CohortOve
               <p className="text-base font-semibold text-blue-900 mb-1">Assign Students</p>
               <p className="text-xs text-blue-600">Add new learners</p>
             </div>
-          </button>
+          </Buttons>
           
-          <button className="group p-6 bg-gradient-to-br from-purple-50 to-purple-100 hover:from-purple-100 hover:to-purple-200 rounded-xl border border-purple-200 hover:border-purple-300 transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+          <Buttons variant="outlined" color="default">
             <div className="text-center">
               <div className="bg-purple-200 group-hover:bg-purple-300 rounded-lg p-3 w-fit mx-auto mb-4 transition-colors duration-300">
                 <UserCheck className="text-purple-600" size={28} />
@@ -251,9 +253,9 @@ export default function CohortOverview({ cohort, loading, onRefresh }: CohortOve
               <p className="text-base font-semibold text-purple-900 mb-1">Assign Supervisors</p>
               <p className="text-xs text-purple-600">Academic guidance</p>
             </div>
-          </button>
+          </Buttons>
           
-          <button className="group p-6 bg-gradient-to-br from-green-50 to-green-100 hover:from-green-100 hover:to-green-200 rounded-xl border border-green-200 hover:border-green-300 transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+          <Buttons variant="outlined" color="default">
             <div className="text-center">
               <div className="bg-green-200 group-hover:bg-green-300 rounded-lg p-3 w-fit mx-auto mb-4 transition-colors duration-300">
                 <TrendingUp className="text-green-600" size={28} />
@@ -261,9 +263,9 @@ export default function CohortOverview({ cohort, loading, onRefresh }: CohortOve
               <p className="text-base font-semibold text-green-900 mb-1">View Progress</p>
               <p className="text-xs text-green-600">Track performance</p>
             </div>
-          </button>
+          </Buttons>
           
-          <button className="group p-6 bg-gradient-to-br from-orange-50 to-orange-100 hover:from-orange-100 hover:to-orange-200 rounded-xl border border-orange-200 hover:border-orange-300 transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+          <Buttons variant="outlined" color="default">
             <div className="text-center">
               <div className="bg-orange-200 group-hover:bg-orange-300 rounded-lg p-3 w-fit mx-auto mb-4 transition-colors duration-300">
                 <Clock className="text-orange-600" size={28} />
@@ -271,7 +273,7 @@ export default function CohortOverview({ cohort, loading, onRefresh }: CohortOve
               <p className="text-base font-semibold text-orange-900 mb-1">Activity Log</p>
               <p className="text-xs text-orange-600">Recent updates</p>
             </div>
-          </button>
+          </Buttons>
         </div>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import React from "react";
 
-type ButtonVariant = "text" | "contained" | "outlined";
+type ButtonVariant = "text" | "contained" | "outlined" | "filled";
 type ButtonColor = "success" | "error" | "add" | "default" | "primary" | "secondary" | "warning" | "info";
 
 type ButtonProps = {
@@ -34,8 +34,9 @@ export default function Buttons({
 }: ButtonProps) {
   // Base classes
   const baseClasses = [
-    "relative inline-flex font-semibold text-sm rounded-lg outline-none border-none cursor-pointer transition-all duration-200 transform translate-y-0 overflow-hidden",
-    "focus:outline-none focus:ring-2 focus:ring-offset-2 focus:scale-105",
+    "relative inline-flex font-semibold text-sm rounded-lg outline-none cursor-pointer transition-all duration-200 transform translate-y-0 overflow-hidden",
+    variant !== "filled" && variant !== "outlined" ? "border-none" : "",
+    "focus:outline-none focus:scale-105",
     "active:translate-y-px",
     "disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none",
     "hover:before:left-full before:absolute before:top-0 before:-left-full before:w-full before:h-full before:bg-gradient-to-r before:from-transparent before:via-white/20 before:to-transparent before:transition-all before:duration-500",
@@ -57,41 +58,49 @@ export default function Buttons({
         text: "text-success hover:bg-success/10",
         contained: "bg-success text-white hover:bg-success/90 hover:-translate-y-0.5 hover:shadow-lg",
         outlined: "border-2 border-success text-success hover:bg-success hover:text-white hover:-translate-y-0.5 hover:shadow-lg",
+        filled: "text-success hover:bg-success hover:text-white hover:-translate-y-0.5 hover:shadow-lg",
       },
       error: {
         text: "text-error hover:bg-error/10",
         contained: "bg-error text-white hover:bg-error/90 hover:-translate-y-0.5 hover:shadow-lg",
         outlined: "border-2 border-error text-error hover:bg-error hover:text-white hover:-translate-y-0.5 hover:shadow-lg",
+        filled: "text-error hover:bg-error hover:text-white hover:-translate-y-0.5 hover:shadow-lg",
       },
       add: {
         text: "text-primary-700 hover:bg-primary-50",
-        contained: "bg-primary-700 text-white hover:bg-primary-600 hover:-translate-y-0.5 hover:shadow-lg",
+        contained: "bg-primary-700 text-white hover:bg-[#081d82] hover:-translate-y-0.5 hover:shadow-lg",
         outlined: "border-2 border-primary-700 text-primary-700 hover:bg-primary-700 hover:text-white hover:-translate-y-0.5 hover:shadow-lg",
+        filled: "text-primary-700 hover:bg-primary-700 hover:text-white hover:-translate-y-0.5 hover:shadow-lg",
       },
       primary: {
         text: "text-primary-700 hover:bg-primary-50",
-        contained: "bg-primary-700 text-white hover:bg-primary-600 hover:-translate-y-0.5 hover:shadow-lg",
+        contained: "bg-primary-700 text-white hover:bg-[#081d82] hover:-translate-y-0.5 hover:shadow-lg",
         outlined: "border-2 border-primary-700 text-primary-700 hover:bg-primary-700 hover:text-white hover:-translate-y-0.5 hover:shadow-lg",
+        filled: "text-primary-700 hover:bg-primary-700 hover:text-white hover:-translate-y-0.5 hover:shadow-lg",
       },
       secondary: {
         text: "text-secondary-400 hover:bg-secondary-50",
         contained: "bg-secondary-400 text-white hover:bg-secondary-500 hover:-translate-y-0.5 hover:shadow-lg",
         outlined: "border-2 border-secondary-400 text-secondary-400 hover:bg-secondary-400 hover:text-white hover:-translate-y-0.5 hover:shadow-lg",
+        filled: "text-secondary-400 hover:bg-secondary-400 hover:text-white hover:-translate-y-0.5 hover:shadow-lg",
       },
       warning: {
         text: "text-warning hover:bg-warning/10",
         contained: "bg-warning text-white hover:bg-warning/90 hover:-translate-y-0.5 hover:shadow-lg",
         outlined: "border-2 border-warning text-warning hover:bg-warning hover:text-white hover:-translate-y-0.5 hover:shadow-lg",
+        filled: "text-warning hover:bg-warning hover:text-white hover:-translate-y-0.5 hover:shadow-lg",
       },
       info: {
-        text: "text-info hover:bg-info/10",
-        contained: "bg-info text-white hover:bg-info/90 hover:-translate-y-0.5 hover:shadow-lg",
-        outlined: "border-2 border-info text-info hover:bg-info hover:text-white hover:-translate-y-0.5 hover:shadow-lg",
+        text: "text-[#1a3aff] hover:bg-info/10",
+        contained: "bg-[#1a3aff] text-white hover:bg-[#2d4afc] hover:-translate-y-0.5 hover:shadow-lg",
+        outlined: "border-2 border-[#1a3aff] text-[#1a3aff] hover:bg-[#1a3aff] hover:text-white hover:-translate-y-0.5 hover:shadow-lg",
+        filled: "text-[#1a3aff] hover:bg-[#1a3aff] hover:text-white hover:-translate-y-0.5 hover:shadow-lg",
       },
       default: {
         text: "text-text-secondary hover:bg-background-tertiary",
         contained: "bg-background-tertiary text-text-primary hover:bg-background-tertiary/90 hover:-translate-y-0.5 hover:shadow-lg",
-        outlined: "text-text-secondary hover:bg-background-tertiary hover:text-text-primary hover:-translate-y-0.5 hover:shadow-lg",
+        outlined: "border-2 border-text-secondary text-text-secondary hover:bg-background-tertiary hover:text-text-primary hover:-translate-y-0.5 hover:shadow-lg",
+        filled:"text-text-secondary hover:bg-background-tertiary hover:text-text-primary hover:-translate-y-0.5 hover:shadow-lg",
       },
     };
 
@@ -113,7 +122,7 @@ export default function Buttons({
       type={type}
       onClick={onClick}
       disabled={disabled || loading}
-      className={`${finalClasses} flex items-center gap-2`}
+      className={`${finalClasses} flex items-center justify-center gap-2`}
       title={title}
       style={{ ...style, gap: '8px' }}
     >

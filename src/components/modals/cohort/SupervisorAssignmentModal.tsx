@@ -138,7 +138,7 @@ export default function SupervisorAssignmentModal({
                 <span className="text-sm font-medium text-gray-700">
                   {filteredSupervisors.length} supervisor{filteredSupervisors.length !== 1 ? 's' : ''} available
                 </span>
-                <Buttons variant="text" color="add"type="button"
+                <Buttons variant="text" color="add" type="button"
                   onClick={handleSelectAll}
                   
                 >
@@ -157,7 +157,7 @@ export default function SupervisorAssignmentModal({
                   <div>
                     <h4 className="text-sm font-medium text-red-800">Error loading supervisors</h4>
                     <p className="text-sm text-red-600 mt-1">{error}</p>
-                    <Buttons variant="text" color="error"onClick={fetchSupervisors}
+                    <Buttons variant="text" color="error" onClick={fetchSupervisors}
                       
                     >
                       Try again

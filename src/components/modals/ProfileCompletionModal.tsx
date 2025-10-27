@@ -1,8 +1,9 @@
 "use client";
 import React, { useState, useEffect } from 'react';
 import { User } from '../../context/AuthContext';
-import { updateUserProfile, ProfileUpdateData, StudentProfileData, MentorProfileData, SupervisorProfileData } from '../../lib/api/users';
+import { updateUserProfile, ProfileUpdateData, StudentProfileData, MentorProfileData, SupervisorProfileData, studentUserApi, mentorUserApi, supervisorUserApi, systemAdminUserApi } from '../../lib/api/users';
 import { TextInput, TextAreaInput, NumberInput, SelectInput } from '../inputs';
+import { Buttons } from '../buttons';
 
 interface ProfileCompletionModalProps {
   isOpen: boolean;
@@ -17,6 +18,30 @@ export default function ProfileCompletionModal({
   user,
   onProfileComplete
 }: ProfileCompletionModalProps) {
+  // Helper function to get user_id from user object (same as UserProfile)
+  const getUserDatabaseId = (user: any): string => {
+    // If we have user_id from the backend, use it
+    if (user.user_id && typeof user.user_id === 'number') {
+      return user.user_id.toString();
+    }
+
+    // Temporary mapping based on your database
+    const uuidToIdMap: { [key: string]: string } = {
+      'dd49567b-3041-4792-9168-5637d23518bd': '1', // sysadmin@domain.com
+      '597a6bb5-692e-4b43-97a3-6fbd0217a802': '2', // tnachokwe@gmail.com
+      '64fcb3e9-aea6-41aa-95c7-ee036a6ebfaa': '3', // phali@gmail.com
+    };
+
+    const mappedId = uuidToIdMap[user.id];
+    if (mappedId) {
+      console.log('🗺️ Using mapped user_id:', mappedId, 'for UUID:', user.id);
+      return mappedId;
+    }
+
+    // Fallback to UUID if no mapping exists
+    console.warn('⚠️ No mapping found for UUID:', user.id, 'using UUID as fallback');
+    return user.id;
+  };
   const [formData, setFormData] = useState<ProfileUpdateData>(() => {
     // Initialize form data based on user role
     const baseData = {
@@ -57,8 +82,233 @@ export default function ProfileCompletionModal({
   });
 
   const [isLoading, setIsLoading] = useState(false);
+  const [isFetchingProfile, setIsFetchingProfile] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  // Fetch complete profile data from backend when modal opens
+  useEffect(() => {
+    if (isOpen && user?.id) {
+      console.log('🚀 Modal opened, current user data:', user);
+      fetchCompleteProfileData();
+    }
+  }, [isOpen, user?.id]);
+
+  const fetchCompleteProfileData = async () => {
+    if (!user?.id || !user?.role) return;
+
+    setIsFetchingProfile(true);
+    try {
+      console.log('🔍 Fetching profile data for:', { userId: user.id, role: user.role });
+      
+      let response;
+      
+      // Use role-specific API calls (same as UserProfile)
+      switch (user.role) {
+        case 'student':
+          response = await studentUserApi.getProfile();
+          break;
+        case 'mentor':
+          response = await mentorUserApi.getProfile();
+          break;
+        case 'supervisor':
+          response = await supervisorUserApi.getProfile();
+          break;
+        case 'admin':
+          const userIdToUse = getUserDatabaseId(user);
+          response = await systemAdminUserApi.getProfile(userIdToUse);
+          break;
+        default:
+          throw new Error(`Unsupported user role: ${user.role}`);
+      }
+
+      console.log('📡 API call completed, response:', response);
+      console.log('📡 Response success:', response.success);
+      console.log('📡 Response data:', response.data);
+      console.log('📡 Response user:', response.user);
+
+      if (response.success) {
+        // Handle the API response structure (same as UserProfile)
+        let profileData: any;
+        
+        console.log('🔍 Response data structure:', response.data);
+        
+        if (response.data) {
+          console.log('🔍 Response data keys:', Object.keys(response.data));
+          console.log('🔍 Response data values:', Object.values(response.data));
+        } else {
+          console.log('🔍 Response data is null/undefined');
+        }
+        
+        // Parse the response data based on the actual structure (same as UserProfile)
+        if (response.data && (response.data as any).profiles && Array.isArray((response.data as any).profiles) && (response.data as any).profiles.length > 0) {
+          // New API response format with profiles array
+          profileData = (response.data as any).profiles[0];
+          console.log('📊 Parsed profile data from profiles array:', profileData);
+        } else if (response.data && response.data.profile) {
+          // Alternative API response format with single profile
+          profileData = response.data.profile;
+          console.log('📊 Parsed profile data from profile object:', profileData);
+        } else if (response.data && (response.data as any).data && (response.data as any).data.profiles && Array.isArray((response.data as any).data.profiles) && (response.data as any).data.profiles.length > 0) {
+          // API response format with nested data object containing profiles array
+          profileData = (response.data as any).data.profiles[0];
+          console.log('📊 Parsed profile data from nested profiles array:', profileData);
+        } else if (response.user) {
+          // Fallback to user object
+          profileData = response.user;
+          console.log('📊 Parsed profile data from user object:', profileData);
+        } else if (response.data) {
+          // Try using the data object directly
+          profileData = response.data;
+          console.log('📊 Using response.data directly as profile data:', profileData);
+        } else {
+          console.error('❌ No valid profile data found in response');
+          console.error('❌ Full response object:', JSON.stringify(response, null, 2));
+          throw new Error('No valid profile data found in response');
+        }
+
+        console.log('✅ Profile data received:', profileData);
+
+        // Update form data with live data (same structure as UserProfile)
+        let updatedFormData: ProfileUpdateData;
+
+        console.log('🔄 Updating form data with profile data:', profileData);
+
+        if (user.role === 'student') {
+          updatedFormData = {
+            first_name: profileData.first_name || '',
+            last_name: profileData.last_name || '',
+            email: profileData.email || '',
+            phone: profileData.phone || '',
+            address: profileData.address || '',
+            bio: profileData.bio || '',
+            school: profileData.student?.school || profileData.school || '',
+            program: profileData.student?.program || profileData.program || '',
+            year_of_study: profileData.student?.year_of_study || profileData.year_of_study || '',
+          } as StudentProfileData;
+          
+          console.log('📝 Student form data updated:', updatedFormData);
+        } else if (user.role === 'mentor') {
+          updatedFormData = {
+            first_name: profileData.first_name || '',
+            last_name: profileData.last_name || '',
+            email: profileData.email || '',
+            phone: profileData.phone || '',
+            address: profileData.address || '',
+            bio: profileData.bio || '',
+            department: profileData.mentor?.department || profileData.department || '',
+            organization: profileData.mentor?.organization || profileData.organization || '',
+            expertise: profileData.mentor?.expertise || profileData.expertise || '',
+            years_exp: profileData.mentor?.years_exp || profileData.years_exp || 0,
+          } as MentorProfileData;
+          
+          console.log('📝 Mentor form data updated:', updatedFormData);
+        } else if (user.role === 'supervisor') {
+          updatedFormData = {
+            first_name: profileData.first_name || '',
+            last_name: profileData.last_name || '',
+            email: profileData.email || '',
+            phone: profileData.phone || '',
+            address: profileData.address || '',
+            bio: profileData.bio || '',
+            department: profileData.supervisor?.department || profileData.department || '',
+            organization: profileData.supervisor?.organization || profileData.organization || '',
+            expertise: profileData.supervisor?.expertise || profileData.expertise || '',
+            years_exp: profileData.supervisor?.years_exp || profileData.years_exp || 0,
+          } as SupervisorProfileData;
+          
+          console.log('📝 Supervisor form data updated:', updatedFormData);
+        } else {
+          // Default to student profile for admin users
+          updatedFormData = {
+            first_name: profileData.first_name || '',
+            last_name: profileData.last_name || '',
+            email: profileData.email || '',
+            phone: profileData.phone || '',
+            address: profileData.address || '',
+            bio: profileData.bio || '',
+            school: profileData.student?.school || profileData.school || '',
+            program: profileData.student?.program || profileData.program || '',
+            year_of_study: profileData.student?.year_of_study || profileData.year_of_study || '',
+          } as StudentProfileData;
+          
+          console.log('📝 Default (admin) form data updated:', updatedFormData);
+        }
+
+        console.log('📝 Updated form data with live data:', updatedFormData);
+        
+        // Force a complete state update
+        setFormData({ ...updatedFormData });
+      } else {
+        console.error('❌ Failed to fetch profile data:', response);
+        console.error('❌ Response success:', response.success);
+        console.error('❌ Response message:', response.message);
+        console.error('❌ Response data:', response.data);
+        
+        // Fallback: Update form with existing user data if API fails
+        const fallbackData = {
+          first_name: user?.first_name || "",
+          last_name: user?.last_name || "",
+          phone: user?.phone || "",
+          address: user?.address || "",
+          bio: user?.bio || "",
+          ...(user?.role === "student" && {
+            school: user?.school || "",
+            program: user?.program || "",
+            year_of_study: user?.year_of_study || "",
+          }),
+          ...(user?.role === "mentor" && {
+            department: user?.department || "",
+            organization: user?.organization || "",
+            expertise: user?.expertise || "",
+            years_exp: user?.years_exp || 0,
+          }),
+          ...(user?.role === "supervisor" && {
+            department: user?.department || "",
+            organization: user?.organization || "",
+            expertise: user?.expertise || "",
+            years_exp: user?.years_exp || 0,
+          }),
+        };
+        
+        console.log('🔄 Using fallback data:', fallbackData);
+        setFormData(fallbackData as ProfileUpdateData);
+      }
+    } catch (error) {
+      console.error('❌ Error fetching profile data:', error);
+      
+      // Fallback: Update form with existing user data if fetch fails
+      const fallbackData = {
+        first_name: user?.first_name || "",
+        last_name: user?.last_name || "",
+        phone: user?.phone || "",
+        address: user?.address || "",
+        bio: user?.bio || "",
+        ...(user?.role === "student" && {
+          school: user?.school || "",
+          program: user?.program || "",
+          year_of_study: user?.year_of_study || "",
+        }),
+        ...(user?.role === "mentor" && {
+          department: user?.department || "",
+          organization: user?.organization || "",
+          expertise: user?.expertise || "",
+          years_exp: user?.years_exp || 0,
+        }),
+        ...(user?.role === "supervisor" && {
+          department: user?.department || "",
+          organization: user?.organization || "",
+          expertise: user?.expertise || "",
+          years_exp: user?.years_exp || 0,
+        }),
+      };
+      
+      console.log('🔄 Using fallback data after error:', fallbackData);
+      setFormData(fallbackData as ProfileUpdateData);
+    } finally {
+      setIsFetchingProfile(false);
+    }
+  };
 
   // Validation function
   const validateForm = (): boolean => {
@@ -150,19 +400,32 @@ export default function ProfileCompletionModal({
               </div>
               <div>
                 <h2 className="text-xl font-semibold text-gray-900">Complete Your Profile</h2>
-                <p className="text-sm text-gray-600">Please fill in all required information to access the dashboard</p>
+                <p className="text-sm text-gray-600">
+                  {isFetchingProfile ? 'Loading your profile information...' : 'Please fill in all required information to access the dashboard'}
+                </p>
               </div>
             </div>
-            <button
+            <Buttons
+              variant="text"
+              color="default"
               onClick={onClose}
-              className="text-gray-400 hover:text-gray-600 transition-colors"
-              disabled={isLoading}
+              disabled={isLoading || isFetchingProfile}
             >
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
-            </button>
+            </Buttons>
           </div>
+
+          {/* Loading State */}
+          {isFetchingProfile && (
+            <div className="flex items-center justify-center py-8">
+              <div className="flex items-center space-x-3">
+                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
+                <span className="text-gray-600">Loading your profile information...</span>
+              </div>
+            </div>
+          )}
 
           {/* Message */}
           {message && (
@@ -175,8 +438,9 @@ export default function ProfileCompletionModal({
             </div>
           )}
 
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Form - Only show when not fetching profile data */}
+          {!isFetchingProfile && (
+            <form onSubmit={handleSubmit} className="space-y-6">
             {/* Basic Information */}
             <div className="space-y-4">
               <h3 className="text-lg font-medium text-gray-900">Basic Information</h3>
@@ -262,22 +526,14 @@ export default function ProfileCompletionModal({
                     error={errors.program}
                   />
 
-                  <SelectInput
+                  <TextInput
                     label="Year of Study"
                     name="year_of_study"
                     value={(formData as StudentProfileData).year_of_study}
                     onChange={(value) => handleInputChange('year_of_study', value)}
+                    placeholder="e.g., 1st Year, 2nd Year, Graduate"
                     required
                     error={errors.year_of_study}
-                    options={[
-                      { value: '', label: 'Select year' },
-                      { value: '1st Year', label: '1st Year' },
-                      { value: '2nd Year', label: '2nd Year' },
-                      { value: '3rd Year', label: '3rd Year' },
-                      { value: '4th Year', label: '4th Year' },
-                      { value: 'Graduate', label: 'Graduate' },
-                      { value: 'Postgraduate', label: 'Postgraduate' }
-                    ]}
                   />
                 </div>
               </div>
@@ -334,30 +590,26 @@ export default function ProfileCompletionModal({
 
             {/* Submit Button */}
             <div className="flex justify-end space-x-3 pt-6 border-t border-gray-200">
-              <button
+              <Buttons
                 type="button"
+                variant="outlined"
+                color="default"
                 onClick={onClose}
-                className="px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors disabled:opacity-50"
                 disabled={isLoading}
               >
                 Cancel
-              </button>
-              <button
+              </Buttons>
+              <Buttons
                 type="submit"
-                className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
-                disabled={isLoading}
+                variant="contained"
+                color="add"
+                loading={isLoading}
               >
-                {isLoading ? (
-                  <div className="flex items-center space-x-2">
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                    <span>Saving...</span>
-                  </div>
-                ) : (
-                  'Complete Profile'
-                )}
-              </button>
+                Complete Profile
+              </Buttons>
             </div>
           </form>
+          )}
         </div>
       </div>
     </div>

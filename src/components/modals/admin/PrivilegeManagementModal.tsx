@@ -115,13 +115,12 @@ export default function PrivilegeManagementModal({
           <h2 className="text-xl font-semibold">
             Manage Privileges - {admin.firstName} {admin.lastName}
           </h2>
-          <button
-            onClick={onClose}
+          <Buttons variant="outlined" color="default" onClick={onClose}
             className="text-gray-500 hover:text-gray-700"
             disabled={loading}
           >
             ✕
-          </button>
+          </Buttons>
         </div>
 
         {error && <Toast message={error} type="error" />}
@@ -140,8 +139,7 @@ export default function PrivilegeManagementModal({
                   <h3 className="text-lg font-medium text-gray-900">
                     {getCategoryDisplayName(category)}
                   </h3>
-                  <button
-                    type="button"
+                  <Buttons variant="outlined" color="default" type="button"
                     onClick={() => handleCategoryToggle(category)}
                     className={`px-3 py-1 rounded text-sm font-medium ${
                       allSelected

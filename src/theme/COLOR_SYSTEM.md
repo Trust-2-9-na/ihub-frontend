@@ -1,6 +1,6 @@
-# Innovation Hub Color System
+# iHub Color System
 
-This document outlines the comprehensive color system used throughout the Innovation Hub Management System. All colors are centralized in `src/theme/colors.ts` and integrated with Tailwind CSS.
+This document outlines the comprehensive color system used throughout the iHub Management System. All colors are centralized in `src/theme/colors.ts` and integrated with Tailwind CSS.
 
 ## 🎨 Brand Colors
 

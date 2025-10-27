@@ -9,6 +9,8 @@ import { Comment, CommentThread } from '../../../../../types/comments';
 import Toast from '../../../../../components/common/Toast';
 import { ArrowLeft, Download, FileText, Clock, User, Calendar } from 'lucide-react';
 
+import { Buttons } from '../../../../../components/buttons';
+
 export default function SupervisorProgressReviewPage() {
   const router = useRouter();
   const { id } = router.query;
@@ -447,12 +449,13 @@ export default function SupervisorProgressReviewPage() {
             <div className="text-center">
               <h2 className="text-2xl font-bold text-gray-900 mb-4">Submission Not Found</h2>
               <p className="text-gray-600 mb-6">The requested progress submission could not be found.</p>
-              <button
+              <Buttons 
+                variant="contained" 
+                color="primary" 
                 onClick={() => router.push('/dashboard/supervisor/reviews')}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
               >
                 Back to Reviews
-              </button>
+              </Buttons>
             </div>
           </div>
         </DashboardLayout>
@@ -469,12 +472,11 @@ export default function SupervisorProgressReviewPage() {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
-                  <button
-                    onClick={() => router.back()}
+                  <Buttons variant="outlined" color="default" onClick={() => router.back()}
                     className="p-2 text-gray-400 hover:text-gray-600 transition-colors"
                   >
                     <ArrowLeft size={20} />
-                  </button>
+                  </Buttons>
                   <div>
                     <h1 className="text-2xl font-bold text-gray-900">Progress Review</h1>
                     <p className="text-gray-600">Review student progress submission</p>
@@ -488,10 +490,10 @@ export default function SupervisorProgressReviewPage() {
                   </div>
                   
                   {submission.attachments && submission.attachments.length > 0 && (
-                    <button className="flex items-center gap-2 px-3 py-2 text-sm bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors">
+                    <Buttons variant="contained" color="default">
                       <Download size={16} />
                       Download Files
-                    </button>
+                    </Buttons>
                   )}
                 </div>
               </div>

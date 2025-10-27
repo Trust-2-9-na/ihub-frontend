@@ -1,0 +1,140 @@
+/**
+ * PhoneInput Component Styles (CSS Modules)
+ * Custom styling for the phone input component to match the integrated design
+ */
+
+/* Phone Input Container */
+.container {
+  @apply relative w-full;
+}
+
+/* Phone Input Field */
+.field {
+  @apply w-full px-4 py-4 border rounded-xl shadow-sm;
+  @apply focus:outline-none focus:ring-4 focus:border-transparent;
+  @apply transition-all duration-300 ease-in-out;
+  @apply disabled:opacity-60 disabled:cursor-not-allowed;
+  @apply hover:shadow-sm;
+  @apply text-sm font-medium;
+  @apply focus:transform focus:-translate-y-0.5 focus:shadow-lg;
+  
+  background-color: transparent;
+  color: #000000 !important;
+  border-color: var(--ihms-border-secondary);
+}
+
+.field:focus {
+  border-color: var(--ihms-border-focus);
+  box-shadow: 0 0 0 4px var(--ihms-border-focus-light);
+}
+
+/* Error State */
+.fieldError {
+  border-color: var(--ihms-border-error);
+}
+
+.fieldError:focus {
+  box-shadow: 0 0 0 4px var(--ihms-border-error-light);
+}
+
+/* Country Code Selector - using Buttons component */
+
+/* Override hover background for country selector buttons */
+.countrySelectorButton {
+  @apply hover:bg-transparent;
+}
+
+.countrySelectorButton:hover {
+  background-color: transparent !important;
+}
+
+.countryFlag {
+  @apply text-sm;
+}
+
+.countryCode {
+  @apply font-medium text-gray-800;
+}
+
+.countryChevron {
+  @apply text-gray-500 transition-transform duration-200;
+}
+
+.countryChevronOpen {
+  @apply rotate-180;
+}
+
+/* Non-selectable Country Code */
+.countryStatic {
+  @apply pl-3 flex items-center space-x-1 pointer-events-none;
+}
+
+.countryStatic .countryFlag {
+  @apply text-sm;
+}
+
+.countryStatic .countryCode {
+  @apply font-medium text-gray-800;
+}
+
+/* Country Dropdown */
+.countryDropdown {
+  @apply absolute top-full left-0 mt-1 w-64 max-h-60 overflow-y-auto;
+  @apply bg-white border border-gray-300 rounded-lg shadow-lg z-50;
+}
+
+.countryOptionFlag {
+  @apply text-lg;
+}
+
+.countryOptionCode {
+  @apply font-medium text-gray-800;
+}
+
+.countryOptionName {
+  @apply text-gray-500 truncate;
+}
+
+/* Input Padding Adjustments */
+.fieldWithSelector {
+  @apply pl-20; /* Adjust based on country selector width */
+}
+
+.fieldWithStatic {
+  @apply pl-16; /* Adjust for static country code */
+}
+
+.fieldNoCountry {
+  @apply pl-4; /* Standard padding */
+}
+
+/* Label - using standard input-label classes from input-components.css */
+
+/* Error Message */
+.error {
+  @apply flex items-center space-x-1 text-sm text-red-600 mt-1;
+}
+
+.errorIcon {
+  @apply text-red-500;
+}
+
+/* Helper Text */
+.helper {
+  @apply text-sm text-gray-500 mt-1;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 640px) {
+  .countryDropdown {
+    @apply w-56;
+  }
+  
+  .fieldWithSelector {
+    @apply pl-16;
+  }
+  
+  .fieldWithStatic {
+    @apply pl-12;
+  }
+}

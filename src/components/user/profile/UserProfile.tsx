@@ -541,7 +541,9 @@ export function UserProfile({
           <div className="flex gap-3">
             {/* Refresh Button */}
             <Buttons
-              className="btn-outline btn-md"
+              variant="outlined"
+              color="default"
+              size="medium"
               onClick={handleManualRefresh}
               disabled={isLoading || isEditing}
             >
@@ -550,7 +552,9 @@ export function UserProfile({
             </Buttons>
             {editable && (
               <Buttons
-                className="btn-outline btn-md"
+                variant="outlined"
+                color="default"
+                size="medium"
                 onClick={() => setIsEditing(!isEditing)}
                 disabled={isLoading}
               >
@@ -573,70 +577,77 @@ export function UserProfile({
         {/* Combined Profile Card */}
         <div className="bg-white rounded-xl shadow-soft border border-border-primary overflow-hidden">
           {/* Profile Header Section */}
-          <div className="bg-gradient-to-r from-primary-50 to-secondary-50 px-6 py-8">
-            <div className="text-center">
+          <div className="bg-gradient-to-br from-[#0C1E74] to-[#0C1E74] p-8 text-white relative overflow-hidden">
+            <div className="absolute inset-0 bg-black/10"></div>
+            <div className="relative z-10 text-center">
               {/* Avatar */}
-              <div className="relative w-24 h-24 mx-auto mb-4 bg-gradient-to-br from-primary-500 to-secondary-500 rounded-full flex items-center justify-center shadow-medium overflow-hidden group">
-                {getCurrentAvatarSrc() ? (
-                  <img
-                    src={getCurrentAvatarSrc()!}
-                    alt="Profile avatar"
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <span className="text-2xl font-bold text-white">
-                    {(profileData?.username || user.username).charAt(0).toUpperCase()}
-                  </span>
-                )}
+              <div className="flex items-center justify-center mb-6">
+                <div className="relative w-24 h-24 bg-gradient-to-br from-primary-500 to-secondary-500 rounded-full flex items-center justify-center shadow-medium overflow-hidden group">
+                  {getCurrentAvatarSrc() ? (
+                    <img
+                      src={getCurrentAvatarSrc()!}
+                      alt="Profile avatar"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-2xl font-bold text-white">
+                      {(profileData?.username || user.username).charAt(0).toUpperCase()}
+                    </span>
+                  )}
 
-                {/* Edit overlay */}
-                {isEditing && (
-                  <div className="absolute inset-0 bg-black bg-opacity-50 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                    <div className="text-center text-white">
-                      <Edit3 size={20} className="mx-auto mb-1" />
-                      <span className="text-xs">Click to change</span>
+                  {/* Edit overlay */}
+                  {isEditing && (
+                    <div className="absolute inset-0 bg-black bg-opacity-50 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                      <div className="text-center text-white">
+                        <Edit3 size={20} className="mx-auto mb-1" />
+                        <span className="text-xs">Click to change</span>
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
 
-                {/* Hidden file input */}
-                {isEditing && (
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) {
-                        handleAvatarChange(file);
-                      }
-                    }}
-                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                  />
-                )}
+                  {/* Hidden file input */}
+                  {isEditing && (
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          handleAvatarChange(file);
+                        }
+                      }}
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    />
+                  )}
+                </div>
               </div>
 
               {/* User Info */}
               <div className="space-y-3">
-                <h2 className="text-xl font-semibold text-text-primary">
+                <h2 className="text-2xl font-bold mb-2 text-white">
                   {profileData?.username || user.username}
                 </h2>
 
                 <div
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium text-white"
-                  style={{ backgroundColor: getRoleColor(user.role) }}
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium text-white bg-white/20 backdrop-blur-sm"
+                  style={{ backgroundColor: `${getRoleColor(user.role)}80` }}
                 >
                   {getRoleIcon(user.role)}
                   <span className="capitalize">{user.role}</span>
                 </div>
 
                 {profileData?.email && (
-                  <div className="flex items-center justify-center gap-2 text-text-secondary">
+                  <div className="flex items-center justify-center gap-2 text-white/90">
                     <Mail size={16} />
                     <span className="text-sm">{profileData.email}</span>
                   </div>
                 )}
               </div>
             </div>
+            
+            {/* Decorative elements */}
+            <div className="absolute -top-4 -right-4 w-24 h-24 bg-white/10 rounded-full"></div>
+            <div className="absolute -bottom-2 -left-2 w-16 h-16 bg-white/5 rounded-full"></div>
           </div>
 
           {/* Profile Form Section */}
@@ -686,7 +697,6 @@ export function UserProfile({
                           {...commonProps}
                           value={Number(fieldValue) || 0}
                           min={0}
-                          showControls
                         />
                       );
                     case 'tel':
@@ -759,7 +769,10 @@ export function UserProfile({
               {isEditing && (
                 <div className="flex flex-col sm:flex-row gap-3 pt-6 border-t border-border-primary">
                   <Buttons
-                    className="btn-primary btn-md flex-1 sm:flex-none"
+                    variant="contained"
+                    color="add"
+                    size="medium"
+                    className="flex-1 sm:flex-none"
                     onClick={handleSave}
                     disabled={isLoading}
                   >
@@ -767,7 +780,10 @@ export function UserProfile({
                     {isLoading ? 'Saving...' : 'Save Changes'}
                   </Buttons>
                   <Buttons
-                    className="btn-outline btn-md flex-1 sm:flex-none"
+                    variant="outlined"
+                    color="default"
+                    size="medium"
+                    className="flex-1 sm:flex-none"
                     onClick={handleCancel}
                     disabled={isLoading}
                   >

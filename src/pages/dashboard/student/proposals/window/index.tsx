@@ -102,7 +102,9 @@ export default function SubmissionWindowsPage() {
                             <p className="text-gray-600 mb-4">{error}</p>
                             <Buttons
                                 onClick={refreshWindows}
-                                className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                                variant="contained"
+                                color="primary"
+                                size="medium"
                             >
                                 Try Again
                             </Buttons>
@@ -134,7 +136,9 @@ export default function SubmissionWindowsPage() {
                                 <div className="flex items-center space-x-3">
                                     <Buttons
                                         onClick={refreshWindows}
-                                        className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
+                                        variant="contained"
+                                        color="primary"
+                                        size="medium"
                                     >
                                         <RefreshCw size={16} className="mr-2" />
                                         Refresh
@@ -143,7 +147,9 @@ export default function SubmissionWindowsPage() {
                                     {selectedWindow && isWindowActive(selectedWindow) && (
                                         <Buttons
                                             onClick={handleCreateProposal}
-                                            className="inline-flex items-center px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold"
+                                            variant="contained"
+                                            color="primary"
+                                            size="medium"
                                         >
                                             <Plus size={16} className="mr-2" />
                                             Create Proposal
@@ -217,7 +223,9 @@ export default function SubmissionWindowsPage() {
                                         <div className="flex items-center space-x-4">
                                             <Buttons
                                                 onClick={handleCreateProposal}
-                                                className="inline-flex items-center px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold"
+                                                variant="contained"
+                                                color="primary"
+                                                size="medium"
                                             >
                                                 <Plus size={16} className="mr-2" />
                                                 Create Proposal

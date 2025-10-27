@@ -57,24 +57,28 @@ export default function DraftProposals({
           You don't have any draft proposals yet. Start by creating a new proposal to get started with your research journey.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <a
-            href="/dashboard/student/proposals"
-            className="inline-flex items-center px-6 py-3 border border-transparent shadow-sm text-sm font-medium rounded-lg text-white bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-200"
+          <Buttons
+            onClick={() => window.location.href = '/dashboard/student/proposals'}
+            variant="contained"
+            color="primary"
+            size="large"
           >
             <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
             </svg>
             Create Your First Draft
-          </a>
-          <a
-            href="/dashboard/student/application"
-            className="inline-flex items-center px-6 py-3 border border-gray-300 shadow-sm text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-200"
+          </Buttons>
+          <Buttons
+            onClick={() => window.location.href = '/dashboard/student/application'}
+            variant="outlined"
+            color="default"
+            size="large"
           >
             <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
             Application Form
-          </a>
+          </Buttons>
         </div>
       </div>
     );
@@ -213,8 +217,7 @@ export default function DraftProposals({
                           aria-orientation="vertical"
                         >
                           <div className="py-1" role="none">
-                            <button
-                              onClick={() => {
+                            <Buttons variant="outlined" color="default" onClick={() => {
                                 onViewDetails(proposal);
                                 setOpenDropdown(null);
                               }}
@@ -226,10 +229,9 @@ export default function DraftProposals({
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                               </svg>
                               View Details
-                            </button>
+                            </Buttons>
                             
-                            <button
-                              onClick={() => {
+                            <Buttons variant="outlined" color="default" onClick={() => {
                                 onEditProposal(proposal);
                                 setOpenDropdown(null);
                               }}
@@ -240,7 +242,7 @@ export default function DraftProposals({
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                               </svg>
                               Edit Proposal
-                            </button>
+                            </Buttons>
                             
                             <button
                               onClick={() => {

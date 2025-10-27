@@ -8,6 +8,7 @@ import ProfileCompletionGuard from '../../../components/guards/ProfileCompletion
 export default function SupervisorDashboard() {
   return (
     <ProtectedRoute allowedRoles={["supervisor"]}>
+      <ProfileCompletionGuard>
         <DashboardLayout>
         <div className="space-y-6 p-6">
           <div>
@@ -97,6 +98,7 @@ export default function SupervisorDashboard() {
           </div>
         </div>
         </DashboardLayout>
+      </ProfileCompletionGuard>
     </ProtectedRoute>
   );
 }

@@ -43,7 +43,7 @@ export default function MentorManagementHeader({
             {loading ? 'Refreshing...' : 'Refresh'}
           </Buttons>
           
-          <Buttons variant="contained" color="add"onClick={onAssignNew}
+          <Buttons variant="contained" color="add" onClick={onAssignNew}
             
           >
             <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -1,6 +1,6 @@
 # Unified Styling System with Theme Integration
 
-This document outlines the consolidated styling system for the Innovation Hub Management System (IHMS) frontend, now including full theme integration.
+This document outlines the consolidated styling system for the iHub Management System (IHMS) frontend, now including full theme integration.
 
 ## 🎯 **Overview**
 
@@ -307,4 +307,4 @@ export const designTokens = {
 
 ---
 
-*This unified styling system with theme integration provides a solid foundation for consistent, maintainable, and scalable UI development across the IHMS application.*
+*This unified styling system with theme integration provides a solid foundation for consistent, maintainable, and scalable UI development across the iHub application.*

@@ -195,14 +195,14 @@ export default function CohortDetailsModal({
             {/* Actions */}
             <div className="flex justify-end space-x-3 pt-4 border-t">
               {showDelete && onDelete && (
-                <Buttons variant="contained" color="error"onClick={onDelete}
+                <Buttons variant="contained" color="error" onClick={onDelete}
                   
                 >
                   Delete
                 </Buttons>
               )}
               {showEdit && onEdit && (
-                <Buttons variant="contained" color="add"onClick={onEdit}
+                <Buttons variant="contained" color="add" onClick={onEdit}
                   
                 >
                   Edit Cohort

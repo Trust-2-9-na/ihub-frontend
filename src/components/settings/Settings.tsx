@@ -11,6 +11,7 @@ import {
 
 import { Buttons } from '../buttons/index';
 import { SelectInput, CheckboxInput, NumberInput, PasswordInput } from '../inputs';
+import { ChangePasswordModal } from '../modals';
 type TabType = "preferences" | "security" | "notifications";
 
 export default function Settings() {
@@ -217,6 +218,7 @@ function SecuritySettings() {
     loginAlerts: true,
     sessionTimeout: 30,
   });
+  const [isChangePasswordModalOpen, setIsChangePasswordModalOpen] = useState(false);
 
   const handleSecurityChange = (key: string, value: any) => {
     setSecuritySettings(prev => ({ ...prev, [key]: value }));
@@ -267,7 +269,10 @@ function SecuritySettings() {
 
       <div className="pt-6 border-t border-border-primary">
         <div className="flex flex-col sm:flex-row gap-4">
-          <Buttons className="btn-outline btn-md">
+          <Buttons 
+            className="btn-outline btn-md"
+            onClick={() => setIsChangePasswordModalOpen(true)}
+          >
             <Key size={16} />
             Change Password
           </Buttons>
@@ -277,6 +282,12 @@ function SecuritySettings() {
           </Buttons>
         </div>
       </div>
+
+      {/* Change Password Modal */}
+      <ChangePasswordModal
+        isOpen={isChangePasswordModalOpen}
+        onClose={() => setIsChangePasswordModalOpen(false)}
+      />
     </div>
   );
 }

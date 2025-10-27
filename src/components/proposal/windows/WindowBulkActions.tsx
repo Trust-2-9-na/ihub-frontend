@@ -50,12 +50,12 @@ export default function WindowBulkActions({
           </div>
         </div>
         <div className="flex items-center space-x-3">
-          <Buttons variant="text" color="add"onClick={onClearSelection}
+          <Buttons variant="text" color="add" onClick={onClearSelection}
             
           >
             Clear selection
           </Buttons>
-          <Buttons variant="contained" color="error"onClick={handleDeleteSelected}
+          <Buttons variant="contained" color="error" onClick={handleDeleteSelected}
             disabled={loading}
             
           >

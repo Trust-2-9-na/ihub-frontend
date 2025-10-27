@@ -101,7 +101,7 @@ export default function ConversationList({
       <div className="p-4 border-b border-gray-200">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold text-gray-900">Messages</h2>
-          <Buttons className="p-2 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100">
+          <Buttons variant="text" color="default" size="small">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
             </svg>

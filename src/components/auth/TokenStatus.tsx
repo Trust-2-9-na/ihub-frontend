@@ -128,7 +128,7 @@ export default function TokenStatus({ showDetails = false, className = '' }: Tok
             />
           </div>
 
-          <Buttons variant="contained" color="add"onClick={handleRefreshToken}
+          <Buttons variant="contained" color="add" onClick={handleRefreshToken}
             disabled={isRefreshing}
             
           >

@@ -108,7 +108,7 @@ export default function MessageInput({
                 }
               </p>
             </div>
-            <Buttons variant="text" color="add"onClick={onCancelReply}
+            <Buttons variant="text" color="add" onClick={onCancelReply}
               
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -186,7 +186,7 @@ export default function MessageInput({
         </Buttons>
 
         {/* Send Button */}
-        <Buttons variant="contained" color="add"onClick={handleSendMessage}
+        <Buttons variant="contained" color="add" onClick={handleSendMessage}
           disabled={disabled || !message.trim()}
           
           title="Send message"

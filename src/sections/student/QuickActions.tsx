@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { FileText, BookOpen, Users, BarChart3, Clock } from 'lucide-react';
+import { Buttons } from '../../components/buttons';
 
 export default function QuickActions() {
   const quickActions = [
@@ -79,10 +80,9 @@ export default function QuickActions() {
       
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {quickActions.map((action, index) => (
-          <Link
+          <div
             key={index}
-            href={action.status === "available" ? action.href : "#"}
-            className={`p-4 rounded-lg border-2 transition-all duration-200 transform hover:-translate-y-1 hover:shadow-lg ${getColorClasses(action.color)} ${action.status === "coming-soon" ? "opacity-60 cursor-not-allowed" : ""}`}
+            className={`p-4 rounded-lg border-2 transition-all duration-200 transform hover:-translate-y-1 hover:shadow-lg ${getColorClasses(action.color)} ${action.status === "coming-soon" ? "opacity-60" : ""}`}
           >
             <div className="flex items-start space-x-3">
               <div className="flex-shrink-0">
@@ -102,7 +102,21 @@ export default function QuickActions() {
                 )}
               </div>
             </div>
-          </Link>
+            {action.status === "available" && (
+              <div className="mt-3">
+                <Link href={action.href}>
+                  <Buttons
+                    variant="outlined"
+                    color="default"
+                    size="small"
+                    fullWidth
+                  >
+                    {action.title}
+                  </Buttons>
+                </Link>
+              </div>
+            )}
+          </div>
         ))}
       </div>
     </div>

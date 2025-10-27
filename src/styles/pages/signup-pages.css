@@ -1,202 +1,186 @@
-/* Signup Pages - Tailwind v3 Utility Classes */
+/* Signup Pages - Modern Design System */
 
-/* Custom utility classes for complex layouts and animations */
-.signup-page {
-  @apply min-h-screen flex flex-col;
+/* Since we've migrated to modern Tailwind classes directly in components,
+   this file now contains only essential custom utilities and animations */
+
+/* Custom animations for enhanced UX */
+@keyframes slideInFromTop {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.signup-container {
-  @apply flex items-center justify-center px-4 py-8 flex-1;
+@keyframes fadeInScale {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
-.signup-form-wrapper {
-  @apply w-full max-w-md;
+/* Custom utility classes for complex animations */
+.animate-in {
+  animation: slideInFromTop 0.3s ease-out;
 }
 
-.signup-header {
-  @apply text-center mb-8;
+.slide-in-from-top-2 {
+  animation: slideInFromTop 0.2s ease-out;
 }
 
-.signup-title {
-  @apply text-3xl font-bold text-gray-900 mb-2;
+.fade-in-scale {
+  animation: fadeInScale 0.3s ease-out;
 }
 
-.signup-subtitle {
-  @apply text-lg text-gray-600;
+/* Enhanced hover effects for cards */
+.signup-card-hover {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.signup-card {
-  @apply bg-white rounded-2xl shadow-xl p-8 border border-gray-100;
+.signup-card-hover:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
 }
 
-.signup-card-header {
-  @apply mb-6;
+/* Gradient text utilities */
+.gradient-text-primary {
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
-.signup-form-title {
-  @apply text-2xl font-semibold text-gray-900 text-center;
+.gradient-text-success {
+  background: linear-gradient(135deg, #10b981, #059669);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
-.signup-form-description {
-  @apply text-gray-600 text-center mt-2;
+.gradient-text-warning {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
-.signup-form {
-  @apply flex flex-col space-y-6;
+/* Enhanced form focus states */
+.form-input-focus {
+  transition: all 0.2s ease-in-out;
 }
 
-.signup-form-fields {
-  @apply flex flex-col space-y-4;
+.form-input-focus:focus {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
 }
 
-.signup-form-row {
-  @apply grid grid-cols-2 gap-4 sm:grid-cols-1;
+/* Loading state animations */
+.loading-pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
-.signup-error {
-  @apply flex items-center space-x-2 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700;
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: .5;
+  }
 }
 
-.signup-error-icon {
-  @apply w-5 h-5 flex-shrink-0;
+/* Success state animations */
+.success-bounce {
+  animation: bounce 0.6s ease-in-out;
 }
 
-.signup-error-text {
-  @apply text-sm font-medium;
+@keyframes bounce {
+  0%, 20%, 53%, 80%, 100% {
+    transform: translate3d(0,0,0);
+  }
+  40%, 43% {
+    transform: translate3d(0, -8px, 0);
+  }
+  70% {
+    transform: translate3d(0, -4px, 0);
+  }
+  90% {
+    transform: translate3d(0, -2px, 0);
+  }
 }
 
-.signup-button-section {
-  @apply flex flex-col space-y-4;
+/* Error state animations */
+.error-shake {
+  animation: shake 0.5s ease-in-out;
 }
 
-.signup-submit-button {
-  @apply w-full font-semibold py-3 px-4 rounded-lg transition-all duration-200 border-0 cursor-pointer flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed;
+@keyframes shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  10%, 30%, 50%, 70%, 90% {
+    transform: translateX(-2px);
+  }
+  20%, 40%, 60%, 80% {
+    transform: translateX(2px);
+  }
 }
 
-.signup-submit-button:not(:disabled):hover {
-  @apply transform -translate-y-0.5 shadow-lg;
-}
-
-.signup-loading-content {
-  @apply flex items-center justify-center space-x-2;
-}
-
-.signup-login-link {
-  @apply text-center;
-}
-
-.signup-login-link a {
-  @apply font-medium text-sm transition-colors duration-200 no-underline hover:underline;
-}
-
-.signup-divider {
-  @apply relative;
-}
-
-.signup-divider-line {
-  @apply absolute inset-0 flex items-center;
-}
-
-.signup-divider-line > div {
-  @apply w-full border-t border-gray-300;
-}
-
-.signup-divider-text {
-  @apply relative flex justify-center text-sm bg-white px-2 text-gray-500;
-}
-
-.signup-google-button {
-  @apply w-full;
-}
-
-/* Student Theme */
-.signup-page--student {
-  @apply bg-gradient-to-br from-blue-50 to-indigo-100;
-}
-
-.signup-submit-button--student {
-  @apply bg-blue-600 text-white hover:bg-blue-700;
-}
-
-.signup-login-link--student a {
-  @apply text-blue-600 hover:text-blue-700;
-}
-
-/* Mentor Theme */
-.signup-page--mentor {
-  @apply bg-gradient-to-br from-green-50 to-emerald-100;
-}
-
-.signup-submit-button--mentor {
-  @apply bg-green-600 text-white hover:bg-green-700;
-}
-
-.signup-login-link--mentor a {
-  @apply text-green-600 hover:text-green-700;
-}
-
-/* Supervisor Theme */
-.signup-page--supervisor {
-  @apply bg-gradient-to-br from-purple-50 to-violet-100;
-}
-
-.signup-submit-button--supervisor {
-  @apply bg-purple-600 text-white hover:bg-purple-700;
-}
-
-.signup-login-link--supervisor a {
-  @apply text-purple-600 hover:text-purple-700;
-}
-
-/* Verification Page Theme */
-.signup-page--verification {
-  @apply bg-gradient-to-br from-indigo-50 to-blue-100;
-}
-
-.signup-submit-button--verification {
-  @apply bg-indigo-600 text-white hover:bg-indigo-700;
-}
-
-.signup-login-link--verification a {
-  @apply text-indigo-600 hover:text-indigo-700;
-}
-
-/* Verification Page Specific Styles */
-.verification-icon {
-  @apply mb-4;
-}
-
-.signup-success {
-  @apply flex items-center space-x-2 p-4 bg-green-50 border border-green-200 rounded-lg text-green-700;
-}
-
-.signup-success-icon {
-  @apply w-5 h-5 flex-shrink-0;
-}
-
-.signup-success-text {
-  @apply text-sm font-medium;
-}
-
-.signup-resend-button {
-  @apply w-full font-medium py-2 px-4 rounded-lg transition-all duration-200 border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed;
-}
-
-.verification-help {
-  @apply mt-4;
-}
-
-.signup-back-link {
-  @apply text-center mt-4;
-}
-
-/* Responsive adjustments */
-@media (max-width: 640px) {
-  .signup-card {
-    @apply p-6;
+/* Responsive design enhancements */
+@media (max-width: 768px) {
+  .signup-mobile-padding {
+    padding: 1.5rem;
   }
   
-  .signup-container {
-    @apply px-4 py-6;
+  .signup-mobile-text {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .signup-mobile-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  
+  .signup-mobile-button {
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+  }
+}
+
+/* Dark mode support (if needed in future) */
+@media (prefers-color-scheme: dark) {
+  .signup-dark-bg {
+    background-color: #1f2937;
+  }
+  
+  .signup-dark-card {
+    background-color: #374151;
+    border-color: #4b5563;
+  }
+  
+  .signup-dark-text {
+    color: #f9fafb;
+  }
+}
+
+/* Print styles */
+@media print {
+  .signup-no-print {
+    display: none !important;
+  }
+  
+  .signup-print-friendly {
+    background: white !important;
+    color: black !important;
+    box-shadow: none !important;
   }
 }

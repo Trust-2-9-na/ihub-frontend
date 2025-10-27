@@ -100,7 +100,7 @@ export default function SectionComponentDemo() {
         padding="sm"
       >
         <div className="container mx-auto px-4 text-center">
-          <p>&copy; 2024 Innovation Hub Management System. All rights reserved.</p>
+          <p>&copy; 2024 iHub Management System. All rights reserved.</p>
         </div>
       </SectionComponent>
     </div>

@@ -92,42 +92,56 @@ export default function CohortCard({
   const statusConfig = getStatusConfig(status);
 
   return (
-    <div className={`bg-white rounded-xl shadow-md border border-gray-200 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group overflow-hidden ${className}`}>
+    <div className={`bg-white rounded-2xl shadow-sm border border-gray-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group overflow-hidden ${className}`}>
       {/* Card Header */}
-      <div className="px-3 py-3 border-b border-gray-100">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-2">
-            <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-lg flex items-center justify-center shadow-sm">
-              <span className="text-white font-bold text-xs">
+      <div className="px-4 py-4 border-b border-gray-50">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-start gap-3 flex-1 min-w-0">
+            <div className="w-10 h-10 bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-500 rounded-xl flex items-center justify-center shadow-md ring-2 ring-white shrink-0">
+              <span className="text-white font-bold text-sm">
                 {name.charAt(0).toUpperCase()}
               </span>
             </div>
-            <div>
-              <h3 className="text-card-title">{name}</h3>
+            <div className="flex-1 min-w-0">
+              <h3 className="text-base font-semibold text-gray-900 truncate">{name}</h3>
               {department && (
-                <p className="text-helper bg-gray-100 px-1.5 py-0.5 rounded-full inline-block mt-0.5">
+                <p className="text-xs text-gray-500 mt-0.5 truncate">
                   {department}
                 </p>
               )}
+              {/* Member Count */}
+              <div className="flex items-center gap-1.5 mt-1.5">
+                <svg className="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
+                </svg>
+                <p className="text-xs text-gray-600 font-medium">
+                  {members} {maxMembers ? `of ${maxMembers}` : ''} member{members !== 1 ? 's' : ''}
+                </p>
+                {maxMembers && (
+                  <span className="text-xs text-gray-400">
+                    • {Math.round((members / maxMembers) * 100)}% full
+                  </span>
+                )}
+              </div>
             </div>
           </div>
-          <div className="flex items-center space-x-1.5">
-            <span className={`badge ${statusConfig.color} text-button-small px-2 py-1`}>
-              {statusConfig.icon}
-              {statusConfig.label}
+          <div className="flex items-center gap-2 shrink-0">
+            <span className={`badge ${statusConfig.color} text-xs px-2.5 py-1 flex items-center gap-1 font-medium`}>
+              <span className="shrink-0">{statusConfig.icon}</span>
+              <span className="whitespace-nowrap">{statusConfig.label}</span>
             </span>
             {(onEdit || onDelete) && (
-              <div className="flex items-center space-x-0.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+              <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                 {onEdit && (
                   <Buttons
                     variant="text"
                     color="add"
                     size="small"
                     onClick={onEdit}
-                    className="!p-1 !min-h-auto"
+                    className="!p-1.5 !min-h-auto hover:bg-blue-50 rounded-lg"
                     title="Edit Cohort"
                   >
-                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                     </svg>
                   </Buttons>
@@ -138,10 +152,10 @@ export default function CohortCard({
                     color="error"
                     size="small"
                     onClick={onDelete}
-                    className="!p-1 !min-h-auto"
+                    className="!p-1.5 !min-h-auto hover:bg-red-50 rounded-lg"
                     title="Delete Cohort"
                   >
-                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                     </svg>
                   </Buttons>
@@ -153,101 +167,62 @@ export default function CohortCard({
       </div>
 
       {/* Card Body */}
-      <div className="px-3 py-3">
+      <div className="px-4 py-4 space-y-3">
         {/* Description */}
-        <p className="text-body mb-3 line-clamp-2">
+        <p className="text-sm text-gray-600 line-clamp-2 leading-relaxed">
           {description}
         </p>
 
-        {/* Member Count */}
-        <div className="flex items-center justify-between mb-3 p-2 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border border-blue-100">
-          <div className="flex items-center space-x-1.5">
-            <div className="w-5 h-5 bg-gradient-to-r from-blue-500 to-indigo-500 rounded flex items-center justify-center">
-              <svg className="w-2.5 h-2.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
-              </svg>
-            </div>
-            <div>
-              <p className="text-label">
-                {members} {maxMembers ? `of ${maxMembers}` : ''} members
-              </p>
-            </div>
-          </div>
-          {maxMembers && (
-            <div className="text-right">
-              <div className="text-small font-semibold text-gray-900">
-                {Math.round((members / maxMembers) * 100)}%
-              </div>
-              <div className="w-10 bg-gray-200 rounded-full h-1 mt-0.5">
-                <div 
-                  className="bg-gradient-to-r from-blue-500 to-indigo-500 h-1 rounded-full transition-all duration-300"
-                  style={{ width: `${Math.min((members / maxMembers) * 100, 100)}%` }}
-                ></div>
-              </div>
-            </div>
-          )}
-        </div>
-
         {/* Date Information */}
-        <div className="grid grid-cols-2 gap-1.5 mb-3">
+        <div className="flex items-stretch gap-2">
           {/* Start Date */}
-          <div className="flex items-center space-x-1.5 p-1.5 bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg border border-green-100">
-            <div className="w-5 h-5 bg-gradient-to-r from-green-500 to-emerald-500 rounded flex items-center justify-center">
-              <svg className="w-2.5 h-2.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-            </div>
-            <div>
-              <p className="text-helper">Start</p>
-              <p className="text-small font-semibold text-gray-900">
-                {formatDate(startDate)}
-              </p>
+          <div className="flex-1 py-2 px-3 rounded-lg border border-gray-100">
+            <div className="flex gap-2.5">
+              <div className="flex-shrink-0">
+                <svg className="w-7 h-7 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <div>
+                <span className="text-xs font-medium text-gray-600 block -mb-1">Start</span>
+                <span className="text-xs font-semibold text-gray-900">
+                  {formatDate(startDate)}
+                </span>
+              </div>
             </div>
           </div>
 
           {/* End Date */}
-          <div className="flex items-center space-x-1.5 p-1.5 bg-gradient-to-r from-orange-50 to-red-50 rounded-lg border border-orange-100">
-            <div className="w-5 h-5 bg-gradient-to-r from-orange-500 to-red-500 rounded flex items-center justify-center">
-              <svg className="w-2.5 h-2.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-            </div>
-            <div>
-              <p className="text-helper">End</p>
-              <p className="text-small font-semibold text-gray-900">
-                {formatDate(endDate)}
-              </p>
+          <div className="flex-1 py-2 px-3 rounded-lg border border-gray-100">
+            <div className="flex gap-2.5">
+              <div className="flex-shrink-0">
+                <svg className="w-7 h-7 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <div>
+                <span className="text-xs font-medium text-gray-600 block -mb-1">End</span>
+                <span className="text-xs font-semibold text-gray-900">
+                  {formatDate(endDate)}
+                </span>
+              </div>
             </div>
           </div>
         </div>
-
-        {/* Days Remaining */}
-        {daysRemaining > 0 && (
-          <div className="mb-3 p-1.5 bg-gradient-to-r from-amber-50 to-yellow-50 rounded-lg border border-amber-100">
-            <div className="flex items-center space-x-1.5">
-              <svg className="w-2.5 h-2.5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <span className="text-small font-medium text-amber-800">
-                {daysRemaining} day{daysRemaining !== 1 ? 's' : ''} remaining
-              </span>
-            </div>
-          </div>
-        )}
       </div>
 
       {/* Card Footer */}
       {onViewDetails && (
-        <div className="px-3 py-2 border-t border-gray-100 bg-gray-50">
+        <div className="px-4 py-3 border-t border-gray-50 bg-gray-50/50">
           <Buttons
             variant="contained"
             color="add"
-            size="small"
+            size="medium"
             onClick={onViewDetails}
             className="w-full"
           >
             <span>View Details</span>
-            <svg className="w-2.5 h-2.5 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
             </svg>
           </Buttons>

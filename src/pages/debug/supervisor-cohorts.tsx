@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { SupervisorCohortsTest, SupervisorCohortDetailTest } from '../components/debug/SupervisorCohortsTest';
+import { Buttons } from '../../components/buttons';
 
 export default function SupervisorCohortsDebugPage() {
   const [selectedCohortId, setSelectedCohortId] = useState<string>('');
@@ -33,12 +34,11 @@ export default function SupervisorCohortsDebugPage() {
                   API Endpoint: <code className="bg-gray-100 px-2 py-1 rounded">/api/cohort/supervisors</code>
                 </div>
                 {showDetail && (
-                  <button
-                    onClick={handleBackToList}
-                    className="bg-gray-600 text-white px-4 py-2 rounded-md hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500"
+                  <Buttons variant="contained" color="default" onClick={handleBackToList}
+                    
                   >
                     Back to List
-                  </button>
+                  </Buttons>
                 )}
               </div>
             </div>

@@ -78,14 +78,14 @@ export default function NotificationDropdown({
               <h3 className="text-lg font-semibold text-gray-900">Notifications</h3>
               <div className="flex items-center space-x-2">
                 {unreadCount > 0 && onMarkAllAsRead && (
-                  <Buttons variant="text" color="add"onClick={onMarkAllAsRead}
+                  <Buttons variant="text" color="add" onClick={onMarkAllAsRead}
                     
                   >
                     Mark all read
                   </Buttons>
                 )}
                 {onViewAll && (
-                  <Buttons variant="text" color="add"onClick={onViewAll}
+                  <Buttons variant="text" color="add" onClick={onViewAll}
                     
                   >
                     View all
@@ -141,7 +141,7 @@ export default function NotificationDropdown({
           {/* Footer */}
           {recentNotifications.length > 0 && onViewAll && (
             <div className="p-4 border-t border-gray-200">
-              <Buttons variant="text" color="add"onClick={onViewAll}
+              <Buttons variant="text" color="add" onClick={onViewAll}
                 
               >
                 View all notifications

@@ -212,8 +212,7 @@ export default function MentorFeedbackForm({
         </label>
         <div className="flex items-center gap-2">
           {[1, 2, 3, 4, 5].map((value) => (
-            <button
-              key={value}
+            <Buttons variant="outlined" color="default" key={value}
               type="button"
               onClick={() => handleInputChange(field, value.toString())}
               className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-colors ${
@@ -223,7 +222,7 @@ export default function MentorFeedbackForm({
               }`}
             >
               {value}
-            </button>
+            </Buttons>
           ))}
           <span className="ml-2 text-sm text-gray-500">
             {rating > 0 ? `${rating}/5` : 'Not rated'}
@@ -248,14 +247,13 @@ export default function MentorFeedbackForm({
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h4 className="text-sm font-medium text-gray-700">{title}</h4>
-          <button
-            type="button"
+          <Buttons variant="outlined" color="default" type="button"
             onClick={() => addArrayItem(field, defaultItem)}
             className="flex items-center gap-1 px-3 py-1 text-sm bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors"
           >
             <Plus size={14} />
             Add
-          </button>
+          </Buttons>
         </div>
         
         <div className="space-y-3">

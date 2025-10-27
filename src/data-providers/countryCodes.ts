@@ -216,7 +216,7 @@ export const COUNTRY_CODES = [
   { code: '+84', country: 'Vietnam', flag: '🇻🇳', pattern: /^(\+84\s?)?[0-9]{3}[\s\-]?[0-9]{3}[\s\-]?[0-9]{4}$/ },
   { code: '+681', country: 'Wallis and Futuna', flag: '🇼🇫', pattern: /^(\+681\s?)?[0-9]{3}[\s\-]?[0-9]{4}$/ },
   { code: '+967', country: 'Yemen', flag: '🇾🇪', pattern: /^(\+967\s?)?[0-9]{2}[\s\-]?[0-9]{3}[\s\-]?[0-9]{3,4}$/ },
-  { code: '+260', country: 'Zambia', flag: '🇿🇲', pattern: /^(\+260\s?)?[0-9]{2}[\s\-]?[0-9]{3}[\s\-]?[0-9]{3,4}$/ },
+  { code: '+260', country: 'Zambia', flag: '🇿🇲', pattern: /^(\+260\s?)?(95|75|97|77|96|76)[0-9][\s\-]?[0-9]{3}[\s\-]?[0-9]{3}$/ },
   { code: '+263', country: 'Zimbabwe', flag: '🇿🇼', pattern: /^(\+263\s?)?[0-9]{2}[\s\-]?[0-9]{3}[\s\-]?[0-9]{3,4}$/ }
 ];
 

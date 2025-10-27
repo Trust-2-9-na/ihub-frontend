@@ -1,10 +1,10 @@
-# Innovation Hub Component Library
+# iHub Component Library
 
-A comprehensive collection of reusable React components built with the unified design system for the Innovation Hub Management System.
+A comprehensive collection of reusable React components built with the unified design system for the iHub Management System.
 
 ## 🎯 Overview
 
-This component library provides a complete set of pre-built components for creating consistent, professional, and accessible user interfaces across the Innovation Hub Management System.
+This component library provides a complete set of pre-built components for creating consistent, professional, and accessible user interfaces across the iHub Management System.
 
 ## 📁 Component Structure
 
@@ -494,4 +494,4 @@ When adding new components:
 
 ## 📄 License
 
-This component library is part of the Innovation Hub Management System.
+This component library is part of the iHub Management System.

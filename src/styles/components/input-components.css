@@ -46,7 +46,7 @@
 
   /* Text colors */
   --ihms-text-brand: #0C1E74;
-  --ihms-text-primary: #050505;
+  --ihms-text-primary: #000000;
   --ihms-text-secondary: #6B7280;
   --ihms-text-tertiary: #9CA3AF;
   --ihms-text-inverse: #FFFFFF;
@@ -111,9 +111,9 @@
   @apply text-sm font-medium;
   @apply focus:transform focus:-translate-y-0.5 focus:shadow-lg;
   
-  background: linear-gradient(135deg, var(--ihms-bg-primary) 0%, var(--ihms-bg-secondary) 100%);
-  color: var(--ihms-text-primary);
-  border-color: var(--ihms-border-primary);
+  background-color: transparent;
+  color: #000000 !important;
+  border-color: var(--ihms-border-secondary);
 }
 
 .input-field::placeholder {
@@ -121,13 +121,31 @@
   @apply font-normal;
 }
 
+/* Ensure all input elements have black text */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="tel"],
+input[type="url"],
+input[type="search"],
+input[type="date"],
+input[type="datetime-local"],
+input[type="time"],
+input[type="month"],
+input[type="week"],
+textarea,
+select {
+  color: #000000 !important;
+}
+
 .input-field:disabled {
-  background-color: var(--ihms-bg-tertiary);
+  background-color: transparent;
 }
 
 /* Input field states */
 .input-field-default {
-  border-color: var(--ihms-border-primary);
+  border-color: var(--ihms-border-secondary);
 }
 
 .input-field-default:hover {
@@ -329,10 +347,10 @@
 
 /* Helper text */
 .input-helper-text {
-  @apply text-sm px-3 py-2 rounded-lg;
+  @apply text-sm;
   
   color: var(--ihms-text-tertiary);
-  background-color: var(--ihms-bg-secondary);
+  background-color: transparent;
 }
 
 
@@ -634,11 +652,11 @@
   }
   
   .input-field {
-    background: linear-gradient(135deg, var(--ihms-bg-primary) 0%, var(--ihms-bg-secondary) 100%);
+    background-color: transparent;
   }
   
   .input-helper-text {
-    background-color: var(--ihms-bg-tertiary);
+    background-color: transparent;
   }
   
   .phone-input-country-display {
@@ -652,7 +670,7 @@
 
 .input-field:focus-visible {
   @apply outline-none;
-  box-shadow: 0 0 0 4px var(--ihms-border-focus-light);
+  box-shadow: 0 0 0 2px var(--ihms-border-focus-light);
 }
 
 .input-field[aria-invalid="true"] {
@@ -719,3 +737,4 @@
   
   color: var(--ihms-text-tertiary);
 }
+  

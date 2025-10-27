@@ -107,7 +107,7 @@ export default function AdminUserDetailPage() {
           <div className="space-y-6 p-6">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <Buttons onClick={() => router.back()} className="inline-flex items-center px-3 py-2 border border-gray-300 rounded-md text-sm bg-white">
+                <Buttons onClick={() => router.back()} variant="outlined" color="default" size="small">
                   <ArrowLeft size={16} className="mr-2" />
                   Back
                 </Buttons>

@@ -10,7 +10,7 @@ import GoogleLoginButton from "../../../components/buttons/GoogleLoginButton";
 import { login as apiLogin } from "../../../lib/api";
 import { getDashboardPath } from "../../../lib/utils/dashboard";
 import { decodeJWT, extractUserFromJWT, getJWTExpirationTime } from "../../../lib/utils/jwtDecoder";
-import { EmailVerificationModal } from '../../../components/modals';
+import { EmailVerificationModal, AccountDisabledModal } from '../../../components/modals';
 import { colors } from '../../../styles/components/theme/colors';
 
 export default function LoginPage() {
@@ -20,6 +20,7 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [googleError, setGoogleError] = useState<string | null>(null);
   const [showEmailVerificationModal, setShowEmailVerificationModal] = useState(false);
+  const [showAccountDisabledModal, setShowAccountDisabledModal] = useState(false);
   const { login } = useAuth();
   const router = useRouter();
 
@@ -116,12 +117,25 @@ export default function LoginPage() {
       }
 
 
+      // Extract and normalize role
+      const normalizedRole = actualData.role.toLowerCase();
+      let role: "student" | "mentor" | "supervisor" | "admin" = normalizedRole as any;
+      let adminType: "SystemAdmin" | "OpsAdmin" | undefined = userInfo.adminType as "SystemAdmin" | "OpsAdmin" | undefined;
+      
+      // If adminType is undefined, infer it from the role
+      if (!adminType && (normalizedRole === 'systemadmin' || normalizedRole === 'opsadmin')) {
+        role = 'admin';
+        adminType = normalizedRole === 'systemadmin' ? 'SystemAdmin' : 'OpsAdmin';
+      } else if (normalizedRole === 'systemadmin' || normalizedRole === 'opsadmin') {
+        role = 'admin';
+      }
+      
       const user = {
         id: userInfo.id,
         username: username,
         email: email,
-        role: actualData.role.toLowerCase() as "student" | "mentor" | "supervisor" | "admin",
-        adminType: userInfo.adminType as "SystemAdmin" | "OpsAdmin" | undefined,
+        role: role,
+        adminType: adminType,
         image: undefined,
         googleId: undefined
       };
@@ -139,7 +153,7 @@ export default function LoginPage() {
       console.log("Login successful:", data);
 
       // Redirect to role-specific dashboard
-      const redirectPath = getDashboardPath(actualData.role.toLowerCase() as "student" | "mentor" | "supervisor" | "admin", user.adminType);
+      const redirectPath = getDashboardPath(role, user.adminType);
       
       // Use window.location.href for secure redirects to avoid security errors
       if (typeof window !== 'undefined') {
@@ -152,6 +166,17 @@ export default function LoginPage() {
     } catch (err: any) {
       console.error("Login error:", err);
       
+      // Check if account is disabled first (before other 403 handling)
+      const isAccountDisabled = err.raw?.status === "Account disabled" || 
+                                err.message === "Account disabled";
+      
+      if (isAccountDisabled) {
+        // Show modal for disabled account
+        setShowAccountDisabledModal(true);
+        setError(null);
+        return;
+      }
+      
       // Handle specific backend error responses
       if (err.status === 401) {
         // Incorrect email or password
@@ -159,12 +184,11 @@ export default function LoginPage() {
       } else if (err.status === 403) {
         // Unverified email - show modal instead of inline error
         setShowEmailVerificationModal(true);
-        setError(null); 
+        setError(null);
       } else if (err.status && err.status >= 400) {
         // Other HTTP errors - use backend message if available
         setError(err.message || "Login failed. Please try again.");
       } else {
-        
         setError("Unable to connect to the server. Please check your internet connection and try again.");
       }
     } finally {
@@ -179,8 +203,8 @@ export default function LoginPage() {
       <div className="flex flex-1 flex-col items-center justify-center px-4 py-8">
         {/* Header */}
         <div className="w-full max-w-6xl text-center mb-8">
-          <h1 className="text-5xl font-bold bg-gradient-to-r from-primary-600 to-primary-700 bg-clip-text text-transparent mb-2">
-            Innovation Hub
+          <h1 className="text-5xl font-bold bg-gradient-to-r from-[#0C1E74] to-[#0C1E74] bg-clip-text text-transparent mb-2">
+            iHub
           </h1>
           <p className="text-lg text-text-secondary">Welcome, Please sign in to your account</p>
         </div>
@@ -241,6 +265,13 @@ export default function LoginPage() {
                               <p>• If you didn't receive the email, you can request a new one</p>
                             </div>
                           )}
+                          {error.includes("disabled") && (
+                            <div className="mt-2 text-xs text-error/80">
+                              <p>• Your account access has been temporarily suspended</p>
+                              <p>• Please contact the system administrator for assistance</p>
+                              <p>• Email: admin@innovationhub.com</p>
+                            </div>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -272,13 +303,23 @@ export default function LoginPage() {
                     {loading ? "Signing in..." : "Sign In"}
                   </Buttons>
 
+                  {/* Forgot Password Link */}
+                  <div className="flex justify-center pt-2">
+                    <Link
+                      href="/auth/forgot-password"
+                      className="text-sm text-primary-700 hover:text-primary-600 font-medium hover:underline transition-colors"
+                    >
+                      Forgot your password?
+                    </Link>
+                  </div>
+
                   {/* Sign Up Link */}
-                  <div className="text-center pt-4">
+                  <div className="text-center pt-2">
                     <p className="text-text-secondary text-sm">
                       Don&apos;t have an account?{" "}
                       <Link
                         href="/auth/signup"
-                        className="text-primary-600 hover:text-primary-700 font-medium hover:underline transition-colors"
+                        className="text-primary-700 hover:text-primary-600 font-medium hover:underline transition-colors"
                       >
                         Create one here
                       </Link>
@@ -306,7 +347,7 @@ export default function LoginPage() {
               </div>
 
               {/* Right Side - Illustration */}
-              <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-primary-500 to-primary-700 items-center justify-center p-8">
+              <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-[#0C1E74] to-[#0C1E74] items-center justify-center p-8">
                 <div className="text-center text-white">
                   <img
                     src="/images/login-illustration-2.png"
@@ -317,7 +358,7 @@ export default function LoginPage() {
                       e.currentTarget.style.display = 'none';
                     }}
                   />
-                  <h3 className="text-2xl font-bold mb-4">Welcome to Innovation Hub</h3>
+                  <h3 className="text-2xl font-bold mb-4">Welcome to iHub</h3>
                   <p className="text-primary-100 text-lg leading-relaxed">
                     Connect, collaborate, and innovate with students, mentors, and supervisors in our dynamic learning environment.
                   </p>
@@ -333,6 +374,12 @@ export default function LoginPage() {
         isOpen={showEmailVerificationModal}
         onClose={() => setShowEmailVerificationModal(false)}
         email={email}
+      />
+
+      {/* Account Disabled Modal */}
+      <AccountDisabledModal
+        isOpen={showAccountDisabledModal}
+        onClose={() => setShowAccountDisabledModal(false)}
       />
     </div>
   );

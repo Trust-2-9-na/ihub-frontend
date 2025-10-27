@@ -38,7 +38,8 @@ import {
 
 // Helper function to transform backend proposal data to frontend format
 const transformProposalData = (backendProposal: any): ProposalSubmission => {
-  console.log('🔄 Transforming backend proposal:', backendProposal);
+  console.log('🔄 Transforming proposal data:', backendProposal);
+  console.log('📊 Backend proposal keys:', Object.keys(backendProposal || {}));
   
   // Map status from API format to frontend format
   const mapStatus = (apiStatus: string) => {
@@ -64,7 +65,7 @@ const transformProposalData = (backendProposal: any): ProposalSubmission => {
     reviewedBy: backendProposal.reviewed_by || backendProposal.reviewedBy,
     feedback: backendProposal.feedback,
     windowId: backendProposal.window?.id?.toString() || backendProposal.window_id?.toString() || '',
-    windowTitle: backendProposal.window?.title || backendProposal.window_title || '',
+    windowTitle: backendProposal.window?.title || backendProposal.window_title || backendProposal.window?.title || '',
     studentId: backendProposal.student_id?.toString() || backendProposal.studentId?.toString() || '',
     studentName: backendProposal.student_name || backendProposal.studentName || '',
     submitted_by: backendProposal.submitted_by || '',
@@ -80,7 +81,7 @@ const transformProposalData = (backendProposal: any): ProposalSubmission => {
     updatedAt: backendProposal.updated_at || backendProposal.updatedAt || backendProposal.created_at || backendProposal.createdAt || '',
   };
   
-  console.log('✨ Transformed proposal:', transformed);
+  console.log('✅ Transformed proposal:', transformed);
   return transformed;
 };
 
@@ -144,15 +145,37 @@ const transformProposalReviewData = (backendProposal: any): ProposalReview => {
 // Helper function to transform backend response
 const transformProposalResponse = (response: any): ProposalApiResponse<ProposalSubmission[]> => {
   console.log('🔄 Transforming backend response:', response);
+  console.log('🔄 Response.data:', response.data);
+  console.log('🔄 Response.data.data:', response.data?.data);
+  console.log('🔄 Response.data.data.data:', response.data?.data?.data);
+  console.log('🔄 Is response.data.data.data array?', Array.isArray(response.data?.data?.data));
   
-  // Check if response.data is directly an array (your API format)
-  if (Array.isArray(response.data)) {
+  // Check if response.data.data.data is an array (API client wrapped the backend response)
+  if (response.data && response.data.data && response.data.data.data && Array.isArray(response.data.data.data)) {
+    console.log('✅ Processing as API client wrapped nested data array');
+    // API client wrapped: { success: true, data: { data: { data: [...] } } }
     
-    const transformedProposals = response.data.map((proposal: any, index: number) => {
-      
+    const transformedProposals = response.data.data.data.map((proposal: any, index: number) => {
+      console.log(`🔄 Transforming proposal ${index}:`, proposal);
       return transformProposalData(proposal);
     });
-    console.log('✨ Transformed proposals:', transformedProposals);
+    
+    const result = {
+      success: true,
+      data: transformedProposals,
+      message: response.data.data.status || 'Proposals retrieved successfully',
+      status: response.data.data.status_code || 200
+    };
+    
+    console.log('🎯 Final transformed result:', result);
+    return result;
+  }
+  // Check if response.data is directly an array (your API format)
+  else if (Array.isArray(response.data)) {
+    console.log('✅ Processing as direct array');
+    const transformedProposals = response.data.map((proposal: any, index: number) => {
+      return transformProposalData(proposal);
+    });
     
     const result = {
       success: true,
@@ -163,8 +186,29 @@ const transformProposalResponse = (response: any): ProposalApiResponse<ProposalS
     
     return result;
   }
+  // Check if response.data has data array (nested structure like your API response)
+  else if (response.data && response.data.data && Array.isArray(response.data.data)) {
+    console.log('✅ Processing as nested data array');
+    // Backend returns { data: { data: [...] } } - your specific API format
+    
+    const transformedProposals = response.data.data.map((proposal: any, index: number) => {
+      console.log(`🔄 Transforming proposal ${index}:`, proposal);
+      return transformProposalData(proposal);
+    });
+    
+    const result = {
+      success: true,
+      data: transformedProposals,
+      message: response.data.status || 'Proposals retrieved successfully',
+      status: response.data.status_code || 200
+    };
+    
+    console.log('🎯 Final transformed result:', result);
+    return result;
+  }
   // Check if response.data has proposals (raw backend format)
   else if (response.data && response.data.proposals) {
+    console.log('✅ Processing as proposals array');
     // Backend returns { data: { proposals: [...] } }
     
     const transformedProposals = response.data.proposals.map((proposal: any, index: number) => {
@@ -178,16 +222,14 @@ const transformProposalResponse = (response: any): ProposalApiResponse<ProposalS
       status: response.data.status_code || 200
     };
     
-    console.log('🎯 Final transformed response:', result);
     return result;
   } else if (response.data && response.data.data && response.data.data.proposals) {
+    console.log('✅ Processing as nested proposals array');
     // API client wrapped the response, so backend data is nested
     
     const transformedProposals = response.data.data.proposals.map((proposal: any, index: number) => {
-      
       return transformProposalData(proposal);
     });
-    console.log('✨ Transformed proposals:', transformedProposals);
     
     const result = {
       success: true,
@@ -198,6 +240,9 @@ const transformProposalResponse = (response: any): ProposalApiResponse<ProposalS
     
     return result;
   } else {
+    console.log('❌ No matching format found, using fallback');
+    console.log('❌ Available keys:', Object.keys(response));
+    console.log('❌ Response structure:', JSON.stringify(response, null, 2));
     // Fallback for other formats
     return {
       success: response.success || false,
@@ -344,17 +389,62 @@ const transformWindowProposalsResponse = (response: any): ProposalReviewApiRespo
 
 // Common helper function for getProposalById
 const handleGetProposalById = async (endpoint: string, proposalId: string): Promise<ProposalApiResponse<ProposalSubmission>> => {
+  console.log('🚀 handleGetProposalById called with:', { endpoint, proposalId });
   try {
     console.log(`🔍 Fetching proposal with ID: ${proposalId} from ${endpoint}`);
     
-    const response = await apiClient.get<any>(`${endpoint}/${proposalId}`);
-    console.log('📥 Proposal API response:', response);
+    // First try the specific endpoint
+    console.log('🌐 Making API call to:', `${endpoint}/${proposalId}`);
+    let response;
+    try {
+      response = await apiClient.get<any>(`${endpoint}/${proposalId}`);
+      console.log('📥 Proposal API response (specific endpoint):', response);
+      console.log('📊 Raw response.data:', response.data);
+      console.log('📊 Response.data type:', typeof response.data);
+      console.log('📊 Response.data keys:', response.data ? Object.keys(response.data) : 'no data');
+    } catch (apiError) {
+      console.error('❌ API call failed:', apiError);
+      console.error('❌ API error details:', apiError);
+      throw apiError;
+    }
     
-    if (response.success && response.data) {
-      // Handle case where backend returns an array with one proposal
-      let proposalData = response.data;
+    // Process the response - check if we got the specific proposal or all proposals
+    console.log('✅ Specific endpoint succeeded, processing response...');
+    console.log('📊 Response.data structure:', JSON.stringify(response.data, null, 2));
+    
+    // Handle the original response structure
+    let proposalData = response.data;
+    console.log('🔍 Initial proposalData:', proposalData);
+    console.log('🔍 Is proposalData an array?', Array.isArray(proposalData));
+    
+    // Handle nested data structure: response.data.data (array)
+    if (response.data && response.data.data && Array.isArray(response.data.data)) {
+      console.log('📊 Processing nested data.data array structure');
+      proposalData = response.data.data;
+      console.log('🔍 After extracting data.data:', proposalData);
+    }
+    // Handle direct array in response.data
+    else if (Array.isArray(response.data)) {
+      console.log('📊 Processing direct array structure');
+      proposalData = response.data;
+      console.log('🔍 After direct array processing:', proposalData);
+    }
+    
+    // Extract single proposal from array
+    if (Array.isArray(proposalData)) {
+      console.log('📊 Found array with', proposalData.length, 'proposals');
       
-      if (Array.isArray(proposalData)) {
+      // Find the specific proposal by ID
+      const foundProposal = proposalData.find((proposal: any) => 
+        proposal.proposal_id?.toString() === proposalId || 
+        proposal.id?.toString() === proposalId
+      );
+      
+      if (foundProposal) {
+        console.log('✅ Found specific proposal by ID:', foundProposal);
+        proposalData = foundProposal;
+      } else {
+        console.log('❌ Specific proposal not found, taking first proposal');
         if (proposalData.length === 0) {
           return {
             success: false,
@@ -362,20 +452,20 @@ const handleGetProposalById = async (endpoint: string, proposalId: string): Prom
             status: 404
           };
         }
-        // Take the first proposal from the array
+        // Take the first proposal from the array as fallback
         proposalData = proposalData[0];
-        console.log('📊 Extracted proposal from array:', proposalData);
+        console.log('📊 Using first proposal from array:', proposalData);
       }
-      
-      return {
-        success: response.success,
-        data: transformProposalData(proposalData),
-        message: response.message,
-        status: response.status
-      };
     }
     
-    return response;
+    console.log('🎯 Final proposal data to transform:', proposalData);
+    
+    return {
+      success: response.success,
+      data: transformProposalData(proposalData),
+      message: response.message,
+      status: response.status
+    };
   } catch (error) {
     console.error(`❌ Error fetching proposal ${proposalId}:`, error);
     
@@ -444,10 +534,16 @@ export const studentProposalApi = {
       console.log('🔍 Fetching student proposals from:', endpoint);
       
       const response = await apiClient.get<any>(endpoint);
-      console.log('📥 Student proposals API response:', response);
+      console.log('📥 Raw API client response:', response);
+      console.log('📥 Response success:', response.success);
+      console.log('📥 Response data:', response.data);
       
-      return transformProposalResponse(response);
+      const transformed = transformProposalResponse(response);
+      console.log('🔄 Transformed response:', transformed);
+      
+      return transformed;
     } catch (error) {
+      console.error('❌ Error in getProposals:', error);
       return createErrorResponse(error, 'Failed to fetch proposals');
     }
   },
@@ -998,7 +1094,6 @@ export const operationsAdminProposalApi = {
       console.log('🔍 Fetching operations admin proposals from:', endpoint);
       
       const response = await apiClient.get<any>(endpoint);
-      console.log('📥 Operations admin proposals API response:', response);
       
       return transformProposalResponse(response);
     } catch (error) {

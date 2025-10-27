@@ -3,7 +3,8 @@
  * Demonstrates how to use the centralized color system across components
  */
 
-import React from 'react';
+import React from 'react';import { Buttons } from '../components/buttons';
+
 import { 
   colors, 
   getColor, 
@@ -249,13 +250,12 @@ export const ThemeButton = ({
   };
 
   return (
-    <button
-      className="px-4 py-2 rounded-lg font-medium transition-colors hover:opacity-90"
+    <Buttons variant="contained" color="default"
       style={getButtonStyles(variant)}
       onClick={onClick}
     >
       {children}
-    </button>
+    </Buttons>
   );
 };
 

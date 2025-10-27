@@ -41,7 +41,7 @@ export default function WindowManagementHeader({
             </svg>
             {loading ? 'Refreshing...' : 'Refresh'}
           </Buttons>
-          <Buttons variant="contained" color="add"onClick={onCreateNew}
+          <Buttons variant="contained" color="add" onClick={onCreateNew}
             
           >
             <svg

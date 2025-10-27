@@ -89,13 +89,17 @@ export const CohortsTable: React.FC<CohortsTableProps> = ({
               <div className="flex items-center space-x-2">
                 <Buttons
                   onClick={() => setSelectedCohorts([])}
-                  className="px-3 py-1 text-sm text-blue-600 hover:text-blue-700 hover:bg-blue-100 rounded"
+                  variant="contained"
+                  color="primary"
+                  size="medium"
                 >
                   Clear Selection
                 </Buttons>
                 <Buttons
                   onClick={handleBulkDelete}
-                  className="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors"
+                  variant="contained"
+                  color="error"
+                  size="medium"
                 >
                   <Trash2 size={16} className="mr-1" />
                   Delete Selected
@@ -118,7 +122,9 @@ export const CohortsTable: React.FC<CohortsTableProps> = ({
             </p>
             <Buttons
               onClick={onCreateCohort}
-              className="inline-flex items-center px-6 py-3 border border-transparent rounded-lg shadow-sm text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 transition-all duration-200"
+              variant="contained"
+              color="primary"
+              size="medium"
             >
               <Plus size={18} className="mr-2" />
               Create First Cohort

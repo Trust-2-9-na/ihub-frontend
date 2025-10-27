@@ -1,4 +1,5 @@
 import React from 'react';
+import { useRouter } from 'next/router';
 import DashboardLayout from '../../../../layouts/DashboardLayout';
 import RoleRedirect from '../../../../guards/RoleRedirect';
 import { useStudentCohorts } from '../../../../hooks/useStudentCohorts';
@@ -17,17 +18,16 @@ import {
 import { Buttons } from '../../../../components/buttons';
 
 export default function MyCohortsPage() {
+  const router = useRouter();
   const { cohorts, loading, error, refreshCohorts } = useStudentCohorts();
-
-  // Debug logging
-  console.log('🔍 MyCohortsPage - cohorts:', cohorts, 'loading:', loading, 'error:', error);
 
   // Ensure cohorts is always an array
   const safeCohorts = Array.isArray(cohorts) ? cohorts : [];
 
+
+
   const handleViewCohortDetails = (cohort: CohortAPI) => {
-    // Navigate to cohort details page
-    window.location.href = `/dashboard/student/cohort/${cohort.cohort_id}`;
+    router.push(`/dashboard/student/cohorts/${cohort.cohort_id}`);
   };
 
   const getStatusIcon = (cohort: CohortAPI) => {
@@ -164,6 +164,7 @@ export default function MyCohortsPage() {
             </div>
           )}
 
+
           {/* Cohorts List */}
           {!error && (
             <div className="space-y-4">
@@ -212,7 +213,7 @@ export default function MyCohortsPage() {
                           <div className="flex items-center space-x-2 text-sm text-gray-600">
                             <User className="w-4 h-4" />
                             <span>
-                              <span className="font-medium">Created by:</span> {cohort.creator?.full_name || 'Unknown'}
+                              <span className="font-medium">Created by:</span> {cohort.creator?.full_name || (typeof cohort.created_by === 'string' ? cohort.created_by : cohort.created_by?.full_name) || 'Unknown'}
                             </span>
                           </div>
                         </div>

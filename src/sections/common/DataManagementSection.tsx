@@ -246,7 +246,7 @@ export function DataManagementSection<T>({
                 Clear Filters
               </Buttons>
               {onRefresh && (
-                <Buttons variant="contained" color="add"onClick={onRefresh}
+                <Buttons variant="contained" color="add" onClick={onRefresh}
                   
                 >
                   Refresh
@@ -263,7 +263,7 @@ export function DataManagementSection<T>({
               <Buttons variant="contained" color="success">
                 Enable Selected
               </Buttons>
-              <Buttons className="bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600">
+              <Buttons variant="contained" color="warning">
                 Disable Selected
               </Buttons>
               <Buttons variant="contained" color="error">

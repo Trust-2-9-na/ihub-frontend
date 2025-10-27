@@ -573,8 +573,7 @@ export default function StudentProgressSubmissionForm({
           {sections.map((section) => {
             const Icon = section.icon;
             return (
-              <button
-                key={section.id}
+              <Buttons variant="outlined" color="default" key={section.id}
                 type="button"
                 onClick={() => setActiveSection(section.id)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
@@ -585,7 +584,7 @@ export default function StudentProgressSubmissionForm({
               >
                 <Icon size={16} />
                 {section.title}
-              </button>
+              </Buttons>
             );
           })}
         </div>

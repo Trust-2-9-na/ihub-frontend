@@ -63,8 +63,8 @@ The server will start on `http://localhost:9000` and display:
 
 ## Sample Data
 The server includes sample cohorts for testing:
-- Innovation Hub 2024 - Cohort A (AI/ML focus)
-- Innovation Hub 2024 - Cohort B (Web/Mobile focus)
+- iHub 2024 - Cohort A (AI/ML focus)
+- iHub 2024 - Cohort B (Web/Mobile focus)
 
 ## Environment Configuration
 Make sure your frontend is configured to use the correct API base URL:

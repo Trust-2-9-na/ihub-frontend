@@ -5,6 +5,8 @@ import RoleRedirect from '../../../../guards/RoleRedirect';
 import MentorFeedbackForm from '../../../../components/mentor/MentorFeedbackForm';
 import { MentorFeedback, MentorFeedbackFormData } from '../../../../types/mentorFeedback';
 import Toast from '../../../../components/common/Toast';
+import { Buttons } from '../../../../components/buttons';
+
 import { 
   ArrowLeft, 
   Star, 
@@ -278,12 +280,13 @@ export default function MentorFeedbackDetailPage() {
             <div className="text-center">
               <h2 className="text-2xl font-bold text-gray-900 mb-4">Feedback Not Found</h2>
               <p className="text-gray-600 mb-6">The requested feedback could not be found.</p>
-              <button
+              <Buttons 
+                variant="contained" 
+                color="primary" 
                 onClick={() => router.push('/dashboard/mentor/feedback')}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
               >
                 Back to Feedback List
-              </button>
+              </Buttons>
             </div>
           </div>
         </DashboardLayout>
@@ -298,13 +301,12 @@ export default function MentorFeedbackDetailPage() {
           <div className="min-h-screen bg-gray-50">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
               <div className="mb-6">
-                <button
-                  onClick={() => setIsEditing(false)}
+                <Buttons variant="outlined" color="default" onClick={() => setIsEditing(false)}
                   className="flex items-center gap-2 text-gray-600 hover:text-gray-800 transition-colors"
                 >
                   <ArrowLeft size={20} />
                   Back to Feedback View
-                </button>
+                </Buttons>
               </div>
               
               <MentorFeedbackForm
@@ -350,18 +352,19 @@ export default function MentorFeedbackDetailPage() {
                   </span>
                   
                   <div className="flex items-center gap-2">
-                    <button
+                    <Buttons
+                      variant="contained"
+                      color="primary"
                       onClick={() => setIsEditing(true)}
-                      className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
                     >
                       <Edit size={16} />
                       Edit
-                    </button>
+                    </Buttons>
                     
-                    <button className="flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors">
+                    <Buttons variant="contained" color="default">
                       <Download size={16} />
                       Export
-                    </button>
+                    </Buttons>
                   </div>
                 </div>
               </div>

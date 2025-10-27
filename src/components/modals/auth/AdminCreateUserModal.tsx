@@ -3,9 +3,10 @@ import Modal from '../common/Modal';
 import { TextInput, EmailInput, PasswordInput } from '../../inputs';
 import { Buttons } from '../../buttons';
 import Spinner from '../../spinners/Spinners';
-import { signupStudent, signupMentor, signupSupervisor } from '../../../lib/api/auth';
+import { signupStudent, signupMentor, signupSupervisor, signupOpsAdmin } from '../../../lib/api/auth';
+import { systemAdminUserApi, CreateUserRequest } from '../../../lib/api/users';
 
-type RoleOption = 'student' | 'mentor' | 'supervisor';
+type RoleOption = 'student' | 'mentor' | 'supervisor' | 'opsadmin';
 
 interface AdminCreateUserModalProps {
   isOpen: boolean;
@@ -19,19 +20,38 @@ export default function AdminCreateUserModal({ isOpen, onClose, onCreated }: Adm
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [school, setSchool] = useState(''); // student
-  const [organization, setOrganization] = useState(''); // mentor/supervisor
+  // Student fields
+  const [school, setSchool] = useState('');
+  // Mentor/Supervisor/OpsAdmin fields
+  const [department, setDepartment] = useState('');
+  const [organization, setOrganization] = useState('');
+  const [expertise, setExpertise] = useState('');
+  const [yearsExp, setYearsExp] = useState<string>('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
   const canSubmit = useMemo(() => {
-    if (!firstName || !lastName || !email || !password) return false;
-    if (password.length < 6) return false;
+    if (!firstName || !lastName || !email) return false;
     if (!email.includes('@')) return false;
+    
+    // For supervisor, require all profile fields
+    if (role === 'supervisor') {
+      return !!(department && organization && expertise && yearsExp);
+    }
+    
+    // For opsadmin, don't require additional fields (only name and email)
+    if (role === 'opsadmin') {
+      return true; // Only name and email required
+    }
+    
+    // For student and mentor, require password
+    if (!password) return false;
+    if (password.length < 6) return false;
     if (role === 'student') return !!school;
+    // For mentor, only require organization
     return !!organization;
-  }, [firstName, lastName, email, password, role, school, organization]);
+  }, [firstName, lastName, email, password, role, school, organization, department, expertise, yearsExp]);
 
   const resetForm = () => {
     setFirstName('');
@@ -39,7 +59,10 @@ export default function AdminCreateUserModal({ isOpen, onClose, onCreated }: Adm
     setEmail('');
     setPassword('');
     setSchool('');
+    setDepartment('');
     setOrganization('');
+    setExpertise('');
+    setYearsExp('');
     setError(null);
     setSuccess(null);
   };
@@ -57,7 +80,30 @@ export default function AdminCreateUserModal({ isOpen, onClose, onCreated }: Adm
     setSuccess(null);
 
     try {
-      if (role === 'student') {
+      // Use the system admin API for creating supervisors and opsadmins
+      if (role === 'supervisor' || role === 'opsadmin') {
+        const createUserData: CreateUserRequest = {
+          email,
+          // No password - backend will handle account creation or generate temporary password
+          role_name: role === 'supervisor' ? 'Supervisor' : 'OpsAdmin', // Capitalized to match database role names
+          FirstName: firstName,
+          LastName: lastName,
+          // Only supervisor needs these fields, opsadmin doesn't
+          Department: role === 'supervisor' ? department : undefined,
+          Organization: role === 'supervisor' ? organization : undefined,
+          Expertise: role === 'supervisor' ? expertise : undefined,
+          YearsExp: role === 'supervisor' ? (parseInt(yearsExp) || 0) : undefined,
+        };
+        
+        console.log('📤 Sending user creation request:', createUserData);
+        
+        const response = await systemAdminUserApi.createUser(createUserData);
+        
+        if (!response.success) {
+          console.error('❌ Failed to create user:', response);
+          throw new Error(response.message || 'Failed to create user');
+        }
+      } else if (role === 'student') {
         await signupStudent({
           first_name: firstName,
           last_name: lastName,
@@ -75,22 +121,18 @@ export default function AdminCreateUserModal({ isOpen, onClose, onCreated }: Adm
           organization,
           role: 'mentor',
         });
-      } else {
-        await signupSupervisor({
-          first_name: firstName,
-          last_name: lastName,
-          email,
-          password,
-          organization,
-          role: 'supervisor',
-        });
       }
 
-      setSuccess('User created. Verification email sent if applicable.');
+      const successMsg = role === 'supervisor' || role === 'opsadmin' 
+        ? 'User created successfully. Password will be set on first login or sent via email.'
+        : 'User created. Verification email sent if applicable.';
+      
+      setSuccess(successMsg);
       onCreated && onCreated();
       // keep modal open to show success; optionally close after small delay
       setTimeout(closeAndReset, 800);
     } catch (err: any) {
+      console.error('Full error object:', err);
       const message = err?.message || 'Failed to create user';
       setError(message);
     } finally {
@@ -104,8 +146,8 @@ export default function AdminCreateUserModal({ isOpen, onClose, onCreated }: Adm
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="md:col-span-3">
             <label className="block text-sm font-medium text-gray-700 mb-2">User Type</label>
-            <div className="flex items-center gap-3">
-              {(['student','mentor','supervisor'] as RoleOption[]).map((opt) => (
+            <div className="flex items-center gap-3 flex-wrap">
+              {(['student','mentor','supervisor','opsadmin'] as RoleOption[]).map((opt) => (
                 <label key={opt} className={`inline-flex items-center px-3 py-1.5 rounded-md border cursor-pointer ${role === opt ? 'bg-blue-50 border-blue-300 text-blue-700' : 'bg-white border-gray-300 text-gray-700'}`}>
                   <input
                     type="radio"
@@ -149,18 +191,42 @@ export default function AdminCreateUserModal({ isOpen, onClose, onCreated }: Adm
             required
           />
 
-          <div className="md:col-span-3">
-            <PasswordInput
-              label="Password"
-              name="password"
-              placeholder="Enter password"
-              value={password}
-              onChange={setPassword}
-              showStrengthIndicator
-              minLength={6}
-              required
-            />
-          </div>
+          {/* Only show password for student and mentor */}
+          {(role === 'student' || role === 'mentor') && (
+            <div className="md:col-span-3">
+              <PasswordInput
+                label="Password"
+                name="password"
+                placeholder="Enter password"
+                value={password}
+                onChange={setPassword}
+                showStrengthIndicator
+                minLength={6}
+                required
+              />
+            </div>
+          )}
+
+          {/* Info messages */}
+          {role === 'supervisor' && (
+            <div className="md:col-span-3">
+              <div className="bg-blue-50 border border-blue-200 rounded-md p-3">
+                <p className="text-sm text-blue-700">
+                  ℹ️ Password not required. The user will receive credentials via email or set a password on first login.
+                </p>
+              </div>
+            </div>
+          )}
+          
+          {role === 'opsadmin' && (
+            <div className="md:col-span-3">
+              <div className="bg-blue-50 border border-blue-200 rounded-md p-3">
+                <p className="text-sm text-blue-700">
+                  ℹ️ Password not required. Operations Admin accounts only need name and email.
+                </p>
+              </div>
+            </div>
+          )}
 
           {role === 'student' && (
             <div className="md:col-span-3">
@@ -175,7 +241,8 @@ export default function AdminCreateUserModal({ isOpen, onClose, onCreated }: Adm
             </div>
           )}
 
-          {(role === 'mentor' || role === 'supervisor') && (
+          {/* Mentor fields */}
+          {role === 'mentor' && (
             <div className="md:col-span-3">
               <TextInput
                 label="Organization"
@@ -187,6 +254,56 @@ export default function AdminCreateUserModal({ isOpen, onClose, onCreated }: Adm
               />
             </div>
           )}
+
+          {/* Supervisor fields only */}
+          {role === 'supervisor' && (
+            <>
+              <div className="md:col-span-3">
+                <TextInput
+                  label="Department"
+                  name="department"
+                  placeholder="Enter department"
+                  value={department}
+                  onChange={setDepartment}
+                  required
+                />
+              </div>
+              <div className="md:col-span-3">
+                <TextInput
+                  label="Organization"
+                  name="organization"
+                  placeholder="Enter organization"
+                  value={organization}
+                  onChange={setOrganization}
+                  required
+                />
+              </div>
+              <div className="md:col-span-3">
+                <TextInput
+                  label="Expertise"
+                  name="expertise"
+                  placeholder="Enter expertise area"
+                  value={expertise}
+                  onChange={setExpertise}
+                  required
+                />
+              </div>
+              <div className="md:col-span-3">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Years of Experience
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  value={yearsExp}
+                  onChange={(e) => setYearsExp(e.target.value)}
+                  placeholder="Enter years of experience"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  required
+                />
+              </div>
+            </>
+          )}
         </div>
 
         {error && (
@@ -197,10 +314,10 @@ export default function AdminCreateUserModal({ isOpen, onClose, onCreated }: Adm
         )}
 
         <div className="flex justify-end gap-3">
-          <Buttons type="button" onClick={closeAndReset} className="px-4 py-2 border border-gray-300 rounded-md text-sm bg-white">
+          <Buttons type="button" onClick={closeAndReset} variant="outlined" color="default" size="medium">
             Cancel
           </Buttons>
-          <Buttons type="submit" disabled={loading || !canSubmit} className="px-4 py-2 rounded-md text-sm text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60">
+          <Buttons type="submit" disabled={loading || !canSubmit} variant="contained" color="primary" size="medium">
             {loading ? (
               <span className="inline-flex items-center gap-2"><Spinner size={18} color="white" /><span>Creating...</span></span>
             ) : (

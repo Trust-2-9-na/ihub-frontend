@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { Buttons } from '../buttons';
+
 import {
   TextInput,
   EmailInput,
@@ -220,8 +222,7 @@ const InputExamples: React.FC = () => {
 
         {/* Form Actions */}
         <section className="flex justify-end space-x-4 pt-6 border-t border-border-primary">
-          <button
-            type="button"
+          <Buttons variant="outlined" color="default" type="button"
             onClick={() => setFormData({
               text: '',
               email: '',
@@ -246,13 +247,12 @@ const InputExamples: React.FC = () => {
             className="px-4 py-2 text-text-secondary hover:text-text-primary transition-colors"
           >
             Reset
-          </button>
-          <button
-            type="submit"
-            className="px-6 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors"
+          </Buttons>
+          <Buttons variant="contained" color="default" type="submit"
+            
           >
             Submit
-          </button>
+          </Buttons>
         </section>
       </form>
 

@@ -159,8 +159,7 @@ export default function MentorAnnouncementModal({
                 {priorities.map((priority) => {
                   const Icon = priority.icon;
                   return (
-                    <button
-                      key={priority.value}
+                    <Buttons variant="outlined" color="default" key={priority.value}
                       onClick={() => handleInputChange('priority', priority.value)}
                       className={`flex items-center space-x-2 p-3 rounded-lg border transition-colors ${
                         announcementData.priority === priority.value
@@ -170,7 +169,7 @@ export default function MentorAnnouncementModal({
                     >
                       <Icon size={16} className={priority.color} />
                       <span className="text-sm font-medium text-gray-700">{priority.label}</span>
-                    </button>
+                    </Buttons>
                   );
                 })}
               </div>
@@ -196,8 +195,7 @@ export default function MentorAnnouncementModal({
                 Target Audience *
               </label>
               <div className="grid grid-cols-2 gap-4 mb-4">
-                <button
-                  onClick={() => handleInputChange('targetType', 'students')}
+                <Buttons variant="outlined" color="default" onClick={() => handleInputChange('targetType', 'students')}
                   className={`p-3 rounded-lg border transition-colors ${
                     announcementData.targetType === 'students'
                       ? 'border-blue-500 bg-blue-50'
@@ -208,9 +206,8 @@ export default function MentorAnnouncementModal({
                     <Users size={16} />
                     <span className="text-sm font-medium">Students ({assignedStudents.length})</span>
                   </div>
-                </button>
-                <button
-                  onClick={() => handleInputChange('targetType', 'teams')}
+                </Buttons>
+                <Buttons variant="outlined" color="default" onClick={() => handleInputChange('targetType', 'teams')}
                   className={`p-3 rounded-lg border transition-colors ${
                     announcementData.targetType === 'teams'
                       ? 'border-blue-500 bg-blue-50'
@@ -221,7 +218,7 @@ export default function MentorAnnouncementModal({
                     <Target size={16} />
                     <span className="text-sm font-medium">Teams ({assignedTeams.length})</span>
                   </div>
-                </button>
+                </Buttons>
               </div>
 
               {/* Select All */}

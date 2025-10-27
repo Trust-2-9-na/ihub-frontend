@@ -5,9 +5,8 @@ export default function Document() {
     <Html lang="en">
 
       <Head>
-        {/* Add any custom head elements here */}
-        <meta name="description" content="Innovation Hub Management System" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>iHub Management System</title>
+        <meta name="description" content="iHub Management System" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
 

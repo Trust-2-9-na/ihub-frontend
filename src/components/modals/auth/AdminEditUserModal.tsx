@@ -158,8 +158,8 @@ export default function AdminEditUserModal({ isOpen, onClose, user, onSaved }: A
         {success && <div className="bg-green-50 border border-green-200 text-green-700 text-sm rounded-md p-3">{success}</div>}
 
         <div className="flex justify-end gap-3">
-          <Buttons type="button" onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-md text-sm bg-white">Cancel</Buttons>
-          <Buttons type="submit" disabled={loading || !canSave} className="px-4 py-2 rounded-md text-sm text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60">
+          <Buttons type="button" onClick={onClose} variant="outlined" color="default" size="medium">Cancel</Buttons>
+          <Buttons type="submit" disabled={loading || !canSave} variant="contained" color="primary" size="medium">
             {loading ? (<span className="inline-flex items-center gap-2"><Spinner size={18} color="white" /><span>Saving...</span></span>) : 'Save Changes'}
           </Buttons>
         </div>

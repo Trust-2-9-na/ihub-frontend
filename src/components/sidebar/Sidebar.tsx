@@ -47,6 +47,7 @@ const roleLinks: Record<Role, LinkItem[]> = {
   ],
   mentor: [
     { label: "Dashboard", href: "/dashboard/mentor", icon: <Home size={18} /> },
+    { label: "My Cohorts", href: "/dashboard/mentor/cohorts", icon: <Users size={18} /> },
     { label: "Assigned Students", href: "/dashboard/mentor/students", icon: <Users size={18} /> },
     { label: "Feedback", href: "/dashboard/mentor/feedback", icon: <Star size={18} /> },
     { label: "Reports", href: "/reports", icon: <FileText size={18} /> },
@@ -67,7 +68,6 @@ const roleLinks: Record<Role, LinkItem[]> = {
     { label: "Dashboard", href: "/dashboard/admin/operations", icon: <Home size={18} /> },
     { label: "Users", href: "/dashboard/admin/system/users", icon: <UserCog size={18} />, privilege: "user_read" },
     { label: "Cohorts", href: "/dashboard/admin/system/cohorts", icon: <Users size={18} />, privilege: "cohort_read" },
-    { label: "Submission-Windows", href: "/dashboard/admin/system/submission-windows", icon: <Calendar size={18} />, privilege: "submission_windows" },
     { label: "Cohorts", href: "/dashboard/admin/operations/cohorts", icon: <Users size={18} />, privilege: "cohort_read" },
     { label: "Proposals", href: "/dashboard/admin/operations/proposals", icon: <ClipboardList size={18} />, privilege: "proposal_read" },
     { label: "Users", href: "/dashboard/admin/operations/users", icon: <UserCog size={18} />, privilege: "user_read" },
@@ -95,13 +95,12 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
     
     // Filter links based on admin type
     if (user?.adminType === 'SystemAdmin') {
-      // System Admin: User management (CRUD), read-only cohorts, read-only submission windows
+      // System Admin: User management (CRUD), read-only cohorts
       return baseLinks.filter(link => 
         link.href === '/dashboard/admin' ||
         link.href === '/dashboard/admin/system' ||
         link.href === '/dashboard/admin/system/users' ||
         link.href === '/dashboard/admin/system/cohorts' ||
-        link.href === '/dashboard/admin/system/submission-windows' ||
         link.href === '/settings'
       );
     } else if (user?.adminType === 'OpsAdmin') {
@@ -149,7 +148,7 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
       )}
       
       {/* Sidebar */}
-      <aside className={`fixed top-0 left-0 h-full w-64 bg-background-primary border-r border-border-primary z-50 transition-transform duration-300 ease-in-out ${
+      <aside className={`fixed top-0 left-0 h-screen w-64 bg-background-primary border-r border-border-primary z-50 transition-transform duration-300 ease-in-out ${
         isOpen ? 'translate-x-0' : '-translate-x-full'
       } lg:translate-x-0 lg:static lg:z-auto flex flex-col`}>
 
@@ -188,9 +187,12 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
                 <span
                   className={`flex items-center space-x-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors-fast ${
                     currentPath === href 
-                      ? 'bg-primary-500 text-white' 
+                      ? 'text-white' 
                       : 'text-text-secondary hover:text-text-primary hover:bg-background-secondary'
                   }`}
+                  style={{
+                    backgroundColor: currentPath === href ? '#0C1E74' : undefined
+                  }}
                 >
                   <span className="flex-shrink-0">{icon}</span>
                   <span className="truncate">{label}</span>

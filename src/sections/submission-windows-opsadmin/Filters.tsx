@@ -105,7 +105,9 @@ export default function Filters({
         <div className="mt-6 pt-4 border-t border-gray-200">
           <Buttons 
             onClick={() => setFilters({ status: 'all' })}
-            className="inline-flex items-center px-4 py-2 text-sm font-semibold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 rounded-lg transition-all duration-200"
+            variant="contained"
+            color="primary"
+            size="medium"
           >
             <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -121,7 +123,9 @@ export default function Filters({
           <div className="flex gap-3">
             <Buttons
               onClick={onBulkArchive}
-              className="inline-flex items-center px-4 py-2 text-sm font-semibold text-orange-600 hover:text-orange-800 bg-orange-50 hover:bg-orange-100 rounded-lg transition-all duration-200"
+              variant="contained"
+              color="primary"
+              size="medium"
               disabled={loading}
             >
               <X size={16} className="mr-2" />
@@ -129,7 +133,9 @@ export default function Filters({
             </Buttons>
             <Buttons
               onClick={onBulkDelete}
-              className="inline-flex items-center px-4 py-2 text-sm font-semibold text-red-600 hover:text-red-800 bg-red-50 hover:bg-red-100 rounded-lg transition-all duration-200"
+              variant="contained"
+              color="primary"
+              size="medium"
               disabled={loading}
             >
               <Trash2 size={16} className="mr-2" />

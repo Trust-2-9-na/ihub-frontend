@@ -296,7 +296,7 @@ export default function ProposalSubmissionForm({ window, onSubmit, onCancel }: P
                 >
                   {loading ? 'Saving...' : 'Save Draft'}
                 </Buttons>
-                <Buttons variant="contained" color="add"type="submit"
+                <Buttons variant="contained" color="add" type="submit"
                   disabled={loading}
                   
                 >

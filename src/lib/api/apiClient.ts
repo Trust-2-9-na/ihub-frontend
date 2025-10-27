@@ -29,8 +29,8 @@ class ApiClient {
   private refreshPromise: Promise<string | null> | null = null;
 
   constructor() {
-    this.baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:9000/api';
-    // Keep the /api suffix for proper API endpoint construction
+    // Use relative URLs to go through Next.js proxy to backend
+    this.baseUrl = '/api';
   }
 
   /**
@@ -54,11 +54,26 @@ class ApiClient {
       if (requireAuth) {
         token = await this.getValidToken(skipTokenRefresh);
         if (!token) {
+          console.error('❌ No valid token available for authenticated request');
           return {
             success: false,
             message: 'Authentication required',
             status: 401
           };
+        }
+        
+        // Log token info for debugging
+        const tokenData = tokenStorage.getTokenData();
+        if (tokenData) {
+          console.log('🔑 Making authenticated request:', {
+            endpoint,
+            method,
+            user: tokenData.user?.username,
+            role: tokenData.user?.role,
+            adminType: tokenData.user?.adminType,
+            tokenPreview: token.substring(0, 20) + '...',
+            tokenValid: tokenStorage.isTokenValid()
+          });
         }
       }
 
@@ -73,19 +88,27 @@ class ApiClient {
       }
 
       // Construct the full URL
-      // If the endpoint already starts with /api/, use it as is, otherwise prepend the base URL
       const fullUrl = endpoint.startsWith('/api/') ? endpoint : `${this.baseUrl}${endpoint}`;
-      
-      // Debug logging
-      if (process.env.NODE_ENV === 'development') {
-        if (body) console.log('Body:', body);
-      }
+
+      console.log('🌐 API Request:', {
+        url: fullUrl,
+        method,
+        hasAuth: !!token,
+        headers: Object.keys(requestHeaders)
+      });
 
       // Make the request
       const response = await fetch(fullUrl, {
         method,
         headers: requestHeaders,
         body: body ? JSON.stringify(body) : undefined,
+      });
+
+      console.log('📥 API Response:', {
+        status: response.status,
+        statusText: response.statusText,
+        ok: response.ok,
+        url: fullUrl
       });
 
       // Handle token expiration
@@ -129,7 +152,6 @@ class ApiClient {
         isClientError: response.status >= 400 && response.status < 500
       };
       
-      console.log('🌐 Final API result:', result);
       return result;
 
     } catch (error) {
@@ -146,17 +168,13 @@ class ApiClient {
    * Get valid token, refreshing if necessary
    */
   private async getValidToken(skipRefresh: boolean = false): Promise<string | null> {
-    
     // Check if we have a valid token
     if (tokenStorage.isTokenValid()) {
-      const token = tokenStorage.getCurrentToken();
-      console.log('🔑 Returning current valid token:', token ? token.substring(0, 20) + '...' : 'null');
-      return token;
+      return tokenStorage.getCurrentToken();
     }
 
     // If refresh is skipped, return null
     if (skipRefresh) {
-      console.log('🔑 Refresh skipped, returning null');
       return null;
     }
 
@@ -165,7 +183,6 @@ class ApiClient {
       return await this.refreshTokenAndRetry();
     }
 
-    console.log('🔑 No valid token available');
     return null;
   }
 

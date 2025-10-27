@@ -118,8 +118,10 @@ export default function AnnouncementModal({
                 {priorities.map((priority) => {
                   const Icon = priority.icon;
                   return (
-                    <button
+                    <Buttons
                       key={priority.value}
+                      variant="outlined"
+                      color="default"
                       onClick={() => handleInputChange('priority', priority.value)}
                       className={`flex items-center space-x-2 p-3 rounded-lg border transition-colors ${
                         announcementData.priority === priority.value
@@ -129,7 +131,7 @@ export default function AnnouncementModal({
                     >
                       <Icon size={16} className={priority.color} />
                       <span className="text-sm font-medium text-gray-700">{priority.label}</span>
-                    </button>
+                    </Buttons>
                   );
                 })}
               </div>
