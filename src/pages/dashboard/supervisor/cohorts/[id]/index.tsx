@@ -1017,6 +1017,7 @@ export default function CohortDetailsPage({}: CohortDetailsPageProps) {
           {showTeamModal && (
             <TeamCreationModal
               cohortId={cohortId}
+              cohortName={cohort?.name}
               students={members.students}
               onClose={() => setShowTeamModal(false)}
               onComplete={handleTeamCreation}

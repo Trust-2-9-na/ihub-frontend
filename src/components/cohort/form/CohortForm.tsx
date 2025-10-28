@@ -155,8 +155,13 @@ export function CohortForm({ cohort, onSubmit, onCancel, title }: CohortFormProp
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    console.log('📝 CohortForm handleSubmit called');
     
-    if (!validateForm()) {
+    const isValid = validateForm();
+    console.log('✅ CohortForm validation result:', isValid);
+    
+    if (!isValid) {
+      console.log('❌ CohortForm validation failed, errors:', errors);
       return;
     }
 
@@ -169,12 +174,18 @@ export function CohortForm({ cohort, onSubmit, onCancel, title }: CohortFormProp
         endDate: formData.endDate,
       };
 
+      console.log('📤 CohortForm calling onSubmit with:', submitData);
       const success = await onSubmit(submitData);
+      console.log('📥 CohortForm onSubmit returned:', success);
+      
       if (success) {
+        console.log('✅ CohortForm closing form (success=true)');
         onCancel();
+      } else {
+        console.log('❌ CohortForm keeping form open (success=false)');
       }
     } catch (error) {
-      console.error('Error submitting form:', error);
+      console.error('❌ Error submitting form:', error);
     } finally {
       setLoading(false);
     }

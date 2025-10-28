@@ -336,7 +336,7 @@ async function fetchCohortFromList(cohortId: string): Promise<CohortAPI> {
 *************************************************************************************************************/
 
 // Create a new cohort
-export async function createCohort(cohortData: Partial<Cohort>): Promise<CohortAPI> {
+export async function createCohort(cohortData: Partial<Cohort>): Promise<{ cohort_id: number; cohort: CohortAPI }> {
   try {
     // Validate required fields before making the API call
     if (!cohortData.name || !cohortData.description || !cohortData.startDate || !cohortData.endDate) {
@@ -409,7 +409,20 @@ export async function createCohort(cohortData: Partial<Cohort>): Promise<CohortA
     }
 
     console.log('✅ Cohort created successfully:', response.data);
-    return response.data;
+    console.log('📋 Full response.data structure:', JSON.stringify(response.data, null, 2));
+    
+    // Handle the nested response structure: response.data.cohort
+    const responseCohortData = (response.data as any)?.cohort || response.data;
+    console.log('📦 Extracted responseCohortData:', responseCohortData);
+    
+    const cohortId = responseCohortData.cohort_id;
+    console.log('🎯 Extracted cohort_id:', cohortId);
+    console.log('📊 Final return value:', { cohort_id: cohortId, cohort: responseCohortData });
+    
+    return {
+      cohort_id: cohortId,
+      cohort: responseCohortData
+    };
   } catch (error) {
     console.error('❌ Error creating cohort:', error);
     

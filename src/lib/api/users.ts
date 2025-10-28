@@ -513,6 +513,28 @@ export const supervisorUserApi = {
     }
 
   },
+
+
+
+
+  // GET /api/supervisor/mentors - Get mentors for supervisor
+  async getMentors(filters?: UserFilters): Promise<{ success: boolean; data?: User[]; message?: string; status?: number }> {
+    try {
+      const queryParams = new URLSearchParams();
+      if (filters) {
+        Object.entries(filters).forEach(([key, value]) => {
+          if (value !== undefined && value !== '' && value !== 'all') {
+            queryParams.append(key, value.toString());
+          }
+        });
+      }
+      const endpoint = `/api/supervisor/mentors${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+      const response = await apiClient.get<any>(endpoint);
+      return transformUserResponse(response, 'Mentors');
+    } catch (error) {
+      return createErrorResponse(error, 'Failed to fetch mentors for supervisor');
+    }
+  },
 };
 
 

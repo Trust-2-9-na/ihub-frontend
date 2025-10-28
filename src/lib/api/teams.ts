@@ -183,10 +183,20 @@ export const supervisorTeamApi = {
         url: '/api/supervisor/team'
       });
       
+      // Transform camelCase to snake_case for backend
+      const requestBody = {
+        name: teamData.name,
+        description: teamData.description,
+        cohort_ref_id: teamData.cohortRefID,
+        linked_entity_id: teamData.linkedEntityID,
+        leader_id: teamData.leaderID,
+        member_ids: teamData.memberIDs
+      };
+      
       const response = await apiClient.request('/api/supervisor/team', {
         method: 'POST',
         requireAuth: true,
-        body: teamData,
+        body: requestBody,
       });
       
       console.log(`📥 Response:`, {

@@ -4,6 +4,7 @@ export * from "./proposals";
 export * from "./messages";
 export * from "./notifications";
 export * from "./passwords";
+export * from "./progress-entity-item";
 export * from "./reports";
 export * from "./userAssignments";
 

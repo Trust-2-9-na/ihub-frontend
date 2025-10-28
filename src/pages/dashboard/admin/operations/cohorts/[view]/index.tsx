@@ -6,6 +6,7 @@ import { useAuth } from '../../../../../../context/AuthContext';
 import PrivilegeGuard from '../../../../../../components/guards/PrivilegeGuard';
 import Toast from '../../../../../../components/common/Toast';
 import { Buttons } from '../../../../../../components/buttons';
+import CreateProgressEntityModal from '../../../../../../components/modals/admin/CreateProgressEntityModal';
 import { useCohort } from '../../../../../../hooks/useCohort';
 import { 
   assignSupervisorsToCohort,
@@ -59,6 +60,9 @@ export default function CohortDetailsPage() {
     students: any[];
   }>({ supervisors: [], students: [] });
   const [membersLoading, setMembersLoading] = useState(false);
+  
+  // Progress Entity Modal State
+  const [showProgressEntityModal, setShowProgressEntityModal] = useState(false);
 
   // Fetch cohort members
 
@@ -397,6 +401,14 @@ export default function CohortDetailsPage() {
                       <span className="ml-1.5 capitalize">{cohort.status}</span>
                     </span>
                     <Buttons
+                      onClick={() => setShowProgressEntityModal(true)}
+                      variant="contained"
+                      color="primary"
+                      size="medium"
+                    >
+                      Create Progress Entity
+                    </Buttons>
+                    <Buttons
                       onClick={refetch}
                       className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-all duration-200"
                     >
@@ -563,6 +575,23 @@ export default function CohortDetailsPage() {
                 message={toast.message}
                 type={toast.type}
                 onClose={() => setToast(null)}
+              />
+            )}
+
+            {/* Progress Entity Creation Modal */}
+            {showProgressEntityModal && cohort.id && (
+              <CreateProgressEntityModal
+                isOpen={showProgressEntityModal}
+                onClose={() => {
+                  setShowProgressEntityModal(false);
+                }}
+                cohortId={parseInt(cohort.id)}
+                onComplete={(success) => {
+                  if (success) {
+                    setToast({ message: 'Progress entity created successfully!', type: 'success' });
+                  }
+                  setShowProgressEntityModal(false);
+                }}
               />
             )}
           </div>

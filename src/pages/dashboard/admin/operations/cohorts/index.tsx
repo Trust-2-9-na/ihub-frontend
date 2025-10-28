@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import DashboardLayout from '../../../../../layouts/DashboardLayout';
 import ProtectedRoute from '../../../../../guards/ProtectedRoute';
@@ -7,6 +7,7 @@ import PrivilegeGuard from '../../../../../components/guards/PrivilegeGuard';
 import Toast from '../../../../../components/common/Toast';
 import { Header, Statistics, Filters, CohortsTable } from '../../../../../sections/cohort-opsadmin';
 import { CohortForm } from '../../../../../components/cohort';
+import CreateProgressEntityModal from '../../../../../components/modals/admin/CreateProgressEntityModal';
 import { Users, X, CheckCircle, XCircle, Clock } from 'lucide-react';
 import { Buttons } from '../../../../../components/buttons';
 
@@ -47,6 +48,19 @@ export default function OperationsAdminCohortsPage() {
   const [selectedCohort, setSelectedCohort] = useState<Cohort | null>(null);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
+  
+  // Progress entity modal state
+  const [showProgressEntityModal, setShowProgressEntityModal] = useState(false);
+  const [createdCohortId, setCreatedCohortId] = useState<number | null>(null);
+
+  // Debug logging for modal state
+  useEffect(() => {
+    console.log('📊 Modal state changed:', {
+      showProgressEntityModal,
+      createdCohortId,
+      showCreateForm
+    });
+  }, [showProgressEntityModal, createdCohortId, showCreateForm]);
 
   // Debug logging (development only)
   if (process.env.NODE_ENV === 'development') {
@@ -140,6 +154,7 @@ export default function OperationsAdminCohortsPage() {
   };
 
   const handleCloseForm = () => {
+    console.log('🚪 Closing cohort form - setting showCreateForm to false');
     setShowCreateForm(false);
     setEditingCohort(null);
   };
@@ -336,16 +351,39 @@ export default function OperationsAdminCohortsPage() {
           <CohortForm
             cohort={editingCohort}
             onSubmit={async (data) => {
+              console.log('🎬 onSubmit called with data:', data);
               try {
                 if (editingCohort) {
                   await updateCohortAPI(editingCohort.id, data);
                   setToast({ message: 'Cohort updated successfully!', type: 'success' });
+                  await refetch();
+                  return true;
                 } else {
-                  await createCohortAPI(data);
+                  const result = await createCohortAPI(data);
+                  console.log('🔍 Create cohort result:', result);
                   setToast({ message: 'Cohort created successfully!', type: 'success' });
+                  
+                  // Close the cohort form first
+                  handleCloseForm();
+                  
+                  // Refetch data
+                  await refetch();
+                  
+                  // Prompt to create progress entity if cohort was successfully created
+                  if (result && result.cohort_id) {
+                    console.log('✅ Opening progress entity modal for cohort_id:', result.cohort_id);
+                    // Use setTimeout to ensure CohortForm is fully closed before showing progress modal
+                    setTimeout(() => {
+                      setCreatedCohortId(result.cohort_id);
+                      setShowProgressEntityModal(true);
+                      console.log('📊 Modal state set to true');
+                    }, 100);
+                  } else {
+                    console.log('❌ No cohort_id found in result:', result);
+                  }
+                  
+                  return true;
                 }
-                await refetch();
-                return true;
               } catch (error) {
                 console.error('Error saving cohort:', error);
                 setToast({ 
@@ -355,8 +393,34 @@ export default function OperationsAdminCohortsPage() {
                 return false;
               }
             }}
-            onCancel={handleCloseForm}
+            onCancel={() => {
+              console.log('🔙 Cohort form cancelled');
+              handleCloseForm();
+            }}
             title={editingCohort ? 'Edit Cohort' : 'Create New Cohort'}
+          />
+        )}
+
+        {/* Progress Entity Creation Modal */}
+        {(() => {
+          console.log('🎭 Rendering check - showProgressEntityModal:', showProgressEntityModal, 'createdCohortId:', createdCohortId);
+          return null;
+        })()}
+        {showProgressEntityModal && createdCohortId && (
+          <CreateProgressEntityModal
+            isOpen={showProgressEntityModal}
+            onClose={() => {
+              setShowProgressEntityModal(false);
+              setCreatedCohortId(null);
+            }}
+            cohortId={createdCohortId}
+            onComplete={(success) => {
+              if (success) {
+                setToast({ message: 'Progress entity created successfully!', type: 'success' });
+              }
+              setShowProgressEntityModal(false);
+              setCreatedCohortId(null);
+            }}
           />
         )}
       </PrivilegeGuard>

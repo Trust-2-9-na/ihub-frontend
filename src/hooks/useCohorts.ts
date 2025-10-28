@@ -11,7 +11,7 @@ export interface UseCohortsReturn {
   hasNextPage: boolean;
   hasPrevPage: boolean;
   refetch: () => Promise<void>;
-  createCohort: (cohortData: Partial<Cohort>) => Promise<void>;
+  createCohort: (cohortData: Partial<Cohort>) => Promise<{ cohort_id: number; cohort: any }>;
   updateCohort: (cohortId: string, cohortData: Partial<Cohort>) => Promise<void>;
   deleteCohort: (cohortIds: string | string[]) => Promise<void>;
   setPage: (page: number) => void;
@@ -70,11 +70,17 @@ export function useCohorts(initialPage: number = 1, initialPageSize: number = 10
       setLoading(true);
       setError(null);
       
-      await createCohort(cohortData);
+      console.log('🪝 useCohorts: Calling createCohort API...');
+      const result = await createCohort(cohortData);
+      console.log('🪝 useCohorts: Result from createCohort:', result);
       
       // Refresh the data after creating
       await fetchCohortsData(currentPage, pageSize);
+      
+      console.log('🪝 useCohorts: Returning result to component:', result);
+      return result;
     } catch (err) {
+      console.error('🪝 useCohorts: Error creating cohort:', err);
       const errorMessage = err instanceof Error ? err.message : 'Failed to create cohort';
       setError(errorMessage);
       throw err; // Re-throw so the UI can handle it

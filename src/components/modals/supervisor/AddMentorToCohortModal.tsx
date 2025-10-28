@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Search, UserPlus, X } from 'lucide-react';
 import { Buttons } from '../../buttons/index';
-import { operationsAdminUserApi } from '../../../lib/api/users';
+import { supervisorUserApi } from '../../../lib/api/users';
+import { assignMentorsToCohort } from '../../../lib/api/userAssignments';
 
 interface Mentor {
   id: string;
@@ -41,8 +42,8 @@ export default function AddMentorToCohortModal({
     try {
       setLoading(true);
       
-      // Fetch all mentors from the API
-      const response = await operationsAdminUserApi.getMentors();
+      // Fetch mentors using the supervisor API
+      const response = await supervisorUserApi.getMentors();
       
       if (response.success && response.data) {
         // Filter out mentors already in the cohort
@@ -102,19 +103,21 @@ export default function AddMentorToCohortModal({
     try {
       setSaving(true);
 
-      // TODO: Implement the API call to assign mentors to cohort
-      // For now, this is a placeholder
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
       console.log('Adding mentors to cohort:', {
         cohortId,
         mentorIds: selectedMentors
       });
 
-      // TODO: Call the API here
-      // const response = await cohortApi.assignMentorsToCohort(cohortId, selectedMentors);
+      // Call the API to assign mentors to the cohort
+      const response = await assignMentorsToCohort(cohortId, selectedMentors);
       
-      onComplete(true);
+      if (response.success) {
+        console.log('✅ Mentors assigned successfully:', response.message);
+        onComplete(true);
+      } else {
+        console.error('❌ Failed to assign mentors:', response.message);
+        onComplete(false);
+      }
     } catch (err) {
       console.error('Error adding mentors:', err);
       onComplete(false);

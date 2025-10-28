@@ -67,7 +67,7 @@ export default function SubmittedProposalsPage() {
   return (
     <RoleRedirect allowedRoles={["student"]}>
       <DashboardLayout>
-        <div className="space-y-6">
+        <div className="space-y-6 p-6">
           <Header onRefresh={refreshProposals} />
 
 
