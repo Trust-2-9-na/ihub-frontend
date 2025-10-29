@@ -62,19 +62,6 @@ class ApiClient {
           };
         }
         
-        // Log token info for debugging
-        const tokenData = tokenStorage.getTokenData();
-        if (tokenData) {
-          console.log('🔑 Making authenticated request:', {
-            endpoint,
-            method,
-            user: tokenData.user?.username,
-            role: tokenData.user?.role,
-            adminType: tokenData.user?.adminType,
-            tokenPreview: token.substring(0, 20) + '...',
-            tokenValid: tokenStorage.isTokenValid()
-          });
-        }
       }
 
       // Prepare request headers
@@ -90,25 +77,11 @@ class ApiClient {
       // Construct the full URL
       const fullUrl = endpoint.startsWith('/api/') ? endpoint : `${this.baseUrl}${endpoint}`;
 
-      console.log('🌐 API Request:', {
-        url: fullUrl,
-        method,
-        hasAuth: !!token,
-        headers: Object.keys(requestHeaders)
-      });
-
       // Make the request
       const response = await fetch(fullUrl, {
         method,
         headers: requestHeaders,
         body: body ? JSON.stringify(body) : undefined,
-      });
-
-      console.log('📥 API Response:', {
-        status: response.status,
-        statusText: response.statusText,
-        ok: response.ok,
-        url: fullUrl
       });
 
       // Handle token expiration

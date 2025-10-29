@@ -41,14 +41,6 @@ class TokenStorage {
    */
   setTokenData(tokenData: TokenData): void {
     try {
-      console.log('🔐 Storing token data:', {
-        token: tokenData.token.substring(0, 20) + '...',
-        user: tokenData.user.username,
-        role: tokenData.user.role,
-        adminType: tokenData.user.adminType,
-        expiresAt: new Date(tokenData.expiresAt).toISOString()
-      });
-      console.log('🔐 Full token data being stored:', tokenData);
       
       // Store token with expiration
       this.setSecureCookie(this.TOKEN_KEY, tokenData.token, tokenData.expiresAt);
@@ -83,12 +75,6 @@ class TokenStorage {
       const expiresAtStr = this.getSecureCookie(this.EXPIRES_AT_KEY);
       const refreshToken = this.getSecureCookie(this.REFRESH_TOKEN_KEY);
 
-      console.log('🔍 Retrieving token data:', {
-        hasToken: !!token,
-        hasUser: !!userStr,
-        hasExpiresAt: !!expiresAtStr,
-        hasRefreshToken: !!refreshToken
-      });
 
       if (!token || !userStr || !expiresAtStr) {
         return null;
@@ -210,7 +196,6 @@ class TokenStorage {
   private getSecureCookie(name: string): string | null {
     // Check if we're on the client side
     if (typeof window === 'undefined') {
-      console.log('🍪 Skipping cookie get on server side:', name);
       return null;
     }
 
@@ -223,12 +208,10 @@ class TokenStorage {
         while (c.charAt(0) === ' ') c = c.substring(1, c.length);
         if (c.indexOf(nameEQ) === 0) {
           const value = c.substring(nameEQ.length, c.length);
-          console.log('🍪 Getting cookie:', name, '=', value.substring(0, 20) + '...');
           // Decode the URL-encoded value
           return decodeURIComponent(value);
         }
       }
-      console.log('🍪 Cookie not found:', name);
       return null;
     } catch (error) {
       console.error('🍪 Error reading cookie:', error);
@@ -242,7 +225,6 @@ class TokenStorage {
   private deleteCookie(name: string): void {
     // Check if we're on the client side
     if (typeof window === 'undefined') {
-      console.log('🍪 Skipping cookie delete on server side:', name);
       return;
     }
 

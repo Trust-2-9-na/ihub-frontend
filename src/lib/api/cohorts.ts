@@ -151,19 +151,9 @@ export function transformCohortAPI(apiCohort: CohortAPI): Cohort {
 // Fetch cohorts from API
 export async function fetchCohorts(page: number = 1, pageSize: number = 10): Promise<CohortAPIResponse> {
   try {
-    console.log(`🔍 Fetching cohorts list (page: ${page}, size: ${pageSize})`);
     const response = await apiClient.request<CohortAPIResponse>(`/api/admin/cohorts?page=${page}&page_size=${pageSize}`, {
       method: 'GET',
       requireAuth: true,
-    });
-
-    console.log(`📥 Cohorts list API Response:`, {
-      success: response.success,
-      status: response.status,
-      message: response.message,
-      hasData: !!response.data,
-      cohortCount: (response.data as CohortAPIResponse)?.data?.cohorts?.length || 0,
-      fullResponse: response
     });
 
     // Check for specific status codes first
@@ -224,7 +214,6 @@ export async function fetchCohorts(page: number = 1, pageSize: number = 10): Pro
     // Log available cohort IDs for debugging
     if (response.data && (response.data as CohortAPIResponse).data?.cohorts) {
       const cohortIds = (response.data as CohortAPIResponse).data.cohorts.map((c: any) => c.cohort_id);
-      console.log(`📋 Available cohort IDs: [${cohortIds.join(', ')}]`);
     }
 
     return response.data;
@@ -302,7 +291,6 @@ export async function fetchCohortById(cohortId: string): Promise<CohortAPI> {
 
 // Fallback function to fetch cohort from the list API
 async function fetchCohortFromList(cohortId: string): Promise<CohortAPI> {
-  console.log(`🔄 Fetching cohort ${cohortId} from list API as fallback`);
   
   try {
     // Fetch all cohorts from the list API
@@ -366,25 +354,10 @@ export async function createCohort(cohortData: Partial<Cohort>): Promise<{ cohor
       end_date: cohortData.endDate,
     };
 
-    console.log('🚀 Creating cohort with validated data:', requestBody);
-    console.log('🌐 Making request to: /api/admin/cohorts');
-    console.log('🔑 Authentication required: true');
-
     const response = await apiClient.request<CohortAPI>('/api/admin/cohorts', {
       method: 'POST',
       requireAuth: true,
       body: requestBody,
-    });
-
-    console.log('📥 Create cohort API response:', {
-      success: response.success,
-      status: response.status,
-      message: response.message,
-      hasData: !!response.data,
-      data: response.data,
-      isServerError: response.isServerError,
-      isClientError: response.isClientError,
-      isNotFound: response.isNotFound
     });
 
     if (!response.success || !response.data) {
@@ -408,16 +381,9 @@ export async function createCohort(cohortData: Partial<Cohort>): Promise<{ cohor
       throw new Error(errorMessage);
     }
 
-    console.log('✅ Cohort created successfully:', response.data);
-    console.log('📋 Full response.data structure:', JSON.stringify(response.data, null, 2));
-    
     // Handle the nested response structure: response.data.cohort
     const responseCohortData = (response.data as any)?.cohort || response.data;
-    console.log('📦 Extracted responseCohortData:', responseCohortData);
-    
     const cohortId = responseCohortData.cohort_id;
-    console.log('🎯 Extracted cohort_id:', cohortId);
-    console.log('📊 Final return value:', { cohort_id: cohortId, cohort: responseCohortData });
     
     return {
       cohort_id: cohortId,
@@ -493,7 +459,6 @@ export async function deleteCohort(cohortIds: string | string[]): Promise<{ dele
 // Delete a single cohort (for backward compatibility)
 export async function deleteSingleCohort(cohortId: string): Promise<void> {
   const result = await deleteCohort(cohortId);
-  console.log(`Deleted cohort with ID: ${cohortId}`);
 }
 
 
@@ -539,11 +504,9 @@ export async function getCohortMembers(cohortId: string): Promise<{
     // First try to get the cohort data to extract members from it
     const cohortData = await fetchCohortById(cohortId);
     
-    console.log('🔍 Cohort data for members:', cohortData);
 
     // Check if we have the new API structure with separate arrays
     if (cohortData.supervisors || cohortData.students || cohortData.mentors) {
-      console.log('📋 Processing members from new API structure');
       
       // Extract supervisors from the supervisors array
       const supervisors = (cohortData.supervisors || []).map((supervisor: any) => ({
@@ -570,13 +533,11 @@ export async function getCohortMembers(cohortId: string): Promise<{
         status: 'active'
       }));
 
-      console.log('📊 Processed members:', { supervisors, students });
       return { supervisors, students };
     }
 
     // Fallback: Check if we have the old users array structure
     if (cohortData.users && cohortData.users.length > 0) {
-      console.log('📋 Processing users from old API structure');
 
       // Extract supervisors from the cohort users
       const supervisors = cohortData.users
@@ -611,7 +572,6 @@ export async function getCohortMembers(cohortId: string): Promise<{
     }
 
     // If no members in cohort data, return empty arrays
-    console.log('📋 No members found in cohort data');
     return { supervisors: [], students: [] };
     
   } catch (error) {
@@ -759,19 +719,9 @@ export function transformSupervisorCohortAPI(apiCohort: SupervisorCohortAPI): Co
 // Fetch cohorts assigned to the current supervisor
 export async function fetchSupervisorCohorts(page: number = 1, pageSize: number = 10): Promise<SupervisorCohortsResponse> {
   try {
-    console.log(`🔍 Fetching supervisor cohorts (page: ${page}, size: ${pageSize})`);
-    
     const response = await apiClient.request<SupervisorCohortsResponse>(`/api/supervisor/cohort/supervisors?page=${page}&page_size=${pageSize}`, {
       method: 'GET',
       requireAuth: true,
-    });
-
-    console.log(`📥 Supervisor cohorts API Response:`, {
-      success: response.success,
-      status: response.status,
-      message: response.message,
-      hasData: !!response.data,
-      assignmentCount: response.data?.data?.assignments?.length || 0
     });
 
     if (!response.success || !response.data) {
@@ -781,7 +731,6 @@ export async function fetchSupervisorCohorts(page: number = 1, pageSize: number 
     // Log available cohort IDs for debugging
     if (response.data.data.assignments) {
       const cohortIds = response.data.data.assignments.map(a => a.cohort_id);
-      console.log(`📋 Available supervisor cohort IDs: [${cohortIds.join(', ')}]`);
     }
 
     return response.data;
@@ -806,22 +755,11 @@ export async function fetchSupervisorCohortsByID(cohortId: string): Promise<{
   status_code: number;
 }> {
   try {
-    console.log(`🔍 Fetching supervisor cohort by ID: ${cohortId}`);
     const url = `/api/supervisor/cohorts?cohort_id=${cohortId}`;
-    console.log(`🌐 Making request to: ${url}`);
     
     const response = await apiClient.request<SupervisorCohortAPI>(url, {
       method: 'GET',
       requireAuth: true,
-    });
-    
-    console.log(`📞 Request completed, received response`);
-
-    console.log(`📥 Supervisor cohort by ID API Response:`, {
-      success: response.success,
-      status: response.status,
-      message: response.message,
-      hasData: !!response.data
     });
 
     if (!response.success || !response.data) {
@@ -871,21 +809,9 @@ export {
 // Fetch all mentor cohorts
 export async function getMentorCohorts(): Promise<CohortAPI[]> {
   try {
-    console.log('🔍 Fetching mentor cohorts...');
-    
     const response = await apiClient.request('/api/mentor/cohorts', {
       method: 'GET',
       requireAuth: true,
-    });
-
-    console.log('📥 Mentor cohorts API response:', {
-      success: response.success,
-      status: response.status,
-      message: response.message,
-      hasData: !!response.data,
-      dataType: typeof response.data,
-      isArray: Array.isArray(response.data),
-      data: response.data
     });
 
     if (!response.success) {
@@ -903,7 +829,6 @@ export async function getMentorCohorts(): Promise<CohortAPI[]> {
       cohorts = response.data.cohorts;
     }
 
-    console.log(`✅ Fetched ${cohorts.length} mentor cohorts`);
     return cohorts;
 
   } catch (error) {
@@ -915,18 +840,9 @@ export async function getMentorCohorts(): Promise<CohortAPI[]> {
 // Fetch a single mentor cohort by ID using query parameter
 export async function fetchMentorCohortsByID(cohortId: string): Promise<CohortAPI> {
   try {
-    console.log(`🔍 Fetching mentor cohort by ID: ${cohortId}`);
-    
     const response = await apiClient.request<CohortAPI>(`/api/mentor/cohorts?cohort_id=${cohortId}`, {
       method: 'GET',
       requireAuth: true,
-    });
-
-    console.log(`📥 Mentor cohort by ID API Response:`, {
-      success: response.success,
-      status: response.status,
-      message: response.message,
-      hasData: !!response.data
     });
 
     if (!response.success || !response.data) {
@@ -967,35 +883,10 @@ export async function fetchMentorCohortsByID(cohortId: string): Promise<CohortAP
  */
 export async function getStudentCohorts(): Promise<CohortAPI[]> {
   try {
-    console.log('🔍 Fetching student cohorts...');
-    
     const response = await apiClient.request('/api/student/cohorts', {
       method: 'GET',
       requireAuth: true,
     });
-
-    console.log('📥 Student cohorts API response:', {
-      success: response.success,
-      status: response.status,
-      message: response.message,
-      hasData: !!response.data,
-      dataType: typeof response.data,
-      isArray: Array.isArray(response.data),
-      data: response.data
-    });
-
-    // Additional detailed logging for response structure
-    if (response.data) {
-      console.log('🔍 Response data structure analysis:');
-      console.log('  - response.data:', response.data);
-      console.log('  - response.data.data:', response.data.data);
-      console.log('  - response.data.cohorts:', response.data.cohorts);
-      console.log('  - response.data.data?.cohorts:', response.data.data?.cohorts);
-      console.log('  - Array.isArray(response.data):', Array.isArray(response.data));
-      console.log('  - Array.isArray(response.data.data):', Array.isArray(response.data.data));
-      console.log('  - Array.isArray(response.data.cohorts):', Array.isArray(response.data.cohorts));
-      console.log('  - Array.isArray(response.data.data?.cohorts):', Array.isArray(response.data.data?.cohorts));
-    }
 
     if (!response.success) {
       throw new Error(response.message || 'Failed to fetch student cohorts');
@@ -1021,9 +912,6 @@ export async function getStudentCohorts(): Promise<CohortAPI[]> {
       cohorts = [];
     }
 
-    console.log('✅ Student cohorts processed successfully:', cohorts);
-    console.log('🔍 Final cohorts array length:', cohorts.length);
-    console.log('🔍 First cohort (if any):', cohorts[0]);
     return cohorts;
 
   } catch (error) {
@@ -1058,22 +946,11 @@ export async function fetchStudentCohortsByID(cohortId: string): Promise<{
   status_code: number;
 }> {
   try {
-    console.log(`🔍 Fetching student cohort by ID: ${cohortId}`);
     const url = `/api/student/cohorts?cohort_id=${cohortId}`;
-    console.log(`🌐 Making request to: ${url}`);
     
     const response = await apiClient.request<CohortAPI>(url, {
       method: 'GET',
       requireAuth: true,
-    });
-    
-    console.log(`📞 Request completed, received response`);
-
-    console.log(`📥 Student cohort by ID API Response:`, {
-      success: response.success,
-      status: response.status,
-      message: response.message,
-      hasData: !!response.data
     });
 
     if (!response.success || !response.data) {

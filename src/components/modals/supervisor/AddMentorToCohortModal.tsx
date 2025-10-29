@@ -8,6 +8,8 @@ interface Mentor {
   id: string;
   name: string;
   email: string;
+  first_name?: string;
+  last_name?: string;
   specialization?: string;
   department?: string;
   experience?: string;
@@ -41,26 +43,34 @@ export default function AddMentorToCohortModal({
   const fetchMentors = async () => {
     try {
       setLoading(true);
-      
+
       // Fetch mentors using the supervisor API
       const response = await supervisorUserApi.getMentors();
-      
-      if (response.success && response.data) {
+
+      if (response.success && response.data && Array.isArray(response.data)) {
         // Filter out mentors already in the cohort
         const currentMentorIds = currentMentors.map(m => m.id);
-        const availableMentors = response.data
-          .filter((mentor: any) => !currentMentorIds.includes(mentor.id))
-          .map((mentor: any) => ({
-            id: mentor.id,
-            name: mentor.full_name || mentor.name || 'Unnamed Mentor',
-            email: mentor.email || '',
-            specialization: mentor.specialization || 'General',
-            department: mentor.department || 'N/A',
-            experience: mentor.experience || 'N/A',
-            status: mentor.status || 'active',
-            profile_image_url: mentor.profile_image_url
-          }));
         
+        const availableMentors = response.data
+          .filter((mentor: any) => !currentMentorIds.includes(mentor.user_id?.toString() || mentor.id))
+          .map((mentor: any) => {
+            const profile = mentor.profile || {};
+            const mentorProfile = mentor.mentor_profile || {};
+            
+            return {
+              id: mentor.user_id?.toString() || mentor.id,
+              name: mentor.username || `${profile.first_name || ''} ${profile.last_name || ''}`.trim() || 'Unnamed Mentor',
+              first_name: profile.first_name || '',
+              last_name: profile.last_name || '',
+              email: mentor.email || '',
+              specialization: mentorProfile.expertise || mentor.specialization || 'General',
+              department: mentorProfile.department || mentor.department || 'N/A',
+              experience: mentorProfile.years_exp?.toString() || mentor.experience || 'N/A',
+              status: mentor.is_active ? 'active' : 'inactive',
+              profile_image_url: mentor.profile_image_url
+            };
+          });
+
         setMentors(availableMentors);
       }
     } catch (err) {
@@ -73,14 +83,14 @@ export default function AddMentorToCohortModal({
   const filteredMentors = mentors.filter(mentor => {
     const searchLower = searchTerm.toLowerCase();
     return mentor.name.toLowerCase().includes(searchLower) ||
-           mentor.email.toLowerCase().includes(searchLower) ||
-           mentor.specialization?.toLowerCase().includes(searchLower) ||
-           mentor.department?.toLowerCase().includes(searchLower);
+      mentor.email.toLowerCase().includes(searchLower) ||
+      mentor.specialization?.toLowerCase().includes(searchLower) ||
+      mentor.department?.toLowerCase().includes(searchLower);
   });
 
   const handleMentorToggle = (mentorId: string) => {
-    setSelectedMentors(prev => 
-      prev.includes(mentorId) 
+    setSelectedMentors(prev =>
+      prev.includes(mentorId)
         ? prev.filter(id => id !== mentorId)
         : [...prev, mentorId]
     );
@@ -110,7 +120,7 @@ export default function AddMentorToCohortModal({
 
       // Call the API to assign mentors to the cohort
       const response = await assignMentorsToCohort(cohortId, selectedMentors);
-      
+
       if (response.success) {
         console.log('✅ Mentors assigned successfully:', response.message);
         onComplete(true);
@@ -205,8 +215,8 @@ export default function AddMentorToCohortModal({
                   />
                   <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
                     {mentor.profile_image_url ? (
-                      <img 
-                        src={mentor.profile_image_url} 
+                      <img
+                        src={mentor.profile_image_url}
                         alt={mentor.name}
                         className="w-10 h-10 rounded-full object-cover"
                       />
@@ -219,7 +229,9 @@ export default function AddMentorToCohortModal({
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center space-x-2">
                       <h4 className="text-sm font-medium text-gray-900 truncate">
-                        {mentor.name}
+                        {(mentor.first_name || mentor.last_name)
+                          ? `${mentor.first_name || ''} ${mentor.last_name || ''}`.trim()
+                          : mentor.name}
                       </h4>
                       <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
                         Mentor
@@ -259,9 +271,9 @@ export default function AddMentorToCohortModal({
             <Buttons onClick={onClose} variant="outlined">
               Cancel
             </Buttons>
-            <Buttons 
-              variant="contained" 
-              color="add" 
+            <Buttons
+              variant="contained"
+              color="add"
               onClick={handleAdd}
               disabled={selectedMentors.length === 0 || saving}
             >

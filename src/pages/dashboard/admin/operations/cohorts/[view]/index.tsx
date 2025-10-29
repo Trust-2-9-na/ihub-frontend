@@ -6,8 +6,10 @@ import { useAuth } from '../../../../../../context/AuthContext';
 import PrivilegeGuard from '../../../../../../components/guards/PrivilegeGuard';
 import Toast from '../../../../../../components/common/Toast';
 import { Buttons } from '../../../../../../components/buttons';
-import CreateProgressEntityModal from '../../../../../../components/modals/admin/CreateProgressEntityModal';
+import UpdateProgressEntityModal from '../../../../../../components/modals/admin/UpdateProgressEntityModal';
 import { useCohort } from '../../../../../../hooks/useCohort';
+import { operationsAdminProgressEntityApi, ProgressEntityData } from '../../../../../../lib/api/progress-entity';
+import { ProgressEntity } from '../../../../../../lib/api/progress-entity-item';
 import { 
   assignSupervisorsToCohort,
   removeSupervisorFromCohort,
@@ -46,11 +48,6 @@ export default function CohortDetailsPage() {
   const { view } = router.query;
   const { user } = useAuth();
   
-  // Debug logging
-  console.log(`🔍 Cohort Details Page - Router query:`, router.query);
-  console.log(`🔍 Cohort Details Page - View parameter:`, view);
-  console.log(`🔍 Cohort Details Page - View type:`, typeof view);
-  
   // Use the useCohort hook to fetch cohort data
   const { cohort, loading, error, refetch } = useCohort(view as string);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
@@ -62,7 +59,65 @@ export default function CohortDetailsPage() {
   const [membersLoading, setMembersLoading] = useState(false);
   
   // Progress Entity Modal State
-  const [showProgressEntityModal, setShowProgressEntityModal] = useState(false);
+  const [showUpdateEntityModal, setShowUpdateEntityModal] = useState(false);
+  const [selectedEntity, setSelectedEntity] = useState<ProgressEntity | null>(null);
+  const [progressEntities, setProgressEntities] = useState<ProgressEntity[]>([]);
+  const [entitiesLoading, setEntitiesLoading] = useState(false);
+  
+  // Fetch progress entities for the cohort
+  const fetchProgressEntities = async () => {
+    if (!cohort?.id) return;
+    
+    try {
+      setEntitiesLoading(true);
+      const result = await operationsAdminProgressEntityApi.getProgressEntities();
+      
+      if (result.success && result.data && result.data.data && Array.isArray(result.data.data)) {
+        const cohortId = typeof cohort.id === 'string' ? parseInt(cohort.id) : cohort.id;
+        
+        // Filter entities for this cohort, exclude proposals, and only include entities with cohort_id
+        const cohortEntities = result.data.data
+          .filter((entity: ProgressEntityData) => {
+            // Only show entities that:
+            // 1. Belong to this cohort
+            // 2. Have a valid cohort_id (not null)
+            // 3. Are NOT proposals (exclude if entity_type is 'proposal')
+            return entity.cohort_id === cohortId 
+              && entity.cohort_id !== null 
+              && entity.entity_type?.toLowerCase() !== 'proposal';
+          })
+          .map((entity: ProgressEntityData): ProgressEntity => ({
+            id: entity.id,
+            entity_name: entity.entity_name,
+            entity_type: entity.entity_type,
+            status: entity.status,
+            performance: entity.performance,
+            progress_type: entity.progress_type,
+            cohort_id: entity.cohort_id || 0,
+            cohort_name: entity.cohort_name || '',
+            start_date: entity.start_date || '',
+            end_date: entity.end_date || '',
+            assigned_to: entity.assigned_to,
+            is_archived: entity.is_archived,
+            created_at: entity.created_at,
+            updated_at: entity.updated_at
+          }));
+        
+        setProgressEntities(cohortEntities);
+        console.log(`✅ Loaded ${cohortEntities.length} progress entities for cohort ${cohortId}`);
+        console.log(`📊 Filtered from ${result.data.data.length} total entities (excluded proposals and entities without cohort_id)`);
+      } else {
+        console.warn('⚠️ No progress entities found or invalid response format:', result);
+        setProgressEntities([]);
+      }
+    } catch (err) {
+      console.error('❌ Error fetching progress entities:', err);
+      setToast({ message: 'Failed to fetch progress entities', type: 'error' });
+      setProgressEntities([]);
+    } finally {
+      setEntitiesLoading(false);
+    }
+  };
 
   // Fetch cohort members
 
@@ -73,9 +128,7 @@ export default function CohortDetailsPage() {
     
     try {
       setMembersLoading(true);
-      console.log('🔍 Fetching cohort members for cohort ID:', cohort.id);
       const members = await getCohortMembers(cohort.id);
-      console.log('📥 Cohort members API response:', members);
       setCohortMembers(members);
     } catch (err) {
       console.error('Error fetching cohort members:', err);
@@ -232,18 +285,10 @@ export default function CohortDetailsPage() {
   useEffect(() => {
     if (cohort?.id) {
       fetchCohortMembers();
+      fetchProgressEntities();
     }
   }, [cohort?.id]);
 
-  // Debug logging for cohort members
-  useEffect(() => {
-    console.log('🔍 Cohort Members State:', {
-      supervisors: cohortMembers.supervisors,
-      students: cohortMembers.students,
-      supervisorsCount: cohortMembers.supervisors.length,
-      studentsCount: cohortMembers.students.length
-    });
-  }, [cohortMembers]);
 
 
 
@@ -401,14 +446,6 @@ export default function CohortDetailsPage() {
                       <span className="ml-1.5 capitalize">{cohort.status}</span>
                     </span>
                     <Buttons
-                      onClick={() => setShowProgressEntityModal(true)}
-                      variant="contained"
-                      color="primary"
-                      size="medium"
-                    >
-                      Create Progress Entity
-                    </Buttons>
-                    <Buttons
                       onClick={refetch}
                       className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-all duration-200"
                     >
@@ -557,6 +594,13 @@ export default function CohortDetailsPage() {
                     cohort={cohort}
                     milestones={[]} // TODO: Implement milestones API
                     loading={loading}
+                    progressEntities={progressEntities}
+                    entitiesLoading={entitiesLoading}
+                    onRefreshEntities={fetchProgressEntities}
+                    onUpdateEntity={(entity) => {
+                      setSelectedEntity(entity);
+                      setShowUpdateEntityModal(true);
+                    }}
                   />
                 )}
                 
@@ -578,19 +622,23 @@ export default function CohortDetailsPage() {
               />
             )}
 
-            {/* Progress Entity Creation Modal */}
-            {showProgressEntityModal && cohort.id && (
-              <CreateProgressEntityModal
-                isOpen={showProgressEntityModal}
+            {/* Progress Entity Update Modal */}
+            {showUpdateEntityModal && selectedEntity && (
+              <UpdateProgressEntityModal
+                isOpen={showUpdateEntityModal}
                 onClose={() => {
-                  setShowProgressEntityModal(false);
+                  setShowUpdateEntityModal(false);
+                  setSelectedEntity(null);
                 }}
-                cohortId={parseInt(cohort.id)}
-                onComplete={(success) => {
+                entity={selectedEntity}
+                onComplete={async (success) => {
                   if (success) {
-                    setToast({ message: 'Progress entity created successfully!', type: 'success' });
+                    setToast({ message: 'Progress entity updated successfully!', type: 'success' });
+                    // Refresh the progress entities list
+                    await fetchProgressEntities();
                   }
-                  setShowProgressEntityModal(false);
+                  setShowUpdateEntityModal(false);
+                  setSelectedEntity(null);
                 }}
               />
             )}

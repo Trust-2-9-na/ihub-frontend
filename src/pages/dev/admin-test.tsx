@@ -13,8 +13,7 @@ const AdminAccessTest = () => {
   const systemAdminPages = [
     { path: '/dashboard/admin/system', name: 'System Admin Dashboard', description: 'Main system admin dashboard' },
     { path: '/dashboard/admin/system/users', name: 'System Users', description: 'Full CRUD user management' },
-    { path: '/dashboard/admin/system/cohorts', name: 'System Cohorts', description: 'Read-only cohort view' },
-    { path: '/dashboard/admin/system/submission-windows', name: 'System Submission Windows', description: 'Read-only submission windows' }
+    { path: '/dashboard/admin/system/logs', name: 'System Activity Logs', description: 'View all system activity logs' }
   ];
 
   const operationsAdminPages = [

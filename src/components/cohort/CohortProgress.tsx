@@ -1,13 +1,27 @@
 import React from 'react';
-import { TrendingUp, Calendar, CheckCircle, Clock, AlertCircle, BarChart3 } from 'lucide-react';
+import { TrendingUp, Calendar, CheckCircle, Clock, AlertCircle, BarChart3, RefreshCw, Edit } from 'lucide-react';
+import { ProgressEntity } from '../../lib/api/progress-entity-item';
+import { Buttons } from '../buttons';
 
 interface CohortProgressProps {
   cohort: any;
   milestones: any[];
   loading: boolean;
+  progressEntities?: ProgressEntity[];
+  entitiesLoading?: boolean;
+  onRefreshEntities?: () => void;
+  onUpdateEntity?: (entity: ProgressEntity) => void;
 }
 
-export default function CohortProgress({ cohort, milestones, loading }: CohortProgressProps) {
+export default function CohortProgress({ 
+  cohort, 
+  milestones, 
+  loading,
+  progressEntities = [],
+  entitiesLoading = false,
+  onRefreshEntities,
+  onUpdateEntity
+}: CohortProgressProps) {
   const calculateOverallProgress = () => {
     if (!milestones || milestones.length === 0) return 0;
     const completedMilestones = milestones.filter(m => m.completed).length;
@@ -33,6 +47,26 @@ export default function CohortProgress({ cohort, milestones, loading }: CohortPr
       month: 'short',
       day: 'numeric'
     });
+  };
+
+  const getProgressTypeColor = (progressType: string) => {
+    switch (progressType?.toLowerCase()) {
+      case 'semester': return 'bg-blue-100 text-blue-800';
+      case 'quarter': return 'bg-purple-100 text-purple-800';
+      case 'weekly': return 'bg-green-100 text-green-800';
+      case 'milestone': return 'bg-orange-100 text-orange-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const getStatusBadge = (status: string) => {
+    switch (status?.toLowerCase()) {
+      case 'active': return 'bg-green-100 text-green-800';
+      case 'inactive': return 'bg-red-100 text-red-800';
+      case 'completed': return 'bg-blue-100 text-blue-800';
+      case 'archived': return 'bg-gray-100 text-gray-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
   };
 
   const overallProgress = calculateOverallProgress();
@@ -287,6 +321,121 @@ export default function CohortProgress({ cohort, milestones, loading }: CohortPr
               );
             })}
           </div>
+        </div>
+      </div>
+
+      {/* Progress Entities */}
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+        <div className="px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-teal-50 to-teal-100">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-lg font-semibold text-gray-900 flex items-center">
+                <BarChart3 size={20} className="mr-2 text-teal-600" />
+                Progress Entities
+              </h3>
+              <p className="text-sm text-gray-600 mt-1">Manage progress tracking entities for this cohort</p>
+            </div>
+            {onRefreshEntities && (
+              <Buttons
+                onClick={onRefreshEntities}
+                className="p-2 text-gray-600 hover:text-gray-900 hover:bg-white rounded-lg transition-all"
+                disabled={entitiesLoading}
+              >
+                <RefreshCw size={18} className={entitiesLoading ? 'animate-spin' : ''} />
+              </Buttons>
+            )}
+          </div>
+        </div>
+
+        <div className="p-6">
+          {entitiesLoading ? (
+            <div className="flex items-center justify-center py-8">
+              <div className="animate-spin rounded-full h-8 w-8 border-4 border-teal-100 border-t-teal-600"></div>
+              <span className="ml-3 text-gray-600">Loading progress entities...</span>
+            </div>
+          ) : progressEntities.length === 0 ? (
+            <div className="text-center py-8">
+              <BarChart3 size={48} className="mx-auto text-gray-400 mb-4" />
+              <h4 className="text-lg font-semibold text-gray-900 mb-2">No Progress Entities</h4>
+              <p className="text-gray-500">This cohort doesn't have any progress entities yet.</p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-gray-200">
+                <thead className="bg-gray-50">
+                  <tr>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Entity Name
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Progress Type
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Status
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Performance
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Dates
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="bg-white divide-y divide-gray-200">
+                  {progressEntities.map((entity) => (
+                    <tr key={entity.id} className="hover:bg-gray-50 transition-colors">
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="text-sm font-medium text-gray-900">{entity.entity_name}</div>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getProgressTypeColor(entity.progress_type)}`}>
+                          {entity.progress_type}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusBadge(entity.status)}`}>
+                          {entity.status}
+                        </span>
+                        {entity.is_archived && (
+                          <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800">
+                            Archived
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="text-sm text-gray-900">
+                          {entity.performance !== null ? `${entity.performance}%` : 'N/A'}
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="text-sm text-gray-900">
+                          <div>Start: {formatDate(entity.start_date)}</div>
+                          <div className="text-xs text-gray-500">End: {formatDate(entity.end_date)}</div>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        {onUpdateEntity && (
+                          <Buttons
+                            onClick={() => onUpdateEntity(entity)}
+                            variant="outlined"
+                            color="primary"
+                            size="small"
+                            className="flex items-center space-x-1"
+                          >
+                            <Edit size={14} />
+                            <span>Update</span>
+                          </Buttons>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       </div>
     </div>

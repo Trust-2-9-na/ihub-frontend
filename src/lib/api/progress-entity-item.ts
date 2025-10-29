@@ -386,7 +386,7 @@ export const systemAdminProgressEntityApi = {
     async getProgressEntities(): Promise<GetAllProgressEntitiesResponse> {
         try {
             console.log('📤 System Admin fetching all progress entities:', {
-                url: '/api/admin/tracking/progress'
+                url: '/api/admin/progress'
             });
 
             const response = await apiClient.request('/api/admin/tracking/progress', {
@@ -572,20 +572,9 @@ export const operationsAdminProgressEntityApi = {
 
     async getProgressEntities(): Promise<GetAllProgressEntitiesResponse> {
         try {
-            console.log('📤 Fetching all progress entities:', {
-                url: '/api/admin/tracking/progress'
-            });
-
             const response = await apiClient.request('/api/admin/tracking/progress', {
                 method: 'GET',
                 requireAuth: true,
-            });
-
-            console.log(`📥 Response:`, {
-                success: response.success,
-                status: response.status,
-                message: response.message,
-                count: response.data?.count || 0
             });
 
             if (response.success && response.data) {

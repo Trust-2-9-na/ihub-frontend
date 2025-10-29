@@ -8,14 +8,14 @@ import { Buttons } from '../../../../components/buttons/index';
 import { 
   Shield, 
   Users, 
-  Eye, 
   RefreshCw,
   Search,
   Filter,
   X,
   UserPlus,
   Settings,
-  Activity
+  Activity,
+  Eye
 } from 'lucide-react';
 
 // Mock data for System Admin - Read-only access
@@ -52,33 +52,11 @@ const mockUsers = [
   }
 ];
 
-const mockCohorts = [
-  {
-    id: '1',
-    name: 'Fall 2024 Cohort',
-    description: 'Main cohort for Fall 2024 semester',
-    status: 'active',
-    memberCount: 25,
-    maxMembers: 30,
-    startDate: '2024-09-01',
-    endDate: '2024-12-15'
-  },
-  {
-    id: '2',
-    name: 'Spring 2025 Cohort',
-    description: 'Early cohort for Spring 2025 semester',
-    status: 'draft',
-    memberCount: 0,
-    maxMembers: 35,
-    startDate: '2025-01-15',
-    endDate: '2025-04-30'
-  }
-];
 
 
 export default function SystemAdminDashboard() {
   const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState<'overview' | 'users' | 'cohorts'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'users' | 'logs'>('overview');
   const [searchTerm, setSearchTerm] = useState('');
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
 
@@ -162,7 +140,7 @@ export default function SystemAdminDashboard() {
                 {[
                   { id: 'overview', name: 'Overview', icon: <Activity size={16} /> },
                   { id: 'users', name: 'User Management', icon: <Users size={16} /> },
-                  { id: 'cohorts', name: 'Cohorts (Read-Only)', icon: <Eye size={16} /> },
+                  { id: 'logs', name: 'Activity Logs', icon: <Eye size={16} /> },
                 ].map((tab) => (
                   <Buttons key={tab.id}
                     onClick={() => setActiveTab(tab.id as any)}
@@ -183,7 +161,7 @@ export default function SystemAdminDashboard() {
             {activeTab === 'overview' && (
               <div className="space-y-6 ">
                 {/* Statistics */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="bg-white rounded-lg shadow p-6">
                     <div className="flex items-center">
                       <div className="flex-shrink-0 bg-blue-500 rounded-md p-3">
@@ -205,17 +183,6 @@ export default function SystemAdminDashboard() {
                         <p className="text-2xl font-semibold text-gray-900">
                           {mockUsers.filter(u => u.status === 'active').length}
                         </p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="bg-white rounded-lg shadow p-6">
-                    <div className="flex items-center">
-                      <div className="flex-shrink-0 bg-purple-500 rounded-md p-3">
-                        <Eye className="h-6 w-6 text-white" />
-                      </div>
-                      <div className="ml-4">
-                        <p className="text-sm font-medium text-gray-500">Total Cohorts</p>
-                        <p className="text-2xl font-semibold text-gray-900">{mockCohorts.length}</p>
                       </div>
                     </div>
                   </div>
@@ -352,76 +319,50 @@ export default function SystemAdminDashboard() {
               </div>
             )}
 
-            {/* Cohorts Tab - Read Only */}
-            {activeTab === 'cohorts' && (
+            {/* Activity Logs Tab */}
+            {activeTab === 'logs' && (
               <div className="space-y-6">
-                <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
-                  <div className="flex items-center">
-                    <div className="flex-shrink-0">
-                      <Eye size={20} className="text-purple-600" />
-                    </div>
-                    <div className="ml-3">
-                      <h4 className="text-sm font-medium text-purple-800">Read-Only Access</h4>
-                      <p className="text-sm text-purple-700 mt-1">
-                        You can only view cohort information. For cohort management operations, contact an Operations Admin.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
                 <div className="bg-white rounded-lg shadow">
                   <div className="px-6 py-4 border-b border-gray-200">
-                    <h3 className="text-lg font-medium text-gray-900">Cohorts (Read-Only View)</h3>
-                    <p className="text-sm text-gray-500 mt-1">View-only access - editing and management features are disabled</p>
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-lg font-medium text-gray-900">System Activity Logs</h3>
+                      <div className="flex space-x-3">
+                        <Buttons
+                          onClick={handleRefresh}
+                          className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
+                        >
+                          <RefreshCw size={16} className="mr-2" />
+                          Refresh
+                        </Buttons>
+                        <Buttons
+                          onClick={() => window.location.href = '/dashboard/admin/system/logs'}
+                          className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
+                        >
+                          <Eye size={16} className="mr-2" />
+                          View Full Logs
+                        </Buttons>
+                      </div>
+                    </div>
                   </div>
-                  <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-gray-200">
-                      <thead className="bg-gray-50">
-                        <tr>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Cohort</th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Members</th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Timeline</th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody className="bg-white divide-y divide-gray-200">
-                        {mockCohorts.map((cohort) => (
-                          <tr key={cohort.id}>
-                            <td className="px-6 py-4">
-                              <div>
-                                <div className="text-sm font-medium text-gray-900">{cohort.name}</div>
-                                <div className="text-sm text-gray-500">{cohort.description}</div>
-                              </div>
-                            </td>
-                            <td className="px-6 py-4 whitespace-nowrap">
-                              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(cohort.status)}`}>
-                                {cohort.status}
-                              </span>
-                            </td>
-                            <td className="px-6 py-4 whitespace-nowrap">
-                              <div className="text-sm text-gray-900">
-                                {cohort.memberCount} / {cohort.maxMembers}
-                              </div>
-                            </td>
-                            <td className="px-6 py-4 whitespace-nowrap">
-                              <div className="text-sm text-gray-900">
-                                <div>Start: {new Date(cohort.startDate).toLocaleDateString()}</div>
-                                <div>End: {new Date(cohort.endDate).toLocaleDateString()}</div>
-                              </div>
-                            </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                              <Buttons variant="text" color="info" size="small">View Details</Buttons>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                  <div className="p-6">
+                    <div className="text-center py-12">
+                      <Eye size={48} className="mx-auto text-gray-400 mb-4" />
+                      <h3 className="text-lg font-medium text-gray-900 mb-2">Activity Logs</h3>
+                      <p className="text-gray-500 mb-4">
+                        View detailed system activity logs including user actions, system events, and security activities.
+                      </p>
+                      <Buttons
+                        onClick={() => window.location.href = '/dashboard/admin/system/logs'}
+                        className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500"
+                      >
+                        <Eye size={16} className="mr-2" />
+                        Open Activity Logs
+                      </Buttons>
+                    </div>
                   </div>
                 </div>
               </div>
             )}
-
 
             {/* Toast */}
             {toast && (

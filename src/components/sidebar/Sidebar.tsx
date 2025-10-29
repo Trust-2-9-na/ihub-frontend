@@ -18,6 +18,7 @@ import {
   ClipboardList,
   Calendar,
   Star,
+  Activity,
 } from "lucide-react";
 import { JSX } from "react/jsx-runtime";
 
@@ -67,7 +68,7 @@ const roleLinks: Record<Role, LinkItem[]> = {
     { label: "Dashboard", href: "/dashboard/admin/system", icon: <Home size={18} /> },
     { label: "Dashboard", href: "/dashboard/admin/operations", icon: <Home size={18} /> },
     { label: "Users", href: "/dashboard/admin/system/users", icon: <UserCog size={18} />, privilege: "user_read" },
-    { label: "Cohorts", href: "/dashboard/admin/system/cohorts", icon: <Users size={18} />, privilege: "cohort_read" },
+    { label: "Activity Logs", href: "/dashboard/admin/system/logs", icon: <Activity size={18} />, privilege: "system_admin_access" },
     { label: "Cohorts", href: "/dashboard/admin/operations/cohorts", icon: <Users size={18} />, privilege: "cohort_read" },
     { label: "Proposals", href: "/dashboard/admin/operations/proposals", icon: <ClipboardList size={18} />, privilege: "proposal_read" },
     { label: "Users", href: "/dashboard/admin/operations/users", icon: <UserCog size={18} />, privilege: "user_read" },
@@ -81,8 +82,6 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
   const { user } = useAuth();
   const currentPath = router.pathname;
   
-  console.log('📱 Sidebar - User data:', user);
-  console.log('📱 Sidebar - Username:', user?.username);
   
   // Get user's role from auth context
   const userRole = user?.role as Role;
@@ -95,12 +94,12 @@ export default function Sidebar({ isOpen = true, onClose }: SidebarProps) {
     
     // Filter links based on admin type
     if (user?.adminType === 'SystemAdmin') {
-      // System Admin: User management (CRUD), read-only cohorts
+      // System Admin: User management (CRUD) and activity logs
       return baseLinks.filter(link => 
         link.href === '/dashboard/admin' ||
         link.href === '/dashboard/admin/system' ||
         link.href === '/dashboard/admin/system/users' ||
-        link.href === '/dashboard/admin/system/cohorts' ||
+        link.href === '/dashboard/admin/system/logs' ||
         link.href === '/settings'
       );
     } else if (user?.adminType === 'OpsAdmin') {

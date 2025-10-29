@@ -214,7 +214,6 @@ function PreferencesSettings() {
 // Security Settings Component
 function SecuritySettings() {
   const [securitySettings, setSecuritySettings] = useState({
-    twoFactorAuth: false,
     loginAlerts: true,
     sessionTimeout: 30,
   });
@@ -233,14 +232,6 @@ function SecuritySettings() {
 
       <div className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <CheckboxInput
-            label="Two-Factor Authentication"
-            name="twoFactorAuth"
-            checked={securitySettings.twoFactorAuth}
-            onChange={(checked) => handleSecurityChange('twoFactorAuth', checked)}
-            helperText="Add an extra layer of security to your account"
-          />
-
           <CheckboxInput
             label="Login Alerts"
             name="loginAlerts"
@@ -296,10 +287,7 @@ function SecuritySettings() {
 function NotificationsSettings() {
   const [notifications, setNotifications] = useState({
     emailNotifications: true,
-    pushNotifications: false,
-    smsNotifications: false,
     marketingEmails: false,
-    systemUpdates: true,
     securityAlerts: true,
   });
 
@@ -325,35 +313,11 @@ function NotificationsSettings() {
           />
 
           <CheckboxInput
-            label="Push Notifications"
-            name="pushNotifications"
-            checked={notifications.pushNotifications}
-            onChange={(checked) => handleNotificationChange('pushNotifications', checked)}
-            helperText="Receive push notifications in your browser"
-          />
-
-          <CheckboxInput
-            label="SMS Notifications"
-            name="smsNotifications"
-            checked={notifications.smsNotifications}
-            onChange={(checked) => handleNotificationChange('smsNotifications', checked)}
-            helperText="Receive notifications via SMS"
-          />
-
-          <CheckboxInput
             label="Marketing Emails"
             name="marketingEmails"
             checked={notifications.marketingEmails}
             onChange={(checked) => handleNotificationChange('marketingEmails', checked)}
             helperText="Receive promotional and marketing emails"
-          />
-
-          <CheckboxInput
-            label="System Updates"
-            name="systemUpdates"
-            checked={notifications.systemUpdates}
-            onChange={(checked) => handleNotificationChange('systemUpdates', checked)}
-            helperText="Get notified about system updates and maintenance"
           />
 
           <CheckboxInput

@@ -18,6 +18,7 @@ interface TeamCreationModalProps {
   cohortId: string;
   cohortName?: string;
   students: Student[];
+  linkedEntityId?: number; // Progress entity ID to link the team to
   onClose: () => void;
   onComplete: (success: boolean) => void;
 }
@@ -26,6 +27,7 @@ export default function TeamCreationModal({
   cohortId,
   cohortName,
   students,
+  linkedEntityId,
   onClose,
   onComplete
 }: TeamCreationModalProps) {
@@ -109,12 +111,16 @@ export default function TeamCreationModal({
         name: teamName.trim(),
         description: `Team created for ${cohortName || `cohort ${cohortId}`}`,
         cohortRefID: parseInt(cohortId, 10),
-        linkedEntityID: 0, // Default value - can be updated if linked entity is needed
+        linkedEntityID: linkedEntityId || 0, // Use provided progress entity ID
         leaderID: parseInt(teamLeader, 10),
         memberIDs: memberIDs
       };
 
-      console.log('Creating team:', teamData);
+      console.log('📤 Creating team with data:', {
+        ...teamData,
+        linkedEntityID: linkedEntityId || 0,
+        note: linkedEntityId ? `Linked to progress entity ${linkedEntityId}` : 'No linked entity (using 0)'
+      });
 
       const result = await supervisorTeamApi.createTeam(teamData);
 

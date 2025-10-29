@@ -87,6 +87,7 @@ export interface LinkedEntity {
   entity_name: string;
   entity_type: string;
   status: string;
+  cohort_id?: number; // Optional, as it may not always be present
 }
 
 export interface Team {
@@ -112,6 +113,19 @@ export interface TeamsApiResponse {
     total_unique_members: number;
     teams: Team[];
   };
+  status?: number;
+}
+
+export interface BulkTeamActionRequest {
+  team_ids: number[];
+  action: 'archive' | 'unarchive' | 'delete' | 'remove_members';
+  member_ids?: number[]; // Required only for 'remove_members' action
+}
+
+export interface BulkTeamActionResponse {
+  success: boolean;
+  message: string;
+  data?: any;
   status?: number;
 }
 
@@ -154,6 +168,15 @@ const createGetTeamsErrorResponse = (error: unknown, defaultMessage: string): Te
   };
 };
 
+const createBulkActionErrorResponse = (error: unknown, defaultMessage: string): BulkTeamActionResponse => {
+  console.error('❌ Bulk Team Action API Error:', error);
+  
+  return {
+    success: false,
+    message: error instanceof Error ? error.message : defaultMessage
+  };
+};
+
 /**
  * Supervisor: Create a team
  * 
@@ -178,20 +201,24 @@ export const supervisorTeamApi = {
       console.log('📤 Creating team:', {
         name: teamData.name,
         cohortRefID: teamData.cohortRefID,
+        linkedEntityID: teamData.linkedEntityID,
         leaderID: teamData.leaderID,
         memberCount: teamData.memberIDs?.length || 0,
         url: '/api/supervisor/team'
       });
       
       // Transform camelCase to snake_case for backend
+      // Request format: {"name":"...","description":"...","cohort_ref_id":23,"linked_entity_id":0,"leader_id":8,"member_ids":[9]}
       const requestBody = {
         name: teamData.name,
         description: teamData.description,
         cohort_ref_id: teamData.cohortRefID,
-        linked_entity_id: teamData.linkedEntityID,
+        linked_entity_id: teamData.linkedEntityID || 0,
         leader_id: teamData.leaderID,
         member_ids: teamData.memberIDs
       };
+      
+      console.log('📤 Request body:', JSON.stringify(requestBody, null, 2));
       
       const response = await apiClient.request('/api/supervisor/team', {
         method: 'POST',
@@ -248,7 +275,7 @@ export const supervisorTeamApi = {
       });
       
       const response = await apiClient.request('/api/supervisor/team', {
-        method: 'PATCH',
+        method: 'PUT',
         requireAuth: true,
         body: teamData,
       });
@@ -306,22 +333,29 @@ export const supervisorTeamApi = {
       });
       
       if (response.success && response.data) {
-        // Handle nested response structure: { data: { data: { ... } } }
-        const backendData = response.data.data || response.data;
+        // Backend response structure: { data: { data: [...], limit, page, total, ... }, status, status_code }
+        // So response.data = { data: {...}, status: "Success", status_code: 200 }
+        // And response.data.data = { data: [...], limit: 10, page: 1, total: 1, ... }
+        const nestedData = response.data.data;
         
-        // Transform the nested data structure
-        const teams = Array.isArray(backendData) ? backendData : (backendData.data || []);
+        // Extract teams array and pagination metadata
+        const teams = Array.isArray(nestedData) 
+          ? nestedData 
+          : (Array.isArray(nestedData?.data) ? nestedData.data : []);
+        
+        // Extract pagination metadata from nestedData
+        const paginationData = Array.isArray(nestedData) ? {} : nestedData;
         
         return {
           success: true,
           message: response.message || 'Teams fetched successfully',
           data: {
             teams: teams,
-            limit: response.data.limit || 10,
-            page: response.data.page || 1,
-            total: response.data.total || 0,
-            total_members_all: response.data.total_members_all || 0,
-            total_unique_members: response.data.total_unique_members || 0,
+            limit: paginationData.limit || 10,
+            page: paginationData.page || 1,
+            total: paginationData.total || 0,
+            total_members_all: paginationData.total_members_all || 0,
+            total_unique_members: paginationData.total_unique_members || 0,
           },
           status: response.status
         };
@@ -369,22 +403,29 @@ export const supervisorTeamApi = {
       });
       
       if (response.success && response.data) {
-        // Handle nested response structure: { data: { data: { ... } } }
-        const backendData = response.data.data || response.data;
+        // Backend response structure: { data: { data: [...], limit, page, total, ... }, status, status_code }
+        // So response.data = { data: {...}, status: "Success", status_code: 200 }
+        // And response.data.data = { data: [...], limit: 10, page: 1, total: 1, ... }
+        const nestedData = response.data.data;
         
-        // Transform the nested data structure
-        const teams = Array.isArray(backendData) ? backendData : (backendData.data || []);
+        // Extract teams array and pagination metadata
+        const teams = Array.isArray(nestedData) 
+          ? nestedData 
+          : (Array.isArray(nestedData?.data) ? nestedData.data : []);
+        
+        // Extract pagination metadata from nestedData
+        const paginationData = Array.isArray(nestedData) ? {} : nestedData;
         
         return {
           success: true,
           message: response.message || 'Team fetched successfully',
           data: {
             teams: teams,
-            limit: response.data.limit || 10,
-            page: response.data.page || 1,
-            total: response.data.total || 0,
-            total_members_all: response.data.total_members_all || 0,
-            total_unique_members: response.data.total_unique_members || 0,
+            limit: paginationData.limit || 10,
+            page: paginationData.page || 1,
+            total: paginationData.total || 0,
+            total_members_all: paginationData.total_members_all || 0,
+            total_unique_members: paginationData.total_unique_members || 0,
           },
           status: response.status
         };
@@ -394,6 +435,273 @@ export const supervisorTeamApi = {
     } catch (error: any) {
       console.error('Error fetching team by ID:', error.message);
       return createGetTeamsErrorResponse(error, 'Failed to fetch team');
+    }
+  },
+
+  /**
+   * Supervisor: Delete a team
+   * 
+   * @param teamId - The ID of the team to delete
+   * @returns Promise with success status and response message
+   * 
+   * Example:
+   * ```typescript
+   * const result = await supervisorTeamApi.deleteTeam(101);
+   * if (result.success) {
+   *   console.log('Team deleted successfully');
+   * }
+   * ```
+   */
+  async deleteTeam(teamId: number): Promise<{ success: boolean; message: string }> {
+    try {
+      console.log('📤 Deleting team:', {
+        teamId,
+        url: `/api/supervisor/team`
+      });
+      
+      const response = await apiClient.request(`/api/supervisor/team`, {
+        method: 'DELETE',
+        requireAuth: true,
+        body: { team_id: teamId },
+      });
+      
+      console.log(`📥 Response:`, {
+        success: response.success,
+        status: response.status,
+        message: response.message
+      });
+      
+      if (response.success) {
+        return {
+          success: true,
+          message: response.message || 'Team deleted successfully'
+        };
+      } else {
+        throw new Error(response.message || 'Failed to delete team');
+      }
+    } catch (error: any) {
+      console.error('Error deleting team:', error.message);
+      return {
+        success: false,
+        message: error instanceof Error ? error.message : 'Failed to delete team'
+      };
+    }
+  },
+
+  /**
+   * Supervisor: Archive teams
+   * 
+   * @param teamIds - Array of team IDs to archive
+   * @returns Promise with success status and response message
+   * 
+   * Example:
+   * ```typescript
+   * const result = await supervisorTeamApi.archiveTeams([1001, 1002]);
+   * if (result.success) {
+   *   console.log('Teams archived successfully');
+   * }
+   * ```
+   */
+  async archiveTeams(teamIds: number[]): Promise<BulkTeamActionResponse> {
+    try {
+      console.log('📤 Archiving teams:', {
+        teamIds,
+        url: '/api/supervisor/team'
+      });
+      
+      const response = await apiClient.request('/api/supervisor/team', {
+        method: 'POST',
+        requireAuth: true,
+        body: {
+          team_ids: teamIds,
+          action: 'archive'
+        },
+      });
+      
+      console.log(`📥 Response:`, {
+        success: response.success,
+        status: response.status,
+        message: response.message
+      });
+      
+      if (response.success) {
+        return {
+          success: true,
+          message: response.message || 'Teams archived successfully',
+          data: response.data,
+          status: response.status
+        };
+      } else {
+        throw new Error(response.message || 'Failed to archive teams');
+      }
+    } catch (error: any) {
+      console.error('Error archiving teams:', error.message);
+      return createBulkActionErrorResponse(error, 'Failed to archive teams');
+    }
+  },
+
+  /**
+   * Supervisor: Unarchive teams
+   * 
+   * @param teamIds - Array of team IDs to unarchive
+   * @returns Promise with success status and response message
+   * 
+   * Example:
+   * ```typescript
+   * const result = await supervisorTeamApi.unarchiveTeams([1001]);
+   * if (result.success) {
+   *   console.log('Teams unarchived successfully');
+   * }
+   * ```
+   */
+  async unarchiveTeams(teamIds: number[]): Promise<BulkTeamActionResponse> {
+    try {
+      console.log('📤 Unarchiving teams:', {
+        teamIds,
+        url: '/api/supervisor/team'
+      });
+      
+      const response = await apiClient.request('/api/supervisor/team', {
+        method: 'POST',
+        requireAuth: true,
+        body: {
+          team_ids: teamIds,
+          action: 'unarchive'
+        },
+      });
+      
+      console.log(`📥 Response:`, {
+        success: response.success,
+        status: response.status,
+        message: response.message
+      });
+      
+      if (response.success) {
+        return {
+          success: true,
+          message: response.message || 'Teams unarchived successfully',
+          data: response.data,
+          status: response.status
+        };
+      } else {
+        throw new Error(response.message || 'Failed to unarchive teams');
+      }
+    } catch (error: any) {
+      console.error('Error unarchiving teams:', error.message);
+      return createBulkActionErrorResponse(error, 'Failed to unarchive teams');
+    }
+  },
+
+  /**
+   * Supervisor: Delete teams permanently
+   * Only deletes teams if created by or assigned to the supervisor
+   * 
+   * @param teamIds - Array of team IDs to delete
+   * @returns Promise with success status and response message
+   * 
+   * Example:
+   * ```typescript
+   * const result = await supervisorTeamApi.deleteTeams([1003]);
+   * if (result.success) {
+   *   console.log('Teams deleted successfully');
+   * }
+   * ```
+   */
+  async deleteTeams(teamIds: number[]): Promise<BulkTeamActionResponse> {
+    try {
+      console.log('📤 Deleting teams:', {
+        teamIds,
+        url: '/api/supervisor/team'
+      });
+      
+      const response = await apiClient.request('/api/supervisor/team', {
+        method: 'POST',
+        requireAuth: true,
+        body: {
+          team_ids: teamIds,
+          action: 'delete'
+        },
+      });
+      
+      console.log(`📥 Response:`, {
+        success: response.success,
+        status: response.status,
+        message: response.message
+      });
+      
+      if (response.success) {
+        return {
+          success: true,
+          message: response.message || 'Teams deleted successfully',
+          data: response.data,
+          status: response.status
+        };
+      } else {
+        throw new Error(response.message || 'Failed to delete teams');
+      }
+    } catch (error: any) {
+      console.error('Error deleting teams:', error.message);
+      return createBulkActionErrorResponse(error, 'Failed to delete teams');
+    }
+  },
+
+  /**
+   * Supervisor: Remove members from teams
+   * Removes specified members from teams (excluding team leaders)
+   * 
+   * @param teamIds - Array of team IDs
+   * @param memberIds - Array of member IDs to remove
+   * @returns Promise with success status and response message
+   * 
+   * Example:
+   * ```typescript
+   * const result = await supervisorTeamApi.removeMembersFromTeams([1004], [201, 202]);
+   * if (result.success) {
+   *   console.log('Members removed successfully');
+   * }
+   * ```
+   */
+  async removeMembersFromTeams(teamIds: number[], memberIds: number[]): Promise<BulkTeamActionResponse> {
+    try {
+      if (!memberIds || memberIds.length === 0) {
+        throw new Error('memberIds array is required and cannot be empty');
+      }
+
+      console.log('📤 Removing members from teams:', {
+        teamIds,
+        memberIds,
+        url: '/api/supervisor/team'
+      });
+      
+      const response = await apiClient.request('/api/supervisor/team', {
+        method: 'POST',
+        requireAuth: true,
+        body: {
+          team_ids: teamIds,
+          action: 'remove_members',
+          member_ids: memberIds
+        },
+      });
+      
+      console.log(`📥 Response:`, {
+        success: response.success,
+        status: response.status,
+        message: response.message
+      });
+      
+      if (response.success) {
+        return {
+          success: true,
+          message: response.message || 'Members removed from teams successfully',
+          data: response.data,
+          status: response.status
+        };
+      } else {
+        throw new Error(response.message || 'Failed to remove members from teams');
+      }
+    } catch (error: any) {
+      console.error('Error removing members from teams:', error.message);
+      return createBulkActionErrorResponse(error, 'Failed to remove members from teams');
     }
   }
 };

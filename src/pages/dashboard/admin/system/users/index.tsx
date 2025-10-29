@@ -6,7 +6,7 @@ import { useAuth } from '../../../../../context/AuthContext';
 import PrivilegeGuard from '../../../../../components/guards/PrivilegeGuard';
 import Toast from '../../../../../components/common/Toast';
 import { Buttons } from '../../../../../components/buttons/index';
-import { AdminCreateUserModal, AdminEditUserModal } from '../../../../../components/modals';
+import { AdminCreateUserModal, AdminEditUserPermissionsModal } from '../../../../../components/modals';
 import { ConfirmModal } from '../../../../../components/modals/common';
 import { getAllUsers, getAllStudents, getAllSupervisors, getAllMentors, enableUser, disableUser } from '../../../../../lib/api/users';
 import { User } from '../../../../../types/user';
@@ -226,7 +226,7 @@ export default function SystemAdminUsersPage() {
                   <div>
                     <h1 className="text-2xl font-bold text-gray-900">User Management</h1>
                     <p className="mt-1 text-sm text-gray-500">
-                      Manage all users, view statistics, and oversee user activities
+                      Manage user permissions, roles, and account status
                     </p>
                   </div>
                 </div>
@@ -481,6 +481,7 @@ export default function SystemAdminUsersPage() {
                                 <Buttons
                                   onClick={() => { setEditingUser(user); setShowEditModal(true); }}
                                   className="text-green-600 hover:text-green-900"
+                                  title="Edit User Permissions"
                                 >
                                   <Edit size={16} />
                                 </Buttons>
@@ -525,13 +526,13 @@ export default function SystemAdminUsersPage() {
               }}
             />
 
-            {/* Edit User Modal */}
+            {/* Edit User Permissions Modal */}
             {editingUser && (
-              <AdminEditUserModal
+              <AdminEditUserPermissionsModal
                 isOpen={showEditModal}
                 onClose={() => { setShowEditModal(false); setEditingUser(null); }}
                 user={editingUser}
-                onSaved={async () => { await refreshAll(); setToast({ message: 'User updated', type: 'success' }); }}
+                onSaved={async () => { await refreshAll(); setToast({ message: 'User permissions updated', type: 'success' }); }}
               />
             )}
 

@@ -216,9 +216,29 @@ const transformUserResponse = (response: any, userType: string) => {
       message: response.data.status || `${userType} retrieved successfully`,
       status: response.data.status_code || 200
     };
+  } else if (response.data && response.data.data && response.data.data.mentors && Array.isArray(response.data.data.mentors)) {
+    // Handle nested mentors array: { data: { data: { mentors: [...] } } }
+    const transformedUsers = response.data.data.mentors.map(transformUserData);
+    
+    return {
+      success: true,
+      data: transformedUsers,
+      message: response.data.status || `${userType} retrieved successfully`,
+      status: response.data.status_code || 200
+    };
   } else if (response.data && response.data.users && Array.isArray(response.data.users)) {
     
     const transformedUsers = response.data.users.map(transformUserData);
+    
+    return {
+      success: true,
+      data: transformedUsers,
+      message: response.data.status || `${userType} retrieved successfully`,
+      status: response.data.status_code || 200
+    };
+  } else if (response.data && response.data.mentors && Array.isArray(response.data.mentors)) {
+    // Handle mentors array: { data: { mentors: [...] } }
+    const transformedUsers = response.data.mentors.map(transformUserData);
     
     return {
       success: true,

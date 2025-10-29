@@ -81,7 +81,25 @@ export function useCohorts(initialPage: number = 1, initialPageSize: number = 10
       return result;
     } catch (err) {
       console.error('🪝 useCohorts: Error creating cohort:', err);
-      const errorMessage = err instanceof Error ? err.message : 'Failed to create cohort';
+      
+      // Enhanced error handling with user-friendly messages
+      let errorMessage = 'Failed to create cohort';
+      
+      if (err instanceof Error) {
+        errorMessage = err.message;
+        
+        // Provide more specific guidance based on error type
+        if (err.message.includes('Server error')) {
+          errorMessage += '\n\nTroubleshooting steps:\n1. Check if the backend server is running\n2. Verify the API endpoint is accessible\n3. Check server logs for detailed error information';
+        } else if (err.message.includes('Authentication error')) {
+          errorMessage += '\n\nPlease log out and log back in to refresh your session.';
+        } else if (err.message.includes('Permission denied')) {
+          errorMessage += '\n\nPlease contact your administrator to verify your permissions.';
+        } else if (err.message.includes('Network error')) {
+          errorMessage += '\n\nPlease check your internet connection and try again.';
+        }
+      }
+      
       setError(errorMessage);
       throw err; // Re-throw so the UI can handle it
     } finally {

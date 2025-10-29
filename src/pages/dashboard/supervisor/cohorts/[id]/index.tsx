@@ -5,6 +5,9 @@ import ProtectedRoute from '../../../../../guards/ProtectedRoute';
 import ProfileCompletionGuard from '../../../../../components/guards/ProfileCompletionGuard';
 import { fetchSupervisorCohortsByID, SupervisorCohortAPI } from '../../../../../lib/api/cohorts';
 import { supervisorWeeklyReportApi } from '../../../../../lib/api/reports';
+import { supervisorProgressEntityApi } from '../../../../../lib/api/progress-entity';
+import { ProgressEntityData } from '../../../../../lib/api/progress-entity';
+import { supervisorTeamApi, Team } from '../../../../../lib/api/teams';
 import { 
   Users, 
   Calendar, 
@@ -24,7 +27,9 @@ import {
   Trash2,
   Download,
   Filter,
-  Search
+  Search,
+  RefreshCw,
+  ExternalLink
 } from 'lucide-react';
 import { Buttons } from '../../../../../components/buttons/index';
 
@@ -60,27 +65,9 @@ export default function CohortDetailsPage({}: CohortDetailsPageProps) {
   const [showAnnouncementModal, setShowAnnouncementModal] = useState(false);
   const [showProgressModal, setShowProgressModal] = useState(false);
 
-  // Mock data for teams, events, announcements, and progress reports
-  const [teams, setTeams] = useState([
-    {
-      id: '1',
-      name: 'Team Alpha',
-      members: ['Alice Johnson', 'Bob Smith'],
-      mentor: 'Dr. Sarah Chen',
-      status: 'active',
-      progress: 75,
-      createdAt: '2024-01-15'
-    },
-    {
-      id: '2',
-      name: 'Team Beta',
-      members: ['Carol Davis', 'David Wilson'],
-      mentor: 'Prof. Michael Rodriguez',
-      status: 'active',
-      progress: 60,
-      createdAt: '2024-01-20'
-    }
-  ]);
+  // Teams data from API
+  const [teams, setTeams] = useState<Team[]>([]);
+  const [teamsLoading, setTeamsLoading] = useState(false);
 
   const [events, setEvents] = useState([
     {
@@ -123,6 +110,8 @@ export default function CohortDetailsPage({}: CohortDetailsPageProps) {
   ]);
 
   const [progressReports, setProgressReports] = useState<any[]>([]);
+  const [progressEntities, setProgressEntities] = useState<ProgressEntityData[]>([]);
+  const [entitiesLoading, setEntitiesLoading] = useState(false);
 
   const fetchCohortData = async () => {
     if (!cohortId) {
@@ -136,17 +125,87 @@ export default function CohortDetailsPage({}: CohortDetailsPageProps) {
       setError(null);
 
       console.log('📡 Fetching supervisor cohort by ID...');
+      console.log('🔍 Cohort ID:', cohortId);
+      
       // Fetch the specific cohort by ID
       const apiResponse = await fetchSupervisorCohortsByID(cohortId);
-      console.log('📥 Received API response:', apiResponse);
       
-      // The API returns { data: { cohorts: [...] }, status, status_code }
-      // Extract the cohort from the data.cohorts array
-      const cohortData = (apiResponse as any)?.data?.cohorts?.[0];
+      // Log the COMPLETE response structure for debugging
+      console.log('📥 ========== FULL API RESPONSE ==========');
+      console.log('📥 Received API response:', apiResponse);
+      console.log('📥 Response type:', typeof apiResponse);
+      console.log('📥 Response keys:', Object.keys(apiResponse || {}));
+      if ((apiResponse as any)?.data) {
+        console.log('📥 Data keys:', Object.keys((apiResponse as any).data));
+        console.log('📥 Data structure:', JSON.stringify((apiResponse as any).data, null, 2));
+      }
+      console.log('📥 Full response as JSON:', JSON.stringify(apiResponse, null, 2));
+      console.log('📥 ========================================');
+      
+      // Try multiple possible response structures to handle different API versions
+      let cohortData = null;
+      
+      // Structure 1: { data: { cohorts: [...] }, status, status_code }
+      if ((apiResponse as any)?.data?.cohorts?.[0]) {
+        cohortData = (apiResponse as any)?.data?.cohorts?.[0];
+        console.log('✅ Found cohort using structure 1 (data.cohorts[0])');
+      }
+      // Structure 2: { data: { cohort: {...} } }
+      else if ((apiResponse as any)?.data?.cohort) {
+        cohortData = (apiResponse as any)?.data?.cohort;
+        console.log('✅ Found cohort using structure 2 (data.cohort)');
+      }
+      // Structure 3: Direct cohort object
+      else if ((apiResponse as any)?.cohort) {
+        cohortData = (apiResponse as any)?.cohort;
+        console.log('✅ Found cohort using structure 3 (cohort)');
+      }
+      // Structure 4: Data itself is the cohort (for single cohort responses)
+      else if ((apiResponse as any)?.data && !(apiResponse as any)?.data?.cohorts) {
+        // Check if data has cohort_id (meaning it's the cohort object itself)
+        if ((apiResponse as any)?.data?.cohort_id) {
+          cohortData = (apiResponse as any)?.data;
+          console.log('✅ Found cohort using structure 4 (data itself)');
+        }
+      }
+      // Fallback: use the entire response if it looks like a cohort object
+      else if ((apiResponse as any)?.cohort_id) {
+        cohortData = apiResponse;
+        console.log('✅ Found cohort using fallback 1 (response itself)');
+      }
+      // Fallback: If response.data is an array and has a cohort with matching ID
+      else if (Array.isArray((apiResponse as any)?.data?.cohorts)) {
+        const cohortWithId = ((apiResponse as any).data.cohorts as any[]).find((c: any) => c.cohort_id?.toString() === cohortId);
+        if (cohortWithId) {
+          cohortData = cohortWithId;
+          console.log('✅ Found cohort using fallback 2 (array search by ID)');
+        }
+      }
+      // Final fallback: If the response IS the cohort object (single cohort endpoint)
+      else if ((apiResponse as any)?.cohort_id || (apiResponse as any)?.name || (apiResponse as any)?.description) {
+        cohortData = apiResponse;
+        console.log('✅ Found cohort using fallback 3 (response as cohort)');
+      }
+      
       console.log('📦 Extracted cohort data:', cohortData);
       
       if (!cohortData) {
-        throw new Error(`Cohort ${cohortId} not found in the response`);
+        // Log the full response for debugging
+        console.error('❌ Could not extract cohort data from response:', {
+          responseKeys: Object.keys(apiResponse || {}),
+          dataKeys: (apiResponse as any)?.data ? Object.keys((apiResponse as any).data) : 'no data property',
+          fullResponse: JSON.stringify(apiResponse, null, 2),
+          cohortId: cohortId
+        });
+        
+        // Try a last resort: Check if response.data exists and has common cohort fields
+        const potentialData = (apiResponse as any)?.data;
+        if (potentialData && (potentialData.cohort_id || potentialData.id || potentialData.name)) {
+          console.warn('⚠️ Last resort: Using response.data as cohort data');
+          cohortData = potentialData;
+        } else {
+          throw new Error(`Cohort ${cohortId} not found. The API response structure may have changed. Full response logged to console.`);
+        }
       }
       
       setCohort(cohortData);
@@ -194,7 +253,15 @@ export default function CohortDetailsPage({}: CohortDetailsPageProps) {
 
     } catch (err) {
       console.error('❌ Error in fetchCohortData:', err);
-      setError(err instanceof Error ? err.message : 'Failed to fetch cohort data');
+      const errorMessage = err instanceof Error ? err.message : 'Failed to fetch cohort data';
+      setError(errorMessage);
+      
+      // Add helpful troubleshooting information
+      console.error('🔍 Troubleshooting information:', {
+        cohortId,
+        error: errorMessage,
+        timestamp: new Date().toISOString()
+      });
     } finally {
       setLoading(false);
     }
@@ -204,6 +271,8 @@ export default function CohortDetailsPage({}: CohortDetailsPageProps) {
     if (cohortId) {
       fetchCohortData();
       fetchWeeklyReports();
+      fetchProgressEntities();
+      fetchTeams();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cohortId]);
@@ -275,6 +344,123 @@ export default function CohortDetailsPage({}: CohortDetailsPageProps) {
     }
   };
 
+  const fetchProgressEntities = async () => {
+    if (!cohortId) return;
+    
+    try {
+      setEntitiesLoading(true);
+      const cohortIdNum = typeof cohortId === 'string' ? parseInt(cohortId) : cohortId;
+      
+      // Use the new API with entity_type=cohort and cohort_id filter
+      const result = await supervisorProgressEntityApi.getProgressEntities({
+        entity_type: 'cohort',
+        cohort_id: cohortIdNum
+      });
+      
+      if (result.success && result.data && result.data.data && Array.isArray(result.data.data)) {
+        // Filter out proposals if any still come through
+        const cohortEntities = result.data.data
+          .filter((entity: ProgressEntityData) => {
+            // Only show entities that:
+            // 1. Belong to this cohort
+            // 2. Have a valid cohort_id (not null)
+            // 3. Are NOT proposals (exclude if entity_type is 'proposal')
+            return entity.cohort_id === cohortIdNum 
+              && entity.cohort_id !== null 
+              && entity.entity_type?.toLowerCase() !== 'proposal';
+          });
+        
+        setProgressEntities(cohortEntities);
+        console.log(`✅ Loaded ${cohortEntities.length} progress entities for cohort ${cohortIdNum}`);
+      } else {
+        console.warn('⚠️ No progress entities found or invalid response format:', result);
+        setProgressEntities([]);
+      }
+    } catch (err) {
+      console.error('❌ Error fetching progress entities:', err);
+      setProgressEntities([]);
+    } finally {
+      setEntitiesLoading(false);
+    }
+  };
+
+  const fetchTeams = async () => {
+    if (!cohortId) return;
+    
+    try {
+      setTeamsLoading(true);
+      const result = await supervisorTeamApi.getTeams();
+      
+      console.log('📥 Teams API Response:', result);
+      console.log('🔍 Filtering for cohort ID:', cohortId);
+      
+      if (result.success && result.data) {
+        const cohortIdNum = parseInt(cohortId);
+        
+        // Filter teams by cohort ID
+        // The cohort ID can be found in linked_entity.cohort_id
+        // team.cohort is the cohort name (string), not the ID
+        const cohortTeams = result.data.teams.filter((team: Team) => {
+          // Check linked_entity.cohort_id first (most reliable)
+          if (team.linked_entity?.cohort_id !== undefined) {
+            return team.linked_entity.cohort_id === cohortIdNum;
+          }
+          
+          // Fallback: try to match by cohort name (if cohort name matches current cohort name)
+          // This is less reliable but provides a fallback
+          if (cohort?.name && team.cohort === cohort.name) {
+            return true;
+          }
+          
+          return false;
+        });
+        
+        console.log(`✅ Filtered ${cohortTeams.length} teams for cohort ${cohortId}`);
+        console.log('📋 Teams:', cohortTeams);
+        
+        setTeams(cohortTeams);
+      } else {
+        console.error('Failed to fetch teams:', result.message);
+        setTeams([]);
+      }
+    } catch (err) {
+      console.error('❌ Error fetching teams:', err);
+      setTeams([]);
+    } finally {
+      setTeamsLoading(false);
+    }
+  };
+
+  // Helper functions for progress entities display
+  const getProgressTypeColor = (progressType: string) => {
+    switch (progressType?.toLowerCase()) {
+      case 'semester': return 'bg-blue-100 text-blue-800';
+      case 'quarter': return 'bg-purple-100 text-purple-800';
+      case 'weekly': return 'bg-green-100 text-green-800';
+      case 'milestone': return 'bg-orange-100 text-orange-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const getStatusBadge = (status: string) => {
+    switch (status?.toLowerCase()) {
+      case 'active': return 'bg-green-100 text-green-800';
+      case 'inactive': return 'bg-red-100 text-red-800';
+      case 'completed': return 'bg-blue-100 text-blue-800';
+      case 'archived': return 'bg-gray-100 text-gray-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const formatDate = (dateString: string) => {
+    if (!dateString) return 'N/A';
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
+    });
+  };
+
   const tabGroups = [
     {
       label: 'Overview',
@@ -318,6 +504,7 @@ export default function CohortDetailsPage({}: CohortDetailsPageProps) {
   const handleTeamCreation = (success: boolean) => {
     if (success) {
       // Refresh teams data
+      fetchTeams();
       console.log('Team created successfully');
     }
     setShowTeamModal(false);
@@ -464,7 +651,13 @@ export default function CohortDetailsPage({}: CohortDetailsPageProps) {
                   </div>
                   <div className="ml-4">
                     <p className="text-sm font-medium text-gray-500 uppercase tracking-wide">Teams</p>
-                    <p className="text-3xl font-bold text-gray-900 mt-1">{teams.length}</p>
+                    <p className="text-3xl font-bold text-gray-900 mt-1">
+                      {teamsLoading ? (
+                        <span className="text-gray-400">...</span>
+                      ) : (
+                        teams.length
+                      )}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -577,6 +770,102 @@ export default function CohortDetailsPage({}: CohortDetailsPageProps) {
                             <span className="text-xs text-gray-400">2 days ago</span>
                           </div>
                         </div>
+                      </div>
+                    </div>
+
+                    {/* Progress Entities Section */}
+                    <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+                      <div className="px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-teal-50 to-teal-100">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <h3 className="text-lg font-semibold text-gray-900 flex items-center">
+                              <BarChart3 size={20} className="mr-2 text-teal-600" />
+                              Progress Entities
+                            </h3>
+                            <p className="text-sm text-gray-600 mt-1">Track progress entities for this cohort</p>
+                          </div>
+                          <Buttons
+                            onClick={fetchProgressEntities}
+                            className="p-2 text-gray-600 hover:text-gray-900 hover:bg-white rounded-lg transition-all"
+                            disabled={entitiesLoading}
+                          >
+                            <RefreshCw size={18} className={entitiesLoading ? 'animate-spin' : ''} />
+                          </Buttons>
+                        </div>
+                      </div>
+
+                      <div className="p-6">
+                        {entitiesLoading ? (
+                          <div className="flex items-center justify-center py-8">
+                            <div className="animate-spin rounded-full h-8 w-8 border-4 border-teal-100 border-t-teal-600"></div>
+                            <span className="ml-3 text-gray-600">Loading progress entities...</span>
+                          </div>
+                        ) : progressEntities.length === 0 ? (
+                          <div className="text-center py-8">
+                            <BarChart3 size={48} className="mx-auto text-gray-400 mb-4" />
+                            <h4 className="text-lg font-semibold text-gray-900 mb-2">No Progress Entities</h4>
+                            <p className="text-gray-500">This cohort doesn't have any progress entities yet.</p>
+                          </div>
+                        ) : (
+                          <div className="overflow-x-auto">
+                            <table className="min-w-full divide-y divide-gray-200">
+                              <thead className="bg-gray-50">
+                                <tr>
+                                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Entity Name
+                                  </th>
+                                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Progress Type
+                                  </th>
+                                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Status
+                                  </th>
+                                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Performance
+                                  </th>
+                                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Dates
+                                  </th>
+                                </tr>
+                              </thead>
+                              <tbody className="bg-white divide-y divide-gray-200">
+                                {progressEntities.map((entity) => (
+                                  <tr key={entity.id} className="hover:bg-gray-50 transition-colors">
+                                    <td className="px-6 py-4 whitespace-nowrap">
+                                      <div className="text-sm font-medium text-gray-900">{entity.entity_name}</div>
+                                    </td>
+                                    <td className="px-6 py-4 whitespace-nowrap">
+                                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getProgressTypeColor(entity.progress_type)}`}>
+                                        {entity.progress_type}
+                                      </span>
+                                    </td>
+                                    <td className="px-6 py-4 whitespace-nowrap">
+                                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusBadge(entity.status)}`}>
+                                        {entity.status}
+                                      </span>
+                                      {entity.is_archived && (
+                                        <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800">
+                                          Archived
+                                        </span>
+                                      )}
+                                    </td>
+                                    <td className="px-6 py-4 whitespace-nowrap">
+                                      <div className="text-sm text-gray-900">
+                                        {entity.performance !== null && entity.performance !== undefined ? `${entity.performance}%` : 'N/A'}
+                                      </div>
+                                    </td>
+                                    <td className="px-6 py-4 whitespace-nowrap">
+                                      <div className="text-sm text-gray-900">
+                                        <div>Start: {formatDate(entity.start_date || '')}</div>
+                                        <div className="text-xs text-gray-500">End: {formatDate(entity.end_date || '')}</div>
+                                      </div>
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -752,43 +1041,87 @@ export default function CohortDetailsPage({}: CohortDetailsPageProps) {
                   <div className="space-y-6">
                     <div className="flex items-center justify-between">
                       <h3 className="text-lg font-semibold text-gray-900">Teams</h3>
-                      <Buttons onClick={() => setShowTeamModal(true)}>
-                        <Plus size={16} className="mr-2" />
-                        Create Team
-                      </Buttons>
+                      <div className="flex space-x-3">
+                        <Buttons 
+                          variant="outlined"
+                          onClick={() => router.push(`/dashboard/supervisor/cohorts/${cohortId}/manage-teams`)}
+                        >
+                          <Settings size={16} className="mr-2" />
+                          Manage Teams
+                        </Buttons>
+                        <Buttons onClick={() => setShowTeamModal(true)}>
+                          <Plus size={16} className="mr-2" />
+                          Create Team
+                        </Buttons>
+                        <Buttons 
+                          variant="outlined"
+                          onClick={fetchTeams}
+                          disabled={teamsLoading}
+                        >
+                          <RefreshCw size={16} className={`mr-2 ${teamsLoading ? 'animate-spin' : ''}`} />
+                          Refresh
+                        </Buttons>
+                      </div>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                      {teams.map((team) => (
-                        <div key={team.id} className="bg-white border border-gray-200 rounded-lg p-6">
-                          <div className="flex items-center justify-between mb-4">
-                            <h4 className="font-semibold text-gray-900">{team.name}</h4>
-                            <div className="flex space-x-2">
-                              <Buttons variant="outlined" size="small">
-                                <Edit size={14} />
-                              </Buttons>
-                              <Buttons variant="outlined" size="small">
-                                <Trash2 size={14} />
-                              </Buttons>
+                    {teamsLoading ? (
+                      <div className="flex items-center justify-center py-12">
+                        <div className="animate-spin rounded-full h-8 w-8 border-4 border-blue-100 border-t-blue-600"></div>
+                        <span className="ml-3 text-gray-600">Loading teams...</span>
+                      </div>
+                    ) : teams.length === 0 ? (
+                      <div className="text-center py-12">
+                        <Users2 size={48} className="mx-auto text-gray-400 mb-4" />
+                        <h4 className="text-lg font-semibold text-gray-900 mb-2">No Teams Yet</h4>
+                        <p className="text-gray-500 mb-4">This cohort doesn't have any teams yet.</p>
+                        <Buttons onClick={() => setShowTeamModal(true)}>
+                          <Plus size={16} className="mr-2" />
+                          Create Your First Team
+                        </Buttons>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {teams.map((team) => {
+                          // Format member names from the Team interface
+                          const memberNames = team.members
+                            .map((member) => `${member.first_name} ${member.last_name}`)
+                            .join(', ');
+                          
+                          // Get linked entity name if available
+                          const linkedEntityName = team.linked_entity?.entity_name || 'N/A';
+                          
+                          return (
+                            <div key={team.team_id} className="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-shadow">
+                              <div className="flex items-center justify-between mb-4">
+                                <h4 className="font-semibold text-gray-900">{team.name}</h4>
+                                <div className="flex space-x-2">
+                                  <Buttons variant="outlined" size="small">
+                                    <Edit size={14} />
+                                  </Buttons>
+                                  <Buttons variant="outlined" size="small">
+                                    <Trash2 size={14} />
+                                  </Buttons>
+                                </div>
+                              </div>
+                              <div className="space-y-2">
+                                <p className="text-sm text-gray-600">
+                                  <span className="font-medium">Members ({team.member_count}):</span> {memberNames || 'No members'}
+                                </p>
+                                <p className="text-sm text-gray-600">
+                                  <span className="font-medium">Linked Entity:</span> {linkedEntityName}
+                                </p>
+                                {team.description && (
+                                  <p className="text-sm text-gray-500 italic">{team.description}</p>
+                                )}
+                                <div className="flex items-center justify-between text-xs text-gray-500 mt-3 pt-3 border-t border-gray-100">
+                                  <span>Created: {new Date(team.created_at).toLocaleDateString()}</span>
+                                </div>
+                              </div>
                             </div>
-                          </div>
-                          <div className="space-y-2">
-                            <p className="text-sm text-gray-600">Members: {team.members.join(', ')}</p>
-                            <p className="text-sm text-gray-600">Mentor: {team.mentor}</p>
-                            <div className="flex items-center justify-between">
-                              <span className="text-sm text-gray-600">Progress</span>
-                              <span className="text-sm font-medium">{team.progress}%</span>
-                            </div>
-                            <div className="w-full bg-gray-200 rounded-full h-2">
-                              <div 
-                                className="bg-blue-600 h-2 rounded-full" 
-                                style={{ width: `${team.progress}%` }}
-                              ></div>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -1019,7 +1352,11 @@ export default function CohortDetailsPage({}: CohortDetailsPageProps) {
               cohortId={cohortId}
               cohortName={cohort?.name}
               students={members.students}
-              onClose={() => setShowTeamModal(false)}
+              linkedEntityId={progressEntities.length > 0 ? progressEntities[0].id : undefined}
+              onClose={() => {
+                console.log('🔍 Team modal closed. Available progress entities:', progressEntities.length);
+                setShowTeamModal(false);
+              }}
               onComplete={handleTeamCreation}
             />
           )}
