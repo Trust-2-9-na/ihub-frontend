@@ -56,16 +56,20 @@ export function NotificationDropdown({
       {/* Notification Bell Button */}
       <Buttons 
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100 transition-colors"
+        className="p-2 text-gray-400 hover:text-[#0c1e74] rounded-lg hover:bg-gray-100 transition-colors group"
         aria-label="Notifications"
       >
-        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-5 5v-5zM4.828 7l2.586 2.586a2 2 0 002.828 0L12.828 7H4.828zM15 17H9l-5 5v-5h5l6-6v6z" />
+        <svg className="w-8 h-8 group-hover:text-[#0c1e74] transition-colors" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2C9.239 2 7 4.239 7 7v3.586l-1.707 1.707A1 1 0 004 13v1a1 1 0 001 1h14a1 1 0 001-1v-1a1 1 0 00-.293-.707L17 10.586V7c0-2.761-2.239-5-5-5zm0 18c-1.105 0-2-.895-2-2h4c0 1.105-.895 2-2 2z" />
         </svg>
-        
-        {/* Unread Badge */}
-        <UnreadCount count={unreadCount} size="sm" />
       </Buttons>
+      
+      {/* Unread Badge - positioned at top right of icon */}
+      {unreadCount > 0 && (
+        <span className="absolute top-[-4px] right-[8px] z-10">
+          <UnreadCount count={unreadCount} size="sm" className="text-[9px] px-1 py-0 min-w-[1.125rem] h-2.5" />
+        </span>
+      )}
 
       {/* Dropdown Panel */}
       {isOpen && (
@@ -113,8 +117,8 @@ export function NotificationDropdown({
               </div>
             ) : recentNotifications.length === 0 ? (
               <div className="p-8 text-center">
-                <svg className="mx-auto h-12 w-12 text-gray-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-5 5v-5zM4.828 7l2.586 2.586a2 2 0 002.828 0L12.828 7H4.828zM15 17H9l-5 5v-5h5l6-6v6z" />
+                <svg className="mx-auto h-12 w-12 text-gray-400 mb-4" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 2C9.239 2 7 4.239 7 7v3.586l-1.707 1.707A1 1 0 004 13v1a1 1 0 001 1h14a1 1 0 001-1v-1a1 1 0 00-.293-.707L17 10.586V7c0-2.761-2.239-5-5-5zm0 18c-1.105 0-2-.895-2-2h4c0 1.105-.895 2-2 2z" />
                 </svg>
                 <h4 className="text-sm font-medium text-gray-900 mb-1">No notifications</h4>
                 <p className="text-sm text-gray-500">You're all caught up!</p>

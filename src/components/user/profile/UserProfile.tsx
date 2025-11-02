@@ -5,6 +5,7 @@ import { updateUserProfile, ProfileUpdateData, StudentProfileData, MentorProfile
 import { Buttons } from '../../buttons';
 import { TextInput, EmailInput, NumberInput, TextAreaInput, PhoneInput } from '../../inputs';
 import { getRoleColor } from '../../../styles/components/theme/colors';
+import { normalizeAvatarUrl, normalizeProfileAvatar } from '../../../lib/utils/avatarUtils';
 
 interface UserProfileProps {
   userId?: string;
@@ -216,7 +217,10 @@ export function UserProfile({
 
         console.log('✅ Profile data received:', profileData);
 
-        setProfileData(profileData);
+        // Normalize avatar URLs in profile data
+        const normalizedProfileData = normalizeProfileAvatar(profileData);
+        
+        setProfileData(normalizedProfileData);
         setLastRefreshTime(new Date());
 
         // Update form data with live data
@@ -372,10 +376,23 @@ export function UserProfile({
   // Get current avatar source for display
   const getCurrentAvatarSrc = (): string | null => {
     if (avatarPreview) return avatarPreview;
-    if (formData.avatar) return formData.avatar;
-    if (profileData?.avatar_url) return profileData.avatar_url;
-    if (profileData?.image) return profileData.image;
-    if (user?.image) return user.image;
+    
+    // Normalize avatar URLs from profile data and user data
+    const avatarUrl = profileData?.avatar_url || profileData?.image || user?.image;
+    if (avatarUrl) {
+      return normalizeAvatarUrl(avatarUrl);
+    }
+    
+    // Check formData (but it might be a base64 string, so check first)
+    if (formData.avatar) {
+      // If it's already a data URL or full URL, return as-is
+      if (formData.avatar.startsWith('data:') || formData.avatar.startsWith('http')) {
+        return formData.avatar;
+      }
+      // Otherwise normalize it
+      return normalizeAvatarUrl(formData.avatar);
+    }
+    
     return null;
   };
 
@@ -387,11 +404,16 @@ export function UserProfile({
 
     try {
       const userIdToUse = getUserDatabaseId(user);
-      const result = await updateUserProfile(userIdToUse, formData, user.role);
+      // Pass avatarFile to the update function when a file is selected
+      const result = await updateUserProfile(userIdToUse, formData, user.role, avatarFile);
 
       if (result.success) {
         setMessage({ type: 'success', text: 'Profile updated successfully!' });
         setIsEditing(false);
+
+        // Clear avatar preview and file after successful save
+        setAvatarFile(null);
+        setAvatarPreview(null);
 
         // Update profile data with the response without refreshing from backend
         if (result.user) {
@@ -670,7 +692,7 @@ export function UserProfile({
                   const commonProps = {
                     name: field.name,
                     value: fieldValue,
-                    onChange: (value: any) => {
+                    onChange: (value: string | number) => {
                       const mockEvent = { target: { name: field.name, value } } as React.ChangeEvent<HTMLInputElement>;
                       handleInputChange(mockEvent);
                     },

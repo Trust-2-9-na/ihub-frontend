@@ -14,18 +14,62 @@ import {
 //                    HELPER FUNCTIONS
 // =====================================================
 
+// Helper function to get user role for endpoint selection
+const getUserRole = (): string => {
+  try {
+    const user = apiClient.getCurrentUser();
+    if (user && user.role) {
+      return user.role.toLowerCase();
+    }
+  } catch (error) {
+    console.error('Error getting user role:', error);
+  }
+  return 'student'; // Default fallback
+};
+
+// Helper function to get endpoint prefix based on user role
+const getEndpointPrefix = (): string => {
+  const role = getUserRole();
+  switch (role) {
+    case 'student':
+      return '/api/student/notifications';
+    case 'mentor':
+      return '/api/mentor/notifications';
+    case 'supervisor':
+      return '/api/supervisor/notifications';
+    case 'admin':
+    case 'systemadmin':
+    case 'opsadmin':
+      return '/api/admin/notifications';
+    default:
+      return '/api/student/notifications';
+  }
+};
+
 // Helper function to transform backend notification data to frontend format
 const transformNotificationData = (backendNotification: any): Notification => {
+  // Backend returns: id (uint64), user_id (uint64), title, message, is_read (boolean), created_at
+  // Frontend expects: id (string), status ('read' | 'unread'), and other optional fields
   
-  const transformed = {
-    id: backendNotification.notification_id?.toString() || backendNotification.id?.toString() || '',
+  // Convert is_read boolean to status string
+  const status = backendNotification.is_read === true ? 'read' : 'unread';
+  
+  // Parse created_at to ISO string if needed
+  let createdAt = backendNotification.created_at || backendNotification.createdAt || '';
+  if (createdAt && typeof createdAt === 'string' && !createdAt.includes('T')) {
+    // If it's a date string without time, add default time
+    createdAt = new Date(createdAt).toISOString();
+  }
+  
+  const transformed: Notification = {
+    id: backendNotification.id?.toString() || backendNotification.notification_id?.toString() || '',
     userId: backendNotification.user_id?.toString() || backendNotification.userId?.toString() || '',
     title: backendNotification.title || '',
     message: backendNotification.message || '',
     type: backendNotification.type || 'info',
     category: backendNotification.category || 'general',
     priority: backendNotification.priority || 'medium',
-    status: backendNotification.status || 'unread',
+    status: status,
     isActionable: backendNotification.is_actionable || backendNotification.isActionable || false,
     actionUrl: backendNotification.action_url || backendNotification.actionUrl,
     actionText: backendNotification.action_text || backendNotification.actionText,
@@ -36,9 +80,9 @@ const transformNotificationData = (backendNotification: any): Notification => {
     relatedEntityId: backendNotification.related_entity_id?.toString() || backendNotification.relatedEntityId?.toString(),
     relatedEntityType: backendNotification.related_entity_type || backendNotification.relatedEntityType,
     metadata: backendNotification.metadata || {},
-    createdAt: backendNotification.created_at || backendNotification.createdAt || '',
-    readAt: backendNotification.read_at || backendNotification.readAt,
-    archivedAt: backendNotification.archived_at || backendNotification.archivedAt,
+    createdAt: createdAt,
+    readAt: backendNotification.is_read === true ? (backendNotification.read_at || backendNotification.readAt || createdAt) : undefined,
+    archivedAt: undefined, // Backend doesn't support archived status
     expiresAt: backendNotification.expires_at || backendNotification.expiresAt,
   };
   
@@ -49,39 +93,64 @@ const transformNotificationData = (backendNotification: any): Notification => {
 // Helper function to transform backend response
 const transformNotificationResponse = (response: any): NotificationApiResponse<Notification[]> => {
   
-  // Check if response.data has notifications (raw backend format)
-  if (response.data && response.data.notifications) {
-    
-    const transformedNotifications = response.data.notifications.map(transformNotificationData);
+  // Backend response format from Go backend:
+  // c.Json(w, http.StatusOK, "Notifications retrieved successfully", map[string]interface{}{"notifications": [...]})
+  // This might return: { "status": "...", "notifications": [...] } or { "notifications": [...] }
+  // After API client wraps it: { success: true, data: { status: "...", notifications: [...] }, status: 200 }
+  
+  // First, try to find notifications in the response
+  let notifications: any[] | null = null;
+  let message = 'Notifications retrieved successfully';
+  let statusCode = response.status || 200;
+  
+  // Check various response structures
+  if (response.data) {
+    // Case 1: response.data.notifications (most common)
+    if (response.data.notifications && Array.isArray(response.data.notifications)) {
+      notifications = response.data.notifications;
+      message = response.data.status || response.data.message || response.message || message;
+      statusCode = response.data.status_code || response.status || 200;
+    }
+    // Case 2: response.data.data.notifications (double-wrapped)
+    else if (response.data.data && response.data.data.notifications && Array.isArray(response.data.data.notifications)) {
+      notifications = response.data.data.notifications;
+      message = response.data.data.status || response.data.data.message || response.message || message;
+      statusCode = response.data.data.status_code || response.status || 200;
+    }
+    // Case 3: response.data is directly an array of notifications
+    else if (Array.isArray(response.data)) {
+      notifications = response.data;
+      message = response.message || message;
+    }
+  }
+  
+  // Case 4: notifications at root level (direct backend response)
+  if (!notifications && response.notifications && Array.isArray(response.notifications)) {
+    notifications = response.notifications;
+    message = response.status || response.message || message;
+    statusCode = response.status_code || 200;
+  }
+  
+  // If we found notifications, transform and return them
+  if (notifications && Array.isArray(notifications)) {
+    const transformedNotifications = notifications.map(transformNotificationData);
     
     return {
       success: true,
       data: transformedNotifications,
-      message: response.data.message || 'Notifications retrieved successfully',
-      status: response.data.status_code || 200,
-      pagination: response.data.pagination
-    };
-  } else if (response.data && response.data.data && response.data.data.notifications) {
-    // API client wrapped the response, so backend data is nested
-    
-    const transformedNotifications = response.data.data.notifications.map(transformNotificationData);
-    
-    return {
-      success: true,
-      data: transformedNotifications,
-      message: response.data.data.message || 'Notifications retrieved successfully',
-      status: response.data.data.status_code || 200,
-      pagination: response.data.data.pagination
-    };
-  } else {
-    // Fallback for other formats
-    return {
-      success: response.success || false,
-      data: [],
-      message: response.message || response.status || 'Unknown response format',
-      status: response.status || response.status_code || 500
+      message: message,
+      status: statusCode,
+      pagination: response.data?.pagination || response.pagination
     };
   }
+  
+  // Fallback for other formats or errors
+  return {
+    success: response.success || false,
+    data: [],
+    message: response.message || message || 'Unknown response format',
+    status: response.status || statusCode || 500
+  };
 };
 
 
@@ -917,7 +986,235 @@ export const supervisorNotificationApi = {
 
 
 // =====================================================
-//                    LEGACY EXPORTS
+//                    UNIFIED NOTIFICATION API
 // =====================================================
-// For backward compatibility, if other parts of the application still expect these names
-export const notificationApi = systemAdminNotificationApi;
+// Unified API that automatically selects the correct endpoint based on user role
+export const notificationApi = {
+  // GET /api/{role}/notifications - Get user notifications
+  async getNotifications(filters?: NotificationFilters): Promise<NotificationApiResponse<Notification[]>> {
+    const endpointPrefix = getEndpointPrefix();
+    const queryParams = new URLSearchParams();
+    
+    // Convert filters to query params if provided
+    if (filters) {
+      Object.entries(filters).forEach(([key, value]) => {
+        if (value !== undefined && value !== '') {
+          queryParams.append(key, value.toString());
+        }
+      });
+    }
+    
+    const endpoint = `${endpointPrefix}${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+    const response = await apiClient.get<any>(endpoint);
+    return transformNotificationResponse(response);
+  },
+
+  // GET /api/{role}/notifications/unread - Get unread notifications count
+  async getUnreadCount(): Promise<NotificationApiResponse<{ count: number }>> {
+    // Calculate unread count from notifications since backend doesn't have a specific endpoint
+    const notificationsResponse = await this.getNotifications();
+    
+    if (!notificationsResponse.success || !notificationsResponse.data) {
+      return {
+        success: false,
+        message: 'Failed to load notifications for unread count',
+        status: notificationsResponse.status || 500
+      };
+    }
+    
+    const notifications = notificationsResponse.data;
+    const unreadCount = notifications.filter(n => n.status === 'unread').length;
+    
+    return {
+      success: true,
+      data: { count: unreadCount },
+      message: 'Unread count retrieved successfully',
+      status: 200
+    };
+  },
+
+  // GET /api/{role}/notifications/stats - Get notification statistics
+  async getNotificationStats(): Promise<NotificationApiResponse<NotificationStats>> {
+    // Calculate stats from notifications since backend doesn't have a stats endpoint
+    const notificationsResponse = await this.getNotifications();
+    
+    if (!notificationsResponse.success || !notificationsResponse.data) {
+      return {
+        success: false,
+        message: 'Failed to load notifications for stats',
+        status: notificationsResponse.status || 500
+      };
+    }
+    
+    const notifications = notificationsResponse.data;
+    const stats: NotificationStats = {
+      totalNotifications: notifications.length,
+      unreadNotifications: notifications.filter(n => n.status === 'unread').length,
+      readNotifications: notifications.filter(n => n.status === 'read').length,
+      archivedNotifications: notifications.filter(n => n.status === 'archived').length,
+      byType: {},
+      byCategory: {},
+      byPriority: {}
+    };
+    
+    // Calculate by type, category, and priority
+    notifications.forEach(n => {
+      stats.byType[n.type] = (stats.byType[n.type] || 0) + 1;
+      stats.byCategory[n.category] = (stats.byCategory[n.category] || 0) + 1;
+      stats.byPriority[n.priority] = (stats.byPriority[n.priority] || 0) + 1;
+    });
+    
+    return {
+      success: true,
+      data: stats,
+      message: 'Statistics calculated successfully',
+      status: 200
+    };
+  },
+
+  // PATCH /api/{role}/notifications/mark - Mark notifications as read
+  async markAsRead(notificationId: string): Promise<NotificationApiResponse<void>> {
+    const endpointPrefix = getEndpointPrefix();
+    
+    // Convert string ID to number for backend
+    const notificationIdNum = parseInt(notificationId, 10);
+    if (isNaN(notificationIdNum)) {
+      return {
+        success: false,
+        message: 'Invalid notification ID',
+        status: 400
+      };
+    }
+    
+    // Backend expects: { notification_ids: [uint64] }
+    const response = await apiClient.patch<void>(`${endpointPrefix}/mark`, {
+      notification_ids: [notificationIdNum]
+    });
+    
+    return {
+      success: response.success,
+      message: response.message || 'Notification marked as read',
+      status: response.status || 200
+    };
+  },
+
+  // Mark notification as unread (backend doesn't support this directly)
+  async markAsUnread(notificationId: string): Promise<NotificationApiResponse<void>> {
+    // Backend doesn't have a mark-as-unread endpoint
+    // We can only track this locally in the frontend
+    return {
+      success: false,
+      message: 'Mark as unread is not supported by the backend',
+      status: 501
+    };
+  },
+
+  // Archive notification (backend doesn't support this)
+  async archiveNotification(notificationId: string): Promise<NotificationApiResponse<void>> {
+    // Backend doesn't have an archive endpoint
+    return {
+      success: false,
+      message: 'Archive is not supported by the backend',
+      status: 501
+    };
+  },
+
+  // DELETE /api/{role}/notifications - Delete notifications
+  async deleteNotification(notificationId: string): Promise<NotificationApiResponse<void>> {
+    const endpointPrefix = getEndpointPrefix();
+    
+    // Convert string ID to number for backend
+    const notificationIdNum = parseInt(notificationId, 10);
+    if (isNaN(notificationIdNum)) {
+      return {
+        success: false,
+        message: 'Invalid notification ID',
+        status: 400
+      };
+    }
+    
+    // Backend expects: { notification_ids: [uint64] }
+    const response = await apiClient.delete<void>(endpointPrefix, {
+      body: {
+        notification_ids: [notificationIdNum]
+      }
+    });
+    
+    return {
+      success: response.success,
+      message: response.message || 'Notification deleted',
+      status: response.status || 200
+    };
+  },
+
+  // PATCH /api/{role}/notifications/mark-all - Mark all notifications as read
+  async markAllAsRead(): Promise<NotificationApiResponse<void>> {
+    const endpointPrefix = getEndpointPrefix();
+    const response = await apiClient.patch<void>(`${endpointPrefix}/mark-all`, {});
+    
+    return {
+      success: response.success,
+      message: response.message || 'All notifications marked as read',
+      status: response.status || 200
+    };
+  },
+
+  // Bulk actions on notifications
+  async bulkAction(action: BulkNotificationAction): Promise<NotificationApiResponse<void>> {
+    const endpointPrefix = getEndpointPrefix();
+    
+    // Convert string IDs to numbers for backend
+    const notificationIds = action.notificationIds
+      .map(id => parseInt(id, 10))
+      .filter(id => !isNaN(id));
+    
+    if (notificationIds.length === 0) {
+      return {
+        success: false,
+        message: 'No valid notification IDs provided',
+        status: 400
+      };
+    }
+    
+    try {
+      if (action.action === 'mark_read') {
+        // PATCH /api/{role}/notifications/mark
+        const response = await apiClient.patch<void>(`${endpointPrefix}/mark`, {
+          notification_ids: notificationIds
+        });
+        
+        return {
+          success: response.success,
+          message: response.message || 'Bulk mark read completed',
+          status: response.status || 200
+        };
+      } else if (action.action === 'delete') {
+        // DELETE /api/{role}/notifications
+        const response = await apiClient.delete<void>(endpointPrefix, {
+          body: {
+            notification_ids: notificationIds
+          }
+        });
+        
+        return {
+          success: response.success,
+          message: response.message || 'Bulk delete completed',
+          status: response.status || 200
+        };
+      } else {
+        // mark_unread and archive are not supported by backend
+        return {
+          success: false,
+          message: `${action.action} is not supported by the backend`,
+          status: 501
+        };
+      }
+    } catch (error) {
+      return {
+        success: false,
+        message: error instanceof Error ? error.message : 'Failed to perform bulk action',
+        status: 500
+      };
+    }
+  }
+};

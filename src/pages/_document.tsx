@@ -8,6 +8,8 @@ export default function Document() {
         <title>iHub Management System</title>
         <meta name="description" content="iHub Management System" />
         <link rel="icon" href="/favicon.ico" />
+        {/* Allow Google Sign-In iframe and scripts */}
+        <meta httpEquiv="Permissions-Policy" content="identity-credentials-get=(self &quot;https://accounts.google.com&quot;)" />
       </Head>
 
 

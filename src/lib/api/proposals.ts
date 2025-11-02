@@ -1,4 +1,5 @@
 import { apiClient, ApiResponse } from './apiClient';
+import { tokenStorage } from '../utils/tokenStorage';
 import { 
   ProposalSubmission, 
   CreateProposalSubmissionRequest, 
@@ -554,29 +555,214 @@ export const studentProposalApi = {
 
 
   // POST /api/student/proposals - Submit new proposal
-  async submitProposal(data: CreateProposalSubmissionRequest): Promise<ProposalApiResponse<ProposalSubmissionResponse>> {
+  async submitProposal(data: CreateProposalSubmissionRequest, documentFile?: File | null): Promise<ProposalApiResponse<ProposalSubmissionResponse>> {
     try {
       console.log('🚀 Submitting proposal with data:', data);
       
-      // The data is already in the correct format for the API
-      const response = await apiClient.post<ProposalSubmissionResponse>('/api/student/proposals', data);
-
-      console.log('📥 Submit proposal API response:', response);
-      
-      if (response.success && response.data) {
+      // If document file is provided, use multipart/form-data
+      if (documentFile) {
+        const formData = new FormData();
+        
+        // Append all proposal fields to FormData
+        if (data.title && data.title.trim()) {
+          formData.append('title', data.title);
+        }
+        if (data.abstract && data.abstract.trim()) {
+          formData.append('abstract', data.abstract);
+        }
+        if (data.category && data.category.trim()) {
+          formData.append('category', data.category);
+        }
+        if (data.subfield && data.subfield.trim()) {
+          formData.append('subfield', data.subfield);
+        }
+        if (data.window_id) {
+          formData.append('window_id', data.window_id.toString());
+        }
+        if (data.team_id) {
+          formData.append('team_id', data.team_id.toString());
+        }
+        // Only append document_url if provided and file is not present
+        if (data.document_url && data.document_url.trim() && !documentFile) {
+          formData.append('document_url', data.document_url);
+        }
+        
+        // Append the document file
+        formData.append('document', documentFile);
+        
+        // Get token and session ID for headers
+        const tokenData = tokenStorage.getTokenData();
+        const token = tokenData?.token;
+        const sessionId = tokenStorage.getSessionId?.();
+        
+        // Use relative URL - Next.js will proxy it to the backend via rewrites
+        const fullUrl = '/api/student/proposals';
+        
+        const headers: Record<string, string> = {};
+        
+        if (token) {
+          headers['Authorization'] = `Bearer ${token}`;
+        }
+        
+        if (sessionId) {
+          headers['X-Session-ID'] = sessionId;
+        }
+        
+        console.log('📤 Submitting proposal with FormData:', {
+          url: fullUrl,
+          hasFile: !!documentFile,
+          fileName: documentFile?.name,
+          fileSize: documentFile?.size,
+          formDataKeys: Array.from(formData.keys()),
+        });
+        
+        // Don't set Content-Type - browser will set it with boundary for multipart/form-data
+        // Use relative URL so Next.js proxy handles the request
+        let fetchResponse;
+        try {
+          fetchResponse = await fetch(fullUrl, {
+            method: 'POST',
+            headers,
+            body: formData,
+            credentials: 'include',
+          });
+        } catch (fetchError) {
+          console.error('❌ Fetch error:', fetchError);
+          return {
+            success: false,
+            message: fetchError instanceof Error ? fetchError.message : 'Network error: Failed to connect to server',
+            status: 0
+          };
+        }
+        
+        let responseData;
+        try {
+          const text = await fetchResponse.text();
+          // Check if text is empty or whitespace only
+          if (!text || !text.trim()) {
+            console.warn('⚠️ Empty response body');
+            responseData = {
+              message: `Server error: ${fetchResponse.status} ${fetchResponse.statusText}`,
+              error: 'Empty response from server',
+              status_code: fetchResponse.status
+            };
+          } else {
+            // Check if response is HTML (error page) or JSON
+            const contentType = fetchResponse.headers.get('content-type') || '';
+            if (contentType.includes('application/json')) {
+              try {
+                const trimmedText = text.trim();
+                // Validate JSON before parsing
+                if (trimmedText.startsWith('{') || trimmedText.startsWith('[')) {
+                  responseData = JSON.parse(trimmedText);
+                } else {
+                  console.warn('⚠️ Response is not valid JSON:', trimmedText.substring(0, 200));
+                  responseData = {
+                    message: `Server error: ${fetchResponse.status} ${fetchResponse.statusText}`,
+                    error: 'Invalid JSON response from server',
+                    status_code: fetchResponse.status,
+                    raw_response: trimmedText.substring(0, 200)
+                  };
+                }
+              } catch (parseError) {
+                console.error('❌ JSON parse error:', parseError, 'Response text:', text.substring(0, 200));
+                responseData = {
+                  message: `Server error: ${fetchResponse.status} ${fetchResponse.statusText}`,
+                  error: 'Invalid JSON response from server',
+                  status_code: fetchResponse.status,
+                  raw_response: text.substring(0, 200)
+                };
+              }
+            } else {
+              // Server returned HTML error page or plain text instead of JSON
+              console.error('❌ Server returned non-JSON response:', contentType, 'Status:', fetchResponse.status);
+              console.error('Response text:', text.substring(0, 500));
+              
+              // Try to extract error message from text
+              let errorMessage = `Server error: ${fetchResponse.status} ${fetchResponse.statusText}`;
+              
+              // Check for common error patterns
+              if (text.includes('invalid payload') || text.includes('Invalid payload')) {
+                const match = text.match(/invalid[^.\n]*/i);
+                errorMessage = match ? match[0] : 'Invalid payload. Please check your input.';
+              } else if (text.includes('Internal Server Error') || text.includes('Internal S')) {
+                errorMessage = 'Internal server error occurred. Please try again later.';
+              } else if (text.includes('Bad Request')) {
+                errorMessage = 'Bad request. Please check your input.';
+              } else {
+                // Try to extract from HTML tags if it's HTML
+                const errorMatch = text.match(/<title>(.*?)<\/title>|<h1>(.*?)<\/h1>|invalid[^.\n]*/i);
+                if (errorMatch) {
+                  errorMessage = errorMatch[1] || errorMatch[2] || errorMatch[0] || errorMessage;
+                } else if (text.length < 500) {
+                  // If it's short text, use it as the error message
+                  errorMessage = text.trim();
+                }
+              }
+              
+              responseData = {
+                status: errorMessage,
+                message: errorMessage,
+                error: text.substring(0, 500),
+                status_code: fetchResponse.status
+              };
+            }
+          } else {
+            responseData = {
+              message: `Server error: ${fetchResponse.status} ${fetchResponse.statusText}`,
+              error: 'Empty response from server',
+              status_code: fetchResponse.status
+            };
+          }
+        } catch (error) {
+          console.error('❌ Error processing response:', error);
+          responseData = {
+            message: `Server error: ${fetchResponse.status} ${fetchResponse.statusText}`,
+            error: 'Failed to process server response',
+            status_code: fetchResponse.status
+          };
+        }
+        
+        console.log('📥 Submit proposal API response:', responseData);
+        
+        // Check for success response
+        if (fetchResponse.ok && (responseData.status_code === 200 || responseData.status === 'success' || responseData.status === 'Proposal submitted and tracking created successfully')) {
+          return {
+            success: true,
+            data: responseData.data || responseData,
+            message: responseData.status || responseData.message || 'Proposal submitted successfully',
+            status: responseData.status_code || 200
+          };
+        }
+        
+        // Return error response with proper message
+        const errorMessage = responseData.status || responseData.message || responseData.error || 'Failed to submit proposal';
         return {
-          success: true,
-          data: response.data,
-          message: response.data.message || 'Proposal submitted successfully',
-          status: response.status || 200
+          success: false,
+          message: errorMessage,
+          status: responseData.status_code || fetchResponse.status
+        };
+      } else {
+        // No file, use JSON
+        const response = await apiClient.post<ProposalSubmissionResponse>('/api/student/proposals', data);
+
+        console.log('📥 Submit proposal API response:', response);
+        
+        if (response.success && response.data) {
+          return {
+            success: true,
+            data: response.data,
+            message: response.data.message || 'Proposal submitted successfully',
+            status: response.status || 200
+          };
+        }
+
+        return {
+          success: false,
+          message: response.message || 'Failed to submit proposal',
+          status: response.status || 500
         };
       }
-
-      return {
-        success: false,
-        message: response.message || 'Failed to submit proposal',
-        status: response.status || 500
-      };
     } catch (error) {
       return createErrorResponse(error, 'Failed to submit proposal');
     }

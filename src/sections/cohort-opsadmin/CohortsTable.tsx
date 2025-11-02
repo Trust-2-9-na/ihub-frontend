@@ -111,12 +111,12 @@ export const CohortsTable: React.FC<CohortsTableProps> = ({
       </div>
 
       <div className="p-8">
-        {cohorts.length === 0 && !hasActiveFilters && (
+        {cohorts.length === 0 && !hasActiveFilters && !loading && (
           <div className="text-center py-16">
-            <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
-              <Users className="text-gray-400" size={32} />
+            <div className="w-20 h-20 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-full flex items-center justify-center mx-auto mb-6">
+              <Users className="text-blue-400" size={32} />
             </div>
-            <h4 className="text-lg font-semibold text-gray-900 mb-2">No cohorts found</h4>
+            <h4 className="text-xl font-semibold text-gray-900 mb-2">No cohorts found</h4>
             <p className="text-gray-500 max-w-md mx-auto mb-6">
               Get started by creating your first cohort to organize students and manage their progress.
             </p>
@@ -125,10 +125,21 @@ export const CohortsTable: React.FC<CohortsTableProps> = ({
               variant="contained"
               color="primary"
               size="medium"
+              className="shadow-lg hover:shadow-xl transition-shadow"
             >
               <Plus size={18} className="mr-2" />
               Create First Cohort
             </Buttons>
+          </div>
+        )}
+
+        {cohorts.length > 0 && (
+          <div className="mb-4 flex items-center justify-between">
+            <p className="text-sm text-gray-600">
+              <span className="font-medium text-gray-900">{cohorts.length}</span>
+              {' '}
+              {cohorts.length === 1 ? 'cohort' : 'cohorts'} displayed
+            </p>
           </div>
         )}
 

@@ -44,12 +44,6 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
         setUserDropdownOpen(false);
     };
 
-    const handleMessages = () => {
-        if (typeof window !== 'undefined') {
-            window.location.href = "/messages";
-        }
-    };
-
     const handleViewAllNotifications = () => {
         if (typeof window !== 'undefined') {
             window.location.href = "/notifications";
@@ -124,18 +118,6 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
                         onViewAll={handleViewAllNotifications}
                     />
                     
-                    <Buttons 
-                        variant="text"
-                        size="small"
-                        onClick={handleMessages}
-                        aria-label="Messages"
-                        className="p-2 text-white hover:text-primary-100"
-                    >
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="24" height="24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                        </svg>
-                    </Buttons>
-
                     <div className="hidden md:flex flex-col text-right">
                         <span className="text-sm font-medium text-white">{user.username}</span>
                         <span className="text-xs text-primary-100 capitalize">{user.role}</span>

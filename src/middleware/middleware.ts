@@ -101,6 +101,7 @@ export function middleware(req: NextRequest) {
 
   const url = req.nextUrl.clone();
   const token = req.cookies.get("token")?.value;
+  const sessionId = req.cookies.get("session_id")?.value; // Backend HttpOnly cookie
   const userCookie = req.cookies.get("user")?.value;
   const expiresAtStr = req.cookies.get("token_expires_at")?.value;
 
@@ -120,9 +121,13 @@ export function middleware(req: NextRequest) {
 
 
 
-  // If no token, redirect to login
+  // If no token, do not block navigation; client-side guards + API protection will enforce auth.
+  // If a backend session cookie exists, proceed as well. This enables per-tab isolation using sessionStorage.
   if (!token) {
-    return NextResponse.redirect(new URL("/auth/login", req.url));
+    if (process.env.NODE_ENV === 'development') {
+      console.log('🟡 No token cookie; allowing client-side guard to handle auth');
+    }
+    return NextResponse.next();
   }
 
 

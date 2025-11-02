@@ -8,7 +8,7 @@ import Toast from '../../../../../components/common/Toast';
 import { Header, Statistics, Filters, CohortsTable } from '../../../../../sections/cohort-opsadmin';
 import { CohortForm } from '../../../../../components/cohort';
 import CreateProgressEntityModal from '../../../../../components/modals/admin/CreateProgressEntityModal';
-import { Users, X, CheckCircle, XCircle, Clock } from 'lucide-react';
+import { Users, X, CheckCircle, XCircle, Clock, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Buttons } from '../../../../../components/buttons';
 
 import { useCohorts } from '../../../../../hooks/useCohorts';
@@ -53,21 +53,6 @@ export default function OperationsAdminCohortsPage() {
   const [showProgressEntityModal, setShowProgressEntityModal] = useState(false);
   const [createdCohortId, setCreatedCohortId] = useState<number | null>(null);
 
-  // Debug logging for modal state
-  useEffect(() => {
-    console.log('📊 Modal state changed:', {
-      showProgressEntityModal,
-      createdCohortId,
-      showCreateForm
-    });
-  }, [showProgressEntityModal, createdCohortId, showCreateForm]);
-
-  // Debug logging (development only)
-  if (process.env.NODE_ENV === 'development') {
-    console.log('OperationsAdminCohortsPage - User:', user);
-    console.log('OperationsAdminCohortsPage - User adminType:', user?.adminType);
-    console.log('OperationsAdminCohortsPage - User role:', user?.role);
-  }
 
   const filteredCohorts = cohorts.filter(cohort => {
     const matchesSearch = searchTerm === '' ||
@@ -80,12 +65,12 @@ export default function OperationsAdminCohortsPage() {
     return matchesSearch && matchesStatus;
   });
 
-  // Calculate stats
+  // Calculate stats from all cohorts (not filtered)
   const stats = {
-    totalCohorts: cohorts.length,
+    totalCohorts: totalCount || cohorts.length,
     activeCohorts: cohorts.filter(c => c.status === 'active').length,
-    totalMembers: cohorts.reduce((sum, c) => sum + c.memberCount, 0),
-    maxCapacity: cohorts.reduce((sum, c) => sum + c.maxMembers, 0),
+    totalMembers: cohorts.reduce((sum, c) => sum + (c.memberCount || 0), 0),
+    maxCapacity: cohorts.reduce((sum, c) => sum + (c.maxMembers || 0), 0),
   };
 
   const hasActiveFilters = searchTerm !== '' || statusFilter !== 'all';
@@ -154,9 +139,18 @@ export default function OperationsAdminCohortsPage() {
   };
 
   const handleCloseForm = () => {
-    console.log('🚪 Closing cohort form - setting showCreateForm to false');
     setShowCreateForm(false);
     setEditingCohort(null);
+  };
+
+  const handlePageChange = (newPage: number) => {
+    setPage(newPage);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handlePageSizeChange = (newSize: number) => {
+    setPageSize(newSize);
+    setPage(1);
   };
 
   const handleCloseDetails = () => {
@@ -253,10 +247,136 @@ export default function OperationsAdminCohortsPage() {
               hasActiveFilters={hasActiveFilters}
             />
 
+            {/* Pagination Controls */}
+            {!loading && cohorts.length > 0 && !hasActiveFilters && (
+              <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                  {/* Page Size Selector */}
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm text-gray-600">Show</span>
+                    <select
+                      value={pageSize}
+                      onChange={(e) => handlePageSizeChange(Number(e.target.value))}
+                      className="border border-gray-300 rounded-md pl-3 pr-8 py-1.5 text-sm font-medium text-gray-700 bg-white hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-[#0c1e74] focus:border-transparent transition-colors cursor-pointer appearance-none bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2012%2012%22%3E%3Cpath%20fill%3D%22%23374151%22%20d%3D%22M6%209L1%204h10z%22%2F%3E%3C%2Fsvg%3E')] bg-no-repeat bg-[length:12px_12px] bg-[right_0.75rem_center]"
+                    >
+                      <option value={5}>5</option>
+                      <option value={10}>10</option>
+                      <option value={20}>20</option>
+                      <option value={50}>50</option>
+                      <option value={100}>100</option>
+                    </select>
+                  </div>
 
+                  {/* Pagination Controls */}
+                  <div className="flex items-center gap-1">
+                    <button
+                      onClick={() => handlePageChange(currentPage - 1)}
+                      disabled={!hasPrevPage}
+                      className={`p-2 rounded-lg transition-all ${
+                        hasPrevPage
+                          ? 'text-[#0c1e74] hover:bg-gray-100 cursor-pointer'
+                          : 'text-gray-300 cursor-not-allowed opacity-50'
+                      }`}
+                    >
+                      <ChevronLeft size={20} />
+                    </button>
+                    
+                    <div className="flex items-center gap-1">
+                      {(() => {
+                        const totalPages = Math.ceil((totalCount || cohorts.length) / pageSize) || 1;
+                        const pagesToShow = Math.min(5, totalPages);
+                        const startPage = currentPage <= 3 ? 1 : 
+                                         currentPage >= totalPages - 2 ? Math.max(1, totalPages - 4) :
+                                         currentPage - 2;
+                        
+                        return Array.from({ length: pagesToShow }, (_, i) => {
+                          const pageNum = startPage + i;
+                          if (pageNum > totalPages) return null;
+                          
+                          return (
+                            <button
+                              key={pageNum}
+                              onClick={() => handlePageChange(pageNum)}
+                              style={{
+                                backgroundColor: pageNum === currentPage ? '#0c1e74' : 'transparent',
+                                color: pageNum === currentPage ? '#ffffff' : '#374151',
+                              }}
+                              className={`min-w-[36px] h-[36px] px-3 text-sm font-medium rounded-lg transition-all ${
+                                pageNum === currentPage
+                                  ? 'shadow-sm'
+                                  : 'hover:bg-gray-100 border border-gray-300'
+                              }`}
+                            >
+                              {pageNum}
+                            </button>
+                          );
+                        });
+                      })()}
+                    </div>
+                    
+                    <button
+                      onClick={() => handlePageChange(currentPage + 1)}
+                      disabled={!hasNextPage}
+                      className={`p-2 rounded-lg transition-all ${
+                        hasNextPage
+                          ? 'text-[#0c1e74] hover:bg-gray-100 cursor-pointer'
+                          : 'text-gray-300 cursor-not-allowed opacity-50'
+                      }`}
+                    >
+                      <ChevronRight size={20} />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
 
+            {/* Active Filters Info */}
+            {hasActiveFilters && filteredCohorts.length > 0 && (
+              <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-2">
+                    <Users className="h-4 w-4 text-blue-600" />
+                    <span className="text-sm text-blue-800">
+                      Showing <span className="font-semibold">{filteredCohorts.length}</span> of <span className="font-semibold">{totalCount || cohorts.length}</span> cohorts matching your filters
+                    </span>
+                  </div>
+                  <Buttons
+                    onClick={clearFilters}
+                    variant="text"
+                    color="primary"
+                    size="small"
+                    className="text-blue-700 hover:text-blue-900"
+                  >
+                    Clear Filters
+                  </Buttons>
+                </div>
+              </div>
+            )}
 
-
+            {/* Filtered Results Info */}
+            {hasActiveFilters && filteredCohorts.length === 0 && !loading && (
+              <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-6">
+                <div className="flex items-start space-x-3">
+                  <div className="flex-shrink-0">
+                    <Users className="h-5 w-5 text-yellow-600 mt-0.5" />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="text-sm font-semibold text-yellow-900 mb-1">No cohorts match your filters</h3>
+                    <p className="text-sm text-yellow-700 mb-3">
+                      Try adjusting your search or status filter to see more results.
+                    </p>
+                    <Buttons
+                      onClick={clearFilters}
+                      variant="contained"
+                      color="primary"
+                      size="small"
+                    >
+                      Clear Filters
+                    </Buttons>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* Details Modal */}
             {showDetailsModal && selectedCohort && (
@@ -351,7 +471,6 @@ export default function OperationsAdminCohortsPage() {
           <CohortForm
             cohort={editingCohort}
             onSubmit={async (data) => {
-              console.log('🎬 onSubmit called with data:', data);
               try {
                 if (editingCohort) {
                   await updateCohortAPI(editingCohort.id, data);
@@ -360,7 +479,6 @@ export default function OperationsAdminCohortsPage() {
                   return true;
                 } else {
                   const result = await createCohortAPI(data);
-                  console.log('🔍 Create cohort result:', result);
                   setToast({ message: 'Cohort created successfully!', type: 'success' });
                   
                   // Close the cohort form first
@@ -371,21 +489,16 @@ export default function OperationsAdminCohortsPage() {
                   
                   // Prompt to create progress entity if cohort was successfully created
                   if (result && result.cohort_id) {
-                    console.log('✅ Opening progress entity modal for cohort_id:', result.cohort_id);
                     // Use setTimeout to ensure CohortForm is fully closed before showing progress modal
                     setTimeout(() => {
                       setCreatedCohortId(result.cohort_id);
                       setShowProgressEntityModal(true);
-                      console.log('📊 Modal state set to true');
                     }, 100);
-                  } else {
-                    console.log('❌ No cohort_id found in result:', result);
                   }
                   
                   return true;
                 }
               } catch (error) {
-                console.error('Error saving cohort:', error);
                 setToast({ 
                   message: error instanceof Error ? error.message : 'An error occurred', 
                   type: 'error' 
@@ -393,19 +506,12 @@ export default function OperationsAdminCohortsPage() {
                 return false;
               }
             }}
-            onCancel={() => {
-              console.log('🔙 Cohort form cancelled');
-              handleCloseForm();
-            }}
+            onCancel={handleCloseForm}
             title={editingCohort ? 'Edit Cohort' : 'Create New Cohort'}
           />
         )}
 
         {/* Progress Entity Creation Modal */}
-        {(() => {
-          console.log('🎭 Rendering check - showProgressEntityModal:', showProgressEntityModal, 'createdCohortId:', createdCohortId);
-          return null;
-        })()}
         {showProgressEntityModal && createdCohortId && (
           <CreateProgressEntityModal
             isOpen={showProgressEntityModal}

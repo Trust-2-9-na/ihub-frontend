@@ -9,6 +9,7 @@ import { CohortTable } from '../../../../components/cohort';
 import CohortDetailsModal from '../../../../components/modals/cohort/CohortDetailsModal';
 import Toast from '../../../../components/common/Toast';
 import { SupervisorCohortsHeader } from '../../../../sections/header';
+import { Users } from 'lucide-react';
 
 // Import the Cohort type from the API
 import { Cohort as APICohort } from '../../../../lib/api/cohorts';
@@ -82,6 +83,36 @@ export default function SupervisorCohortsPage() {
 
   // Convert API cohorts to table-compatible cohorts
   const cohorts = apiCohorts.map(convertAPICohortToTableCohort);
+
+  // Extract all unique students from all cohorts
+  const allStudents = React.useMemo(() => {
+    const studentsMap = new Map<string, {
+      id: string;
+      name: string;
+      email: string;
+      cohortName: string;
+      cohortId: string;
+    }>();
+
+    apiCohorts.forEach((cohort: APICohort) => {
+      if (cohort.students && Array.isArray(cohort.students)) {
+        cohort.students.forEach((student: any) => {
+          const studentId = student.user_id?.toString() || student.id?.toString() || `temp-${Math.random()}`;
+          if (!studentsMap.has(studentId)) {
+            studentsMap.set(studentId, {
+              id: studentId,
+              name: student.full_name || 'Unnamed Student',
+              email: student.email || '',
+              cohortName: cohort.name || 'Unknown Cohort',
+              cohortId: cohort.id || ''
+            });
+          }
+        });
+      }
+    });
+
+    return Array.from(studentsMap.values());
+  }, [apiCohorts]);
 
   const handleViewDetails = (cohort: TableCohort) => {
     // Navigate to the detailed cohort page instead of showing modal
@@ -197,6 +228,84 @@ export default function SupervisorCohortsPage() {
                 </div>
               </div>
             )}
+
+            {/* Students Table */}
+            <div className="bg-white shadow rounded-lg overflow-hidden">
+              <div className="px-6 py-4 border-b border-gray-200">
+                <div className="flex items-center space-x-3">
+                  <div className="p-2 bg-gradient-to-r from-green-500 to-emerald-500 rounded-lg">
+                    <Users className="w-6 h-6 text-white" />
+                  </div>
+                  <div>
+                    <h2 className="text-lg font-semibold text-gray-900">Students</h2>
+                    <p className="text-sm text-gray-600">All students from your cohorts</p>
+                  </div>
+                </div>
+              </div>
+              
+              {allStudents.length === 0 ? (
+                <div className="p-12 text-center">
+                  <Users className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">No Students Found</h3>
+                  <p className="text-gray-600">
+                    No students are assigned to any of your cohorts yet.
+                  </p>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full">
+                    <thead className="bg-gray-50">
+                      <tr>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          Student
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          Email
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          Cohort
+                        </th>
+                        <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          Actions
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="bg-white divide-y divide-gray-200">
+                      {allStudents.map((student) => (
+                        <tr key={student.id} className="hover:bg-gray-50 transition-colors">
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <div className="flex items-center space-x-3">
+                              <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full flex items-center justify-center text-white font-semibold text-sm">
+                                {student.name.split(' ').map(n => n[0]).join('').substring(0, 2)}
+                              </div>
+                              <div>
+                                <div className="text-sm font-medium text-gray-900">{student.name}</div>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <div className="text-sm text-gray-600">{student.email || 'N/A'}</div>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <span className="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
+                              {student.cohortName}
+                            </span>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <button
+                              onClick={() => router.push(`/dashboard/supervisor/cohorts/${student.cohortId}`)}
+                              className="text-blue-600 hover:text-blue-900 font-medium"
+                            >
+                              View Cohort
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
 
             {/* Details Modal - Read Only */}
             {showDetailsModal && selectedCohort && (

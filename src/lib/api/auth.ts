@@ -12,7 +12,29 @@ async function handleResponse(res: Response) {
   const contentType = res.headers.get("content-type");
   const isJSON = contentType && contentType.includes("application/json");
 
-  const responseData = isJSON ? await res.json() : await res.text();
+  let responseData;
+  try {
+    if (isJSON) {
+      // Check if response has content before parsing
+      const text = await res.text();
+      if (!text || !text.trim()) {
+        responseData = {};
+      } else {
+        const trimmedText = text.trim();
+        if (trimmedText.startsWith('{') || trimmedText.startsWith('[')) {
+          responseData = JSON.parse(trimmedText);
+        } else {
+          // Not valid JSON, treat as text
+          responseData = trimmedText;
+        }
+      }
+    } else {
+      responseData = await res.text();
+    }
+  } catch (parseError) {
+    console.error('Failed to parse response:', parseError);
+    responseData = isJSON ? {} : '';
+  }
 
   // console.log("handleResponse - Status:", res.status);
   // console.log("handleResponse - Response data:", responseData);
@@ -58,6 +80,8 @@ export async function login(email: string, password: string) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
+    // Include credentials so backend can set HttpOnly session_id cookie
+    credentials: 'include',
   });
   return handleResponse(res);
 }

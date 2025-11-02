@@ -72,7 +72,9 @@ export default function StudentApplication() {
         submit: shouldSubmit,
       };
 
-      const res = await studentProposalApi.submitProposal(payload);
+      // Pass the file if available (will use multipart/form-data)
+      const fileToUpload = selectedFiles.length > 0 ? selectedFiles[0] : null;
+      const res = await studentProposalApi.submitProposal(payload, fileToUpload);
 
       if (res.success) {
         if (shouldSubmit) {

@@ -77,11 +77,19 @@ class ApiClient {
       // Construct the full URL
       const fullUrl = endpoint.startsWith('/api/') ? endpoint : `${this.baseUrl}${endpoint}`;
 
+      // Attach per-tab session id header if available
+      const sessionId = tokenStorage.getSessionId?.() as string | undefined;
+
       // Make the request
       const response = await fetch(fullUrl, {
         method,
-        headers: requestHeaders,
+        headers: {
+          ...requestHeaders,
+          ...(sessionId ? { 'X-Session-ID': sessionId } : {}),
+        },
         body: body ? JSON.stringify(body) : undefined,
+        // Include credentials so backend session cookie participates when present
+        credentials: 'include',
       });
 
       // Handle token expiration
@@ -106,9 +114,38 @@ class ApiClient {
 
       let data;
       try {
-        data = await response.json();
+        // Check if response has content before trying to parse
+        const contentType = response.headers.get('content-type') || '';
+        const text = await response.text();
+        
+        // If response body is empty, return default error response
+        if (!text || !text.trim()) {
+          data = {
+            message: `Server error: ${response.status} ${response.statusText}`,
+            error: 'Empty response from server'
+          };
+        } else if (contentType.includes('application/json')) {
+          // Only parse if it's actually JSON
+          const trimmedText = text.trim();
+          if (trimmedText.startsWith('{') || trimmedText.startsWith('[')) {
+            data = JSON.parse(trimmedText);
+          } else {
+            data = {
+              message: `Server error: ${response.status} ${response.statusText}`,
+              error: 'Invalid JSON response from server',
+              raw: trimmedText.substring(0, 200)
+            };
+          }
+        } else {
+          // Not JSON content type, return text as message
+          data = {
+            message: text.length < 200 ? text : `Server error: ${response.status} ${response.statusText}`,
+            error: 'Non-JSON response from server'
+          };
+        }
       } catch (jsonError) {
         // If response is not JSON, create a basic error response
+        console.error('JSON parse error in apiClient:', jsonError);
         data = {
           message: `Server error: ${response.status} ${response.statusText}`,
           error: 'Invalid JSON response from server'

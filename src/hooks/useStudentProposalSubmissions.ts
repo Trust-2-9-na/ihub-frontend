@@ -37,14 +37,14 @@ export const useStudentProposalSubmissions = (filters: ProposalFilters = {}) => 
     }
   }, [filters]);
 
-  const submitProposal = useCallback(async (data: CreateProposalSubmissionRequest): Promise<boolean> => {
+  const submitProposal = useCallback(async (data: CreateProposalSubmissionRequest, documentFile?: File | null): Promise<boolean> => {
     setLoading(true);
     setError(null);
     
     try {
-      console.log('🚀 Submitting proposal via API:', data);
+      console.log('🚀 Submitting proposal via API:', data, documentFile ? 'with file' : 'without file');
       
-      const response = await studentProposalApi.submitProposal(data);
+      const response = await studentProposalApi.submitProposal(data, documentFile);
       
       if (response.success) {
         console.log('✅ Proposal submitted successfully:', response.data);

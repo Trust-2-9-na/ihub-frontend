@@ -1,9 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { FileText, Star, MessageSquare, CheckCircle, X, Download, ThumbsUp, ThumbsDown } from 'lucide-react';
 import { Buttons } from '../../buttons/index';
+import { mentorFeedbackApi } from '../../../lib/api/mentorFeedback';
 
 interface ProgressReport {
-  id: string;
+  id: string | number;
+  student_id?: number;
+  studentId?: number;
   studentName: string;
   title: string;
   status: 'submitted' | 'reviewed';
@@ -11,75 +14,141 @@ interface ProgressReport {
   feedback: string | null;
   grade: string | null;
   needsFeedback: boolean;
+  cohort_id?: number;
+  mentor_cohort_id?: number;
+  work_done?: string;
+  planned_work?: string;
+  next_week?: string;
+  challenges?: string;
 }
 
 interface MentorFeedbackModalProps {
   report: ProgressReport;
   onClose: () => void;
   onComplete: (success: boolean) => void;
+  itemId?: number; // For feedback on progress items/modules
+  isTeamReport?: boolean; // Flag to indicate if this is a team report
 }
 
 export default function MentorFeedbackModal({ 
   report, 
   onClose, 
-  onComplete 
+  onComplete,
+  itemId,
+  isTeamReport = false
 }: MentorFeedbackModalProps) {
   const [feedbackData, setFeedbackData] = useState({
-    feedback: report.feedback || '',
-    grade: report.grade || '',
-    status: report.status,
-    additionalComments: '',
+    comment: '',
+    rating: undefined as number | undefined,
+    recommendation: '',
+    is_public: true, // Always true - feedback should be visible to student and supervisor
     strengths: '',
     improvements: '',
     nextSteps: ''
   });
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [existingFeedback, setExistingFeedback] = useState<any>(null);
 
-  const grades = [
-    { value: 'A+', label: 'A+ (Excellent)', color: 'text-green-600' },
-    { value: 'A', label: 'A (Very Good)', color: 'text-green-600' },
-    { value: 'B+', label: 'B+ (Good)', color: 'text-blue-600' },
-    { value: 'B', label: 'B (Satisfactory)', color: 'text-blue-600' },
-    { value: 'C+', label: 'C+ (Fair)', color: 'text-yellow-600' },
-    { value: 'C', label: 'C (Below Average)', color: 'text-yellow-600' },
-    { value: 'D', label: 'D (Poor)', color: 'text-red-600' },
-    { value: 'F', label: 'F (Fail)', color: 'text-red-600' }
-  ];
+  // Fetch existing feedback if available
+  useEffect(() => {
+    const fetchExistingFeedback = async () => {
+      try {
+        const studentId = report.student_id || report.studentId;
+        if (studentId) {
+          const response = await mentorFeedbackApi.getFeedbacks(studentId);
+          if (response.success && response.data) {
+            // Find feedback for this specific report
+            const reportFeedback = response.data.find((fb: any) => {
+              if (itemId) {
+                return fb.item_id === itemId;
+              }
+              return fb.mentor_report_id?.toString() === report.id?.toString();
+            });
+            if (reportFeedback) {
+              setExistingFeedback(reportFeedback);
+              setFeedbackData({
+                comment: reportFeedback.comment || '',
+                rating: reportFeedback.rating || undefined,
+                recommendation: reportFeedback.recommendation || '',
+                is_public: true, // Always make it visible to student and supervisor
+                strengths: '',
+                improvements: '',
+                nextSteps: ''
+              });
+            }
+          }
+        }
+      } catch (err) {
+        console.error('Error fetching existing feedback:', err);
+      }
+    };
 
-  const handleInputChange = (field: string, value: any) => {
-    setFeedbackData(prev => ({
-      ...prev,
-      [field]: value
-    }));
-  };
+    fetchExistingFeedback();
+  }, [report.id, report.student_id, report.studentId, itemId]);
 
   const handleSave = async () => {
-    if (!feedbackData.feedback.trim()) {
-      alert('Please provide feedback.');
+    if (!feedbackData.comment.trim()) {
+      setError('Please provide feedback comment.');
+      return;
+    }
+
+    if (!feedbackData.recommendation.trim()) {
+      setError('Please provide recommendations.');
+      return;
+    }
+
+    const studentId = report.student_id || report.studentId;
+    const cohortId = report.cohort_id || report.mentor_cohort_id;
+
+    if (!studentId || !cohortId) {
+      setError('Missing student ID or cohort ID.');
       return;
     }
 
     try {
       setSaving(true);
+      setError(null);
 
-      // Mock API call - replace with actual API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      console.log('Submitting mentor feedback:', {
-        reportId: report.id,
-        ...feedbackData
-      });
+      const feedbackPayload = {
+        mentor_report_id: isTeamReport ? undefined : (typeof report.id === 'string' ? parseInt(report.id) : report.id),
+        item_id: itemId,
+        student_id: studentId,
+        mentor_cohort_id: cohortId,
+        comment: feedbackData.comment,
+        rating: feedbackData.rating ? parseFloat(feedbackData.rating.toString()) : undefined,
+        recommendation: feedbackData.recommendation,
+        is_public: true // Always true - feedback must be visible to student and supervisor
+      };
 
-      onComplete(true);
+      let response;
+      if (existingFeedback) {
+        // Update existing feedback
+        response = await mentorFeedbackApi.updateFeedback(existingFeedback.id, {
+          comment: feedbackPayload.comment,
+          rating: feedbackPayload.rating,
+          recommendation: feedbackPayload.recommendation,
+          is_public: true // Always true - feedback must be visible to student and supervisor
+        });
+      } else {
+        // Create new feedback
+        response = await mentorFeedbackApi.createFeedback(feedbackPayload);
+      }
+
+      if (response.success) {
+        onComplete(true);
+      } else {
+        setError(response.message || 'Failed to submit feedback.');
+        onComplete(false);
+      }
     } catch (err) {
       console.error('Error submitting feedback:', err);
+      setError('An error occurred while submitting feedback.');
       onComplete(false);
     } finally {
       setSaving(false);
     }
   };
-
-  const selectedGrade = grades.find(g => g.value === feedbackData.grade);
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
@@ -90,7 +159,7 @@ export default function MentorFeedbackModal({
             <div>
               <h2 className="text-xl font-bold text-gray-900">Provide Feedback</h2>
               <p className="text-sm text-gray-600 mt-1">
-                Review and provide feedback for {report.studentName}'s progress report
+                Review and provide feedback for {report.studentName}'s {isTeamReport ? 'team report' : 'progress report'}
               </p>
             </div>
             <div className="flex items-center space-x-3">
@@ -133,143 +202,114 @@ export default function MentorFeedbackModal({
               <h3 className="text-lg font-semibold text-gray-900 mb-2">{report.title}</h3>
               <div className="bg-gray-50 rounded-lg p-4">
                 <h4 className="text-sm font-medium text-gray-700 mb-2">Report Content</h4>
-                <div className="text-sm text-gray-600">
-                  <p className="mb-2">
-                    This is a mock progress report content. In a real implementation, 
-                    this would contain the actual submitted report content from the student.
-                  </p>
-                  <p className="mb-2">
-                    The student has made significant progress on their machine learning project, 
-                    implementing the core algorithms and testing them with sample datasets.
-                  </p>
-                  <p>
-                    They have also completed the literature review section and are now working 
-                    on the experimental design phase.
-                  </p>
+                <div className="text-sm text-gray-600 space-y-2">
+                  {report.work_done && (
+                    <div>
+                      <p className="font-semibold text-gray-700 mb-1">Work Done:</p>
+                      <p className="whitespace-pre-wrap">{report.work_done}</p>
+                    </div>
+                  )}
+                  {report.planned_work && (
+                    <div>
+                      <p className="font-semibold text-gray-700 mb-1">Planned Work:</p>
+                      <p className="whitespace-pre-wrap">{report.planned_work}</p>
+                    </div>
+                  )}
+                  {report.next_week && (
+                    <div>
+                      <p className="font-semibold text-gray-700 mb-1">Next Week:</p>
+                      <p className="whitespace-pre-wrap">{report.next_week}</p>
+                    </div>
+                  )}
+                  {report.challenges && (
+                    <div>
+                      <p className="font-semibold text-gray-700 mb-1">Challenges:</p>
+                      <p className="whitespace-pre-wrap">{report.challenges}</p>
+                    </div>
+                  )}
+                  {!report.work_done && !report.planned_work && !report.next_week && !report.challenges && (
+                    <p className="text-gray-400 italic">No report content available</p>
+                  )}
                 </div>
               </div>
             </div>
 
-            {/* Grade Selection */}
+            {/* Error Message */}
+            {error && (
+              <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+                <p className="text-sm text-red-800">{error}</p>
+              </div>
+            )}
+
+            {/* Rating Selection */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Grade
+                Rating (1-5) <span className="text-gray-400">(Optional)</span>
               </label>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                {grades.map((grade) => (
-                  <Buttons variant="outlined" color="default" key={grade.value}
-                    onClick={() => handleInputChange('grade', grade.value)}
-                    className={`flex items-center justify-center space-x-2 p-3 rounded-lg border transition-colors ${
-                      feedbackData.grade === grade.value
-                        ? 'border-blue-500 bg-blue-50'
-                        : 'border-gray-300 hover:border-gray-400'
+              <div className="flex space-x-2">
+                {[1, 2, 3, 4, 5].map((rating) => (
+                  <button
+                    key={rating}
+                    onClick={() => setFeedbackData(prev => ({ ...prev, rating: prev.rating === rating ? undefined : rating }))}
+                    className={`flex items-center justify-center w-12 h-12 rounded-lg border-2 transition-colors ${
+                      feedbackData.rating === rating
+                        ? 'border-blue-500 bg-blue-50 text-blue-600'
+                        : 'border-gray-300 hover:border-gray-400 text-gray-600'
                     }`}
                   >
-                    <Star size={16} className={grade.color} />
-                    <span className="text-sm font-medium text-gray-700">{grade.value}</span>
-                  </Buttons>
+                    <Star size={20} className={feedbackData.rating === rating ? 'fill-current' : ''} />
+                    <span className="ml-1 font-medium">{rating}</span>
+                  </button>
                 ))}
               </div>
             </div>
 
-            {/* Feedback */}
+            {/* Comment/Feedback */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Feedback *
+                Feedback Comment *
               </label>
               <textarea
-                value={feedbackData.feedback}
-                onChange={(e) => handleInputChange('feedback', e.target.value)}
+                value={feedbackData.comment}
+                onChange={(e) => setFeedbackData(prev => ({ ...prev, comment: e.target.value }))}
                 placeholder="Provide detailed feedback on the student's progress..."
                 rows={4}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                required
               />
             </div>
 
-            {/* Strengths */}
+            {/* Recommendations */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Strengths
+                Recommendations *
               </label>
               <textarea
-                value={feedbackData.strengths}
-                onChange={(e) => handleInputChange('strengths', e.target.value)}
-                placeholder="What did the student do well?"
-                rows={2}
+                value={feedbackData.recommendation}
+                onChange={(e) => setFeedbackData(prev => ({ ...prev, recommendation: e.target.value }))}
+                placeholder="Provide recommendations for improvement and next steps..."
+                rows={4}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                required
               />
             </div>
 
-            {/* Areas for Improvement */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Areas for Improvement
-              </label>
-              <textarea
-                value={feedbackData.improvements}
-                onChange={(e) => handleInputChange('improvements', e.target.value)}
-                placeholder="What areas need improvement?"
-                rows={2}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-              />
-            </div>
-
-            {/* Next Steps */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Next Steps
-              </label>
-              <textarea
-                value={feedbackData.nextSteps}
-                onChange={(e) => handleInputChange('nextSteps', e.target.value)}
-                placeholder="What should the student focus on next?"
-                rows={2}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-              />
-            </div>
-
-            {/* Additional Comments */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Additional Comments
-              </label>
-              <textarea
-                value={feedbackData.additionalComments}
-                onChange={(e) => handleInputChange('additionalComments', e.target.value)}
-                placeholder="Any additional comments or recommendations..."
-                rows={3}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-              />
-            </div>
-
-            {/* Status */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Review Status
-              </label>
-              <div className="flex space-x-4">
-                <label className="flex items-center space-x-2">
-                  <input
-                    type="radio"
-                    name="status"
-                    value="reviewed"
-                    checked={feedbackData.status === 'reviewed'}
-                    onChange={(e) => handleInputChange('status', e.target.value)}
-                    className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
-                  />
-                  <span className="text-sm text-gray-700">Mark as Reviewed</span>
-                </label>
-                <label className="flex items-center space-x-2">
-                  <input
-                    type="radio"
-                    name="status"
-                    value="needs_revision"
-                    checked={feedbackData.status === 'needs_revision'}
-                    onChange={(e) => handleInputChange('status', e.target.value)}
-                    className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
-                  />
-                  <span className="text-sm text-gray-700">Needs Revision</span>
-                </label>
+            {/* Visibility Info */}
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <div className="flex items-start space-x-2">
+                <MessageSquare className="h-5 w-5 text-blue-600 mt-0.5 flex-shrink-0" />
+                <div>
+                  <p className="text-sm font-medium text-blue-900">
+                    Feedback Visibility
+                  </p>
+                  <p className="text-xs text-blue-700 mt-1">
+                    This feedback will be visible to:
+                  </p>
+                  <ul className="text-xs text-blue-700 mt-1 ml-4 list-disc space-y-0.5">
+                    <li>The student who submitted this report</li>
+                    <li>The supervisor(s) assigned to this cohort</li>
+                  </ul>
+                </div>
               </div>
             </div>
           </div>
@@ -278,16 +318,20 @@ export default function MentorFeedbackModal({
         {/* Footer */}
         <div className="px-6 py-4 border-t border-gray-200 bg-gray-50 flex items-center justify-between">
           <div className="text-sm text-gray-600">
-            {selectedGrade && (
+            {feedbackData.rating && (
               <div className="flex items-center space-x-2">
-                <Star size={16} className={selectedGrade.color} />
-                <span>Grade: {selectedGrade.value}</span>
+                <Star size={16} className="text-yellow-500 fill-current" />
+                <span>Rating: {feedbackData.rating}/5</span>
               </div>
+            )}
+            {existingFeedback && (
+              <span className="text-xs text-gray-500 ml-4">Updating existing feedback</span>
             )}
           </div>
           <div className="flex space-x-3">
             <Buttons onClick={onClose}
               className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
+              disabled={saving}
             >
               Cancel
             </Buttons>
@@ -295,9 +339,9 @@ export default function MentorFeedbackModal({
               variant="contained" 
               color="add"
               onClick={handleSave}
-              disabled={!feedbackData.feedback.trim() || saving}
+              disabled={!feedbackData.comment.trim() || !feedbackData.recommendation.trim() || saving}
             >
-              {saving ? 'Saving...' : 'Submit Feedback'}
+              {saving ? 'Saving...' : existingFeedback ? 'Update Feedback' : 'Submit Feedback'}
             </Buttons>
           </div>
         </div>

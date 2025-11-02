@@ -9,6 +9,7 @@ import {
   UserStats, 
   UserFilters 
 } from '../../types/user';
+import { normalizeProfileAvatar } from '../utils/avatarUtils';
 
 
 
@@ -201,6 +202,46 @@ const transformUserData = (backendUser: any): User => {
 
 
 
+
+// Helper function to normalize avatar URLs in profile response data
+const normalizeProfileResponse = (data: any): any => {
+  if (!data) return data;
+
+  let normalizedData = { ...data };
+
+  // Normalize profiles array if present
+  if (normalizedData.profiles && Array.isArray(normalizedData.profiles)) {
+    normalizedData.profiles = normalizedData.profiles.map((profile: any) => normalizeProfileAvatar(profile));
+  }
+
+  // Normalize nested data.profiles array if present
+  if (normalizedData.data?.profiles && Array.isArray(normalizedData.data.profiles)) {
+    normalizedData = {
+      ...normalizedData,
+      data: {
+        ...normalizedData.data,
+        profiles: normalizedData.data.profiles.map((profile: any) => normalizeProfileAvatar(profile))
+      }
+    };
+  }
+
+  // Normalize single profile object if present
+  if (normalizedData.profile) {
+    normalizedData.profile = normalizeProfileAvatar(normalizedData.profile);
+  }
+
+  if (normalizedData.data?.profile) {
+    normalizedData = {
+      ...normalizedData,
+      data: {
+        ...normalizedData.data,
+        profile: normalizeProfileAvatar(normalizedData.data.profile)
+      }
+    };
+  }
+
+  return normalizedData;
+};
 
 // Helper function to transform backend response
 const transformUserResponse = (response: any, userType: string) => {
@@ -1647,7 +1688,8 @@ export const adminUserApi = systemAdminUserApi;
 export const updateUserProfile = async (
   userId: string,
   profileData: ProfileUpdateData,
-  userRole: string
+  userRole: string,
+  avatarFile?: File | null
 ): Promise<ProfileResponse> => {
   try {
     // Determine the correct endpoint based on user role
@@ -1668,25 +1710,126 @@ export const updateUserProfile = async (
 
     const endpoint = getProfileEndpoint(userRole);
     
-    const response = await apiClient.put(endpoint, profileData);
-
-    if (!response.success) {
+    // If avatar file is provided, use multipart/form-data
+    if (avatarFile) {
+      const formData = new FormData();
+      
+      // Append all profile fields to FormData (only if they have values)
+      // Backend's ptr() function returns nil for empty strings, so we only append non-empty values
+      if (profileData.first_name && profileData.first_name.trim()) {
+        formData.append('first_name', profileData.first_name);
+      }
+      if (profileData.last_name && profileData.last_name.trim()) {
+        formData.append('last_name', profileData.last_name);
+      }
+      if (profileData.email && profileData.email.trim()) {
+        formData.append('email', profileData.email);
+      }
+      if (profileData.phone && profileData.phone.trim()) {
+        formData.append('phone', profileData.phone);
+      }
+      if (profileData.address && profileData.address.trim()) {
+        formData.append('address', profileData.address);
+      }
+      if (profileData.bio && profileData.bio.trim()) {
+        formData.append('bio', profileData.bio);
+      }
+      
+      // Append avatar file (required when uploading)
+      formData.append('avatar', avatarFile);
+      
+      // Append role-specific fields
+      if ('school' in profileData && profileData.school && profileData.school.trim()) {
+        formData.append('school', profileData.school);
+      }
+      if ('program' in profileData && profileData.program && profileData.program.trim()) {
+        formData.append('program', profileData.program);
+      }
+      if ('year_of_study' in profileData && profileData.year_of_study && profileData.year_of_study.trim()) {
+        formData.append('year_of_study', profileData.year_of_study);
+      }
+      if ('department' in profileData && profileData.department && profileData.department.trim()) {
+        formData.append('department', profileData.department);
+      }
+      if ('organization' in profileData && profileData.organization && profileData.organization.trim()) {
+        formData.append('organization', profileData.organization);
+      }
+      if ('expertise' in profileData && profileData.expertise && profileData.expertise.trim()) {
+        formData.append('expertise', profileData.expertise);
+      }
+      if ('years_exp' in profileData && profileData.years_exp !== undefined && profileData.years_exp !== null) {
+        formData.append('years_exp', profileData.years_exp.toString());
+      }
+      
+      // Use fetch directly for FormData (to avoid apiClient's JSON stringification)
+      const tokenData = tokenStorage.getTokenData();
+      const token = tokenData?.token;
+      const fullUrl = endpoint.startsWith('/api/') ? endpoint : `/api${endpoint}`;
+      const headers: Record<string, string> = {};
+      
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      
+      // Attach per-tab session id header if available (for consistency with apiClient)
+      const sessionId = tokenStorage.getSessionId?.();
+      if (sessionId) {
+        headers['X-Session-ID'] = sessionId;
+      }
+      
+      // Don't set Content-Type - browser will set it with boundary for multipart/form-data
+      
+      const fetchResponse = await fetch(fullUrl, {
+        method: 'PUT',
+        headers,
+        body: formData,
+        credentials: 'include',
+      });
+      
+      let data;
+      try {
+        data = await fetchResponse.json();
+      } catch (jsonError) {
+        data = {
+          message: `Server error: ${fetchResponse.status} ${fetchResponse.statusText}`,
+          error: 'Invalid JSON response from server'
+        };
+      }
+      
+      if (!fetchResponse.ok) {
+        return {
+          success: false,
+          message: data?.message || data?.error || `HTTP ${fetchResponse.status}: ${fetchResponse.statusText}`,
+        };
+      }
+      
       return {
-        success: false,
-        message: response.message || 'Failed to update profile',
+        success: true,
+        user: data?.profile || data?.data?.profile,
+        message: data?.status || data?.message || 'Profile updated successfully',
+      };
+    } else {
+      // No file upload, use regular JSON request
+      const response = await apiClient.put(endpoint, profileData);
+
+      if (!response.success) {
+        return {
+          success: false,
+          message: response.message || 'Failed to update profile',
+        };
+      }
+
+      return {
+        success: true,
+        user: response.data?.profile,
+        message: response.data?.status || 'Profile updated successfully',
       };
     }
-
-    return {
-      success: true,
-      user: response.data?.profile,
-      message: response.data?.status || 'Profile updated successfully',
-    };
   } catch (error) {
     console.error('Error updating profile:', error);
     return {
       success: false,
-      message: 'Network error occurred',
+      message: error instanceof Error ? error.message : 'Network error occurred',
     };
   }
 };
@@ -1722,13 +1865,6 @@ export const getUserProfileByRole = async (
       // For student/mentor/supervisor, we need to pass the user_id to get the specific user's profile
       url = `${endpoint}?user_id=${encodeURIComponent(userId)}`;
     }
-    
-    console.log('🔍 Profile API Debug:', {
-      userRole,
-      userId,
-      endpoint,
-      finalUrl: url
-    });
     
     const response = await apiClient.get(url);
     

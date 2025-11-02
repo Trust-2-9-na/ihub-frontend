@@ -57,8 +57,9 @@ export default function NotificationDropdown({
         className="relative p-2 text-white hover:text-primary-100 rounded-lg hover:bg-primary-600 transition-colors"
         aria-label="Notifications"
       >
-        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+        <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" xmlns="http://www.w3.org/2000/svg">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M12 2a6 6 0 00-6 6v4a1 1 0 01-.293.707L4 14.414V16a1 1 0 001 1h14a1 1 0 001-1v-1.586l-1.707-1.707A1 1 0 0118 12V8a6 6 0 00-6-6z" />
+          <path strokeLinecap="round" strokeLinejoin="round" d="M13.73 21a2 2 0 01-3.46 0" />
         </svg>
         
         {/* Unread Badge */}
@@ -113,8 +114,9 @@ export default function NotificationDropdown({
               </div>
             ) : recentNotifications.length === 0 ? (
               <div className="p-8 text-center">
-                <svg className="mx-auto h-12 w-12 text-gray-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                <svg className="mx-auto h-12 w-12 text-gray-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" xmlns="http://www.w3.org/2000/svg">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 2a6 6 0 00-6 6v4a1 1 0 01-.293.707L4 14.414V16a1 1 0 001 1h14a1 1 0 001-1v-1.586l-1.707-1.707A1 1 0 0118 12V8a6 6 0 00-6-6z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M13.73 21a2 2 0 01-3.46 0" />
                 </svg>
                 <h4 className="text-sm font-medium text-gray-900 mb-1">No notifications</h4>
                 <p className="text-sm text-gray-500">You're all caught up!</p>

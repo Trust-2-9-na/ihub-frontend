@@ -17,6 +17,7 @@ import {
   removeStudentFromCohort,
   getCohortMembers
 } from '../../../../../../lib/api/cohorts';
+import { operationsAdminTeamApi, Team } from '../../../../../../lib/api/teams';
 import { 
   ArrowLeft, 
   Users, 
@@ -31,7 +32,8 @@ import {
   RefreshCw,
   CheckCircle,
   XCircle,
-  AlertCircle
+  AlertCircle,
+  Users2
 } from 'lucide-react';
 
 // Import components we'll create
@@ -51,12 +53,14 @@ export default function CohortDetailsPage() {
   // Use the useCohort hook to fetch cohort data
   const { cohort, loading, error, refetch } = useCohort(view as string);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
-  const [activeTab, setActiveTab] = useState<'overview' | 'supervisors' | 'students' | 'progress' | 'activity'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'supervisors' | 'students' | 'teams' | 'progress' | 'activity'>('overview');
   const [cohortMembers, setCohortMembers] = useState<{
     supervisors: any[];
     students: any[];
   }>({ supervisors: [], students: [] });
   const [membersLoading, setMembersLoading] = useState(false);
+  const [teams, setTeams] = useState<Team[]>([]);
+  const [teamsLoading, setTeamsLoading] = useState(false);
   
   // Progress Entity Modal State
   const [showUpdateEntityModal, setShowUpdateEntityModal] = useState(false);
@@ -274,18 +278,78 @@ export default function CohortDetailsPage() {
     }
   };
 
+  const getStatusBadgeColor = (status: string) => {
+    switch (status.toLowerCase()) {
+      case 'active': return 'bg-green-500 text-white';
+      case 'inactive': return 'bg-red-500 text-white';
+      case 'draft': return 'bg-yellow-500 text-white';
+      case 'completed': return 'bg-blue-500 text-white';
+      default: return 'bg-gray-500 text-white';
+    }
+  };
 
 
 
 
 
 
+
+
+  // Fetch teams for the cohort
+  const fetchTeams = async () => {
+    if (!cohort?.id) return;
+    
+    try {
+      setTeamsLoading(true);
+      const result = await operationsAdminTeamApi.getTeams();
+      
+      console.log('📥 Teams API Response:', result);
+      console.log('🔍 Filtering for cohort ID:', cohort.id);
+      
+      if (result.success && result.data) {
+        const cohortId = typeof cohort.id === 'string' ? parseInt(cohort.id) : cohort.id;
+        
+        // Filter teams by cohort ID
+        // The cohort ID can be found in linked_entity.cohort_id
+        // team.cohort is the cohort name (string), not the ID
+        const cohortTeams = result.data.teams.filter((team: Team) => {
+          // Check linked_entity.cohort_id first (most reliable)
+          if (team.linked_entity?.cohort_id !== undefined) {
+            return team.linked_entity.cohort_id === cohortId;
+          }
+          
+          // Fallback: try to match by cohort name (if cohort name matches current cohort name)
+          // This is less reliable but provides a fallback
+          if (cohort?.name && team.cohort === cohort.name) {
+            return true;
+          }
+          
+          return false;
+        });
+        
+        console.log(`✅ Filtered ${cohortTeams.length} teams for cohort ${cohortId}`);
+        console.log('📋 Teams:', cohortTeams);
+        
+        setTeams(cohortTeams);
+      } else {
+        console.error('Failed to fetch teams:', result.message);
+        setTeams([]);
+      }
+    } catch (err) {
+      console.error('❌ Error fetching teams:', err);
+      setToast({ message: 'Failed to fetch teams', type: 'error' });
+      setTeams([]);
+    } finally {
+      setTeamsLoading(false);
+    }
+  };
 
   // Fetch cohort members when cohort is loaded
   useEffect(() => {
     if (cohort?.id) {
       fetchCohortMembers();
       fetchProgressEntities();
+      fetchTeams();
     }
   }, [cohort?.id]);
 
@@ -298,6 +362,7 @@ export default function CohortDetailsPage() {
     { id: 'overview', label: 'Overview', icon: BarChart3 },
     { id: 'supervisors', label: 'Supervisors', icon: UserCheck },
     { id: 'students', label: 'Students', icon: Users },
+    { id: 'teams', label: 'Teams', icon: Users2 },
     { id: 'progress', label: 'Progress', icon: TrendingUp },
     { id: 'activity', label: 'Activity', icon: Activity }
   ];
@@ -425,32 +490,34 @@ export default function CohortDetailsPage() {
 
             {/* Header */}
             <div className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
-              <div className="px-8 py-6 border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white">
+              <div className="px-8 py-6 border-b border-gray-700" style={{ backgroundColor: '#0c1e74' }}>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-4">
-                    <Buttons
+                    <button
                       onClick={() => router.back()}
-                      className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-all duration-200"
+                      className="p-2 rounded-lg bg-white hover:bg-gray-50 font-semibold shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5"
+                      style={{ color: '#0c1e74' }}
                     >
                       <ArrowLeft size={20} />
-                    </Buttons>
+                    </button>
                     <div>
-                      <h1 className="text-2xl font-bold text-gray-900">{cohort.name}</h1>
-                      <p className="text-gray-600 mt-1">{cohort.description}</p>
+                      <h1 className="text-2xl font-bold text-white">{cohort.name}</h1>
+                      <p className="text-white/80 mt-1">{cohort.description}</p>
                     </div>
                   </div>
                   
                   <div className="flex items-center space-x-3">
-                    <span className={`inline-flex items-center px-3 py-1.5 rounded-full text-sm font-semibold border ${getStatusColor(cohort.status)}`}>
+                    <span className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold shadow-md ${getStatusBadgeColor(cohort.status)} [&_svg]:text-white [&_svg]:w-4 [&_svg]:h-4`}>
                       {getStatusIcon(cohort.status)}
-                      <span className="ml-1.5 capitalize">{cohort.status}</span>
+                      <span className="capitalize">{cohort.status}</span>
                     </span>
-                    <Buttons
+                    <button
                       onClick={refetch}
-                      className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-all duration-200"
+                      className="p-2 rounded-lg bg-white hover:bg-gray-50 font-semibold shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5"
+                      style={{ color: '#0c1e74' }}
                     >
                       <RefreshCw size={20} />
-                    </Buttons>
+                    </button>
                   </div>
                 </div>
               </div>
@@ -462,58 +529,59 @@ export default function CohortDetailsPage() {
 
 
               {/* Quick Stats */}
-              <div className="px-8 py-6">
+              <div className="px-8 py-6 bg-gray-50/50">
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-                  <div className="bg-gradient-to-r from-blue-50 to-blue-100 rounded-lg p-4 border border-blue-200">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm font-medium text-blue-600">Total Members</p>
-                        <p className="text-2xl font-bold text-blue-900">{cohortMembers.supervisors.length + cohortMembers.students.length}</p>
-                        <p className="text-xs text-blue-700">of {cohort.maxMembers} max</p>
+                  <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm hover:shadow-md transition-all duration-200 group">
+                    <div className="flex items-start justify-between mb-4">
+                      <div className="flex-1">
+                        <p className="text-sm font-medium text-gray-600 mb-1">Total Members</p>
+                        <p className="text-3xl font-bold text-gray-900 mb-1">{cohortMembers.supervisors.length + cohortMembers.students.length}</p>
+                        <p className="text-xs text-gray-500">of {cohort.maxMembers} max</p>
                       </div>
-                      <Users className="text-blue-500" size={32} />
+                      <div className="p-3 bg-blue-100 rounded-lg group-hover:bg-blue-200 transition-colors">
+                        <Users className="text-blue-600" size={24} />
+                      </div>
                     </div>
                   </div>
                   
-                  <div className="bg-gradient-to-r from-green-50 to-green-100 rounded-lg p-4 border border-green-200">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm font-medium text-green-600">Students</p>
-                        <p className="text-2xl font-bold text-green-900">{cohortMembers.students.length}</p>
-                        <p className="text-xs text-green-700">active students</p>
+                  <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm hover:shadow-md transition-all duration-200 group">
+                    <div className="flex items-start justify-between mb-4">
+                      <div className="flex-1">
+                        <p className="text-sm font-medium text-gray-600 mb-1">Students</p>
+                        <p className="text-3xl font-bold text-gray-900 mb-1">{cohortMembers.students.length}</p>
+                        <p className="text-xs text-gray-500">active students</p>
                       </div>
-                      <Users className="text-green-500" size={32} />
+                      <div className="p-3 bg-green-100 rounded-lg group-hover:bg-green-200 transition-colors">
+                        <Users className="text-green-600" size={24} />
+                      </div>
                     </div>
                   </div>
                   
-                  <div className="bg-gradient-to-r from-purple-50 to-purple-100 rounded-lg p-4 border border-purple-200">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm font-medium text-purple-600">Supervisors</p>
-                        <p className="text-2xl font-bold text-purple-900">{cohortMembers.supervisors.length}</p>
-                        <p className="text-xs text-purple-700">assigned</p>
-                        {cohortMembers.supervisors.length > 0 && (
-                          <div className="mt-2">
-                            {cohortMembers.supervisors.map((supervisor, index) => (
-                              <p key={supervisor.id || index} className="text-xs text-purple-600 truncate">
-                                {supervisor.name || 'Unnamed Supervisor'}
-                              </p>
-                            ))}
-                          </div>
-                        )}
+                  <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm hover:shadow-md transition-all duration-200 group">
+                    <div className="flex items-start justify-between mb-4">
+                      <div className="flex-1">
+                        <p className="text-sm font-medium text-gray-600 mb-1">Supervisors</p>
+                        <p className="text-3xl font-bold text-gray-900 mb-1">{cohortMembers.supervisors.length}</p>
+                        <p className="text-xs text-gray-500">assigned</p>
                       </div>
-                      <UserCheck className="text-purple-500" size={32} />
+                      <div className="p-3 bg-purple-100 rounded-lg group-hover:bg-purple-200 transition-colors">
+                        <UserCheck className="text-purple-600" size={24} />
+                      </div>
                     </div>
                   </div>
                   
-                  <div className="bg-gradient-to-r from-orange-50 to-orange-100 rounded-lg p-4 border border-orange-200">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm font-medium text-orange-600">Progress</p>
-                        <p className="text-2xl font-bold text-orange-900">0%</p>
-                        <p className="text-xs text-orange-700">completed</p>
+                  <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm hover:shadow-md transition-all duration-200 group">
+                    <div className="flex items-start justify-between mb-4">
+                      <div className="flex-1">
+                        <p className="text-sm font-medium text-gray-600 mb-1">Teams</p>
+                        <p className="text-3xl font-bold text-gray-900 mb-1">
+                          {teamsLoading ? '...' : teams.length}
+                        </p>
+                        <p className="text-xs text-gray-500">active teams</p>
                       </div>
-                      <TrendingUp className="text-orange-500" size={32} />
+                      <div className="p-3 bg-orange-100 rounded-lg group-hover:bg-orange-200 transition-colors">
+                        <Users2 className="text-orange-600" size={24} />
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -528,23 +596,23 @@ export default function CohortDetailsPage() {
 
             {/* Navigation Tabs */}
             <div className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
-              <div className="border-b border-gray-100">
-                <nav className="flex space-x-8 px-8">
+              <div className="border-b border-gray-200">
+                <nav className="flex space-x-0 px-6">
                   {tabs.map((tab) => {
                     const Icon = tab.icon;
                     return (
-                      <Buttons
+                      <button
                         key={tab.id}
                         onClick={() => setActiveTab(tab.id as any)}
-                        className={`flex items-center space-x-2 py-4 px-1 border-b-2 font-medium text-sm transition-colors duration-200 ${
+                        className={`relative flex items-center gap-2 py-4 px-6 font-medium text-sm transition-all duration-200 ${
                           activeTab === tab.id
-                            ? 'border-blue-500 text-blue-600'
-                            : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                            ? 'text-blue-600 border-b-2 border-blue-600 bg-blue-50/30'
+                            : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50/50'
                         }`}
                       >
                         <Icon size={18} />
                         <span>{tab.label}</span>
-                      </Buttons>
+                      </button>
                     );
                   })}
                 </nav>
@@ -587,6 +655,115 @@ export default function CohortDetailsPage() {
                     onRemoveStudent={(id: string) => handleRemoveMember(id, 'student')}
                     loading={membersLoading}
                   />
+                )}
+                
+                {activeTab === 'teams' && (
+                  <div className="space-y-6">
+                    <div className="flex items-center justify-between pb-4 mb-6 border-b border-gray-200">
+                      <div>
+                        <h3 className="text-lg font-semibold text-gray-900">Teams in Cohort</h3>
+                        <p className="text-sm text-gray-500 mt-1">
+                          {teamsLoading ? 'Loading teams...' : `${teams.length} team${teams.length !== 1 ? 's' : ''} found`}
+                        </p>
+                      </div>
+                      <button
+                        onClick={fetchTeams}
+                        disabled={teamsLoading}
+                        className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+                      >
+                        <RefreshCw size={16} className={`mr-2 ${teamsLoading ? 'animate-spin' : ''}`} />
+                        Refresh
+                      </button>
+                    </div>
+
+                    {teamsLoading ? (
+                      <div className="flex items-center justify-center py-12">
+                        <div className="animate-spin rounded-full h-12 w-12 border-4 border-gray-200 border-t-blue-600"></div>
+                        <span className="ml-4 text-gray-600">Loading teams...</span>
+                      </div>
+                    ) : teams.length === 0 ? (
+                      <div className="text-center py-12 bg-gray-50 rounded-lg border border-gray-200">
+                        <Users2 size={48} className="mx-auto text-gray-400 mb-4" />
+                        <h4 className="text-lg font-semibold text-gray-900 mb-2">No Teams Found</h4>
+                        <p className="text-gray-500">This cohort doesn't have any teams yet.</p>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {teams.map((team) => (
+                          <div
+                            key={team.team_id}
+                            className="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition-shadow"
+                          >
+                            <div className="mb-4">
+                              <h4 className="text-lg font-semibold text-gray-900 mb-1">{team.name}</h4>
+                              {team.description && (
+                                <p className="text-sm text-gray-600 line-clamp-2">{team.description}</p>
+                              )}
+                            </div>
+
+                            <div className="space-y-3">
+                              <div className="flex items-center text-sm text-gray-600">
+                                <Users2 size={16} className="mr-2 text-gray-400" />
+                                <span className="font-medium">{team.member_count || team.members?.length || 0} member{team.member_count !== 1 ? 's' : ''}</span>
+                              </div>
+
+                              {team.linked_entity && (
+                                <div className="flex items-center text-sm text-gray-600">
+                                  <TrendingUp size={16} className="mr-2 text-gray-400" />
+                                  <span className="truncate">{team.linked_entity.entity_name || 'No entity linked'}</span>
+                                </div>
+                              )}
+
+                              {team.members && team.members.length > 0 && (
+                                <div className="mt-3 pt-3 border-t border-gray-100">
+                                  <p className="text-xs font-medium text-gray-500 uppercase mb-2">Team Members</p>
+                                  <div className="space-y-1">
+                                    {team.members.slice(0, 3).map((member, idx) => (
+                                      <div key={idx} className="flex items-center text-sm text-gray-700">
+                                        <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center mr-2">
+                                          <span className="text-xs font-medium text-blue-700">
+                                            {member.first_name?.[0] || member.last_name?.[0] || '?'}
+                                          </span>
+                                        </div>
+                                        <span className="truncate">
+                                          {member.first_name} {member.last_name}
+                                          {member.role && (
+                                            <span className="text-xs text-gray-500 ml-1">({member.role})</span>
+                                          )}
+                                        </span>
+                                      </div>
+                                    ))}
+                                    {team.members.length > 3 && (
+                                      <p className="text-xs text-gray-500 mt-1">
+                                        +{team.members.length - 3} more member{team.members.length - 3 !== 1 ? 's' : ''}
+                                      </p>
+                                    )}
+                                  </div>
+                                </div>
+                              )}
+
+                              <div className="flex items-center justify-between mt-4 pt-3 border-t border-gray-100">
+                                <span className="text-xs text-gray-500">
+                                  Created {new Date(team.created_at).toLocaleDateString()}
+                                </span>
+                                {team.linked_entity?.status && (
+                                  <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
+                                    team.linked_entity.status.toLowerCase() === 'active'
+                                      ? 'bg-green-100 text-green-800'
+                                      : team.linked_entity.status.toLowerCase() === 'completed'
+                                      ? 'bg-blue-100 text-blue-800'
+                                      : 'bg-gray-100 text-gray-800'
+                                  }`}>
+                                    {team.linked_entity.status}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 )}
                 
                 {activeTab === 'progress' && (
