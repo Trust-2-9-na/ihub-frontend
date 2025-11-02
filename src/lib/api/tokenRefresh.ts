@@ -99,7 +99,7 @@ export async function logoutUser(token: string, refreshToken?: string): Promise<
       return false;
     }
 
-    const response = await fetch(`${BASE_URL}/auth/logout`, {
+    const response = await fetch(`${BASE_URL}/logout`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -108,6 +108,8 @@ export async function logoutUser(token: string, refreshToken?: string): Promise<
       body: JSON.stringify({
         refreshToken
       }),
+      // Include backend HttpOnly session_id cookie
+      credentials: 'include',
     });
 
 

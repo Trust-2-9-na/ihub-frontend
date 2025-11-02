@@ -27,30 +27,35 @@ export default function RoleRedirect({
     // Don't redirect while still loading authentication state
     if (isLoading) return;
 
-    // If no user or token after loading is complete, redirect to login
-    if (!user || !token) {
-      window.location.href = fallbackRoute;
-      return;
-    }
-
-    // If no allowed roles specified, allow all authenticated users
-    if (!allowedRoles || allowedRoles.length === 0) {
-      return;
-    }
-
-    // Check if user's role is allowed
-    if (!allowedRoles.includes(user.role as Role)) {
-      // If specific redirect is provided, use it
-      if (redirectTo) {
-        window.location.href = redirectTo;
+    // Wait a bit for auth state to stabilize (important for OAuth redirects)
+    // This prevents premature redirects before ProfileCompletionGuard can show its modal
+    const authCheckTimeout = setTimeout(() => {
+      // If no user or token after a brief stabilization period, redirect to login
+      if (!user || !token) {
+        window.location.href = fallbackRoute;
         return;
       }
 
-      // Otherwise, redirect to user's role-based dashboard
-      const roleDashboard = `/dashboard/${user.role.toLowerCase()}`;
-      window.location.href = roleDashboard;
-      return;
-    }
+      // If no allowed roles specified, allow all authenticated users
+      if (!allowedRoles || allowedRoles.length === 0) {
+        return;
+      }
+
+      // Check if user's role is allowed
+      if (!allowedRoles.includes(user.role as Role)) {
+        // If specific redirect is provided, use it
+        if (redirectTo) {
+          window.location.href = redirectTo;
+          return;
+        }
+
+        // Otherwise, redirect to user's role-based dashboard
+        const roleDashboard = `/dashboard/${user.role.toLowerCase()}`;
+        window.location.href = roleDashboard;
+      }
+    }, 1000); // Wait 1 second for auth state to stabilize
+
+    return () => clearTimeout(authCheckTimeout);
   }, [user, token, isLoading, allowedRoles, redirectTo, fallbackRoute, router]);
 
   // Show loading state while authentication is loading or while redirecting

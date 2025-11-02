@@ -79,6 +79,7 @@ export interface CreateProgressItemRequest {
     entity_id: number;
     phase_name: string;
     status: string;
+    progress_type?: string;
 }
 
 export interface CreateProgressItemResponse {
@@ -143,6 +144,61 @@ export interface GetAllProgressItemsResponse {
     data?: ProgressItem[];
     count?: number;
     status?: number;
+}
+
+export interface GetStudentProgressEntitiesOptions {
+    cohort_id?: number | string;
+    entity_type?: string;
+}
+
+export interface StudentProgressEntitiesResponse {
+    success: boolean;
+    message: string;
+    status?: number;
+    data: any[];
+    count?: number;
+}
+
+export interface GetStudentProgressItemsOptions {
+    cohort_id?: number | string;
+    page?: number | string;
+    limit?: number | string;
+}
+
+export interface StudentUpdateProgressItemRequest {
+    phase_name?: string;
+    student_status?: string;
+    verified_status?: string;
+    weight?: number;
+    due_date?: string;
+    completed_at?: string;
+    assigned_to_id?: number;
+    is_archived?: boolean;
+}
+
+export interface GetStudentTeamProgressOptions {
+    cohort_id?: number | string;
+    page?: number | string;
+    limit?: number | string;
+}
+
+export interface CreateTeamProgressItemRequest {
+    entity_id: number;
+    phase_name: string;
+    status: string;
+    progress_type?: string;
+    team_ref_id?: number;
+    assigned_to_id?: number;
+    weight?: number;
+    due_date?: string;
+}
+
+export interface StudentUpdateTeamProgressItemRequest {
+    phase_name?: string;
+    progress_type?: string;
+    status?: string;
+    weight?: number;
+    due_date?: string;
 }
 
 
@@ -402,15 +458,38 @@ export const systemAdminProgressEntityApi = {
             });
 
             if (response.success && response.data) {
-                // Handle the response structure
-                const progressEntities = response.data.data || response.data;
-                const count = response.data.count || (Array.isArray(progressEntities) ? progressEntities.length : 0);
+                // Normalize various backend response shapes
+                // Possible shapes observed:
+                // 1) { data: { data: [...] , count } }
+                // 2) { data: { entities: [...] } }
+                // 3) { entities: [...] }
+                // 4) [ ... ]
+                const backend = response.data;
+                let entities: any[] | undefined;
+                let count: number | undefined = backend.count;
+
+                if (Array.isArray(backend)) {
+                    entities = backend;
+                    count = backend.length;
+                } else if (Array.isArray(backend?.data)) {
+                    entities = backend.data;
+                    count = backend.count ?? backend.data.length;
+                } else if (Array.isArray(backend?.data?.data)) {
+                    entities = backend.data.data;
+                    count = backend.data.count ?? backend.data.data.length;
+                } else if (Array.isArray(backend?.data?.entities)) {
+                    entities = backend.data.entities;
+                    count = entities ? entities.length : 0;
+                } else if (Array.isArray(backend?.entities)) {
+                    entities = backend.entities;
+                    count = entities ? entities.length : 0;
+                }
 
                 return {
                     success: true,
                     message: response.message || 'Progress entities retrieved successfully',
-                    data: Array.isArray(progressEntities) ? progressEntities : [],
-                    count: count,
+                    data: entities ?? [],
+                    count: count ?? (entities ? entities.length : 0),
                     status: response.status
                 };
             } else {
@@ -984,6 +1063,40 @@ export const supervisorProgressItemApi = {
         }
     },
 
+    async manageProgressItems(
+        itemIds: number[],
+        action: 'archive' | 'unarchive' | 'delete'
+    ): Promise<ManageProgressItemsResponse> {
+        try {
+            console.log(`📦 Supervisor managing progress items: ${action}`, itemIds);
+            const requestBody = { item_ids: itemIds, action: action };
+            const response = await apiClient.request('/api/supervisor/tracking/progress', {
+                method: 'DELETE',
+                requireAuth: true,
+                body: requestBody,
+            });
+            if (response.success) {
+                return {
+                    success: true,
+                    message: response.message || `Action '${action}' performed on selected items successfully`,
+                    status: response.status || 200
+                };
+            }
+            return {
+                success: false,
+                message: response.message || `Failed to ${action} items`,
+                status: response.status || 500
+            };
+        } catch (error: any) {
+            console.error(`❌ Error managing progress items (${action}):`, error);
+            return {
+                success: false,
+                message: error.message || `Failed to ${action} items`,
+                status: 500
+            };
+        }
+    },
+
     async updateProgressItem(
         id: number,
         progressItemData: UpdateProgressItemRequest
@@ -1205,6 +1318,49 @@ export const mentorProgressItemApi = {
             console.error('Error updating progress item:', error.message);
             return createMentorUpdateProgressItemErrorResponse(error, 'Failed to update progress item');
         }
+    },
+
+    /**
+     * GET /api/mentor/team/progress - Get team progress items for mentor
+     * @returns Promise with team progress items
+     */
+    async getTeamProgressItems(): Promise<GetAllProgressItemsResponse> {
+        try {
+            console.log('📤 Mentor fetching team progress items:', {
+                url: '/api/mentor/team/progress'
+            });
+
+            const response = await apiClient.request('/api/mentor/team/progress', {
+                method: 'GET',
+                requireAuth: true,
+            });
+
+            console.log(`📥 Response:`, {
+                success: response.success,
+                status: response.status,
+                message: response.message,
+                count: response.data?.count || 0
+            });
+
+            if (response.success && response.data) {
+                // Handle the response structure
+                const progressItems = response.data.data || response.data;
+                const count = response.data.count || (Array.isArray(progressItems) ? progressItems.length : 0);
+
+                return {
+                    success: true,
+                    message: response.message || 'Team progress items retrieved successfully',
+                    data: Array.isArray(progressItems) ? progressItems : [],
+                    count: count,
+                    status: response.status
+                };
+            } else {
+                throw new Error(response.message || 'Failed to fetch team progress items');
+            }
+        } catch (error: any) {
+            console.error('Error fetching team progress items:', error.message);
+            return createMentorGetAllProgressItemsErrorResponse(error, 'Failed to fetch team progress items');
+        }
     }
 };
 
@@ -1227,39 +1383,67 @@ export const mentorProgressItemApi = {
 
 export const studentProgressEntityApi = {
 
-    async getProgressEntities(): Promise<GetAllProgressEntitiesResponse> {
+    async getProgressEntities(options?: GetStudentProgressEntitiesOptions): Promise<GetAllProgressEntitiesResponse> {
         try {
-            console.log('📤 Student fetching all progress entities:', {
-                url: '/api/student/tracking/progress'
-            });
+            const params = new URLSearchParams();
+            if (options?.cohort_id !== undefined) params.append('cohort_id', options.cohort_id.toString());
+            if (options?.entity_type) params.append('entity_type', options.entity_type);
 
-            const response = await apiClient.request('/api/student/tracking/progress', {
-                method: 'GET',
-                requireAuth: true,
-            });
+            const tryEndpoints = [
+                `/api/student/progress/entities${params.toString() ? `?${params.toString()}` : ''}`,
+                `/api/student/progress${params.toString() ? `?${params.toString()}` : ''}`,
+                `/api/student/tracking/progress${params.toString() ? `?${params.toString()}` : ''}`
+            ];
 
-            console.log(`📥 Response:`, {
-                success: response.success,
-                status: response.status,
-                message: response.message,
-                count: response.data?.count || 0
-            });
+            let lastMessage: string | undefined;
+            for (const endpoint of tryEndpoints) {
+                console.log('📤 Student fetching progress entities:', { url: endpoint, options });
+                const response = await apiClient.request(endpoint, {
+                    method: 'GET',
+                    requireAuth: true,
+                });
 
-            if (response.success && response.data) {
-                // Handle the response structure
-                const progressEntities = response.data.data || response.data;
-                const count = response.data.count || (Array.isArray(progressEntities) ? progressEntities.length : 0);
+                console.log('📥 Response:', {
+                    success: response.success,
+                    status: response.status,
+                    message: response.message
+                });
 
-                return {
-                    success: true,
-                    message: response.message || 'Progress entities retrieved successfully',
-                    data: Array.isArray(progressEntities) ? progressEntities : [],
-                    count: count,
-                    status: response.status
-                };
-            } else {
-                throw new Error(response.message || 'Failed to fetch progress entities');
+                if (response.success && response.data) {
+                    const backend = response.data;
+                    let entities: any[] | undefined;
+                    let count: number | undefined = backend.count;
+
+                    if (Array.isArray(backend)) {
+                        entities = backend;
+                        count = backend.length;
+                    } else if (Array.isArray(backend?.data)) {
+                        entities = backend.data;
+                        count = backend.count ?? backend.data.length;
+                    } else if (Array.isArray(backend?.data?.data)) {
+                        entities = backend.data.data;
+                        count = backend.data.count ?? backend.data.data.length;
+                    } else if (Array.isArray(backend?.data?.entities)) {
+                        entities = backend.data.entities;
+                        count = entities ? entities.length : 0;
+                    } else if (Array.isArray(backend?.entities)) {
+                        entities = backend.entities;
+                        count = entities ? entities.length : 0;
+                    }
+
+                    return {
+                        success: true,
+                        message: response.message || 'Progress entities retrieved successfully',
+                        data: entities ?? [],
+                        count: count ?? (entities ? entities.length : 0),
+                        status: response.status
+                    };
+                }
+
+                lastMessage = response.message || 'Failed to fetch progress entities';
             }
+
+            throw new Error(lastMessage || 'Failed to fetch progress entities');
         } catch (error: any) {
             console.error('Error fetching progress entities:', error.message);
             return createStudentGetAllErrorResponse(error, 'Failed to fetch progress entities');
@@ -1348,6 +1532,200 @@ export const studentProgressItemApi = {
         } catch (error: any) {
             console.error('Error updating progress item:', error.message);
             return createStudentUpdateProgressItemErrorResponse(error, 'Failed to update progress item');
+        }
+    },
+
+    async manageProgressItems(
+        itemIds: number[],
+        action: 'archive' | 'unarchive' | 'delete'
+    ): Promise<ManageProgressItemsResponse> {
+        try {
+            console.log(`📦 Student managing progress items: ${action}`, itemIds);
+            const requestBody = { item_ids: itemIds, action: action };
+            const response = await apiClient.request('/api/student/tracking/progress', {
+                method: 'DELETE',
+                requireAuth: true,
+                body: requestBody,
+            });
+            if (response.success) {
+                return {
+                    success: true,
+                    message: response.message || `Action '${action}' performed on selected items successfully`,
+                    status: response.status || 200
+                };
+            }
+            return {
+                success: false,
+                message: response.message || `Failed to ${action} items`,
+                status: response.status || 500
+            };
+        } catch (error: any) {
+            console.error(`❌ Error managing progress items (${action}):`, error);
+            return {
+                success: false,
+                message: error.message || `Failed to ${action} items`,
+                status: 500
+            };
+        }
+    },
+
+    async updateProgressItemPut(id: number | string, body: StudentUpdateProgressItemRequest): Promise<UpdateProgressItemResponse> {
+        try {
+            const url = `/api/student/progress/${id}`;
+            console.log('📤 Student updating progress item (PUT):', { id, url, body });
+            const response = await apiClient.request(url, {
+                method: 'PUT',
+                requireAuth: true,
+                body,
+            });
+            if (response.success) {
+                return {
+                    success: true,
+                    message: response.message || 'Progress item updated successfully',
+                    data: response.data,
+                    status: response.status,
+                };
+            } else {
+                throw new Error(response.message || 'Failed to update progress item');
+            }
+        } catch (error: any) {
+            console.error('Error updating progress item (PUT):', error.message);
+            return createStudentUpdateProgressItemErrorResponse(error, 'Failed to update progress item');
+        }
+    },
+
+    async getProgressEntitiesWithItems(options?: GetStudentProgressItemsOptions): Promise<StudentProgressEntitiesResponse> {
+        try {
+            const params = new URLSearchParams();
+            if (options?.cohort_id !== undefined) params.append('cohort_id', options.cohort_id.toString());
+            if (options?.page !== undefined) params.append('page', options.page.toString());
+            if (options?.limit !== undefined) params.append('limit', options.limit.toString());
+
+            const endpoint = `/api/student/tracking/progress${params.toString() ? `?${params.toString()}` : ''}`;
+            const response = await apiClient.request(endpoint, { method: 'GET', requireAuth: true });
+
+            if (response.success && response.data) {
+                const backend = response.data;
+                let entities: any[] | undefined;
+                let count: number | undefined = backend.count;
+
+                if (Array.isArray(backend)) {
+                    entities = backend;
+                    count = backend.length;
+                } else if (Array.isArray(backend?.data?.entities)) {
+                    entities = backend.data.entities;
+                    count = backend.data.count ?? (entities ? entities.length : 0);
+                } else if (Array.isArray(backend?.entities)) {
+                    entities = backend.entities;
+                    count = entities ? entities.length : 0;
+                } else if (Array.isArray(backend?.data)) {
+                    entities = backend.data;
+                    count = backend.count ?? backend.data.length;
+                }
+
+                return {
+                    success: true,
+                    message: response.message || 'Fetched progress entities successfully',
+                    data: entities ?? [],
+                    count,
+                    status: response.status,
+                };
+            }
+
+            throw new Error(response.message || 'Failed to fetch progress entities');
+        } catch (error: any) {
+            console.error('Error fetching student progress entities with items:', error.message);
+            return {
+                success: false,
+                message: error.message || 'Failed to fetch progress entities',
+                data: [],
+                status: 500,
+            };
+        }
+    }
+};
+
+export const studentTeamProgressItemApi = {
+    async createTeamProgressItem(data: CreateTeamProgressItemRequest): Promise<CreateProgressItemResponse> {
+        try {
+            const response = await apiClient.request('/api/student/team/progress', {
+                method: 'POST',
+                requireAuth: true,
+                body: data,
+            });
+            if (response.success) {
+                return {
+                    success: true,
+                    message: response.message || 'Team progress item created successfully',
+                    data: response.data,
+                    status: response.status,
+                };
+            } else {
+                throw new Error(response.message || 'Failed to create team progress item');
+            }
+        } catch (error: any) {
+            console.error('Error creating team progress item:', error.message);
+            return createStudentCreateProgressItemErrorResponse(error, 'Failed to create team progress item');
+        }
+    },
+    async updateTeamProgressItemPut(id: number | string, body: StudentUpdateTeamProgressItemRequest): Promise<UpdateProgressItemResponse> {
+        try {
+            const url = `/api/student/team/progress/${id}`;
+            const response = await apiClient.request(url, {
+                method: 'PUT',
+                requireAuth: true,
+                body,
+            });
+            if (response.success) {
+                return {
+                    success: true,
+                    message: response.message || 'Progress item updated successfully',
+                    data: response.data,
+                    status: response.status,
+                };
+            } else {
+                throw new Error(response.message || 'Failed to update team progress item');
+            }
+        } catch (error: any) {
+            console.error('Error updating team progress item (PUT):', error.message);
+            return createStudentUpdateProgressItemErrorResponse(error, 'Failed to update team progress item');
+        }
+    },
+    async getTeamProgressEntities(options?: GetStudentTeamProgressOptions): Promise<StudentProgressEntitiesResponse> {
+        try {
+            const params = new URLSearchParams();
+            if (options?.cohort_id !== undefined) params.append('cohort_id', options.cohort_id.toString());
+            if (options?.page !== undefined) params.append('page', options.page.toString());
+            if (options?.limit !== undefined) params.append('limit', options.limit.toString());
+
+            const endpoint = `/api/student/team/progress${params.toString() ? `?${params.toString()}` : ''}`;
+            const response = await apiClient.request(endpoint, { method: 'GET', requireAuth: true });
+            if (response.success && response.data) {
+                const backend = response.data;
+                let entities: any[] | undefined;
+                let count: number | undefined = backend.count;
+                if (Array.isArray(backend?.data?.entities)) {
+                    entities = backend.data.entities;
+                    count = backend.data.count ?? (entities ? entities.length : 0);
+                } else if (Array.isArray(backend?.entities)) {
+                    entities = backend.entities;
+                    count = entities ? entities.length : 0;
+                } else if (Array.isArray(backend?.data)) {
+                    entities = backend.data;
+                    count = backend.count ?? (entities ? entities.length : 0);
+                }
+                return {
+                    success: true,
+                    message: response.message || 'Fetched team progress entities successfully',
+                    data: entities ?? [],
+                    count,
+                    status: response.status,
+                };
+            }
+            throw new Error(response.message || 'Failed to fetch team progress entities');
+        } catch (error: any) {
+            console.error('Error fetching student team progress entities:', error.message);
+            return { success: false, message: error.message || 'Failed', data: [], status: 500 } as StudentProgressEntitiesResponse;
         }
     }
 };

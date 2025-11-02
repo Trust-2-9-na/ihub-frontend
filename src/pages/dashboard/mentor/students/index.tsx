@@ -5,16 +5,17 @@ import { Student } from '../../../../types/cohort';
 import Header from '../../../../sections/assigned-students/Header';
 import Filters from '../../../../sections/assigned-students/Filters';
 import StudentsTable from '../../../../sections/assigned-students/StudentsTable';
-import NotesModal from '../../../../components/modals/mentor/NotesModal';
-import { Buttons } from '../../../../components/buttons';
+import StudentDetailsModal from '../../../../components/modals/mentor/StudentDetailsModal';
+import { Buttons } from '../../../../components/buttons';
+import { mentorAssignmentApi } from '../../../../lib/api/userAssignments';
+import { fetchMentorCohortMembers } from '../../../../lib/api/cohorts';
 
 export default function AssignedStudentsPage() {
   const [students, setStudents] = useState<Student[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
-  const [showNotesModal, setShowNotesModal] = useState(false);
-  const [newNote, setNewNote] = useState('');
+  const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [filteredStudents, setFilteredStudents] = useState<Student[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -34,119 +35,125 @@ export default function AssignedStudentsPage() {
       setLoading(true);
       setError(null);
 
-      // Mock data - replace with actual API call
-      const mockStudents: Student[] = [
-        {
-          id: 'student-1',
-          name: 'Alice Johnson',
-          email: 'alice.johnson@student.edu',
-          role: 'student',
-          status: 'active',
-          joinedAt: '2024-01-15T00:00:00Z',
-          specialization: 'Computer Science',
-          experience: '2nd Year',
-          department: 'Computer Science',
-          cohortId: 'cohort-1',
-          progress: 75,
-          lastActivity: '2024-01-20T10:30:00Z',
-          currentProject: 'AI Chatbot Development',
-          nextMilestone: 'Complete API Integration',
-          mentorNotes: 'Making excellent progress on the backend implementation'
-        },
-        {
-          id: 'student-2',
-          name: 'Bob Smith',
-          email: 'bob.smith@student.edu',
-          role: 'student',
-          status: 'active',
-          joinedAt: '2024-01-16T00:00:00Z',
-          specialization: 'Data Science',
-          experience: '3rd Year',
-          department: 'Data Science',
-          cohortId: 'cohort-1',
-          progress: 60,
-          lastActivity: '2024-01-19T14:20:00Z',
-          currentProject: 'Machine Learning Pipeline',
-          nextMilestone: 'Data Preprocessing Complete',
-          mentorNotes: 'Needs help with feature engineering'
-        },
-        {
-          id: 'student-3',
-          name: 'Carol Davis',
-          email: 'carol.davis@student.edu',
-          role: 'student',
-          status: 'active',
-          joinedAt: '2024-01-17T00:00:00Z',
-          specialization: 'Software Engineering',
-          experience: '2nd Year',
-          department: 'Engineering',
-          cohortId: 'cohort-1',
-          progress: 90,
-          lastActivity: '2024-01-21T09:15:00Z',
-          currentProject: 'Mobile App Development',
-          nextMilestone: 'App Store Submission',
-          mentorNotes: 'Ready for final review and deployment'
-        },
-        {
-          id: 'student-4',
-          name: 'David Wilson',
-          email: 'david.wilson@student.edu',
-          role: 'student',
-          status: 'active',
-          joinedAt: '2024-01-18T00:00:00Z',
-          specialization: 'Machine Learning',
-          experience: '4th Year',
-          department: 'Computer Science',
-          cohortId: 'cohort-1',
-          progress: 45,
-          lastActivity: '2024-01-18T16:45:00Z',
-          currentProject: 'Deep Learning Research',
-          nextMilestone: 'Model Training Complete',
-          mentorNotes: 'Struggling with hyperparameter tuning'
-        },
-        {
-          id: 'student-5',
-          name: 'Emma Brown',
-          email: 'emma.brown@student.edu',
-          role: 'student',
-          status: 'pending',
-          joinedAt: '2024-01-19T00:00:00Z',
-          specialization: 'Cybersecurity',
-          experience: '1st Year',
-          department: 'Computer Science',
-          cohortId: 'cohort-1',
-          progress: 25,
-          lastActivity: '2024-01-19T11:30:00Z',
-          currentProject: 'Security Assessment Tool',
-          nextMilestone: 'Complete Initial Setup',
-          mentorNotes: 'New student, needs orientation'
-        },
-        {
-          id: 'student-6',
-          name: 'Frank Miller',
-          email: 'frank.miller@student.edu',
-          role: 'student',
-          status: 'inactive',
-          joinedAt: '2024-01-10T00:00:00Z',
-          specialization: 'Web Development',
-          experience: '3rd Year',
-          department: 'Engineering',
-          cohortId: 'cohort-1',
-          progress: 85,
-          lastActivity: '2024-01-15T08:00:00Z',
-          currentProject: 'E-commerce Platform',
-          nextMilestone: 'Performance Optimization',
-          mentorNotes: 'On leave for personal reasons'
-        }
-      ];
+      console.log('📤 Fetching assigned students from API...');
+      const response = await mentorAssignmentApi.getMentorStudentAssignments();
 
-      // Simulate API delay
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      console.log('📥 Raw API response:', response);
+
+      // Handle both response structures: check for success or data presence
+      const hasData = response.success !== false && response.data && response.data.assignments;
       
-      setStudents(mockStudents);
+      if (hasData) {
+        console.log('✅ Assigned students data received:', response.data);
+
+        // Flatten the nested structure: assignments -> cohorts -> students
+        const studentsList: Student[] = [];
+        const cohortIdToSupervisors = new Map<string, any[]>();
+        
+        // First, collect all unique cohort IDs and fetch supervisors for each cohort
+        const cohortIds = new Set<string>();
+        if (response.data.assignments && Array.isArray(response.data.assignments) && response.data.assignments.length > 0) {
+          response.data.assignments.forEach((assignment: any) => {
+            if (assignment.cohorts && Array.isArray(assignment.cohorts) && assignment.cohorts.length > 0) {
+              assignment.cohorts.forEach((cohort: any) => {
+                const cohortId = cohort.cohort_id?.toString();
+                if (cohortId) {
+                  cohortIds.add(cohortId);
+                }
+              });
+            }
+          });
+        }
+        
+        // Fetch supervisors for all cohorts in parallel using mentor endpoint
+        const supervisorsPromises = Array.from(cohortIds).map(async (cohortId) => {
+          try {
+            const members = await fetchMentorCohortMembers(cohortId);
+            return { cohortId, supervisors: members.supervisors };
+          } catch (err) {
+            console.error(`Error fetching supervisors for cohort ${cohortId}:`, err);
+            return { cohortId, supervisors: [] };
+          }
+        });
+        
+        const supervisorsResults = await Promise.all(supervisorsPromises);
+        supervisorsResults.forEach(({ cohortId, supervisors }) => {
+          cohortIdToSupervisors.set(cohortId, supervisors);
+        });
+        
+        // Helper function to find supervisor email by ID
+        const findSupervisorEmail = (supervisorId: number, cohortId: string): string | undefined => {
+          const supervisors = cohortIdToSupervisors.get(cohortId) || [];
+          const supervisor = supervisors.find((s: any) => s.id === supervisorId.toString() || s.id === supervisorId);
+          return supervisor?.email;
+        };
+        
+        if (response.data.assignments && Array.isArray(response.data.assignments) && response.data.assignments.length > 0) {
+          response.data.assignments.forEach((assignment: any) => {
+            if (assignment.cohorts && Array.isArray(assignment.cohorts) && assignment.cohorts.length > 0) {
+              assignment.cohorts.forEach((cohort: any) => {
+                if (cohort.students && Array.isArray(cohort.students) && cohort.students.length > 0) {
+                  cohort.students.forEach((student: any) => {
+                    // Get first proposal's category as specialization and title as current project
+                    const firstProposal = student.proposals && Array.isArray(student.proposals) && student.proposals.length > 0 
+                      ? student.proposals[0] 
+                      : null;
+                    
+                    const cohortId = cohort.cohort_id?.toString();
+                    const supervisorId = student.assigned_by?.id;
+                    // Try to get email from response first, then from cohort members lookup
+                    const supervisorEmail = student.assigned_by?.email || 
+                      (supervisorId && cohortId ? findSupervisorEmail(supervisorId, cohortId) : undefined);
+                    
+                    studentsList.push({
+                      id: student.id.toString(),
+                      name: student.name,
+                      email: student.email,
+                      role: 'student',
+                      status: 'active',
+                      joinedAt: student.assigned_at || new Date().toISOString(),
+                      assignedAt: student.assigned_at || new Date().toISOString(),
+                      cohortId: cohortId || '',
+                      cohortName: cohort.cohort_name,
+                      specialization: firstProposal?.category || undefined,
+                      currentProject: firstProposal?.title || undefined,
+                      assignedBy: student.assigned_by ? {
+                        id: student.assigned_by.id.toString(),
+                        name: student.assigned_by.name,
+                        email: supervisorEmail,
+                      } : undefined,
+                      proposals: student.proposals || [],
+                      // Store raw student data for details modal
+                      rawStudentData: student,
+                    });
+                  });
+                }
+              });
+            }
+          });
+        }
+
+        console.log('✅ Processed students list:', studentsList);
+        console.log('✅ Total students found:', studentsList.length);
+        setStudents(studentsList);
+      } else {
+        console.warn('⚠️ No assignments found or API returned no data');
+        console.warn('⚠️ Response details:', {
+          success: response.success,
+          hasData: !!response.data,
+          hasAssignments: !!(response.data && response.data.assignments),
+          responseKeys: Object.keys(response),
+        });
+        setStudents([]);
+        if (response.message) {
+          setError(response.message);
+        }
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to fetch assigned students');
-      console.error('Error fetching assigned students:', err);
+      const errorMessage = err instanceof Error ? err.message : 'Failed to fetch assigned students';
+      setError(errorMessage);
+      console.error('❌ Error fetching assigned students:', err);
+      setStudents([]);
     } finally {
       setLoading(false);
     }
@@ -187,31 +194,9 @@ export default function AssignedStudentsPage() {
     fetchAssignedStudents();
   };
 
-  const handleAddNote = () => {
-    if (selectedStudent && newNote.trim()) {
-      handleStudentUpdate(selectedStudent.id, {
-        mentorNotes: newNote.trim()
-      });
-      setNewNote('');
-      setShowNotesModal(false);
-      setSelectedStudent(null);
-    }
-  };
-
-  const handleScheduleMeeting = (student: Student) => {
-    // In a real app, this would open a calendar/scheduling interface
-    console.log(`Schedule meeting with ${student.name}`);
-  };
-
-  const handleSendMessage = (student: Student) => {
-    // In a real app, this would open a messaging interface
-    console.log(`Send message to ${student.name}`);
-  };
-
-  const handleOpenNotesModal = (student: Student) => {
+  const handleViewDetails = (student: Student) => {
     setSelectedStudent(student);
-    setNewNote(student.mentorNotes || '');
-    setShowNotesModal(true);
+    setShowDetailsModal(true);
   };
 
   const clearFilters = () => {
@@ -288,19 +273,19 @@ export default function AssignedStudentsPage() {
             hasActiveFilters={hasActiveFilters}
             onClearFilters={clearFilters}
             onStudentUpdate={handleStudentUpdate}
-            onScheduleMeeting={handleScheduleMeeting}
-            onSendMessage={handleSendMessage}
-            onOpenNotesModal={handleOpenNotesModal}
+            onViewDetails={handleViewDetails}
           />
 
-          <NotesModal 
-            isOpen={showNotesModal}
-            student={selectedStudent}
-            note={newNote}
-            onNoteChange={setNewNote}
-            onSave={handleAddNote}
-            onClose={() => setShowNotesModal(false)}
-          />
+          {/* Student Details Modal */}
+          {showDetailsModal && selectedStudent && (
+            <StudentDetailsModal 
+              student={selectedStudent}
+              onClose={() => {
+                setShowDetailsModal(false);
+                setSelectedStudent(null);
+              }}
+            />
+          )}
 
         </div>
       </DashboardLayout>

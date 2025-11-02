@@ -5,8 +5,80 @@
    ***************                                                                              *****************
    **************************************************************************************************************
    *************************************************************************************************************/
-	//System admin code goes here
-	//System admin code goes here
+
+/**
+ * System Admin: Get all teams
+ * 
+ * @returns Promise with teams data including pagination info
+ * 
+ * Example:
+ * ```typescript
+ * const result = await systemAdminTeamApi.getTeams();
+ * if (result.success && result.data) {
+ *   console.log('Teams:', result.data.teams);
+ *   console.log('Total teams:', result.data.total);
+ * }
+ * ```
+ */
+export const systemAdminTeamApi = {
+  async getTeams(): Promise<TeamsApiResponse> {
+    try {
+      console.log('📤 Fetching teams (System Admin):', {
+        url: '/api/admin/team'
+      });
+      
+      const response = await apiClient.request('/api/admin/team', {
+        method: 'GET',
+        requireAuth: true,
+      });
+      
+      console.log(`📥 Response:`, {
+        success: response.success,
+        status: response.status,
+        message: response.message
+      });
+      
+      if (response.success && response.data) {
+        // Backend response structure: { data: { data: [...], limit, page, total, ... }, status, status_code }
+        const nestedData = response.data.data;
+        
+        // Extract teams array and pagination metadata
+        const teams = Array.isArray(nestedData) 
+          ? nestedData 
+          : (Array.isArray(nestedData?.data) ? nestedData.data : []);
+        
+        // Extract pagination metadata from nestedData
+        const paginationData = Array.isArray(nestedData) ? {} : nestedData;
+        
+        return {
+          success: true,
+          message: response.message || 'Teams fetched successfully',
+          data: {
+            teams: teams,
+            limit: paginationData.limit || 10,
+            page: paginationData.page || 1,
+            total: paginationData.total || 0,
+            total_members_all: paginationData.total_members_all || 0,
+            total_unique_members: paginationData.total_unique_members || 0,
+          },
+          status: response.status
+        };
+      } else {
+        throw new Error(response.message || 'Failed to fetch teams');
+      }
+    } catch (error: any) {
+      console.error('Error fetching teams (System Admin):', error.message);
+      // If admin endpoint doesn't exist, fall back to supervisor endpoint
+      // System admins should have access to supervisor endpoints
+      console.log('⚠️ Admin endpoint failed, falling back to supervisor teams API');
+      try {
+        return await supervisorTeamApi.getTeams();
+      } catch (fallbackError: any) {
+        return createGetTeamsErrorResponse(fallbackError, 'Failed to fetch teams');
+      }
+    }
+  }
+};
 
 
 
@@ -17,8 +89,80 @@
    ***************                                                                              *****************
    **************************************************************************************************************
    *************************************************************************************************************/
-	//Operations admin code goes here
-	//Operations admin code goes here
+
+/**
+ * Operations Admin: Get all teams
+ * 
+ * @returns Promise with teams data including pagination info
+ * 
+ * Example:
+ * ```typescript
+ * const result = await operationsAdminTeamApi.getTeams();
+ * if (result.success && result.data) {
+ *   console.log('Teams:', result.data.teams);
+ *   console.log('Total teams:', result.data.total);
+ * }
+ * ```
+ */
+export const operationsAdminTeamApi = {
+  async getTeams(): Promise<TeamsApiResponse> {
+    try {
+      console.log('📤 Fetching teams (Operations Admin):', {
+        url: '/api/admin/team'
+      });
+      
+      const response = await apiClient.request('/api/admin/team', {
+        method: 'GET',
+        requireAuth: true,
+      });
+      
+      console.log(`📥 Response:`, {
+        success: response.success,
+        status: response.status,
+        message: response.message
+      });
+      
+      if (response.success && response.data) {
+        // Backend response structure: { data: { data: [...], limit, page, total, ... }, status, status_code }
+        const nestedData = response.data.data;
+        
+        // Extract teams array and pagination metadata
+        const teams = Array.isArray(nestedData) 
+          ? nestedData 
+          : (Array.isArray(nestedData?.data) ? nestedData.data : []);
+        
+        // Extract pagination metadata from nestedData
+        const paginationData = Array.isArray(nestedData) ? {} : nestedData;
+        
+        return {
+          success: true,
+          message: response.message || 'Teams fetched successfully',
+          data: {
+            teams: teams,
+            limit: paginationData.limit || 10,
+            page: paginationData.page || 1,
+            total: paginationData.total || 0,
+            total_members_all: paginationData.total_members_all || 0,
+            total_unique_members: paginationData.total_unique_members || 0,
+          },
+          status: response.status
+        };
+      } else {
+        throw new Error(response.message || 'Failed to fetch teams');
+      }
+    } catch (error: any) {
+      console.error('Error fetching teams (Operations Admin):', error.message);
+      // If admin endpoint doesn't exist, fall back to supervisor endpoint
+      // Operations admins should have access to supervisor endpoints
+      console.log('⚠️ Admin endpoint failed, falling back to supervisor teams API');
+      try {
+        return await supervisorTeamApi.getTeams();
+      } catch (fallbackError: any) {
+        return createGetTeamsErrorResponse(fallbackError, 'Failed to fetch teams');
+      }
+    }
+  }
+};
 
 
 
@@ -126,6 +270,13 @@ export interface BulkTeamActionResponse {
   success: boolean;
   message: string;
   data?: any;
+  status?: number;
+}
+
+export interface StudentTeamListResponse {
+  success: boolean;
+  message: string;
+  data: { team_id: number; name: string; members?: { user_id: number; role: string }[] }[];
   status?: number;
 }
 
@@ -324,12 +475,6 @@ export const supervisorTeamApi = {
       const response = await apiClient.request('/api/supervisor/team', {
         method: 'GET',
         requireAuth: true,
-      });
-      
-      console.log(`📥 Response:`, {
-        success: response.success,
-        status: response.status,
-        message: response.message
       });
       
       if (response.success && response.data) {
@@ -706,6 +851,31 @@ export const supervisorTeamApi = {
   }
 };
 
+export const studentTeamApi = {
+  async getTeams(): Promise<StudentTeamListResponse> {
+    try {
+      const response = await apiClient.request('/api/student/team', {
+        method: 'GET',
+        requireAuth: true,
+      });
+      if (response.success) {
+        const backend = response.data;
+        // Backend may return { data: { data: [...] } } or { data: [...] }
+        const inner = Array.isArray(backend?.data?.data) ? backend.data.data : (Array.isArray(backend?.data) ? backend.data : []);
+        const teams = inner.map((t: any) => ({ 
+          team_id: t.team_id ?? t.TeamID, 
+          name: t.name ?? t.Name,
+          members: Array.isArray(t.members ?? t.Members) ? (t.members ?? t.Members).map((m: any) => ({ user_id: m.user_id ?? m.UserID, role: m.role ?? m.Role })) : undefined
+        })).filter((t: any) => t.team_id && t.name);
+        return { success: true, message: response.message || 'Success', data: teams, status: response.status };
+      }
+      throw new Error(response.message || 'Failed to fetch teams');
+    } catch (error: any) {
+      return { success: false, message: error.message || 'Failed to fetch teams', data: [] };
+    }
+  }
+};
+
 
 
 
@@ -717,8 +887,59 @@ export const supervisorTeamApi = {
    ***************                                                                              *****************
    ************************************************************************************************************** 
    *************************************************************************************************************/
-	//Mentor code goes here
-	//Mentor code goes here
+
+// Mentor Team API - Get teams assigned to mentor
+export const mentorTeamApi = {
+  async getTeams(): Promise<{ success: boolean; data?: Team[]; message?: string; status?: number }> {
+    try {
+      console.log('📤 Mentor fetching teams:', {
+        url: '/api/mentor/team'
+      });
+
+      const response = await apiClient.request('/api/mentor/team', {
+        method: 'GET',
+        requireAuth: true,
+      });
+
+      console.log(`📥 Response:`, {
+        success: response.success,
+        status: response.status,
+        message: response.message
+      });
+
+      if (response.success && response.data) {
+        // Handle different response structures
+        let teams: Team[] = [];
+        const nestedData = response.data.data || response.data;
+        
+        if (Array.isArray(nestedData)) {
+          teams = nestedData;
+        } else if (Array.isArray(nestedData?.teams)) {
+          teams = nestedData.teams;
+        } else if (Array.isArray(nestedData?.data)) {
+          teams = nestedData.data;
+        }
+
+        return {
+          success: true,
+          data: teams,
+          message: response.message || 'Teams retrieved successfully',
+          status: response.status
+        };
+      }
+
+      return {
+        success: false,
+        message: response.message || 'Failed to fetch teams',
+        status: response.status || 500
+      };
+
+    } catch (error: any) {
+      console.error('Error fetching mentor teams:', error.message);
+      return createErrorResponse(error, 'Failed to fetch teams');
+    }
+  }
+};
 
 
 

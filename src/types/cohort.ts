@@ -13,11 +13,25 @@ export interface User {
 
 export interface Student extends User {
   cohortId?: string;
+  cohortName?: string;
   progress?: number;
   lastActivity?: string;
   currentProject?: string;
   nextMilestone?: string;
   mentorNotes?: string;
+  assignedAt?: string;
+  assignedBy?: {
+    id: string;
+    name: string;
+    email?: string;
+  };
+  proposals?: Array<{
+    proposal_id: number;
+    title: string;
+    category: string;
+    status: string;
+  }>;
+  rawStudentData?: any; // Store full student data for details modal
 }
 
 export interface Cohort {

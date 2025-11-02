@@ -1,4 +1,5 @@
 import React from 'react';
+import { Eye } from 'lucide-react';
 import { Student } from '../../types/cohort';
 import { Buttons } from '../../components/buttons/index';
 
@@ -7,9 +8,7 @@ interface StudentsTableProps {
   hasActiveFilters: boolean;
   onClearFilters: () => void;
   onStudentUpdate: (studentId: string, updates: Partial<Student>) => void;
-  onScheduleMeeting: (student: Student) => void;
-  onSendMessage: (student: Student) => void;
-  onOpenNotesModal: (student: Student) => void;
+  onViewDetails: (student: Student) => void;
 }
 
 export default function StudentsTable({
@@ -17,9 +16,7 @@ export default function StudentsTable({
   hasActiveFilters,
   onClearFilters,
   onStudentUpdate,
-  onScheduleMeeting,
-  onSendMessage,
-  onOpenNotesModal
+  onViewDetails
 }: StudentsTableProps) {
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('en-US', {
@@ -131,7 +128,10 @@ export default function StudentsTable({
                   Current Project
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Progress
+                  Assigned At
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Assigned By
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Status
@@ -152,7 +152,17 @@ export default function StudentsTable({
                       </div>
                       <div>
                         <div className="text-sm font-medium text-gray-900">{student.name}</div>
-                        <div className="text-sm text-gray-500">{student.email}</div>
+                        {student.email ? (
+                          <a 
+                            href={`mailto:${student.email}`}
+                            className="text-sm text-blue-600 hover:text-blue-800 hover:underline transition-colors"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            {student.email}
+                          </a>
+                        ) : (
+                          <div className="text-sm text-gray-500">No email available</div>
+                        )}
                       </div>
                     </div>
                   </td>
@@ -160,30 +170,44 @@ export default function StudentsTable({
                   {/* Specialization */}
                   <td className="px-6 py-4 whitespace-nowrap">
                     <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                      {student.specialization}
+                      {student.specialization || 'N/A'}
                     </span>
                   </td>
 
                   {/* Current Project */}
                   <td className="px-6 py-4">
-                    <div className="text-sm text-gray-900 max-w-xs truncate">
+                    <div className="text-sm text-gray-900 max-w-xs truncate" title={student.currentProject || ''}>
                       {student.currentProject || 'No active project'}
                     </div>
                   </td>
 
-                  {/* Progress */}
+                  {/* Assigned At */}
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="flex items-center">
-                      <div className="w-16 bg-gray-200 rounded-full h-2 mr-2">
-                        <div
-                          className={`h-2 rounded-full ${getProgressBgColor(student.progress || 0)}`}
-                          style={{ width: `${student.progress || 0}%` }}
-                        ></div>
-                      </div>
-                      <span className={`text-sm font-medium ${getProgressColor(student.progress || 0)}`}>
-                        {student.progress || 0}%
-                      </span>
+                    <div className="text-sm text-gray-900">
+                      {student.assignedAt ? formatDate(student.assignedAt) : 'N/A'}
                     </div>
+                  </td>
+
+                  {/* Assigned By */}
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    {student.assignedBy ? (
+                      <div>
+                        <div className="text-sm font-medium text-gray-900">{student.assignedBy.name}</div>
+                        {student.assignedBy.email ? (
+                          <a 
+                            href={`mailto:${student.assignedBy.email}`}
+                            className="text-sm text-blue-600 hover:text-blue-800 hover:underline transition-colors"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            {student.assignedBy.email}
+                          </a>
+                        ) : (
+                          <span className="text-sm text-gray-400">No email available</span>
+                        )}
+                      </div>
+                    ) : (
+                      <span className="text-sm text-gray-400">N/A</span>
+                    )}
                   </td>
 
                   {/* Status */}
@@ -195,30 +219,12 @@ export default function StudentsTable({
 
                   {/* Actions */}
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                    <div className="flex items-center justify-end space-x-2">
-                      <Buttons onClick={() => onOpenNotesModal(student)}
+                    <div className="flex items-center justify-end">
+                      <Buttons onClick={() => onViewDetails(student)}
                         className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                        title="Add/Edit Notes"
+                        title="View Details"
                       >
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                        </svg>
-                      </Buttons>
-                      <Buttons onClick={() => onScheduleMeeting(student)}
-                        className="p-2 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors"
-                        title="Schedule Meeting"
-                      >
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                        </svg>
-                      </Buttons>
-                      <Buttons onClick={() => onSendMessage(student)}
-                        className="p-2 text-gray-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
-                        title="Send Message"
-                      >
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                        </svg>
+                        <Eye size={20} />
                       </Buttons>
                     </div>
                   </td>

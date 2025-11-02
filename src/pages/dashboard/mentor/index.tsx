@@ -1,25 +1,48 @@
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/router';
 import DashboardLayout from '../../../layouts/DashboardLayout';
 import ProtectedRoute from '../../../guards/ProtectedRoute';
 import ProfileCompletionGuard from '../../../components/guards/ProfileCompletionGuard';
 import { Student } from '../../../types/cohort';
 import { Buttons } from '../../../components/buttons/index';
+import { getMentorCohorts, CohortAPI } from '../../../lib/api/cohorts';
 
 export default function MentorDashboardPage() {
+  const router = useRouter();
   const [students, setStudents] = useState<Student[]>([]);
+  const [cohorts, setCohorts] = useState<CohortAPI[]>([]);
+  const [cohortsLoading, setCohortsLoading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState({
     totalStudents: 0,
     activeStudents: 0,
     pendingStudents: 0,
-    averageProgress: 0,
     upcomingMeetings: 0,
     recentActivities: 0
   });
 
   useEffect(() => {
     fetchDashboardData();
+    fetchCohorts();
   }, []);
+
+  const fetchCohorts = async () => {
+    try {
+      setCohortsLoading(true);
+      const mentorCohorts = await getMentorCohorts();
+      setCohorts(mentorCohorts);
+      console.log('✅ Mentor cohorts loaded:', mentorCohorts.length);
+    } catch (err: any) {
+      console.error('❌ Error fetching mentor cohorts:', err);
+      setCohorts([]);
+    } finally {
+      setCohortsLoading(false);
+    }
+  };
+
+  const handleViewCohort = (cohortId: string | number) => {
+    router.push(`/dashboard/mentor/cohorts/${cohortId}`);
+  };
 
   const fetchDashboardData = async () => {
     try {
@@ -131,7 +154,6 @@ export default function MentorDashboardPage() {
         totalStudents,
         activeStudents,
         pendingStudents,
-        averageProgress,
         upcomingMeetings: 3, // Mock data
         recentActivities: 8 // Mock data
       });
@@ -290,21 +312,75 @@ export default function MentorDashboardPage() {
               </div>
             </div>
 
-            {/* Average Progress */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-              <div className="flex items-center">
-                <div className="flex-shrink-0">
-                  <div className="w-8 h-8 bg-yellow-100 rounded-lg flex items-center justify-center">
-                    <svg className="w-5 h-5 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                    </svg>
+            {/* View Students Proposals / Cohorts */}
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 cursor-pointer hover:shadow-md transition-shadow"
+              onClick={() => {
+                if (cohorts.length > 0) {
+                  router.push('/dashboard/mentor/cohorts');
+                }
+              }}
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center">
+                  <div className="flex-shrink-0">
+                    <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                      <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                      </svg>
+                    </div>
+                  </div>
+                  <div className="ml-4">
+                    <p className="text-sm font-medium text-gray-500">View Students Proposals</p>
+                    <p className="text-2xl font-semibold text-gray-900">
+                      {cohortsLoading ? '...' : cohorts.length}
+                    </p>
+                    <p className="text-xs text-gray-400 mt-1">Cohorts</p>
                   </div>
                 </div>
-                <div className="ml-4">
-                  <p className="text-sm font-medium text-gray-500">Average Progress</p>
-                  <p className="text-2xl font-semibold text-gray-900">{stats.averageProgress}%</p>
-                </div>
+                {cohorts.length > 0 && (
+                  <div className="text-blue-600">
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    </svg>
+                  </div>
+                )}
               </div>
+              {cohorts.length > 0 && (
+                <div className="mt-4 pt-4 border-t border-gray-200">
+                  <div className="space-y-2 max-h-32 overflow-y-auto">
+                    {cohorts.slice(0, 3).map((cohort) => (
+                      <div
+                        key={cohort.cohort_id || cohort.id}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleViewCohort(cohort.cohort_id || cohort.id);
+                        }}
+                        className="flex items-center justify-between p-2 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
+                      >
+                        <div className="flex items-center space-x-2">
+                          <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                          <span className="text-sm font-medium text-gray-700 truncate max-w-[200px]">
+                            {cohort.name}
+                          </span>
+                        </div>
+                        <span className="text-xs text-gray-500">
+                          {cohort.students?.length || 0} students
+                        </span>
+                      </div>
+                    ))}
+                    {cohorts.length > 3 && (
+                      <div className="text-xs text-blue-600 font-medium text-center pt-2">
+                        +{cohorts.length - 3} more cohort{cohorts.length - 3 > 1 ? 's' : ''}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+              {!cohortsLoading && cohorts.length === 0 && (
+                <div className="mt-4 pt-4 border-t border-gray-200">
+                  <p className="text-xs text-gray-500 text-center">No cohorts assigned</p>
+                </div>
+              )}
             </div>
 
             {/* Upcoming Meetings */}

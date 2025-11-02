@@ -665,8 +665,83 @@ export const supervisorAssignmentApi = {
    
 // Mentor Assignment APIs
 export const mentorAssignmentApi = {
-  // No mentor-specific assignment operations yet
-  // Mentors are assigned by supervisors (see supervisorAssignmentApi)
+  /**
+   * GET /api/mentor/list/students - Get mentor-student assignments
+   * Returns students assigned to the authenticated mentor, optionally filtered by cohort
+   */
+  async getMentorStudentAssignments(params?: { cohort_id?: string | number; mentor_id?: string | number }): Promise<{
+    success: boolean;
+    data?: {
+      assignments: Array<{
+        mentor: { id: number; name: string; email: string };
+        cohorts: Array<{
+          cohort_id: number;
+          cohort_name: string;
+          students: Array<{
+            id: number;
+            name: string;
+            email: string;
+            assigned_at: string;
+            assigned_by?: { id: number; name: string };
+          }>;
+        }>;
+      }>;
+      count: number;
+    };
+    message?: string;
+    status?: number;
+  }> {
+    try {
+      const queryParams = new URLSearchParams();
+      if (params?.cohort_id) {
+        queryParams.append('cohort_id', params.cohort_id.toString());
+      }
+      if (params?.mentor_id) {
+        queryParams.append('mentor_id', params.mentor_id.toString());
+      }
+
+      const endpoint = `/api/mentor/list/students${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+      console.log('📤 Fetching mentor-student assignments:', { endpoint, params });
+
+      const response = await apiClient.request<any>(endpoint, {
+        method: 'GET',
+        requireAuth: true,
+      });
+
+      console.log('📥 Raw apiClient response:', response);
+
+      // apiClient.request wraps the backend response in { success, data: <backendResponse> }
+      // So response.data is the entire backend response: { data: {...}, status: "...", status_code: 200 }
+      // We need to extract response.data.data to get the actual assignments data
+      const backendResponse = response.data;
+      const assignmentsData = backendResponse?.data || backendResponse;
+
+      // Handle both response structures: nested data or direct data
+      const isSuccess = response.success === true && (
+        assignmentsData?.assignments || 
+        assignmentsData?.count !== undefined
+      );
+
+      if (isSuccess && assignmentsData) {
+        console.log('✅ Mentor-student assignments fetched successfully:', assignmentsData);
+        return {
+          success: true,
+          data: assignmentsData,
+          message: backendResponse?.status || response.message || 'Mentor-student assignments fetched successfully',
+          status: backendResponse?.status_code || response.status,
+        };
+      }
+
+      return {
+        success: false,
+        message: backendResponse?.status || response.message || 'Failed to fetch mentor-student assignments',
+        status: backendResponse?.status_code || response.status,
+      };
+    } catch (error: any) {
+      console.error('❌ Error fetching mentor-student assignments:', error);
+      return createErrorResponse(error, 'Failed to fetch mentor-student assignments');
+    }
+  },
 };
 
 

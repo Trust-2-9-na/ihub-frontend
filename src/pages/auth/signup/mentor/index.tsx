@@ -259,6 +259,7 @@ export default function MentorSignup() {
                     onError={handleGoogleError}
                     className="w-full"
                     size="lg"
+                    role="mentor"
                   />
                 </form>
               </div>

@@ -139,11 +139,15 @@ export default function NotificationsPage() {
         
         setToast({ message: 'Notification marked as unread', type: 'success' });
       } else {
-        setToast({ message: 'Failed to mark notification as unread', type: 'error' });
+        // Backend doesn't support mark as unread, so show info message
+        setToast({ 
+          message: response.message || 'Mark as unread is not supported by the backend', 
+          type: 'info' 
+        });
       }
     } catch (error) {
       console.error('Error marking notification as unread:', error);
-      setToast({ message: 'Failed to mark notification as unread', type: 'error' });
+      setToast({ message: 'Mark as unread is not supported by the backend', type: 'info' });
     }
   };
 
@@ -172,11 +176,18 @@ export default function NotificationsPage() {
         
         setToast({ message: 'Notification archived', type: 'success' });
       } else {
-        setToast({ message: 'Failed to archive notification', type: 'error' });
+        // Backend doesn't support archive, so show info message
+        setToast({ 
+          message: response.message || 'Archive is not supported by the backend. You can delete notifications instead.', 
+          type: 'info' 
+        });
       }
     } catch (error) {
       console.error('Error archiving notification:', error);
-      setToast({ message: 'Failed to archive notification', type: 'error' });
+      setToast({ 
+        message: 'Archive is not supported by the backend. You can delete notifications instead.', 
+        type: 'info' 
+      });
     }
   };
 
@@ -269,7 +280,15 @@ export default function NotificationsPage() {
         setSelectedNotifications([]);
         setToast({ message: `Bulk ${action.replace('_', ' ')} completed`, type: 'success' });
       } else {
-        setToast({ message: `Failed to perform bulk ${action.replace('_', ' ')}`, type: 'error' });
+        // Check if it's an unsupported action (501 status)
+        if (response.status === 501) {
+          setToast({ 
+            message: response.message || `${action.replace('_', ' ')} is not supported by the backend`, 
+            type: 'info' 
+          });
+        } else {
+          setToast({ message: `Failed to perform bulk ${action.replace('_', ' ')}`, type: 'error' });
+        }
       }
     } catch (error) {
       console.error(`Error performing bulk ${action}:`, error);
@@ -344,7 +363,7 @@ export default function NotificationsPage() {
             </div>
 
             {/* Stats */}
-            {stats && <NotificationStats stats={stats} loading={statsLoading} />}
+            {stats && <NotificationStatsComponent stats={stats} loading={statsLoading} />}
 
             {/* Filters */}
             <NotificationFiltersComponent

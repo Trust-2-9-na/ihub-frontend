@@ -22,7 +22,7 @@ export default function ProfileCompletionGuard({
   const [freshUserData, setFreshUserData] = useState<User | null>(null);
 
   // Helper function to get user_id from user object (same as ProfileCompletionModal)
-  const getUserDatabaseId = (user: any): string => {
+  const getUserDatabaseId = (user: User): string => {
     if (user.user_id && typeof user.user_id === 'number') {
       return user.user_id.toString();
     }
@@ -74,18 +74,32 @@ export default function ProfileCompletionGuard({
 
       if (response.success) {
         // Parse the response data (same logic as ProfileCompletionModal)
-        let profileData: any;
+        let profileData: User | null = null;
         
-        if (response.data && (response.data as any).profiles && Array.isArray((response.data as any).profiles) && (response.data as any).profiles.length > 0) {
-          profileData = (response.data as any).profiles[0];
-        } else if (response.data && response.data.profile) {
-          profileData = response.data.profile;
-        } else if (response.data && (response.data as any).data && (response.data as any).data.profiles && Array.isArray((response.data as any).data.profiles) && (response.data as any).data.profiles.length > 0) {
-          profileData = (response.data as any).data.profiles[0];
+        // Type guard helper to check if data has profiles array
+        const hasProfiles = (data: unknown): data is { profiles: User[] } => {
+          return typeof data === 'object' && data !== null && 'profiles' in data && Array.isArray((data as { profiles: unknown[] }).profiles);
+        };
+        
+        // Type guard helper to check if data has nested data.profiles
+        const hasNestedProfiles = (data: unknown): data is { data: { profiles: User[] } } => {
+          return typeof data === 'object' && data !== null && 'data' in data 
+            && typeof (data as { data: unknown }).data === 'object' 
+            && (data as { data: unknown }).data !== null
+            && 'profiles' in ((data as { data: { profiles: unknown[] } }).data)
+            && Array.isArray(((data as { data: { profiles: unknown[] } }).data).profiles);
+        };
+        
+        if (response.data && hasProfiles(response.data) && response.data.profiles.length > 0) {
+          profileData = response.data.profiles[0];
+        } else if (response.data && 'profile' in response.data && response.data.profile) {
+          profileData = response.data.profile as User;
+        } else if (response.data && hasNestedProfiles(response.data) && response.data.data.profiles.length > 0) {
+          profileData = response.data.data.profiles[0];
         } else if (response.user) {
           profileData = response.user;
         } else if (response.data) {
-          profileData = response.data;
+          profileData = response.data as User;
         } else {
           console.warn('⚠️ No valid profile data found, using original user data');
           return user;
@@ -129,18 +143,30 @@ export default function ProfileCompletionGuard({
     // Only run on client side
     if (typeof window === "undefined") return;
 
-    // Don't check while loading auth
-    if (isLoading) return;
-
-    // If no user, let other guards handle redirect
-    if (!user) {
-      setIsChecking(false);
+    // Don't check while loading auth - wait for auth state to stabilize
+    if (isLoading) {
+      setIsChecking(true);
       return;
+    }
+
+    // If no user after loading is complete, let other guards handle redirect
+    // But don't return early while checking - wait for auth to fully load
+    if (!user) {
+      // Give auth a moment to stabilize (important for Google OAuth redirects)
+      const checkAuthStabilized = setTimeout(() => {
+        if (!user) {
+          setIsChecking(false);
+        }
+      }, 1000); // Wait 1 second for auth state to stabilize (same as RoleRedirect)
+      
+      return () => clearTimeout(checkAuthStabilized);
     }
 
     // Fetch fresh profile data and check completion
     const checkProfileCompletion = async () => {
       console.log('🔍 ProfileCompletionGuard: Checking profile completion for user:', user);
+      
+      setIsChecking(true);
       
       const freshData = await fetchFreshProfileData();
       setFreshUserData(freshData);

@@ -34,7 +34,6 @@ export function useNotifications(filters?: NotificationFilters) {
 
   const loadStats = useCallback(async () => {
     try {
-      console.log('🔄 Loading notification stats...');
       const response = await notificationApi.getNotificationStats();
       
       if (response.success && response.data) {
@@ -50,7 +49,6 @@ export function useNotifications(filters?: NotificationFilters) {
 
   const loadUnreadCount = useCallback(async () => {
     try {
-      console.log('🔄 Loading unread count...');
       const response = await notificationApi.getUnreadCount();
       
       if (response.success && response.data) {

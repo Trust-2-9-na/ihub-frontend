@@ -268,6 +268,7 @@ export default function SupervisorSignup() {
                     onError={handleGoogleError}
                     className="w-full"
                     size="lg"
+                    role="supervisor"
                   />
                 </form>
               </div>

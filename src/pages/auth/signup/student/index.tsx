@@ -265,6 +265,7 @@ export default function StudentSignup() {
                     onError={handleGoogleError}
                     className="w-full"
                     size="lg"
+                    role="student"
                   />
                 </form>
               </div>
