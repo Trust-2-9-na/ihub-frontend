@@ -5,6 +5,7 @@ import { useAuth } from '../../../../../context/AuthContext';
 import PrivilegeGuard from '../../../../../components/guards/PrivilegeGuard';
 import Toast from '../../../../../components/common/Toast';
 import { Buttons } from '../../../../../components/buttons/index';
+import { adminActivityLogsApi, AuditLog } from '../../../../../lib/api/activity-logs';
 import { 
   Shield, 
   Activity, 
@@ -14,82 +15,28 @@ import {
   Calendar,
   User,
   Clock,
-  Eye
+  X
 } from 'lucide-react';
 
-// Mock activity logs data
-const mockActivityLogs = [
-  {
-    id: '1',
-    timestamp: '2024-10-15T10:30:00Z',
-    userId: 'user-123',
-    userName: 'John Doe',
-    userRole: 'student',
-    action: 'login',
-    description: 'User logged into the system',
-    ipAddress: '192.168.1.100',
-    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-    status: 'success',
-    details: { sessionId: 'sess_abc123' }
-  },
-  {
-    id: '2',
-    timestamp: '2024-10-15T10:25:00Z',
-    userId: 'admin-456',
-    userName: 'Jane Smith',
-    userRole: 'admin',
-    action: 'user_create',
-    description: 'Created new user account',
-    ipAddress: '192.168.1.101',
-    userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36',
-    status: 'success',
-    details: { createdUserId: 'user-789', userType: 'supervisor' }
-  },
-  {
-    id: '3',
-    timestamp: '2024-10-15T10:20:00Z',
-    userId: 'user-456',
-    userName: 'Bob Johnson',
-    userRole: 'mentor',
-    action: 'proposal_submit',
-    description: 'Submitted project proposal',
-    ipAddress: '192.168.1.102',
-    userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36',
-    status: 'success',
-    details: { proposalId: 'prop_xyz789', cohortId: 'cohort_123' }
-  },
-  {
-    id: '4',
-    timestamp: '2024-10-15T10:15:00Z',
-    userId: 'user-789',
-    userName: 'Alice Brown',
-    userRole: 'student',
-    action: 'login',
-    description: 'Failed login attempt',
-    ipAddress: '192.168.1.103',
-    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-    status: 'failed',
-    details: { reason: 'Invalid password', attempts: 3 }
-  },
-  {
-    id: '5',
-    timestamp: '2024-10-15T10:10:00Z',
-    userId: 'admin-789',
-    userName: 'Mike Wilson',
-    userRole: 'admin',
-    action: 'cohort_update',
-    description: 'Updated cohort information',
-    ipAddress: '192.168.1.104',
-    userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36',
-    status: 'success',
-    details: { cohortId: 'cohort_456', changes: ['name', 'endDate'] }
-  }
-];
+// Interface for transformed log data that matches component expectations
+interface TransformedLog {
+  id: string;
+  timestamp: string;
+  userId: string | number;
+  userName: string;
+  userRole: string;
+  action: string;
+  description: string;
+  ipAddress: string;
+  userAgent: string;
+  status: string;
+  details: Record<string, any>;
+}
 
 export default function SystemAdminLogsPage() {
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
-  const [logs, setLogs] = useState(mockActivityLogs);
+  const [logs, setLogs] = useState<TransformedLog[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -105,24 +52,76 @@ export default function SystemAdminLogsPage() {
     console.log('SystemAdminLogsPage - User role:', user?.role);
   }
 
+  // Transform API audit log to component's expected format
+  const transformAuditLog = (auditLog: AuditLog): TransformedLog => {
+    const description = auditLog?.description ?? '';
+    const action = auditLog?.action ?? 'unknown_action';
+    const ip = auditLog?.ip_address ?? '';
+    const ua = auditLog?.user_agent ?? '';
+
+    // Infer status from description keywords
+    let status = 'success';
+    const descLower = description.toLowerCase();
+    if (descLower.includes('failed') || descLower.includes('error') || descLower.includes('invalid')) {
+      status = 'failed';
+    } else if (descLower.includes('warning')) {
+      status = 'warning';
+    } else if (descLower.includes('info')) {
+      status = 'info';
+    }
+
+    // Infer user role from action or description
+    let userRole = 'user';
+    const actionLower = action.toLowerCase();
+    if (actionLower.includes('admin') || descLower.includes('admin')) {
+      userRole = 'admin';
+    } else if (actionLower.includes('student') || descLower.includes('student')) {
+      userRole = 'student';
+    } else if (actionLower.includes('supervisor') || descLower.includes('supervisor')) {
+      userRole = 'supervisor';
+    } else if (actionLower.includes('mentor') || descLower.includes('mentor')) {
+      userRole = 'mentor';
+    }
+
+    return {
+      id: String(auditLog?.id ?? ''),
+      timestamp: auditLog?.created_at ?? new Date().toISOString(),
+      userId: auditLog?.user_id ?? '',
+      userName: `User ${auditLog?.user_id ?? ''}`,
+      userRole,
+      action,
+      description,
+      ipAddress: ip,
+      userAgent: ua,
+      status,
+      details: {}
+    };
+  };
+
   // Load logs from API
   const loadLogs = async () => {
     setLoading(true);
     setError(null);
     
     try {
-      // TODO: Replace with actual API call
-      // const response = await systemAdminLogsApi.getLogs();
-      // setLogs(response.data);
+      const response = await adminActivityLogsApi.getAuditLogs();
       
-      // Simulate API delay
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      setToast({ message: 'Activity logs loaded successfully!', type: 'success' });
+      if (response.success && response.data && response.data.logs) {
+        // Transform API logs to component's expected format
+        const transformedLogs = response.data.logs.map(transformAuditLog);
+        setLogs(transformedLogs);
+        setToast({ 
+          message: response.message || 'Activity logs loaded successfully!', 
+          type: 'success' 
+        });
+      } else {
+        throw new Error(response.message || 'Failed to load activity logs');
+      }
     } catch (err: any) {
       console.error('Failed to load logs:', err);
       setError(err.message || 'Failed to load activity logs');
       setToast({ message: 'Failed to load activity logs', type: 'error' });
+      setLogs([]); // Clear logs on error
     } finally {
       setLoading(false);
     }
@@ -422,7 +421,7 @@ export default function SystemAdminLogsPage() {
                               <div className="flex-shrink-0 h-8 w-8">
                                 <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center">
                                   <span className="text-sm font-medium text-blue-600">
-                                    {log.userName.split(' ').map(n => n[0]).join('')}
+                                    {log.userName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase()}
                                   </span>
                                 </div>
                               </div>

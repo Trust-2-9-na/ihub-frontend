@@ -6,9 +6,10 @@ import { useAuth } from '../../../../../context/AuthContext';
 import PrivilegeGuard from '../../../../../components/guards/PrivilegeGuard';
 import Toast from '../../../../../components/common/Toast';
 import { Buttons } from '../../../../../components/buttons/index';
-import { adminProposalApi } from '../../../../../lib/api/proposals';
+import { operationsAdminProposalApi } from '../../../../../lib/api/proposals';
 import { ProposalSubmission } from '../../../../../types/proposal';
 import { fetchCohorts as fetchCohortsAPI, transformCohortAPI, assignStudentsToCohort } from '../../../../../lib/api/cohorts';
+import { tokenStorage } from '../../../../../lib/utils/tokenStorage';
 import {
     ArrowLeft,
     Download,
@@ -23,7 +24,8 @@ import {
     DollarSign,
     CalendarDays,
     File,
-    ExternalLink
+    ExternalLink,
+    Loader2
 } from 'lucide-react';
 
 
@@ -39,6 +41,9 @@ export default function ProposalDetailsPage() {
     const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
     const [showPdfViewer, setShowPdfViewer] = useState(false);
     const [selectedFile, setSelectedFile] = useState<any>(null);
+    const [blobUrl, setBlobUrl] = useState<string | null>(null);
+    const [loadingPdf, setLoadingPdf] = useState(false);
+    const [pdfError, setPdfError] = useState<string | null>(null);
 
     // Comment and cohort assignment states
     const [reviewComment, setReviewComment] = useState('');
@@ -68,7 +73,7 @@ export default function ProposalDetailsPage() {
             
             // Since the backend doesn't have a specific endpoint for single proposals,
             // we'll get all proposals and filter by ID
-            const response = await adminProposalApi.getProposals(1, 100); // Get up to 100 proposals
+            const response = await operationsAdminProposalApi.getProposals(1, 100); // Get up to 100 proposals
             console.log('📥 All proposals API response:', response);
             console.log('📊 Response success:', response.success);
             console.log('📊 Response data:', response.data);
@@ -192,7 +197,7 @@ export default function ProposalDetailsPage() {
             const cohortName = selectedCohort ? cohorts.find(c => c.id === selectedCohort)?.title : (proposal?.windowTitle || 'NET');
 
             // First, approve the proposal using the new API
-            const response = await adminProposalApi.approveProposal(id, {
+            const response = await operationsAdminProposalApi.approveProposal(id, {
                 comments: reviewComment || 'Proposal approved by Operations Admin',
                 decision: 'Approved',
                 cohort_name: cohortName
@@ -245,7 +250,7 @@ export default function ProposalDetailsPage() {
             // Get cohort name for the API request
             const cohortName = proposal?.windowTitle || 'NET';
 
-            const response = await adminProposalApi.declineProposal(id, {
+            const response = await operationsAdminProposalApi.declineProposal(id, {
                 comments: reviewComment || 'Proposal rejected by Operations Admin',
                 decision: 'Rejected',
                 cohort_name: cohortName
@@ -269,23 +274,76 @@ export default function ProposalDetailsPage() {
         }
     };
 
-    const handleDownloadFile = (file: any) => {
+    const handleDownloadFile = async (file: any) => {
         try {
-            console.log('📥 Downloading file:', file.name);
-
-            // Create a temporary link element to trigger download
-            const link = document.createElement('a');
-            link.href = file.url;
-            link.download = file.name;
-            link.target = '_blank';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-
-            setToast({ message: `Downloading ${file.name}`, type: 'success' });
-        } catch (err) {
-            console.error('❌ Error downloading file:', err);
-            setToast({ message: 'Failed to download file', type: 'error' });
+            const proposalId = id || proposal?.id || proposal?.proposal_id;
+            const documentUrl = file?.url || file?.document_url || proposal?.document_url;
+            
+            console.log('🔍 Download attempt - Proposal ID:', proposalId);
+            console.log('🔍 Download attempt - File:', file);
+            console.log('🔍 Download attempt - Document URL:', documentUrl);
+            console.log('🔍 Download attempt - Proposal object:', proposal);
+            
+            // Check if document_url is a blob URL
+            if (documentUrl && typeof documentUrl === 'string' && documentUrl.startsWith('blob:')) {
+                console.log('📦 Document URL is a blob URL, attempting direct download...');
+                
+                try {
+                    // Try to fetch the blob URL directly (only works if blob still exists in memory)
+                    const response = await fetch(documentUrl);
+                    
+                    if (response.ok) {
+                        const blob = await response.blob();
+                        const url = window.URL.createObjectURL(blob);
+                        const link = document.createElement('a');
+                        
+                        // Extract filename from blob URL or use default
+                        const filenameMatch = documentUrl.match(/([^/]+\.pdf)$/);
+                        const filename = filenameMatch ? filenameMatch[1] : `proposal_${proposalId}.pdf`;
+                        
+                        link.href = url;
+                        link.download = filename;
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                        window.URL.revokeObjectURL(url);
+                        
+                        setToast({ message: `Downloaded ${filename}`, type: 'success' });
+                        console.log('✅ Downloaded directly from blob URL');
+                        return;
+                    }
+                } catch (blobError) {
+                    console.warn('⚠️ Failed to download from blob URL (blob may no longer exist):', blobError);
+                    // Fall through to backend download
+                }
+            }
+            
+            if (!proposalId) {
+                console.error('❌ Proposal ID is missing!');
+                alert('Proposal ID not found');
+                return;
+            }
+            
+            console.log('📤 Calling downloadProposal with ID:', proposalId);
+            
+            // Use the API function - backend should handle blob URLs by extracting UUID
+            await operationsAdminProposalApi.downloadProposal(proposalId);
+            setToast({ message: `Downloading ${file?.name || 'document'}`, type: 'success' });
+        } catch (error) {
+            console.error('❌ Failed to download proposal:', error);
+            console.error('❌ Error details:', {
+                error,
+                message: error instanceof Error ? error.message : 'Unknown error',
+                stack: error instanceof Error ? error.stack : undefined
+            });
+            
+            const errorMessage = error instanceof Error ? error.message : 'Failed to download proposal. Please try again.';
+            
+            // Show more detailed error to user if available
+            setToast({ 
+                message: errorMessage, 
+                type: 'error' 
+            });
         }
     };
 
@@ -295,9 +353,163 @@ export default function ProposalDetailsPage() {
     };
 
     const handleClosePdfViewer = () => {
+        // Clean up blob URL when closing
+        if (blobUrl) {
+            window.URL.revokeObjectURL(blobUrl);
+            setBlobUrl(null);
+        }
         setShowPdfViewer(false);
         setSelectedFile(null);
+        setPdfError(null);
+        setLoadingPdf(false);
     };
+
+    // Load PDF file when viewer opens
+    useEffect(() => {
+        if (!showPdfViewer || !selectedFile) {
+            // Clean up blob URL when viewer is closed
+            if (blobUrl) {
+                window.URL.revokeObjectURL(blobUrl);
+                setBlobUrl(null);
+            }
+            return;
+        }
+
+        let currentBlobUrl: string | null = null;
+
+        const loadPdf = async () => {
+            try {
+                setLoadingPdf(true);
+                setPdfError(null);
+
+                // Clean up previous blob URL if exists
+                if (blobUrl) {
+                    window.URL.revokeObjectURL(blobUrl);
+                    setBlobUrl(null);
+                }
+
+                const tokenData = tokenStorage.getTokenData();
+                const token = tokenData?.token;
+
+                // Use proposal ID from the router to construct the download URL
+                const proposalId = id || proposal?.id || proposal?.proposal_id;
+                
+                if (!proposalId) {
+                    throw new Error('Proposal ID is required to download the document');
+                }
+
+                // Use direct backend URL with CORS (backend already configured with CORS headers)
+                // This avoids proxy issues with binary file responses
+                const backendBase = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:9000';
+                const normalizedBackend = backendBase.endsWith('/api') ? backendBase.slice(0, -4) : backendBase;
+                const downloadUrl = `${normalizedBackend}/api/admin/download/proposal/${proposalId}`;
+
+                console.log('📖 Loading PDF from download API (direct with CORS):', downloadUrl);
+                console.log('📖 Proposal ID:', proposalId);
+                console.log('📖 Using direct backend call with CORS');
+
+                // Fetch the PDF with authentication - CORS is handled by backend
+                let response;
+                try {
+                    response = await fetch(downloadUrl, {
+                        method: 'GET',
+                        headers: {
+                            'Authorization': token ? `Bearer ${token}` : '',
+                        },
+                        credentials: 'include',
+                    });
+
+                    // No fallback needed - this is the correct endpoint
+
+                    // If we get an error (including 500), try to read the error message
+                    if (!response.ok) {
+                        try {
+                            const clonedResponse = response.clone();
+                            const errorText = await clonedResponse.text();
+                            console.error(`❌ Error response from ${downloadUrl}:`, response.status, errorText);
+                            
+                            // Try to parse as JSON
+                            try {
+                                const errorJson = JSON.parse(errorText);
+                                console.error('❌ Error details:', errorJson);
+                            } catch {
+                                // Not JSON, that's okay
+                            }
+                        } catch (readError) {
+                            console.error('❌ Could not read error response');
+                        }
+                    }
+                } catch (fetchError: any) {
+                    console.error('❌ Fetch error with download endpoint:', fetchError);
+                    throw new Error(`Network error: Unable to fetch PDF. Error: ${fetchError?.message || 'Unknown error'}`);
+                }
+
+                if (!response || !response.ok) {
+                    let errorMessage = `Failed to load PDF: ${response ? `${response.status} ${response.statusText}` : 'No response'}`;
+                    
+                    // Try to get error message from response
+                    if (response) {
+                        try {
+                            const clonedResponse = response.clone();
+                            const errorText = await clonedResponse.text();
+                            try {
+                                const errorJson = JSON.parse(errorText);
+                                errorMessage = errorJson.message || errorJson.error || errorMessage;
+                            } catch {
+                                // Not JSON
+                                if (errorText) {
+                                    errorMessage = `${errorMessage} - ${errorText.substring(0, 200)}`;
+                                }
+                            }
+                        } catch {}
+                    }
+                    
+                    throw new Error(errorMessage);
+                }
+
+                // Get the file as array buffer
+                const arrayBuffer = await response.arrayBuffer();
+
+                if (arrayBuffer.byteLength === 0) {
+                    throw new Error('Received empty file from server');
+                }
+
+                // Verify it's a PDF by checking magic bytes
+                const uint8Array = new Uint8Array(arrayBuffer.slice(0, 4));
+                const pdfMagic = String.fromCharCode(...uint8Array);
+                console.log('🔍 First 4 bytes:', pdfMagic);
+                
+                if (!pdfMagic.startsWith('%PDF')) {
+                    console.warn('⚠️ File may not be a valid PDF, but continuing...');
+                }
+
+                // Create blob with PDF type
+                const blob = new Blob([arrayBuffer], { type: 'application/pdf' });
+                console.log('📦 Blob created, size:', blob.size);
+
+                // Create blob URL
+                const url = window.URL.createObjectURL(blob);
+                currentBlobUrl = url;
+                setBlobUrl(url);
+                console.log('✅ Blob URL created:', url);
+            } catch (error) {
+                console.error('❌ Failed to load PDF:', error);
+                setPdfError(error instanceof Error ? error.message : 'Failed to load PDF');
+            } finally {
+                setLoadingPdf(false);
+            }
+        };
+
+        loadPdf();
+
+        // Cleanup: revoke blob URL when component unmounts or dependencies change
+        return () => {
+            if (currentBlobUrl) {
+                window.URL.revokeObjectURL(currentBlobUrl);
+            }
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [showPdfViewer, selectedFile?.url]);
 
     const getStatusColor = (status: string) => {
         switch (status) {
@@ -546,21 +758,29 @@ export default function ProposalDetailsPage() {
                                                                     </p>
                                                                 </div>
                                                             </div>
-                                                            <div className="flex space-x-2">
-                                                                <Buttons
-                                                                    onClick={() => handleViewPdf(file)}
-                                                                    className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors duration-200"
-                                                                    title="View PDF"
-                                                                >
-                                                                    <Eye size={16} />
-                                                                </Buttons>
-                                                                <Buttons
-                                                                    onClick={() => handleDownloadFile(file)}
-                                                                    className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors duration-200"
-                                                                    title="Download"
-                                                                >
-                                                                    <Download size={16} />
-                                                                </Buttons>
+                                                            <div className="flex space-x-2 items-center">
+                                                                {file && typeof file === 'object' && (file.url || file.document_url || proposal?.document_url) && (
+                                                                    <>
+                                                                        <Buttons 
+                                                                            variant="outlined" 
+                                                                            size="small" 
+                                                                            onClick={() => handleViewPdf(file)}
+                                                                            title="Open Document"
+                                                                            className="text-blue-600 hover:text-blue-700 border-blue-300 hover:border-blue-400"
+                                                                        >
+                                                                            <ExternalLink size={14} />
+                                                                        </Buttons>
+                                                                        <Buttons 
+                                                                            variant="outlined" 
+                                                                            size="small" 
+                                                                            onClick={() => handleDownloadFile(file)}
+                                                                            title="Download Document"
+                                                                            className="text-green-600 hover:text-green-700 border-green-300 hover:border-green-400"
+                                                                        >
+                                                                            <Download size={14} />
+                                                                        </Buttons>
+                                                                    </>
+                                                                )}
                                                             </div>
                                                         </div>
                                                     </div>
@@ -752,12 +972,63 @@ export default function ProposalDetailsPage() {
                                             </Buttons>
                                         </div>
                                     </div>
-                                    <div className="flex-1 p-6">
-                                        <iframe
-                                            src={selectedFile.url}
-                                            className="w-full h-full border-0 rounded-lg shadow-inner"
-                                            title={selectedFile.name}
-                                        />
+                                    <div className="flex-1 p-6 overflow-hidden">
+                                        {loadingPdf && (
+                                            <div className="absolute inset-0 flex items-center justify-center bg-gray-50">
+                                                <div className="text-center">
+                                                    <Loader2 size={48} className="animate-spin text-blue-600 mx-auto mb-4" />
+                                                    <p className="text-gray-600">Loading document...</p>
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        {pdfError && (
+                                            <div className="absolute inset-0 flex items-center justify-center bg-gray-50">
+                                                <div className="text-center p-6">
+                                                    <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                                        <XCircle size={32} className="text-red-600" />
+                                                    </div>
+                                                    <h4 className="text-lg font-semibold text-gray-900 mb-2">Failed to Load Document</h4>
+                                                    <p className="text-sm text-red-600 mb-4">{pdfError}</p>
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        {!loadingPdf && !pdfError && blobUrl && (
+                                            <div className="h-full w-full relative bg-white rounded-lg overflow-hidden">
+                                                {/* Use embed tag for better PDF support */}
+                                                <embed
+                                                    key={blobUrl}
+                                                    src={`${blobUrl}#toolbar=1&navpanes=1&scrollbar=1`}
+                                                    type="application/pdf"
+                                                    className="w-full h-full absolute inset-0"
+                                                    style={{ 
+                                                        width: '100%',
+                                                        height: '100%',
+                                                        border: 'none'
+                                                    }}
+                                                />
+                                                {/* Fallback iframe */}
+                                                <iframe
+                                                    key={`iframe-${blobUrl}`}
+                                                    src={blobUrl}
+                                                    className="w-full h-full border-0 absolute inset-0"
+                                                    title={selectedFile.name}
+                                                    style={{ 
+                                                        width: '100%',
+                                                        height: '100%',
+                                                        display: 'none' // Hidden by default, show if embed doesn't work
+                                                    }}
+                                                    allow="fullscreen"
+                                                    onLoad={() => {
+                                                        console.log('✅ PDF iframe loaded successfully');
+                                                    }}
+                                                    onError={(e) => {
+                                                        console.error('❌ PDF iframe error:', e);
+                                                    }}
+                                                />
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
                             </div>

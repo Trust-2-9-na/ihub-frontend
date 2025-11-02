@@ -16,6 +16,7 @@ export interface TokenData {
     image?: string;
     googleId?: string;
   };
+  sessionId?: string; // backend session UUID (per login session)
 }
 
 export interface TokenRefreshResponse {
@@ -32,6 +33,9 @@ class TokenStorage {
   private readonly REFRESH_TOKEN_KEY = 'refresh_token';
   private readonly USER_KEY = 'user';
   private readonly EXPIRES_AT_KEY = 'token_expires_at';
+  private readonly SESSION_ID_KEY = 'session_id_tab'; // stored per-tab in sessionStorage
+  private readonly TOKEN_TAB_KEY = 'token_tab';
+  private readonly USER_TAB_KEY = 'user_tab';
   
   // Token refresh buffer time (5 minutes before actual expiration)
   private readonly REFRESH_BUFFER = 5 * 60 * 1000; // 5 minutes in milliseconds
@@ -42,8 +46,12 @@ class TokenStorage {
   setTokenData(tokenData: TokenData): void {
     try {
       
-      // Store token with expiration
+      // Store token with expiration (cookie for middleware/server checks)
       this.setSecureCookie(this.TOKEN_KEY, tokenData.token, tokenData.expiresAt);
+      // Also store token per-tab for isolation across windows
+      if (typeof window !== 'undefined') {
+        try { window.sessionStorage.setItem(this.TOKEN_TAB_KEY, tokenData.token); } catch {}
+      }
       
       // Store refresh token if available
       if (tokenData.refreshToken) {
@@ -53,11 +61,22 @@ class TokenStorage {
         this.deleteCookie(this.REFRESH_TOKEN_KEY);
       }
       
-      // Store user data
+      // Store user data per-tab (avoid cross-tab leakage)
+      if (typeof window !== 'undefined') {
+        try { window.sessionStorage.setItem(this.USER_TAB_KEY, JSON.stringify(tokenData.user)); } catch {}
+      }
+      // Optionally still set a minimal user cookie for legacy reads (non-authoritative)
       this.setSecureCookie(this.USER_KEY, JSON.stringify(tokenData.user), tokenData.expiresAt);
       
       // Store expiration timestamp
       this.setSecureCookie(this.EXPIRES_AT_KEY, tokenData.expiresAt.toString(), tokenData.expiresAt);
+
+      // Store session id per-tab so multiple windows can hold different sessions
+      if (typeof window !== 'undefined') {
+        if (tokenData.sessionId) {
+          window.sessionStorage.setItem(this.SESSION_ID_KEY, tokenData.sessionId);
+        }
+      }
       
       
     } catch (error) {
@@ -70,8 +89,15 @@ class TokenStorage {
    */
   getTokenData(): TokenData | null {
     try {
-      const token = this.getSecureCookie(this.TOKEN_KEY);
-      const userStr = this.getSecureCookie(this.USER_KEY);
+      // Prefer per-tab storage, fall back to cookies
+      let token = undefined as string | undefined | null;
+      let userStr = undefined as string | undefined | null;
+      if (typeof window !== 'undefined') {
+        try { token = window.sessionStorage.getItem(this.TOKEN_TAB_KEY); } catch {}
+        try { userStr = window.sessionStorage.getItem(this.USER_TAB_KEY); } catch {}
+      }
+      if (!token) token = this.getSecureCookie(this.TOKEN_KEY);
+      if (!userStr) userStr = this.getSecureCookie(this.USER_KEY);
       const expiresAtStr = this.getSecureCookie(this.EXPIRES_AT_KEY);
       const refreshToken = this.getSecureCookie(this.REFRESH_TOKEN_KEY);
 
@@ -83,15 +109,29 @@ class TokenStorage {
       const user = JSON.parse(userStr);
       const expiresAt = parseInt(expiresAtStr);
 
+      const sessionId = this.getSessionId();
 
       return {
         token,
         refreshToken: refreshToken || undefined,
         expiresAt,
-        user
+        user,
+        sessionId
       };
     } catch (error) {
       return null;
+    }
+  }
+
+  /**
+   * Get current session id stored for this tab
+   */
+  getSessionId(): string | undefined {
+    if (typeof window === 'undefined') return undefined;
+    try {
+      return window.sessionStorage.getItem(this.SESSION_ID_KEY) || undefined;
+    } catch {
+      return undefined;
     }
   }
 

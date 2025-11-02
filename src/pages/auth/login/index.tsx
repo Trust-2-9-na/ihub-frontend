@@ -12,6 +12,7 @@ import { getDashboardPath } from "../../../lib/utils/dashboard";
 import { decodeJWT, extractUserFromJWT, getJWTExpirationTime } from "../../../lib/utils/jwtDecoder";
 import { EmailVerificationModal, AccountDisabledModal } from '../../../components/modals';
 import { colors } from '../../../styles/components/theme/colors';
+import type { CredentialResponse } from '@react-oauth/google';
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -21,27 +22,18 @@ export default function LoginPage() {
   const [googleError, setGoogleError] = useState<string | null>(null);
   const [showEmailVerificationModal, setShowEmailVerificationModal] = useState(false);
   const [showAccountDisabledModal, setShowAccountDisabledModal] = useState(false);
-  const { login } = useAuth();
+  const { login, user } = useAuth();
   const router = useRouter();
 
-  const handleGoogleSuccess = () => {
-    setGoogleError(null);
-    setError(null);
-  };
-
-  const handleGoogleError = (error: string) => {
-    setGoogleError(error);
-    setError(null);
-  };
-
+  // ---------------------------
+  // EMAIL/PASSWORD LOGIN
+  // ---------------------------
   async function handleLogin(e: React.FormEvent) {
-    console.log("Login form submitted")
     e.preventDefault();
     setLoading(true);
     setError(null);
     setGoogleError(null);
 
-    // Basic validation
     if (!email || !password) {
       setError("Please fill in all fields");
       setLoading(false);
@@ -56,145 +48,97 @@ export default function LoginPage() {
 
     try {
       const response = await apiLogin(email, password);
+      const actualData = response?.data?.data || response?.data;
 
-      // Handle the new backend response structure
-      // Backend returns: { data: { full_name, role, token }, status, status_code }
-      const { data } = response;
+      if (!actualData?.token || !actualData?.role) throw new Error("Invalid response from server");
 
-      // Check if we need to access nested data
-      const actualData = data?.data || data;
+      const userInfo = extractUserFromJWT(actualData.token);
+      const expiresAt = getJWTExpirationTime(actualData.token);
 
-      console.log('🔍 Login response debugging:', {
-        fullResponse: response,
-        data: data,
-        actualData: actualData,
-        actualDataKeys: actualData ? Object.keys(actualData) : 'no data'
+      if (!userInfo || !expiresAt) throw new Error("Failed to decode JWT");
+
+      // Build user object
+      const username = actualData.full_name || actualData.name || `${actualData.first_name || ""} ${actualData.last_name || ""}`.trim() || email.split("@")[0];
+      const normalizedRole = actualData.role.toLowerCase();
+      const role: "student" | "mentor" | "supervisor" | "admin" =
+        normalizedRole === "systemadmin" || normalizedRole === "opsadmin" ? "admin" : (normalizedRole as any);
+      const adminType =
+        normalizedRole === "systemadmin" ? "SystemAdmin" :
+        normalizedRole === "opsadmin" ? "OpsAdmin" : undefined;
+
+      await login({
+        token: actualData.token,
+        refreshToken: undefined,
+        expiresAt,
+        sessionId: actualData.session_id,
+        user: { id: userInfo.id, username, email, role, adminType, image: undefined, googleId: undefined },
       });
 
-      // Validate response structure
-      if (!actualData || !actualData.token || !actualData.role) {
-        
-        throw new Error("Invalid response from server");
-      }
-
-      // Decode JWT token to extract user information and expiration
-      const jwtPayload = decodeJWT(actualData.token);
-      if (!jwtPayload) {
-        throw new Error("Invalid token format");
-      }
-
-      // Extract user information from JWT
-      const userInfo = extractUserFromJWT(actualData.token);
-      
-      
-      if (!userInfo) {
-        throw new Error("Failed to extract user information from token");
-      }
-
-      // Get expiration time from JWT
-      const expiresAt = getJWTExpirationTime(actualData.token);
-      if (!expiresAt) {
-        throw new Error("Failed to extract expiration time from token");
-      }
-
-      // Create user object for AuthContext
-      // Try to get username from multiple sources
-      let username = '';
-      
-      // Check backend response fields
-      if (actualData.full_name && actualData.full_name.trim()) {
-        username = actualData.full_name.trim();
-      } else if (actualData.username && actualData.username.trim()) {
-        username = actualData.username.trim();
-      } else if (actualData.name && actualData.name.trim()) {
-        username = actualData.name.trim();
-      } else if (actualData.first_name && actualData.last_name) {
-        username = `${actualData.first_name} ${actualData.last_name}`.trim();
-      } else if (actualData.first_name) {
-        username = actualData.first_name.trim();
-      } else {
-        username = email.split('@')[0]; // Fallback to email prefix
-      }
-
-
-      // Extract and normalize role
-      const normalizedRole = actualData.role.toLowerCase();
-      let role: "student" | "mentor" | "supervisor" | "admin" = normalizedRole as any;
-      let adminType: "SystemAdmin" | "OpsAdmin" | undefined = userInfo.adminType as "SystemAdmin" | "OpsAdmin" | undefined;
-      
-      // If adminType is undefined, infer it from the role
-      if (!adminType && (normalizedRole === 'systemadmin' || normalizedRole === 'opsadmin')) {
-        role = 'admin';
-        adminType = normalizedRole === 'systemadmin' ? 'SystemAdmin' : 'OpsAdmin';
-      } else if (normalizedRole === 'systemadmin' || normalizedRole === 'opsadmin') {
-        role = 'admin';
-      }
-      
-      const user = {
-        id: userInfo.id,
-        username: username,
-        email: email,
-        role: role,
-        adminType: adminType,
-        image: undefined,
-        googleId: undefined
-      };
-
-      // Create token data with proper expiration
-      const tokenData = {
-        token: actualData.token,
-        refreshToken: undefined, // No refresh token in current response
-        expiresAt: expiresAt,
-        user: user
-      };
-
-      await login(tokenData);
-
-      console.log("Login successful:", data);
-
-      // Redirect to role-specific dashboard
-      const redirectPath = getDashboardPath(role, user.adminType);
-      
-      // Use window.location.href for secure redirects to avoid security errors
-      if (typeof window !== 'undefined') {
-        window.location.href = redirectPath;
-      } else {
-        // Fallback for SSR
-        router.push(redirectPath);
-      }
+      // Ensure cookies/state are written before navigation to satisfy middleware
+      await new Promise((r) => setTimeout(r, 0));
+      router.replace(getDashboardPath(role, adminType));
 
     } catch (err: any) {
       console.error("Login error:", err);
-      
-      // Check if account is disabled first (before other 403 handling)
-      const isAccountDisabled = err.raw?.status === "Account disabled" || 
-                                err.message === "Account disabled";
-      
-      if (isAccountDisabled) {
-        // Show modal for disabled account
-        setShowAccountDisabledModal(true);
-        setError(null);
-        return;
-      }
-      
-      // Handle specific backend error responses
-      if (err.status === 401) {
-        // Incorrect email or password
-        setError("Incorrect email or password. Please check your credentials and try again.");
-      } else if (err.status === 403) {
-        // Unverified email - show modal instead of inline error
+
+      if (err.status === 403) {
         setShowEmailVerificationModal(true);
-        setError(null);
-      } else if (err.status && err.status >= 400) {
-        // Other HTTP errors - use backend message if available
-        setError(err.message || "Login failed. Please try again.");
+      } else if (err.status === 401) {
+        setError("Incorrect email or password");
       } else {
-        setError("Unable to connect to the server. Please check your internet connection and try again.");
+        setError("Unable to connect to the server. Please try again.");
       }
     } finally {
       setLoading(false);
     }
   }
+
+  // ---------------------------
+  // GOOGLE LOGIN
+  // ---------------------------
+  const handleGoogleResponse = async (response: CredentialResponse) => {
+    if (!response.credential) {
+      setGoogleError("Failed to retrieve Google credentials");
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+    setGoogleError(null);
+
+    try {
+      const res = await fetch("/api/auth/google-user", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id_token: response.credential, role: "student" }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok || !data?.token || !data?.user) {
+        throw new Error(data?.message || "Google login failed");
+      }
+
+      await login({
+        token: data.token,
+        refreshToken: undefined,
+        expiresAt: getJWTExpirationTime(data.token) || Date.now() + 3600 * 1000,
+        user: data.user,
+      });
+
+      router.push(getDashboardPath(data.user.role, data.user.adminType));
+
+    } catch (err: any) {
+      console.error("Google login error:", err);
+      setGoogleError(err.message || "Google login failed");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // ---------------------------
+  // JSX RENDER
+  // ---------------------------
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background-secondary via-primary-50 to-primary-100">
@@ -338,9 +282,15 @@ export default function LoginPage() {
 
                   {/* Google Login Button */}
                   <GoogleLoginButton
-                    onSuccess={handleGoogleSuccess}
-                    onError={handleGoogleError}
-                    className="w-full"
+                    onSuccess={(data) => {
+                      try {
+                        const role = data?.role || (user?.role as any) || 'student';
+                        const adminType = data?.adminType || (user as any)?.adminType;
+                        const path = getDashboardPath(role, adminType);
+                        router.replace(path);
+                      } catch {}
+                    }}
+                    onError={(msg) => setGoogleError(msg)}
                     size="lg"
                   />
                 </form>

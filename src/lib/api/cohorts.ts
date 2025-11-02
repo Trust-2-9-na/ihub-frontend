@@ -792,6 +792,108 @@ export {
   unassignMentorsFromCohort
 };
 
+// Fetch cohort members from /api/supervisor/cohort/members
+export async function fetchSupervisorCohortMembers(cohortId: string): Promise<{
+  supervisors: Array<{
+    id: string;
+    name: string;
+    email: string;
+    assignedAt: string;
+    status: string;
+  }>;
+  mentors: Array<{
+    id: string;
+    name: string;
+    email: string;
+    assignedAt: string;
+    status: string;
+  }>;
+  students: Array<{
+    id: string;
+    name: string;
+    email: string;
+    assignedAt: string;
+    status: string;
+  }>;
+}> {
+  try {
+    // Add cohort_id as query parameter
+    const url = `/api/supervisor/cohort/members?cohort_id=${cohortId}`;
+    
+    const response = await apiClient.request(url, {
+      method: 'GET',
+      requireAuth: true,
+    });
+
+    if (!response.success || !response.data) {
+      throw new Error(response.message || 'Failed to fetch cohort members');
+    }
+
+    // Parse the response structure: 
+    // Backend returns: {"data":{"cohorts":[...],"count":...},"status":"...","status_code":200}
+    // apiClient wraps it: {success: true, data: backendResponse}
+    // So response.data = entire backend response
+    // response.data.data = the actual data object
+    // response.data.data.cohorts = the cohorts array
+    const responseData = response.data as any;
+    let cohorts: any[] = [];
+    
+    // Try different response structures in order of likelihood
+    if (responseData.data && responseData.data.cohorts && Array.isArray(responseData.data.cohorts)) {
+      // Most likely: response.data.data.cohorts (backend wrapped + apiClient wrapped)
+      cohorts = responseData.data.cohorts;
+    } else if (responseData.cohorts && Array.isArray(responseData.cohorts)) {
+      // Fallback: response.data.cohorts (direct access)
+      cohorts = responseData.cohorts;
+    } else if (Array.isArray(responseData)) {
+      // Last resort: response.data is the array directly
+      cohorts = responseData;
+    }
+    
+    // Find the cohort with matching ID
+    const cohortIdNum = parseInt(cohortId);
+    const cohort = cohorts.find((c: any) => c.cohort_id === cohortIdNum || c.cohort_id?.toString() === cohortId);
+
+    if (!cohort) {
+      return { supervisors: [], mentors: [], students: [] };
+    }
+
+    // Extract supervisors
+    const supervisors = (cohort.supervisors || []).map((supervisor: any) => ({
+      id: supervisor.user_id.toString(),
+      name: supervisor.full_name || 'Unnamed Supervisor',
+      email: supervisor.email || '',
+      assignedAt: supervisor.assigned_at || new Date().toISOString(),
+      status: supervisor.is_active ? 'active' : 'inactive'
+    }));
+
+    // Extract mentors
+    const mentors = (cohort.mentors || []).map((mentor: any) => ({
+      id: mentor.user_id.toString(),
+      name: mentor.full_name || 'Unnamed Mentor',
+      email: mentor.email || '',
+      assignedAt: mentor.assigned_at || new Date().toISOString(),
+      status: mentor.is_active ? 'active' : 'inactive'
+    }));
+
+    // Extract students
+    const students = (cohort.students || []).map((student: any) => ({
+      id: student.user_id.toString(),
+      name: student.full_name || 'Unnamed Student',
+      email: student.email || '',
+      assignedAt: student.assigned_at || new Date().toISOString(),
+      status: student.is_active ? 'active' : 'inactive'
+    }));
+
+    return { supervisors, mentors, students };
+
+  } catch (error) {
+    console.error('❌ Error fetching supervisor cohort members:', error);
+    // Return empty arrays instead of throwing error to prevent UI crashes
+    return { supervisors: [], mentors: [], students: [] };
+  }
+}
+
 
 
 

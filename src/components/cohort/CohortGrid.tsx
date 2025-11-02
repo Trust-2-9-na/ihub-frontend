@@ -63,14 +63,8 @@ export default function CohortGrid({
         </div>
         <h3 className="text-section-title mb-2">No cohorts found</h3>
         <p className="text-body mb-6">
-          Get started by creating your first cohort to organize and manage groups of students.
+          You not been assigned to any cohorts yet.
         </p>
-        <div className="inline-flex items-center px-4 py-2 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg">
-          <svg className="w-4 h-4 text-blue-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-          </svg>
-          <span className="text-info">Create your first cohort</span>
-        </div>
       </div>
     );
   }

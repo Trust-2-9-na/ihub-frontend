@@ -19,6 +19,7 @@ import {
   ClipboardList,
   TrendingUp,
   Eye,
+  Edit,
   Download,
   Filter,
   Search,
@@ -30,14 +31,30 @@ import {
   AlertCircle,
   BookOpen,
   Award,
-  Send
+  Send,
+  MoreVertical,
+  Archive,
+  ArchiveRestore,
+  Trash2,
+  AlertTriangle
 } from 'lucide-react';
 import { Buttons } from '../../../../../components/buttons/index';
+import { studentProgressItemApi } from '../../../../../lib/api/progress-entity-item';
+import { studentTeamProgressItemApi } from '../../../../../lib/api/progress-entity-item';
+import { studentTeamApi } from '../../../../../lib/api/teams';
+import { useAuth } from '../../../../../context/AuthContext';
 
 // Import modal components
 import StudentProgressSubmissionModal from '../../../../../components/modals/student/StudentProgressSubmissionModal';
 import StudentTaskViewModal from '../../../../../components/modals/student/StudentTaskViewModal';
+import StudentTaskUpdateModal from '../../../../../components/modals/student/StudentTaskUpdateModal';
+import StudentTeamTaskUpdateModal from '../../../../../components/modals/student/StudentTeamTaskUpdateModal';
 import StudentFeedbackViewModal from '../../../../../components/modals/student/StudentFeedbackViewModal';
+import StudentProgressTaskSubmissionModal from '../../../../../components/modals/student/StudentProgressTaskSubmissionModal';
+import StudentTeamTaskSubmissionModal from '../../../../../components/modals/student/StudentTeamTaskSubmissionModal';
+import StudentTeamReportSubmissionModal from '../../../../../components/modals/student/StudentTeamReportSubmissionModal';
+import DocumentViewerModal from '../../../../../components/modals/student/DocumentViewerModal';
+import StudentWeeklyReportDetailsModal from '../../../../../components/modals/student/StudentWeeklyReportDetailsModal';
 
 interface StudentCohortDetailsPageProps {}
 
@@ -56,8 +73,21 @@ export default function StudentCohortDetailsPage({}: StudentCohortDetailsPagePro
 
   // Modal states
   const [showProgressModal, setShowProgressModal] = useState(false);
+  const [progressReportToEdit, setProgressReportToEdit] = useState<number | null>(null);
   const [showTaskModal, setShowTaskModal] = useState(false);
+  const [showTaskUpdateModal, setShowTaskUpdateModal] = useState(false);
+  const [showTeamTaskUpdateModal, setShowTeamTaskUpdateModal] = useState(false);
+  const [taskToUpdate, setTaskToUpdate] = useState<Task | null>(null);
+  const [teamTaskToUpdate, setTeamTaskToUpdate] = useState<Task | null>(null);
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
+  const [showTeamTaskModal, setShowTeamTaskModal] = useState(false);
+  const [showTeamReportModal, setShowTeamReportModal] = useState(false);
+  const [teamReportToEdit, setTeamReportToEdit] = useState<number | null>(null);
+  const [teamReports, setTeamReports] = useState<any[]>([]);
+  const [teamReportsLoading, setTeamReportsLoading] = useState(false);
+  const [teamOverallProgress, setTeamOverallProgress] = useState<number>(0);
+  const [myTeams, setMyTeams] = useState<{ team_id: number; name: string; members?: { user_id: number; role: string }[] }[]>([]);
+  const { user } = useAuth();
 
   // Mock data for student-specific information
   const [assignedMentors, setAssignedMentors] = useState([
@@ -94,41 +124,25 @@ export default function StudentCohortDetailsPage({}: StudentCohortDetailsPagePro
     }
   ]);
 
-  const [tasks, setTasks] = useState([
-    {
-      id: '1',
-      title: 'Complete Literature Review',
-      description: 'Research and document relevant papers for the machine learning project',
-      dueDate: '2024-02-20',
-      priority: 'high',
-      status: 'in_progress',
-      progress: 60,
-      assignedBy: 'Dr. Sarah Chen',
-      type: 'research'
-    },
-    {
-      id: '2',
-      title: 'Implement Core Algorithm',
-      description: 'Develop the main machine learning algorithm based on research findings',
-      dueDate: '2024-02-25',
-      priority: 'medium',
-      status: 'pending',
-      progress: 0,
-      assignedBy: 'Dr. Sarah Chen',
-      type: 'development'
-    },
-    {
-      id: '3',
-      title: 'Write Progress Report',
-      description: 'Submit weekly progress report documenting completed work',
-      dueDate: '2024-02-15',
-      priority: 'high',
-      status: 'completed',
-      progress: 100,
-      assignedBy: 'Dr. Sarah Chen',
-      type: 'report'
-    }
+  type Task = {
+    id: string;
+    title: string;
+    description: string;
+    verificationStatus: string;
+    priority: string;
+    status: string;
+    progress: number;
+    assignedTo: string;
+    type: string;
+    teamId?: number;
+    assignedToId?: number;
+  };
+
+  const [tasks, setTasks] = useState<Task[]>([
+    
   ]);
+  const [overallProgress, setOverallProgress] = useState<number>(0);
+  const [teamTasks, setTeamTasks] = useState<Task[]>([]);
 
   const [announcements, setAnnouncements] = useState([
     {
@@ -220,13 +234,305 @@ export default function StudentCohortDetailsPage({}: StudentCohortDetailsPagePro
     }
   ]);
 
+  const [showStudentTaskCreateModal, setShowStudentTaskCreateModal] = useState(false);
+  const [showWeeklyReportDetails, setShowWeeklyReportDetails] = useState(false);
+  const [selectedWeeklyReportId, setSelectedWeeklyReportId] = useState<number | null>(null);
+  const [selectedWeeklyReportType, setSelectedWeeklyReportType] = useState<'individual' | 'team' | undefined>(undefined);
+  const [showDocumentViewer, setShowDocumentViewer] = useState(false);
+  const [selectedDocumentReportId, setSelectedDocumentReportId] = useState<number | null>(null);
+  const [selectedDocumentUrl, setSelectedDocumentUrl] = useState<string | null>(null);
+  
+  // Progress item management states
+  const [showManageProgressItemModal, setShowManageProgressItemModal] = useState(false);
+  const [manageProgressItemAction, setManageProgressItemAction] = useState<'archive' | 'unarchive' | 'delete' | null>(null);
+  const [selectedProgressItemIds, setSelectedProgressItemIds] = useState<(number | string)[]>([]);
+  const [manageProgressItemType, setManageProgressItemType] = useState<'individual' | 'team'>('individual');
+  const [managingProgressItem, setManagingProgressItem] = useState(false);
+  const [openProgressItemDropdownId, setOpenProgressItemDropdownId] = useState<string | number | null>(null);
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+
   useEffect(() => {
     if (cohortId) {
       fetchCohortData();
       fetchWeeklyReports();
+      fetchTeamReports();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cohortId]);
+
+  useEffect(() => {
+    const loadTasks = async () => {
+      try {
+        const numericCohortId = (cohort?.cohort_id) ? cohort.cohort_id : (parseInt(cohortId || '0') || undefined);
+        const res = await studentProgressItemApi.getProgressEntitiesWithItems({ cohort_id: numericCohortId });
+        if (res.success && Array.isArray(res.data)) {
+          // Flatten items from entities
+          const flattened: any[] = res.data.flatMap((entity: any) => Array.isArray(entity.items) ? entity.items : []);
+          // Filter out team tasks - only keep individual tasks (tasks without team_ref_id or team_id)
+          const individualTasks = flattened.filter((item: any) => {
+            // Exclude tasks that have team references
+            const hasTeamRef = item.team_ref_id || item.team_id || item.teamId || item.team?.id;
+            return !hasTeamRef;
+          });
+          
+          const mapped = individualTasks.map((item: any) => {
+            const statusRaw = (item.student_status || '').toString().toLowerCase();
+            const status = statusRaw.includes('progress') ? 'in_progress' : (statusRaw.includes('complete') ? 'completed' : 'pending');
+            let perf = Number(item.performance) || 0;
+            const progress = perf <= 1 ? Math.round(perf * 100) : Math.round(perf);
+            const assignedTo = item.assigned_to ? `${item.assigned_to.first_name || ''} ${item.assigned_to.last_name || ''}`.trim() : '';
+            return {
+              id: String(item.id),
+              title: item.phase_name || 'Untitled',
+              description: item.phase_name || '',
+              verificationStatus: (item.verified_status || 'Pending Verification').toString(),
+              priority: 'medium',
+              status,
+              progress,
+              assignedTo,
+              type: (item.progress_type || '').toString().toLowerCase() || 'task',
+            } as Task;
+          });
+          console.log(`✅ Student: Filtered ${mapped.length} individual tasks (excluded ${flattened.length - individualTasks.length} team tasks)`);
+          setTasks(mapped);
+          const avg = mapped.length ? Math.round(mapped.reduce((sum, t) => sum + (t.progress || 0), 0) / mapped.length) : 0;
+          setOverallProgress(avg);
+        }
+      } catch (e) {
+        console.error('Failed to load student tasks', e);
+      }
+    };
+    loadTasks();
+  }, [cohortId, cohort?.cohort_id]);
+
+  useEffect(() => {
+    const loadTeamTasks = async () => {
+      try {
+        const numericCohortId = (cohort?.cohort_id) ? cohort.cohort_id : (parseInt(cohortId || '0') || undefined);
+        // First try without cohort filter (some backends expect path param, not query)
+        let res = await studentTeamProgressItemApi.getTeamProgressEntities();
+        if ((!res.success || !Array.isArray(res.data) || res.data.length === 0) && numericCohortId) {
+          res = await studentTeamProgressItemApi.getTeamProgressEntities({ cohort_id: numericCohortId });
+        }
+        if (res.success && Array.isArray(res.data)) {
+          const flattened: any[] = res.data.flatMap((entity: any) => Array.isArray(entity.items) ? entity.items : []);
+          // Filter to only include team tasks (tasks with team_ref_id or team_id)
+          const teamTasks = flattened.filter((item: any) => {
+            // Only include tasks that have team references
+            const hasTeamRef = item.team_ref_id || item.team_id || item.teamId || item.team?.id || item.TeamDetails;
+            return hasTeamRef;
+          });
+          
+          const mapped: Task[] = teamTasks.map((item: any) => {
+            const statusRaw = (item.student_status || '').toString().toLowerCase();
+            const status = statusRaw.includes('progress') ? 'in_progress' : (statusRaw.includes('complete') ? 'completed' : 'pending');
+            const perf = Number(item.performance) || 0;
+            const progress = perf <= 1 ? Math.round(perf * 100) : Math.round(perf);
+            const assignedTo = item.assigned_to ? `${item.assigned_to.first_name || ''} ${item.assigned_to.last_name || ''}`.trim() : '';
+            const teamName = item.team_name || (item.team_id ? `Team ${item.team_id}` : 'Team');
+            return {
+              id: String(item.id),
+              title: item.phase_name || teamName,
+              description: item.phase_name || teamName,
+              verificationStatus: (item.verified_status || 'Pending Verification').toString(),
+              priority: 'medium',
+              status,
+              progress,
+              assignedTo,
+              type: (item.progress_type || '').toString().toLowerCase() || 'task',
+              teamId: item.team_id,
+              assignedToId: item.assigned_to?.id || item.assigned_to?.user_id,
+            } as Task;
+          });
+          console.log(`✅ Student: Filtered ${mapped.length} team tasks (excluded ${flattened.length - teamTasks.length} individual tasks)`);
+          setTeamTasks(mapped);
+          const avgTeam = mapped.length ? Math.round(mapped.reduce((sum, t) => sum + (t.progress || 0), 0) / mapped.length) : 0;
+          setTeamOverallProgress(avgTeam);
+        }
+      } catch (e) {
+        console.error('Failed to load team tasks', e);
+      }
+    };
+    loadTeamTasks();
+  }, [cohortId, cohort?.cohort_id]);
+
+  // Close progress item dropdown when clicking outside
+  useEffect(() => {
+    if (!openProgressItemDropdownId) return;
+    
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      // Don't close if clicking inside the dropdown menu or the dropdown button
+      if (!target.closest('.dropdown-menu-container') && !target.closest('.dropdown-trigger-button')) {
+        setOpenProgressItemDropdownId(null);
+      }
+    };
+    
+    // Use a small delay to avoid closing immediately on click
+    const timeoutId = setTimeout(() => {
+      document.addEventListener('mousedown', handleClickOutside);
+    }, 100);
+    
+    return () => {
+      clearTimeout(timeoutId);
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [openProgressItemDropdownId]);
+
+  // Auto-hide toast after 5 seconds
+  useEffect(() => {
+    if (toast) {
+      const timeoutId = setTimeout(() => {
+        setToast(null);
+      }, 5000);
+      return () => clearTimeout(timeoutId);
+    }
+  }, [toast]);
+
+  useEffect(() => {
+    const loadMyTeams = async () => {
+      try {
+        const res = await studentTeamApi.getTeams();
+        if (res.success) setMyTeams(res.data || []);
+      } catch (e) {
+        console.error('Failed to load my teams', e);
+      }
+    };
+    loadMyTeams();
+  }, []);
+
+  const isTeamLeader = (teamId?: number) => {
+    if (!teamId) return false;
+    const meId = user?.user_id ? Number(user.user_id) : undefined;
+    const team = myTeams.find(t => t.team_id === teamId);
+    if (!team || !meId || !Array.isArray(team.members)) return false;
+    const entry = team.members.find(m => Number(m.user_id) === meId);
+    return entry ? entry.role.toLowerCase() === 'teamleader' : false;
+  };
+
+  // Fetch team weekly reports
+  const fetchTeamReports = async () => {
+    try {
+      setTeamReportsLoading(true);
+      console.log('📡 Fetching team weekly reports...');
+      const response = await studentWeeklyReportApi.getTeamWeeklyReports();
+      
+      console.log('📥 Team weekly reports API response:', response);
+      
+      if (response.success && response.data) {
+        let reportsArray: any[] = [];
+        
+        console.log('📊 Processing team reports response:', response);
+        console.log('📊 response.data:', response.data);
+        console.log('📊 response.data type:', typeof response.data);
+        console.log('📊 response.data is array?:', Array.isArray(response.data));
+        
+        // getTeamWeeklyReports() should already extract the array from response.data.data
+        // So response.data should be the array directly, or it might still be nested
+        if (Array.isArray(response.data)) {
+          reportsArray = response.data;
+          console.log('✅ Found reports as direct array, count:', reportsArray.length);
+        } else if ((response.data as any).data) {
+          const nestedData = (response.data as any).data;
+          console.log('📦 Found nested data.data:', nestedData);
+          console.log('📦 nestedData type:', typeof nestedData);
+          console.log('📦 nestedData is array?:', Array.isArray(nestedData));
+          
+          if (Array.isArray(nestedData)) {
+            reportsArray = nestedData;
+            console.log('✅ Found reports at response.data.data (array), count:', reportsArray.length);
+          } else if (nestedData && typeof nestedData === 'object' && Array.isArray(nestedData.data)) {
+            reportsArray = nestedData.data;
+            console.log('✅ Found reports at response.data.data.data (array), count:', reportsArray.length);
+          } else if (Array.isArray(nestedData.reports)) {
+            reportsArray = nestedData.reports;
+            console.log('✅ Found reports at response.data.data.reports (array), count:', reportsArray.length);
+          } else {
+            console.warn('⚠️ response.data.data exists but is not an array:', nestedData);
+            console.warn('⚠️ nestedData keys:', nestedData ? Object.keys(nestedData) : 'null');
+          }
+        } else if ((response.data as any).reports && Array.isArray((response.data as any).reports)) {
+          reportsArray = (response.data as any).reports;
+          console.log('✅ Found reports at response.data.reports (array), count:', reportsArray.length);
+        } else {
+          console.warn('⚠️ Unexpected response structure');
+          console.warn('⚠️ response.data:', response.data);
+          console.warn('⚠️ response.data keys:', response.data ? Object.keys(response.data as any) : 'null');
+        }
+        
+        console.log('📊 Final reportsArray length:', reportsArray.length);
+        
+        if (Array.isArray(reportsArray) && reportsArray.length > 0) {
+          // Filter by current cohort if needed
+          let filteredReports = reportsArray;
+          if (cohortId) {
+            console.log('🔍 Filtering reports by cohortId:', cohortId);
+            console.log('🔍 First report cohort_id:', reportsArray[0]?.cohort_id);
+            filteredReports = reportsArray.filter((report: any) => {
+              const matches = report.cohort_id?.toString() === cohortId || 
+                     report.cohort_id?.toString() === cohort?.cohort_id?.toString();
+              if (!matches) {
+                console.log('❌ Filtered out report:', report.id, 'cohort_id:', report.cohort_id, 'vs cohortId:', cohortId);
+              }
+              return matches;
+            });
+            console.log('📊 Filtered reports count:', filteredReports.length);
+          }
+          
+          // Transform API data to match existing structure
+          const transformedReports = filteredReports.map((report: any) => {
+            console.log('📝 Transforming report:', report.id, 'cohort_id:', report.cohort_id);
+            return {
+              id: report.id?.toString() || report.report_id?.toString() || '',
+              reportId: report.id || report.report_id,
+              team_id: report.team_id || report.teamId || null,
+              team_name: report.team_name || report.teamName || report.team?.name || (report.team_id ? `Team ${report.team_id}` : 'My Team'),
+              student_id: report.student_id,
+              student_name: report.student_name || 'Student',
+              cohort_id: report.cohort_id,
+              cohort_name: report.cohort_name || cohort?.name || 'Cohort',
+              week_start: report.week_start,
+              week_end: report.week_end,
+              work_done: report.work_done || '',
+              planned_work: report.planned_work || '',
+              next_week: report.next_week || '',
+              challenges: report.challenges || '',
+              progress_item_ids: Array.isArray(report.progress_items) 
+                ? report.progress_items.map((item: any) => item.id || item.progress_item_id)
+                : (report.progress_item_ids || []),
+              progress_items: report.progress_items || [],
+              comments: report.comments || [],
+              document_url: report.document_url,
+              reviewed_by: report.reviewed_by,
+              status: report.status || 'Pending Verification',
+              created_at: report.created_at,
+              updated_at: report.updated_at,
+              submittedAt: report.created_at,
+            };
+          });
+          
+          console.log('✅ Transformed reports count:', transformedReports.length);
+          console.log('✅ Setting teamReports state:', transformedReports);
+          setTeamReports(transformedReports);
+        } else {
+          console.warn('⚠️ No reports array found or array is empty');
+          console.warn('⚠️ reportsArray:', reportsArray);
+          console.warn('⚠️ reportsArray length:', reportsArray?.length);
+          setTeamReports([]);
+        }
+      } else {
+        console.warn('⚠️ API response not successful or no data');
+        console.warn('⚠️ response.success:', response.success);
+        console.warn('⚠️ response.data:', response.data);
+        setTeamReports([]);
+      }
+    } catch (error) {
+      console.error('❌ Error fetching team weekly reports:', error);
+      setTeamReports([]);
+    } finally {
+      setTeamReportsLoading(false);
+    }
+  };
 
   const fetchWeeklyReports = async () => {
     try {
@@ -422,7 +728,9 @@ export default function StudentCohortDetailsPage({}: StudentCohortDetailsPagePro
       label: 'Academic',
       tabs: [
         { id: 'tasks', label: 'My Tasks', icon: ClipboardList },
-        { id: 'progress-reports', label: 'Progress Reports', icon: FileText }
+        { id: 'team-tasks', label: 'Team Tasks', icon: ClipboardList },
+        { id: 'progress-reports', label: 'Progress Reports', icon: FileText },
+        { id: 'team-reports', label: 'Team Reports', icon: Users2 }
       ]
     },
     {
@@ -461,6 +769,234 @@ export default function StudentCohortDetailsPage({}: StudentCohortDetailsPagePro
     setShowFeedbackModal(false);
   };
 
+  const openUpdateTask = (task: Task) => {
+    setTaskToUpdate(task);
+    setShowTaskUpdateModal(true);
+  };
+
+  // Progress item management handlers
+  const handleManageProgressItem = (item: any, action: 'archive' | 'unarchive' | 'delete', type: 'individual' | 'team') => {
+    console.log('🔧 handleManageProgressItem called:', { item, action, type });
+    const itemId = item.id;
+    console.log('🔧 Item ID:', itemId);
+    if (!itemId) {
+      console.error('❌ Item ID not found:', item);
+      alert('Item ID not found');
+      return;
+    }
+    console.log('🔧 Setting state:', { itemId, action, type });
+    setSelectedProgressItemIds([itemId]);
+    setManageProgressItemAction(action);
+    setManageProgressItemType(type);
+    setShowManageProgressItemModal(true);
+    console.log('🔧 Modal should now be visible');
+  };
+
+  const confirmManageProgressItemAction = async () => {
+    if (!manageProgressItemAction || selectedProgressItemIds.length === 0) return;
+
+    try {
+      setManagingProgressItem(true);
+      const itemIds = selectedProgressItemIds.map(id => typeof id === 'string' ? parseInt(id) : id);
+      
+      const response = await studentProgressItemApi.manageProgressItems(itemIds, manageProgressItemAction);
+
+      if (response.success) {
+        setToast({ message: response.message || `Progress item ${manageProgressItemAction}d successfully`, type: 'success' });
+        
+        // For delete action, immediately remove from state (optimistic update)
+        if (manageProgressItemAction === 'delete') {
+          if (manageProgressItemType === 'individual') {
+            setTasks(prevTasks => {
+              console.log('🗑️ Removing deleted progress items from state:', itemIds);
+              const filtered = prevTasks.filter(task => {
+                const taskId = task.id;
+                const taskIdNum = typeof taskId === 'string' ? parseInt(taskId) : taskId;
+                return !itemIds.some(id => {
+                  const idNum = typeof id === 'string' ? parseInt(id) : id;
+                  return idNum === taskIdNum;
+                });
+              });
+              return filtered;
+            });
+          } else {
+            setTeamTasks(prevTasks => {
+              console.log('🗑️ Removing deleted team progress items from state:', itemIds);
+              const filtered = prevTasks.filter(task => {
+                const taskId = task.id;
+                const taskIdNum = typeof taskId === 'string' ? parseInt(taskId) : taskId;
+                return !itemIds.some(id => {
+                  const idNum = typeof id === 'string' ? parseInt(id) : id;
+                  return idNum === taskIdNum;
+                });
+              });
+              return filtered;
+            });
+          }
+        } else if (manageProgressItemAction === 'archive') {
+          // For archive, remove from state immediately (they should not appear in active list)
+          if (manageProgressItemType === 'individual') {
+            setTasks(prevTasks => {
+              console.log('📦 Removing archived progress items from state:', itemIds);
+              const filtered = prevTasks.filter(task => {
+                const taskId = task.id;
+                const taskIdNum = typeof taskId === 'string' ? parseInt(taskId) : taskId;
+                const shouldRemove = itemIds.some(id => {
+                  const idNum = typeof id === 'string' ? parseInt(id) : id;
+                  return idNum === taskIdNum;
+                });
+                return !shouldRemove;
+              });
+              return filtered;
+            });
+          } else {
+            setTeamTasks(prevTasks => {
+              console.log('📦 Removing archived team progress items from state:', itemIds);
+              const filtered = prevTasks.filter(task => {
+                const taskId = task.id;
+                const taskIdNum = typeof taskId === 'string' ? parseInt(taskId) : taskId;
+                const shouldRemove = itemIds.some(id => {
+                  const idNum = typeof id === 'string' ? parseInt(id) : id;
+                  return idNum === taskIdNum;
+                });
+                return !shouldRemove;
+              });
+              return filtered;
+            });
+          }
+        } else if (manageProgressItemAction === 'unarchive') {
+          // For unarchive, keep the items (they'll be refreshed from API)
+          console.log('📤 Unarchiving progress items - will refresh from API');
+        }
+        
+        // Refresh data from API to ensure consistency
+        if (manageProgressItemType === 'individual') {
+          // Reload individual tasks
+          try {
+            const numericCohortId = (cohort?.cohort_id) ? cohort.cohort_id : (parseInt(cohortId || '0') || undefined);
+            const res = await studentProgressItemApi.getProgressEntitiesWithItems({ cohort_id: numericCohortId });
+            if (res.success && Array.isArray(res.data)) {
+              const flattened: any[] = res.data.flatMap((entity: any) => Array.isArray(entity.items) ? entity.items : []);
+              const individualTasks = flattened.filter((item: any) => {
+                const hasTeamRef = item.team_ref_id || item.team_id || item.teamId || item.team?.id;
+                return !hasTeamRef;
+              });
+              const mapped = individualTasks.map((item: any) => {
+                const statusRaw = (item.student_status || '').toString().toLowerCase();
+                const status = statusRaw.includes('progress') ? 'in_progress' : (statusRaw.includes('complete') ? 'completed' : 'pending');
+                let perf = Number(item.performance) || 0;
+                const progress = perf <= 1 ? Math.round(perf * 100) : Math.round(perf);
+                const assignedTo = item.assigned_to ? `${item.assigned_to.first_name || ''} ${item.assigned_to.last_name || ''}`.trim() : '';
+                return {
+                  id: String(item.id),
+                  title: item.phase_name || 'Untitled',
+                  description: item.phase_name || '',
+                  verificationStatus: (item.verified_status || 'Pending Verification').toString(),
+                  priority: 'medium',
+                  status,
+                  progress,
+                  assignedTo,
+                  type: (item.progress_type || '').toString().toLowerCase() || 'task',
+                } as Task;
+              });
+              setTasks(mapped);
+            }
+          } catch (e) {
+            console.error('Failed to reload individual tasks', e);
+          }
+        } else {
+          // Reload team tasks
+          try {
+            const numericCohortId = (cohort?.cohort_id) ? cohort.cohort_id : (parseInt(cohortId || '0') || undefined);
+            let res = await studentTeamProgressItemApi.getTeamProgressEntities();
+            if (res.success && Array.isArray(res.data)) {
+              const flattened: any[] = res.data.flatMap((entity: any) => Array.isArray(entity.items) ? entity.items : []);
+              const teamTasks = flattened.filter((item: any) => {
+                const hasTeamRef = item.team_ref_id || item.team_id || item.teamId || item.team?.id;
+                return hasTeamRef;
+              });
+              const mapped: Task[] = teamTasks.map((item: any) => {
+                const statusRaw = (item.student_status || '').toString().toLowerCase();
+                const status = statusRaw.includes('progress') ? 'in_progress' : (statusRaw.includes('complete') ? 'completed' : 'pending');
+                const perf = Number(item.performance) || 0;
+                const progress = perf <= 1 ? Math.round(perf * 100) : Math.round(perf);
+                const assignedTo = item.assigned_to ? `${item.assigned_to.first_name || ''} ${item.assigned_to.last_name || ''}`.trim() : '';
+                const teamName = item.team_name || (item.team_id ? `Team ${item.team_id}` : 'Team');
+                return {
+                  id: String(item.id),
+                  title: item.phase_name || teamName,
+                  description: item.phase_name || teamName,
+                  verificationStatus: (item.verified_status || 'Pending Verification').toString(),
+                  priority: 'medium',
+                  status,
+                  progress,
+                  assignedTo,
+                  type: (item.progress_type || '').toString().toLowerCase() || 'task',
+                  teamId: item.team_id,
+                  assignedToId: item.assigned_to?.id || item.assigned_to?.user_id,
+                } as Task;
+              });
+              setTeamTasks(mapped);
+            }
+          } catch (e) {
+            console.error('Failed to reload team tasks', e);
+          }
+        }
+        
+        setShowManageProgressItemModal(false);
+        setSelectedProgressItemIds([]);
+        setManageProgressItemAction(null);
+      } else {
+        setToast({ message: response.message || `Failed to ${manageProgressItemAction} progress item`, type: 'error' });
+      }
+    } catch (error) {
+      console.error(`Error ${manageProgressItemAction}ing progress item:`, error);
+      setToast({ 
+        message: error instanceof Error ? error.message : `Failed to ${manageProgressItemAction} progress item`, 
+        type: 'error' 
+      });
+    } finally {
+      setManagingProgressItem(false);
+    }
+  };
+  const handleTaskUpdated = async (success: boolean) => {
+    setShowTaskUpdateModal(false);
+    setTaskToUpdate(null);
+    if (success) {
+      // reload tasks
+      try {
+        const numericCohortId = (cohort?.cohort_id) ? cohort.cohort_id : (parseInt(cohortId || '0') || undefined);
+        const res = await studentProgressItemApi.getProgressEntitiesWithItems({ cohort_id: numericCohortId });
+        if (res.success && Array.isArray(res.data)) {
+          const flattened: any[] = res.data.flatMap((entity: any) => Array.isArray(entity.items) ? entity.items : []);
+          const mapped: Task[] = flattened.map((item: any) => {
+            const statusRaw = (item.student_status || '').toString().toLowerCase();
+            const status = statusRaw.includes('progress') ? 'in_progress' : (statusRaw.includes('complete') ? 'completed' : 'pending');
+            let perf = Number(item.performance) || 0;
+            const progress = perf <= 1 ? Math.round(perf * 100) : Math.round(perf);
+            const assignedTo = item.assigned_to ? `${item.assigned_to.first_name || ''} ${item.assigned_to.last_name || ''}`.trim() : '';
+            return {
+              id: String(item.id),
+              title: item.phase_name || 'Untitled',
+              description: item.phase_name || '',
+              verificationStatus: (item.verified_status || 'Pending Verification').toString(),
+              priority: 'medium',
+              status,
+              progress,
+              assignedTo,
+              type: (item.progress_type || '').toString().toLowerCase() || 'task',
+            };
+          });
+          setTasks(mapped);
+          const avg = mapped.length ? Math.round(mapped.reduce((sum, t) => sum + (t.progress || 0), 0) / mapped.length) : 0;
+          setOverallProgress(avg);
+        }
+      } catch (e) {
+        console.error('Failed to refresh tasks', e);
+      }
+    }
+  };
+
   const getPriorityColor = (priority: string) => {
     switch (priority) {
       case 'high':
@@ -488,6 +1024,56 @@ export default function StudentCohortDetailsPage({}: StudentCohortDetailsPagePro
         return 'bg-gray-100 text-gray-800';
       default:
         return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const openTeamUpdateTask = (task: Task) => {
+    setTeamTaskToUpdate(task);
+    setShowTeamTaskUpdateModal(true);
+  };
+  const handleTeamTaskUpdated = async (success: boolean) => {
+    setShowTeamTaskUpdateModal(false);
+    setTeamTaskToUpdate(null);
+    if (success) {
+      // refresh team tasks using existing loader
+      try {
+        const numericCohortId = (cohort?.cohort_id) ? cohort.cohort_id : (parseInt(cohortId || '0') || undefined);
+        let res = await studentTeamProgressItemApi.getTeamProgressEntities();
+        if ((!res.success || !Array.isArray(res.data) || res.data.length === 0) && numericCohortId) {
+          res = await studentTeamProgressItemApi.getTeamProgressEntities({ cohort_id: numericCohortId });
+        }
+        if (res.success && Array.isArray(res.data)) {
+          const flattened: any[] = res.data.flatMap((entity: any) => Array.isArray(entity.items) ? entity.items : []);
+          const mapped: Task[] = flattened.map((item: any) => {
+            const statusRaw = (item.student_status || '').toString().toLowerCase();
+            const status = statusRaw.includes('progress') ? 'in_progress' : (statusRaw.includes('complete') ? 'completed' : 'pending');
+            const perf = Number(item.performance) || 0;
+            const progress = perf <= 1 ? Math.round(perf * 100) : Math.round(perf);
+            const assignedTo = item.assigned_to ? `${item.assigned_to.first_name || ''} ${item.assigned_to.last_name || ''}`.trim() : '';
+            const teamName = item.team_name || (item.team_id ? `Team ${item.team_id}` : 'Team');
+            return {
+              id: String(item.id),
+              title: item.phase_name || teamName,
+              description: item.phase_name || teamName,
+              verificationStatus: (item.verified_status || 'Pending Verification').toString(),
+              priority: 'medium',
+              status,
+              progress,
+              assignedTo,
+              type: (item.progress_type || '').toString().toLowerCase() || 'task',
+              // @ts-ignore
+              teamId: item.team_id,
+              // @ts-ignore
+              assignedToId: item.assigned_to?.id || item.assigned_to?.user_id,
+            };
+          });
+          setTeamTasks(mapped);
+          const avgTeam = mapped.length ? Math.round(mapped.reduce((sum, t) => sum + (t.progress || 0), 0) / mapped.length) : 0;
+          setTeamOverallProgress(avgTeam);
+        }
+      } catch (e) {
+        console.error('Failed to refresh team tasks', e);
+      }
     }
   };
 
@@ -577,13 +1163,21 @@ export default function StudentCohortDetailsPage({}: StudentCohortDetailsPagePro
                   </div>
                 </div>
                 <div className="flex space-x-3">
-                  <button 
+                <button 
                     onClick={() => setShowProgressModal(true)} 
                     className="bg-white hover:bg-gray-50 text-blue-900 font-semibold shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5 px-4 py-2 rounded-lg flex items-center"
                     style={{ color: '#0c1e74' }}
                   >
                     <Plus size={18} className="mr-2" />
-                    Submit Progress
+                    Submit Progress Report
+                  </button>
+                  <button 
+                    onClick={() => setShowStudentTaskCreateModal(true)} 
+                    className="bg-white hover:bg-gray-50 text-blue-900 font-semibold shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5 px-4 py-2 rounded-lg flex items-center"
+                    style={{ color: '#0c1e74' }}
+                  >
+                    <Plus size={18} className="mr-2" />
+                    Submit Progress Task
                   </button>
                 </div>
               </div>
@@ -692,10 +1286,19 @@ export default function StudentCohortDetailsPage({}: StudentCohortDetailsPagePro
                           <div>
                             <div className="flex justify-between items-center mb-2">
                               <span className="text-sm font-medium text-gray-700">Overall Progress</span>
-                              <span className="text-2xl font-bold" style={{ color: '#0c1e74' }}>75%</span>
+                              <span className="text-2xl font-bold" style={{ color: '#0c1e74' }}>{overallProgress}%</span>
                             </div>
                             <div className="w-full bg-gray-200 rounded-full h-3 shadow-inner">
-                              <div className="h-3 rounded-full transition-all duration-500" style={{ width: '75%', backgroundColor: '#0c1e74' }}></div>
+                              <div className="h-3 rounded-full transition-all duration-500" style={{ width: `${overallProgress}%`, backgroundColor: '#0c1e74' }}></div>
+                            </div>
+                          </div>
+                          <div>
+                            <div className="flex justify-between items-center mb-2">
+                              <span className="text-sm font-medium text-gray-700">Team Overall Progress</span>
+                              <span className="text-2xl font-bold" style={{ color: '#0c1e74' }}>{teamOverallProgress}%</span>
+                            </div>
+                            <div className="w-full bg-gray-200 rounded-full h-3 shadow-inner">
+                              <div className="h-3 rounded-full transition-all duration-500" style={{ width: `${teamOverallProgress}%`, backgroundColor: '#0c1e74' }}></div>
                             </div>
                           </div>
                           <div className="grid grid-cols-2 gap-4">
@@ -706,6 +1309,14 @@ export default function StudentCohortDetailsPage({}: StudentCohortDetailsPagePro
                             <div className="bg-white/70 rounded-lg p-4">
                               <p className="text-sm text-gray-600 mb-1">Pending</p>
                               <p className="text-2xl font-bold text-orange-600">{tasks.filter(t => t.status === 'pending').length}</p>
+                            </div>
+                            <div className="bg-white/70 rounded-lg p-4">
+                              <p className="text-sm text-gray-600 mb-1">Team Completed</p>
+                              <p className="text-2xl font-bold text-green-600">{teamTasks.filter(t => t.status === 'completed').length}</p>
+                            </div>
+                            <div className="bg-white/70 rounded-lg p-4">
+                              <p className="text-sm text-gray-600 mb-1">Team Pending</p>
+                              <p className="text-2xl font-bold text-orange-600">{teamTasks.filter(t => t.status === 'pending').length}</p>
                             </div>
                           </div>
                         </div>
@@ -749,13 +1360,13 @@ export default function StudentCohortDetailsPage({}: StudentCohortDetailsPagePro
                 {activeTab === 'tasks' && (
                   <div className="space-y-6">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-lg font-semibold text-gray-900">My Tasks</h3>
+                      <h3 className="text-lg font-semibold text-gray-900">My Progress Tasks</h3>
                       <div className="flex space-x-3">
                         <Buttons variant="outlined">
                           <Filter size={16} className="mr-2" />
                           Filter
                         </Buttons>
-                        <Buttons variant="outlined" onClick={() => setShowTaskModal(true)}>
+                        <Buttons variant="outlined" onClick={() => setShowStudentTaskCreateModal(true)}>
                           <Eye size={16} className="mr-2" />
                           View Details
                         </Buttons>
@@ -775,11 +1386,12 @@ export default function StudentCohortDetailsPage({}: StudentCohortDetailsPagePro
                                 <p className="text-sm text-gray-600 mb-3">{task.description}</p>
                                 <div className="flex items-center space-x-4 text-xs text-gray-500 flex-wrap gap-2">
                                   <div className="flex items-center space-x-1">
-                                    <Calendar size={12} />
-                                    <span>Due: {new Date(task.dueDate).toLocaleDateString()}</span>
+                                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${task.verificationStatus.toLowerCase().includes('verified') ? 'bg-green-100 text-green-800 border border-green-200' : 'bg-yellow-100 text-yellow-800 border border-yellow-200'}`}>
+                                      {task.verificationStatus}
+                                    </span>
                                   </div>
                                   <span>•</span>
-                                  <span>Assigned by: {task.assignedBy}</span>
+                                  <span>Assigned to: {task.assignedTo || 'Me'}</span>
                                   <span>•</span>
                                   <span className="capitalize">Type: {task.type}</span>
                                 </div>
@@ -792,12 +1404,15 @@ export default function StudentCohortDetailsPage({}: StudentCohortDetailsPagePro
                               <span className={`px-3 py-1.5 text-xs font-semibold rounded-full capitalize ${getStatusColor(task.status)} border`}>
                                 {task.status.replace('_', ' ')}
                               </span>
+                              <Buttons size="small" onClick={() => openUpdateTask(task)}>
+                                Update
+                              </Buttons>
                             </div>
                           </div>
                           {task.progress > 0 && (
                               <div className="space-y-2">
                                 <div className="flex justify-between items-center text-sm">
-                                  <span className="text-gray-600 font-medium">Progress</span>
+                                  <span className="text-gray-600 font-medium">Task Progress</span>
                                   <span className="font-bold" style={{ color: '#0c1e74' }}>{task.progress}%</span>
                                 </div>
                                 <div className="w-full bg-gray-200 rounded-full h-2.5 shadow-inner">
@@ -814,6 +1429,138 @@ export default function StudentCohortDetailsPage({}: StudentCohortDetailsPagePro
                   </div>
                 )}
 
+                {/* Team Tasks Tab */}
+                {activeTab === 'team-tasks' && (
+                  <div className="space-y-6">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-lg font-semibold text-gray-900">Team Tasks</h3>
+                      <Buttons onClick={() => setShowTeamTaskModal(true)}>
+                        <Plus size={16} className="mr-2" />
+                        Submit Team Task
+                      </Buttons>
+                    </div>
+                    <div className="space-y-4">
+                      {teamTasks.map((task) => (
+                        <div key={task.id} className="bg-white border border-gray-200 rounded-xl p-6 hover:shadow-md transition-all duration-300 hover:border-gray-300 group">
+                          <div className="flex items-start justify-between mb-4">
+                            <div className="flex items-start space-x-4 flex-1">
+                              <div className="p-3 rounded-xl group-hover:scale-110 transition-transform duration-300" style={{ backgroundColor: '#0c1e74' }}>
+                                <ClipboardList className="h-6 w-6 text-white" />
+                              </div>
+                              <div className="flex-1">
+                                <h4 className="font-bold text-gray-900 mb-1 text-lg">{task.title}</h4>
+                                <p className="text-sm text-gray-600 mb-3">{task.description}</p>
+                                <div className="flex items-center space-x-4 text-xs text-gray-500 flex-wrap gap-2">
+                                  <div className="flex items-center space-x-1">
+                                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${task.verificationStatus.toLowerCase().includes('verified') ? 'bg-green-100 text-green-800 border border-green-200' : 'bg-yellow-100 text-yellow-800 border border-yellow-200'}`}>
+                                      {task.verificationStatus}
+                                    </span>
+                                  </div>
+                                  <span>•</span>
+                                  <span>Assigned to: {task.assignedTo || 'Team'}</span>
+                                  <span>•</span>
+                                  <span className="capitalize">Type: {task.type}</span>
+                                </div>
+                              </div>
+                            </div>
+                            <div className="flex flex-col items-end space-y-2 ml-4">
+                              <span className={`px-3 py-1.5 text-xs font-semibold rounded-full capitalize ${getPriorityColor(task.priority)} border`}>
+                                {task.priority}
+                              </span>
+                              <span className={`px-3 py-1.5 text-xs font-semibold rounded-full capitalize ${getStatusColor(task.status)} border`}>
+                                {task.status.replace('_', ' ')}
+                              </span>
+                              {/* Management Actions Dropdown for Team Progress Tasks */}
+                              <div className="relative">
+                                <button
+                                  onClick={(e: React.MouseEvent) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    const taskId = task.id;
+                                    console.log('🔽 Team progress task dropdown clicked:', { taskId, openProgressItemDropdownId });
+                                    setOpenProgressItemDropdownId(openProgressItemDropdownId === taskId ? null : taskId);
+                                  }}
+                                  className="dropdown-trigger-button inline-flex items-center px-3 py-1.5 text-xs font-semibold rounded-lg border border-gray-300 text-gray-600 hover:text-gray-700 hover:border-gray-400 transition-colors"
+                                  title="More Actions"
+                                  type="button"
+                                >
+                                  <MoreVertical size={14} />
+                                </button>
+                                {/* Dropdown menu - shown when clicked */}
+                                {(() => {
+                                  const taskId = task.id;
+                                  const isOpen = openProgressItemDropdownId === taskId || 
+                                                openProgressItemDropdownId?.toString() === taskId?.toString() ||
+                                                String(openProgressItemDropdownId) === String(taskId);
+                                  return isOpen ? (
+                                    <div className="dropdown-menu-container absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg z-10 border border-gray-200">
+                                      <div className="py-1">
+                                        <button
+                                          onClick={(e) => {
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                            console.log('📦 Archive button clicked for team progress item:', task);
+                                            setOpenProgressItemDropdownId(null);
+                                            handleManageProgressItem(task, 'archive', 'team');
+                                          }}
+                                          type="button"
+                                          className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center cursor-pointer"
+                                        >
+                                          <Archive size={14} className="mr-2" />
+                                          Archive
+                                        </button>
+                                        <button
+                                          onClick={(e) => {
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                            console.log('📤 Unarchive button clicked for team progress item:', task);
+                                            setOpenProgressItemDropdownId(null);
+                                            handleManageProgressItem(task, 'unarchive', 'team');
+                                          }}
+                                          type="button"
+                                          className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center cursor-pointer"
+                                        >
+                                          <ArchiveRestore size={14} className="mr-2" />
+                                          Unarchive
+                                        </button>
+                                        <button
+                                          onClick={(e) => {
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                            console.log('🗑️ Delete button clicked for team progress item:', task);
+                                            setOpenProgressItemDropdownId(null);
+                                            handleManageProgressItem(task, 'delete', 'team');
+                                          }}
+                                          type="button"
+                                          className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 flex items-center cursor-pointer"
+                                        >
+                                          <Trash2 size={14} className="mr-2" />
+                                          Delete
+                                        </button>
+                                      </div>
+                                    </div>
+                                  ) : null;
+                                })()}
+                              </div>
+                            </div>
+                          </div>
+                          {task.progress > 0 && (
+                            <div className="space-y-2">
+                              <div className="flex justify-between items-center text-sm">
+                                <span className="text-gray-600 font-medium">Task Progress</span>
+                                <span className="font-bold" style={{ color: '#0c1e74' }}>{task.progress}%</span>
+                              </div>
+                              <div className="w-full bg-gray-200 rounded-full h-2.5 shadow-inner">
+                                <div className="h-2.5 rounded-full transition-all duration-500" style={{ width: `${task.progress}%`, backgroundColor: '#0c1e74' }}></div>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 {/* Progress Reports Tab */}
                 {activeTab === 'progress-reports' && (
                   <div className="space-y-6">
@@ -821,7 +1568,10 @@ export default function StudentCohortDetailsPage({}: StudentCohortDetailsPagePro
                       <h3 className="text-lg font-semibold text-gray-900">My Progress Reports</h3>
                       <div className="flex space-x-3">
                         <button 
-                          onClick={() => setShowProgressModal(true)} 
+                          onClick={() => {
+                            setProgressReportToEdit(null);
+                            setShowProgressModal(true);
+                          }} 
                           className="bg-blue-700 hover:bg-blue-800 text-white font-semibold px-4 py-2 rounded-lg flex items-center shadow-md hover:shadow-lg transition-all duration-200"
                           style={{ background: '#0c1e74' }}
                         >
@@ -840,9 +1590,9 @@ export default function StudentCohortDetailsPage({}: StudentCohortDetailsPagePro
                         <thead className="bg-gray-50">
                           <tr>
                             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Week</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Cohort</th>
                             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Work Done</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Planned Work</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Linked Tasks</th>
                             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Submitted</th>
                             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                           </tr>
@@ -856,7 +1606,10 @@ export default function StudentCohortDetailsPage({}: StudentCohortDetailsPagePro
                                   <h4 className="text-lg font-semibold text-gray-700 mb-2">No Progress Reports Yet</h4>
                                   <p className="text-sm text-gray-500 mb-6">You haven't submitted any progress reports yet.</p>
                                   <button 
-                                    onClick={() => setShowProgressModal(true)} 
+                                    onClick={() => {
+                                      setProgressReportToEdit(null);
+                                      setShowProgressModal(true);
+                                    }} 
                                     className="bg-blue-700 hover:bg-blue-800 text-white font-semibold px-4 py-2 rounded-lg flex items-center transition-all duration-200"
                                     style={{ background: '#0c1e74' }}
                                   >
@@ -874,34 +1627,186 @@ export default function StudentCohortDetailsPage({}: StudentCohortDetailsPagePro
                                   {report.week_start ? new Date(report.week_start).toLocaleDateString() : 'N/A'} - {report.week_end ? new Date(report.week_end).toLocaleDateString() : 'N/A'}
                                 </div>
                               </td>
+                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
+                                {report.cohort_name || '-'}
+                              </td>
                               <td className="px-6 py-4 whitespace-nowrap">
                                 <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(report.status)} border`}>
                                   {report.status.replace('_', ' ')}
                                 </span>
                               </td>
-                              <td className="px-6 py-4 max-w-xs">
-                                <div className="text-sm text-gray-600 truncate" title={report.work_done}>
-                                  {report.work_done || 'N/A'}
-                                </div>
-                              </td>
-                              <td className="px-6 py-4 max-w-xs">
-                                <div className="text-sm text-gray-600 truncate" title={report.planned_work}>
-                                  {report.planned_work || 'N/A'}
+                              <td className="px-6 py-4 max-w-sm">
+                                <div className="text-xs text-gray-600">
+                                  {Array.isArray(report.progress_items) && report.progress_items.length > 0 ? (
+                                    <div className="space-y-1">
+                                      <div className="font-medium">{report.progress_items.length} linked</div>
+                                      <div className="text-gray-500 truncate">
+                                        {report.progress_items.slice(0, 2).map((it: any) => it.phase_name).join(', ')}
+                                        {report.progress_items.length > 2 ? '…' : ''}
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    '-'
+                                  )}
                                 </div>
                               </td>
                               <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {report.submittedAt ? new Date(report.submittedAt).toLocaleDateString() : '-'}
+                                {report.created_at ? new Date(report.created_at).toLocaleDateString() : '-'}
                               </td>
                               <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                                 <div className="flex space-x-2">
                                   <Buttons variant="outlined" size="small" onClick={() => {
-                                    // View report details
-                                    setShowProgressModal(true);
+                                    setSelectedWeeklyReportId(report.id);
+                                    setSelectedWeeklyReportType('individual');
+                                    setShowWeeklyReportDetails(true);
                                   }}>
                                     <Eye size={14} />
                                   </Buttons>
+                                  {(report.status === 'Pending Verification' || report.status === 'Send Back') && (
+                                    <Buttons variant="outlined" size="small" onClick={() => {
+                                      setProgressReportToEdit(report.id);
+                                      setShowProgressModal(true);
+                                    }}>
+                                      <Edit size={14} />
+                                    </Buttons>
+                                  )}
+                                  
+                                </div>
+                              </td>
+                            </tr>
+                            ))
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+
+                {/* Team Reports Tab */}
+                {activeTab === 'team-reports' && (
+                  <div className="space-y-6">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-lg font-semibold text-gray-900">Team Progress Reports</h3>
+                      <div className="flex space-x-3">
+                        <button 
+                          onClick={() => {
+                            setTeamReportToEdit(null);
+                            setShowTeamReportModal(true);
+                          }} 
+                          className="bg-blue-700 hover:bg-blue-800 text-white font-semibold px-4 py-2 rounded-lg flex items-center shadow-md hover:shadow-lg transition-all duration-200"
+                          style={{ background: '#0c1e74' }}
+                        >
+                          <Plus size={16} className="mr-2" />
+                          Submit Team Report
+                        </button>
+                      </div>
+                    </div>
+
+                    {teamReportsLoading ? (
+                      <div className="flex items-center justify-center py-12">
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                        <span className="ml-3 text-gray-600">Loading team reports...</span>
+                      </div>
+                    ) : (
+                      <div className="overflow-x-auto shadow-sm border border-gray-200 rounded-xl">
+                        <table className="min-w-full divide-y divide-gray-200">
+                          <thead className="bg-gray-50">
+                            <tr>
+                              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Week</th>
+                              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Team</th>
+                              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Linked Tasks</th>
+                              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Submitted</th>
+                              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                            </tr>
+                          </thead>
+                          <tbody className="bg-white divide-y divide-gray-200">
+                            {teamReports.length === 0 ? (
+                              <tr>
+                                <td colSpan={8} className="px-6 py-12 text-center">
+                                  <div className="flex flex-col items-center">
+                                    <Users2 className="h-12 w-12 text-gray-400 mb-4" />
+                                    <h4 className="text-lg font-semibold text-gray-700 mb-2">No Team Reports Yet</h4>
+                                    <p className="text-sm text-gray-500 mb-6">You haven't submitted any team reports yet.</p>
+                                    <button 
+                                      onClick={() => {
+                                        setTeamReportToEdit(null);
+                                        setShowTeamReportModal(true);
+                                      }} 
+                                      className="bg-blue-700 hover:bg-blue-800 text-white font-semibold px-4 py-2 rounded-lg flex items-center transition-all duration-200"
+                                      style={{ background: '#0c1e74' }}
+                                    >
+                                      <Plus size={16} className="mr-2" />
+                                      Submit Your First Team Report
+                                    </button>
+                                  </div>
+                                </td>
+                              </tr>
+                            ) : (
+                              teamReports.map((report: any) => (
+                                <tr key={report.id} className="hover:bg-gray-50 transition-colors">
+                                  <td className="px-6 py-4 whitespace-nowrap">
+                                    <div className="text-sm font-medium text-gray-900">
+                                      {report.week_start ? new Date(report.week_start).toLocaleDateString() : 'N/A'} - {report.week_end ? new Date(report.week_end).toLocaleDateString() : 'N/A'}
+                                    </div>
+                                  </td>
+                                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
+                                    {report.team_name || '-'}
+                                  </td>
+                                  <td className="px-6 py-4 whitespace-nowrap">
+                                    <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(report.status)} border`}>
+                                      {report.status.replace('_', ' ')}
+                                    </span>
+                                  </td>
+                                  <td className="px-6 py-4 max-w-sm">
+                                    <div className="text-xs text-gray-600">
+                                      {Array.isArray(report.progress_items) && report.progress_items.length > 0 ? (
+                                        <div className="space-y-1">
+                                          <div className="font-medium">{report.progress_items.length} linked</div>
+                                          <div className="text-gray-500 truncate">
+                                            {report.progress_items.slice(0, 2).map((it: any) => it.phase_name || it.name).join(', ')}
+                                            {report.progress_items.length > 2 ? '…' : ''}
+                                          </div>
+                                        </div>
+                                      ) : (
+                                        '-'
+                                      )}
+                                    </div>
+                                  </td>
+                                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    {report.created_at ? new Date(report.created_at).toLocaleDateString() : '-'}
+                                  </td>
+                                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                    <div className="flex space-x-2">
+                                      <Buttons variant="outlined" size="small" onClick={() => {
+                                        setSelectedWeeklyReportId(report.reportId || report.id);
+                                        setSelectedWeeklyReportType('team');
+                                        setShowWeeklyReportDetails(true);
+                                      }}>
+                                        <Eye size={14} />
+                                      </Buttons>
+                                      {(report.status === 'Pending Verification' || report.status === 'Send Back') && (
+                                        <Buttons variant="outlined" size="small" onClick={() => {
+                                          setTeamReportToEdit(report.reportId || report.id);
+                                          setShowTeamReportModal(true);
+                                        }}>
+                                          <Edit size={14} />
+                                        </Buttons>
+                                      )}
                                   {report.document_url && (
-                                    <Buttons variant="outlined" size="small" onClick={() => window.open(report.document_url, '_blank')}>
+                                        <Buttons 
+                                          variant="outlined" 
+                                          size="small" 
+                                          onClick={async () => {
+                                            try {
+                                              await studentWeeklyReportApi.downloadWeeklyReport(report.reportId || report.id);
+                                            } catch (error) {
+                                              console.error('Failed to download report:', error);
+                                              alert('Failed to download report. Please try again.');
+                                            }
+                                          }}
+                                          title="Download Report Document"
+                                        >
                                       <Download size={14} />
                                     </Buttons>
                                   )}
@@ -913,6 +1818,7 @@ export default function StudentCohortDetailsPage({}: StudentCohortDetailsPagePro
                         </tbody>
                       </table>
                     </div>
+                    )}
                   </div>
                 )}
 
@@ -1263,17 +2169,47 @@ export default function StudentCohortDetailsPage({}: StudentCohortDetailsPagePro
           {/* Modals */}
           {showProgressModal && (
             <StudentProgressSubmissionModal
-              cohortId={cohortId}
-              onClose={() => setShowProgressModal(false)}
-              onComplete={handleProgressSubmission}
+              cohortId={(cohort?.cohort_id?.toString && cohort.cohort_id.toString()) || cohortId}
+              reportId={progressReportToEdit || undefined}
+              onClose={() => {
+                setShowProgressModal(false);
+                setProgressReportToEdit(null);
+              }}
+              onComplete={async (success) => {
+                setShowProgressModal(false);
+                setProgressReportToEdit(null);
+                if (success) {
+                  await handleProgressSubmission(success);
+                }
+              }}
             />
           )}
 
           {showTaskModal && (
             <StudentTaskViewModal
-              tasks={tasks}
+              tasks={tasks.map(t => ({
+                id: t.id,
+                title: t.title,
+                description: t.description,
+                dueDate: '',
+                priority: t.priority,
+                status: t.status,
+                progress: t.progress,
+                assignedBy: t.assignedTo,
+                type: t.type,
+              }))}
               onClose={() => setShowTaskModal(false)}
               onComplete={handleTaskView}
+            />
+          )}
+
+          {showTaskUpdateModal && taskToUpdate && (
+            <StudentTaskUpdateModal
+              taskId={taskToUpdate.id}
+              currentPhaseName={taskToUpdate.title}
+              currentStatus={taskToUpdate.status.replace('_',' ').replace(/\b\w/g, c => c.toUpperCase())}
+              onClose={() => { setShowTaskUpdateModal(false); setTaskToUpdate(null); }}
+              onComplete={handleTaskUpdated}
             />
           )}
 
@@ -1284,8 +2220,227 @@ export default function StudentCohortDetailsPage({}: StudentCohortDetailsPagePro
               onComplete={handleFeedbackView}
             />
           )}
-        </DashboardLayout>
-      </ProfileCompletionGuard>
-    </ProtectedRoute>
+
+          {showTeamTaskModal && (
+            <StudentTeamTaskSubmissionModal
+              cohortId={(cohort?.cohort_id?.toString && cohort.cohort_id.toString()) || cohortId}
+              onClose={() => setShowTeamTaskModal(false)}
+              onComplete={async (success) => {
+                setShowTeamTaskModal(false);
+                if (success) {
+                  // refresh team tasks
+                  try {
+                    const numericCohortId = (cohort?.cohort_id) ? cohort.cohort_id : (parseInt(cohortId || '0') || undefined);
+                    let res = await studentTeamProgressItemApi.getTeamProgressEntities();
+                    if ((!res.success || !Array.isArray(res.data) || res.data.length === 0) && numericCohortId) {
+                      res = await studentTeamProgressItemApi.getTeamProgressEntities({ cohort_id: numericCohortId });
+                    }
+                    if (res.success && Array.isArray(res.data)) {
+                      const flattened: any[] = res.data.flatMap((entity: any) => Array.isArray(entity.items) ? entity.items : []);
+                      const mapped: Task[] = flattened.map((item: any) => {
+                        const statusRaw = (item.student_status || '').toString().toLowerCase();
+                        const status = statusRaw.includes('progress') ? 'in_progress' : (statusRaw.includes('complete') ? 'completed' : 'pending');
+                        const perf = Number(item.performance) || 0;
+                        const progress = perf <= 1 ? Math.round(perf * 100) : Math.round(perf);
+                        const assignedTo = item.assigned_to ? `${item.assigned_to.first_name || ''} ${item.assigned_to.last_name || ''}`.trim() : '';
+                        const teamName = item.team_name || (item.team_id ? `Team ${item.team_id}` : 'Team');
+                        return {
+                          id: String(item.id),
+                          title: item.phase_name || teamName,
+                          description: item.phase_name || teamName,
+                          verificationStatus: (item.verified_status || 'Pending Verification').toString(),
+                          priority: 'medium',
+                          status,
+                          progress,
+                          assignedTo,
+                          type: (item.progress_type || '').toString().toLowerCase() || 'task',
+                          teamId: item.team_id,
+                          assignedToId: item.assigned_to?.id || item.assigned_to?.user_id,
+                        };
+                      });
+                      setTeamTasks(mapped);
+                      const avgTeam = mapped.length ? Math.round(mapped.reduce((sum, t) => sum + (t.progress || 0), 0) / mapped.length) : 0;
+                      setTeamOverallProgress(avgTeam);
+                    }
+                  } catch (e) {
+                    console.error('Failed to refresh team tasks', e);
+                  }
+                }
+              }}
+            />
+          )}
+
+          {showTeamTaskUpdateModal && teamTaskToUpdate && (
+            <StudentTeamTaskUpdateModal
+              itemId={teamTaskToUpdate.id}
+              currentPhaseName={teamTaskToUpdate.title}
+              currentStatus={teamTaskToUpdate.status.replace('_',' ').replace(/\b\w/g, c => c.toUpperCase())}
+              currentProgressType={teamTaskToUpdate.type}
+              onClose={() => { setShowTeamTaskUpdateModal(false); setTeamTaskToUpdate(null); }}
+              onComplete={handleTeamTaskUpdated}
+            />
+          )}
+
+          {showStudentTaskCreateModal && (
+            <StudentProgressTaskSubmissionModal
+              cohortId={(cohort?.cohort_id?.toString && cohort.cohort_id.toString()) || cohortId}
+              onClose={() => setShowStudentTaskCreateModal(false)}
+              onComplete={async (success) => {
+                setShowStudentTaskCreateModal(false);
+                if (success) {
+                  await handleTaskUpdated(true);
+                }
+              }}
+            />
+          )}
+
+          {showTeamReportModal && (
+            <StudentTeamReportSubmissionModal
+              cohortId={cohortId || (cohort?.cohort_id?.toString()) || ''}
+              reportId={teamReportToEdit || undefined}
+              onClose={() => {
+                setShowTeamReportModal(false);
+                setTeamReportToEdit(null);
+              }}
+              onComplete={async (success) => {
+                setShowTeamReportModal(false);
+                setTeamReportToEdit(null);
+                if (success) {
+                  await fetchTeamReports();
+                }
+              }}
+            />
+          )}
+
+          {showWeeklyReportDetails && selectedWeeklyReportId !== null && (
+            <StudentWeeklyReportDetailsModal
+              reportId={selectedWeeklyReportId}
+              reportType={selectedWeeklyReportType}
+              onClose={() => { 
+                setShowWeeklyReportDetails(false); 
+                setSelectedWeeklyReportId(null);
+                setSelectedWeeklyReportType(undefined);
+              }}
+            />
+          )}
+
+          {/* Document Viewer Modal */}
+          {showDocumentViewer && selectedDocumentReportId !== null && (
+            <DocumentViewerModal
+              reportId={selectedDocumentReportId}
+              documentUrl={selectedDocumentUrl || undefined}
+              fileName={selectedDocumentUrl ? selectedDocumentUrl.split('/').pop() : undefined}
+              onClose={() => {
+                setShowDocumentViewer(false);
+                setSelectedDocumentReportId(null);
+                setSelectedDocumentUrl(null);
+              }}
+            />
+          )}
+
+        {/* Manage Progress Item Confirmation Modal */}
+        {showManageProgressItemModal && manageProgressItemAction && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+            <div className="bg-white rounded-xl shadow-xl max-w-md w-full">
+              <div className="px-6 py-4 border-b border-gray-200">
+                <div className="flex items-center space-x-3">
+                  <div className={`p-2 rounded-lg ${
+                    manageProgressItemAction === 'delete' ? 'bg-red-100' : 'bg-yellow-100'
+                  }`}>
+                    {manageProgressItemAction === 'delete' ? (
+                      <AlertTriangle className="h-5 w-5 text-red-600" />
+                    ) : (
+                      <Archive className="h-5 w-5 text-yellow-600" />
+                    )}
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-gray-900">
+                      {manageProgressItemAction === 'delete' ? 'Delete Progress Item' : 
+                       manageProgressItemAction === 'archive' ? 'Archive Progress Item' : 'Unarchive Progress Item'}
+                    </h2>
+                    <p className="text-sm text-gray-600">
+                      {manageProgressItemType === 'individual' ? 'Individual' : 'Team'} Progress Task
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div className="px-6 py-4">
+                <p className="text-gray-700 mb-4">
+                  {manageProgressItemAction === 'delete' && (
+                    <>Are you sure you want to <strong>permanently delete</strong> this progress item? This action cannot be undone.</>
+                  )}
+                  {manageProgressItemAction === 'archive' && (
+                    <>Are you sure you want to archive this progress item? It will be hidden from the active tasks list.</>
+                  )}
+                  {manageProgressItemAction === 'unarchive' && (
+                    <>Are you sure you want to unarchive this progress item? It will be restored to the active tasks list.</>
+                  )}
+                </p>
+                {manageProgressItemAction === 'delete' && (
+                  <div className="bg-red-50 border border-red-200 rounded-lg p-3 mb-4">
+                    <p className="text-sm text-red-800">
+                      <strong>Warning:</strong> This will permanently delete the progress item and cannot be undone.
+                    </p>
+                  </div>
+                )}
+              </div>
+              <div className="px-6 py-4 border-t border-gray-200 bg-gray-50 flex items-center justify-end space-x-3">
+                <Buttons 
+                  onClick={() => {
+                    setShowManageProgressItemModal(false);
+                    setManageProgressItemAction(null);
+                    setSelectedProgressItemIds([]);
+                  }}
+                  className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
+                  disabled={managingProgressItem}
+                >
+                  Cancel
+                </Buttons>
+                <button
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (!managingProgressItem) {
+                      confirmManageProgressItemAction();
+                    }
+                  }}
+                  disabled={managingProgressItem}
+                  className={`px-4 py-2 text-sm font-medium text-white rounded-lg transition-colors ${
+                    managingProgressItem 
+                      ? 'bg-gray-400 cursor-not-allowed' 
+                      : manageProgressItemAction === 'delete' 
+                        ? 'bg-red-600 hover:bg-red-700 cursor-pointer' 
+                        : manageProgressItemAction === 'archive'
+                          ? 'bg-yellow-600 hover:bg-yellow-700 cursor-pointer'
+                          : 'bg-blue-600 hover:bg-blue-700 cursor-pointer'
+                  }`}
+                >
+                  {managingProgressItem ? 'Processing...' : 
+                   manageProgressItemAction === 'delete' ? 'Delete Permanently' :
+                   manageProgressItemAction === 'archive' ? 'Archive' : 'Unarchive'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Toast Notification */}
+        {toast && (
+          <div className={`fixed top-4 right-4 z-50 px-6 py-4 rounded-lg shadow-lg ${
+            toast.type === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'
+          }`}>
+            <div className="flex items-center space-x-2">
+              {toast.type === 'success' ? (
+                <CheckCircle size={20} />
+              ) : (
+                <AlertTriangle size={20} />
+              )}
+              <span>{toast.message}</span>
+            </div>
+          </div>
+        )}
+      </DashboardLayout>
+    </ProfileCompletionGuard>
+  </ProtectedRoute>
   );
 }

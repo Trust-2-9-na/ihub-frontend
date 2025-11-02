@@ -236,3 +236,15 @@ export default function UserManagementPage() {
 - **✅ Easier testing** with organized structure
 
 This new structure makes the codebase much more intuitive and maintainable!
+
+
+
+
+
+## Error Type
+Runtime Error
+
+## Error Message
+Invariant: attempted to hard navigate to the same URL / http://localhost:3000/
+
+Next.js version: 15.5.3 (Webpack)

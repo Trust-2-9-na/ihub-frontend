@@ -46,38 +46,71 @@ export default function StudentApplication() {
     setMessage("");
 
     try {
+      // Validate required fields
+      if (!projectTitle || projectTitle.trim() === '') {
+        setSubmitStatus('error');
+        setMessage('Project title is required.');
+        setIsSubmitting(false);
+        return;
+      }
+
+      if (!abstract || abstract.trim() === '') {
+        setSubmitStatus('error');
+        setMessage('Abstract is required.');
+        setIsSubmitting(false);
+        return;
+      }
+
+      if (!category || category.trim() === '') {
+        setSubmitStatus('error');
+        setMessage('Category is required.');
+        setIsSubmitting(false);
+        return;
+      }
+
       if (windowIdNumber === null) {
         setSubmitStatus('error');
         setMessage('Invalid or missing window id.');
+        setIsSubmitting(false);
         return;
       }
-      // Ensure document_url contains a file extension if a file was selected
-      let urlToSend = documentUrl;
-      if (selectedFiles.length > 0) {
-        const file = selectedFiles[0];
-        const name = file.name || '';
-        const extMatch = name.match(/\.[a-zA-Z0-9]+$/);
-        const ext = extMatch ? extMatch[0] : '';
-        if (ext && !urlToSend.toLowerCase().includes(ext.toLowerCase())) {
-          urlToSend = `${urlToSend}${ext}`;
-        }
+
+      // Get the file if selected
+      const file = selectedFiles.length > 0 ? selectedFiles[0] : undefined;
+
+      // If no file is selected, check if documentUrl is provided (fallback)
+      if (!file && (!documentUrl || documentUrl.trim() === '')) {
+        setSubmitStatus('error');
+        setMessage('Please upload a proposal document (PDF or DOCX).');
+        setIsSubmitting(false);
+        return;
       }
+
+      // Prepare payload - document_url is not needed when file is provided
       const payload: CreateProposalSubmissionRequest = {
-        title: projectTitle,
-        abstract: abstract,
-        document_url: urlToSend,
-        category: category,
-        subfield: subfield,
+        title: projectTitle.trim(),
+        abstract: abstract.trim(),
+        document_url: file ? '' : documentUrl, // Empty string when file is provided, use documentUrl only if no file
+        category: category.trim(),
+        subfield: subfield ? subfield.trim() : '', // Use empty string if not provided
         window_id: windowIdNumber,
         submit: shouldSubmit,
       };
 
-      const res = await studentProposalApi.submitProposal(payload);
+      // Submit with file (multipart/form-data) or without file (JSON)
+      const res = await studentProposalApi.submitProposal(payload, file);
 
       if (res.success) {
         if (shouldSubmit) {
           setSubmitStatus('success');
           setMessage(res.message || 'Application submitted successfully!');
+          // Clear form on success
+          setProjectTitle('');
+          setAbstract('');
+          setSubfield('');
+          setCategory('');
+          setSelectedFiles([]);
+          setDocumentUrl('');
         } else {
           setSubmitStatus('draft');
           setMessage(res.message || 'Application saved as draft successfully!');
@@ -125,25 +158,7 @@ export default function StudentApplication() {
             </div>
           </div>
 
-          {/* Status Message */}
-          {message && (
-            <div className={`flex items-center gap-3 p-4 rounded-lg border mb-6 ${
-              submitStatus === 'success' 
-                ? 'bg-success/10 text-success border-success/20' 
-                : submitStatus === 'error' 
-                  ? 'bg-error/10 text-error border-error/20' 
-                  : 'bg-warning/10 text-warning border-warning/20'
-            }`}>
-              {submitStatus === 'success' ? (
-                <CheckCircle size={20} className="flex-shrink-0" />
-              ) : submitStatus === 'error' ? (
-                <AlertCircle size={20} className="flex-shrink-0" />
-              ) : (
-                <Clock size={20} className="flex-shrink-0" />
-              )}
-              <span className="text-sm font-medium">{message}</span>
-            </div>
-          )}
+
 
           {/* Application Form */}
           <Card variant="default" padding="large" className="bg-white">
@@ -228,14 +243,10 @@ export default function StudentApplication() {
                 value={selectedFiles}
                 onChange={(files) => {
                   setSelectedFiles(files);
+                  // No need to create blob URL - we'll send the actual file via multipart/form-data
+                  // Clear documentUrl when file is selected (we'll use the actual file instead)
                   if (files.length > 0) {
-                    const file = files[0];
-                    // Use a temporary object URL for now. Replace with upload endpoint when available.
-                    const tempUrl = URL.createObjectURL(file);
-                    const name = file.name || '';
-                    const extMatch = name.match(/\.[a-zA-Z0-9]+$/);
-                    const ext = extMatch ? extMatch[0] : '';
-                    setDocumentUrl(ext ? `${tempUrl}${ext}` : tempUrl);
+                    setDocumentUrl('');
                   } else {
                     setDocumentUrl("");
                   }
@@ -243,13 +254,32 @@ export default function StudentApplication() {
                 accept=".pdf,.docx"
                 maxFiles={1}
                 maxSize={10}
-                helperText="Accepted formats: PDF, DOCX (max 10MB)"
+                helperText="Accepted formats: PDF, DOCX (max 10MB). The file will be uploaded to the server."
               />
+
+              {/* Status Message */}
+              {message && (
+                <div className={`flex items-center gap-3 p-4 rounded-lg border mb-6 ${submitStatus === 'success'
+                    ? 'bg-success/10 text-success border-success/20'
+                    : submitStatus === 'error'
+                      ? 'bg-error/10 text-error border-error/20'
+                      : 'bg-warning/10 text-warning border-warning/20'
+                  }`}>
+                  {submitStatus === 'success' ? (
+                    <CheckCircle size={20} className="flex-shrink-0" />
+                  ) : submitStatus === 'error' ? (
+                    <AlertCircle size={20} className="flex-shrink-0" />
+                  ) : (
+                    <Clock size={20} className="flex-shrink-0" />
+                  )}
+                  <span className="text-sm font-medium">{message}</span>
+                </div>
+              )}
 
 
               <div className="flex space-x-3">
-                <Buttons 
-                  variant="contained" 
+                <Buttons
+                  variant="contained"
                   color="primary"
                   size="medium"
                   onClick={() => { if (!isSubmitting) handleSubmit(false); }}
@@ -257,8 +287,8 @@ export default function StudentApplication() {
                 >
                   Save as Draft
                 </Buttons>
-                <Buttons 
-                  variant="contained" 
+                <Buttons
+                  variant="contained"
                   color="primary"
                   size="medium"
                   onClick={() => { if (!isSubmitting) handleSubmit(true); }}

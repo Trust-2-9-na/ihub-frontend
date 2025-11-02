@@ -13,9 +13,9 @@ interface CohortProgressProps {
   onUpdateEntity?: (entity: ProgressEntity) => void;
 }
 
-export default function CohortProgress({ 
-  cohort, 
-  milestones, 
+export default function CohortProgress({
+  cohort,
+  milestones,
   loading,
   progressEntities = [],
   entitiesLoading = false,
@@ -31,7 +31,7 @@ export default function CohortProgress({
   const getMilestoneStatus = (milestone: any) => {
     const now = new Date();
     const dueDate = new Date(milestone.dueDate);
-    
+
     if (milestone.completed) {
       return { status: 'completed', color: 'green', icon: CheckCircle };
     } else if (now > dueDate) {
@@ -129,7 +129,7 @@ export default function CohortProgress({
                 <CheckCircle className="text-green-500" size={24} />
               </div>
             </div>
-            
+
             <div className="bg-yellow-50 rounded-lg p-4 border border-yellow-200">
               <div className="flex items-center justify-between">
                 <div>
@@ -141,7 +141,7 @@ export default function CohortProgress({
                 <Clock className="text-yellow-500" size={24} />
               </div>
             </div>
-            
+
             <div className="bg-red-50 rounded-lg p-4 border border-red-200">
               <div className="flex items-center justify-between">
                 <div>
@@ -179,50 +179,46 @@ export default function CohortProgress({
               {milestones.map((milestone, index) => {
                 const milestoneStatus = getMilestoneStatus(milestone);
                 const StatusIcon = milestoneStatus.icon;
-                
+
                 return (
                   <div
                     key={milestone.id}
-                    className={`flex items-center justify-between p-4 rounded-lg border transition-all duration-200 ${
-                      milestoneStatus.status === 'completed'
+                    className={`flex items-center justify-between p-4 rounded-lg border transition-all duration-200 ${milestoneStatus.status === 'completed'
                         ? 'bg-green-50 border-green-200'
                         : milestoneStatus.status === 'overdue'
-                        ? 'bg-red-50 border-red-200'
-                        : 'bg-yellow-50 border-yellow-200'
-                    }`}
+                          ? 'bg-red-50 border-red-200'
+                          : 'bg-yellow-50 border-yellow-200'
+                      }`}
                   >
                     <div className="flex items-center space-x-4">
-                      <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
-                        milestoneStatus.status === 'completed'
+                      <div className={`w-12 h-12 rounded-full flex items-center justify-center ${milestoneStatus.status === 'completed'
                           ? 'bg-green-100'
                           : milestoneStatus.status === 'overdue'
-                          ? 'bg-red-100'
-                          : 'bg-yellow-100'
-                      }`}>
-                        <StatusIcon 
-                          size={24} 
-                          className={`${
-                            milestoneStatus.status === 'completed'
+                            ? 'bg-red-100'
+                            : 'bg-yellow-100'
+                        }`}>
+                        <StatusIcon
+                          size={24}
+                          className={`${milestoneStatus.status === 'completed'
                               ? 'text-green-600'
                               : milestoneStatus.status === 'overdue'
-                              ? 'text-red-600'
-                              : 'text-yellow-600'
-                          }`} 
+                                ? 'text-red-600'
+                                : 'text-yellow-600'
+                            }`}
                         />
                       </div>
                       <div>
                         <h4 className="text-lg font-semibold text-gray-900">{milestone.name}</h4>
                         <p className="text-sm text-gray-600">Due: {formatDate(milestone.dueDate)}</p>
                         <div className="flex items-center space-x-2 mt-1">
-                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                            milestoneStatus.status === 'completed'
+                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${milestoneStatus.status === 'completed'
                               ? 'bg-green-100 text-green-800'
                               : milestoneStatus.status === 'overdue'
-                              ? 'bg-red-100 text-red-800'
-                              : 'bg-yellow-100 text-yellow-800'
-                          }`}>
-                            {milestoneStatus.status === 'completed' ? 'Completed' : 
-                             milestoneStatus.status === 'overdue' ? 'Overdue' : 'Pending'}
+                                ? 'bg-red-100 text-red-800'
+                                : 'bg-yellow-100 text-yellow-800'
+                            }`}>
+                            {milestoneStatus.status === 'completed' ? 'Completed' :
+                              milestoneStatus.status === 'overdue' ? 'Overdue' : 'Pending'}
                           </span>
                           <span className="text-xs text-gray-500">
                             Milestone {index + 1} of {milestones.length}
@@ -230,23 +226,22 @@ export default function CohortProgress({
                         </div>
                       </div>
                     </div>
-                    
+
                     <div className="text-right">
-                      <div className={`text-sm font-semibold ${
-                        milestoneStatus.status === 'completed'
+                      <div className={`text-sm font-semibold ${milestoneStatus.status === 'completed'
                           ? 'text-green-600'
                           : milestoneStatus.status === 'overdue'
-                          ? 'text-red-600'
-                          : 'text-yellow-600'
-                      }`}>
-                        {milestoneStatus.status === 'completed' ? '✓ Completed' : 
-                         milestoneStatus.status === 'overdue' ? '⚠ Overdue' : '⏳ Pending'}
+                            ? 'text-red-600'
+                            : 'text-yellow-600'
+                        }`}>
+                        {milestoneStatus.status === 'completed' ? '✓ Completed' :
+                          milestoneStatus.status === 'overdue' ? '⚠ Overdue' : '⏳ Pending'}
                       </div>
                       <div className="text-xs text-gray-500 mt-1">
-                        {milestoneStatus.status === 'completed' ? 'On time' : 
-                         milestoneStatus.status === 'overdue' ? 
-                         `${Math.ceil((new Date().getTime() - new Date(milestone.dueDate).getTime()) / (1000 * 60 * 60 * 24))} days late` :
-                         `${Math.ceil((new Date(milestone.dueDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} days remaining`}
+                        {milestoneStatus.status === 'completed' ? 'On time' :
+                          milestoneStatus.status === 'overdue' ?
+                            `${Math.ceil((new Date().getTime() - new Date(milestone.dueDate).getTime()) / (1000 * 60 * 60 * 24))} days late` :
+                            `${Math.ceil((new Date(milestone.dueDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} days remaining`}
                       </div>
                     </div>
                   </div>
@@ -271,32 +266,30 @@ export default function CohortProgress({
           <div className="relative">
             {/* Timeline */}
             <div className="absolute left-8 top-0 bottom-0 w-0.5 bg-gray-200"></div>
-            
+
             {milestones.map((milestone, index) => {
               const milestoneStatus = getMilestoneStatus(milestone);
               const StatusIcon = milestoneStatus.icon;
-              
+
               return (
                 <div key={milestone.id} className="relative flex items-center mb-8 last:mb-0">
-                  <div className={`absolute left-6 w-4 h-4 rounded-full border-2 ${
-                    milestoneStatus.status === 'completed'
+                  <div className={`absolute left-6 w-4 h-4 rounded-full border-2 ${milestoneStatus.status === 'completed'
                       ? 'bg-green-500 border-green-500'
                       : milestoneStatus.status === 'overdue'
-                      ? 'bg-red-500 border-red-500'
-                      : 'bg-yellow-500 border-yellow-500'
-                  }`}>
-                    <StatusIcon 
-                      size={12} 
-                      className={`absolute -top-1 -left-1 ${
-                        milestoneStatus.status === 'completed'
+                        ? 'bg-red-500 border-red-500'
+                        : 'bg-yellow-500 border-yellow-500'
+                    }`}>
+                    <StatusIcon
+                      size={12}
+                      className={`absolute -top-1 -left-1 ${milestoneStatus.status === 'completed'
                           ? 'text-white'
                           : milestoneStatus.status === 'overdue'
-                          ? 'text-white'
-                          : 'text-white'
-                      }`} 
+                            ? 'text-white'
+                            : 'text-white'
+                        }`}
                     />
                   </div>
-                  
+
                   <div className="ml-12 flex-1">
                     <div className="flex items-center justify-between">
                       <div>
@@ -304,15 +297,14 @@ export default function CohortProgress({
                         <p className="text-sm text-gray-600">Due: {formatDate(milestone.dueDate)}</p>
                       </div>
                       <div className="text-right">
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                          milestoneStatus.status === 'completed'
+                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${milestoneStatus.status === 'completed'
                             ? 'bg-green-100 text-green-800'
                             : milestoneStatus.status === 'overdue'
-                            ? 'bg-red-100 text-red-800'
-                            : 'bg-yellow-100 text-yellow-800'
-                        }`}>
-                          {milestoneStatus.status === 'completed' ? 'Completed' : 
-                           milestoneStatus.status === 'overdue' ? 'Overdue' : 'Pending'}
+                              ? 'bg-red-100 text-red-800'
+                              : 'bg-yellow-100 text-yellow-800'
+                          }`}>
+                          {milestoneStatus.status === 'completed' ? 'Completed' :
+                            milestoneStatus.status === 'overdue' ? 'Overdue' : 'Pending'}
                         </span>
                       </div>
                     </div>
@@ -374,7 +366,7 @@ export default function CohortProgress({
                       Status
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Performance
+                      Task Progress
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Dates

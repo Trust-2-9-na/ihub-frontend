@@ -191,7 +191,7 @@ export default function SubmissionWindowsList({
                 onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                 variant="contained"
                 color="primary"
-                size="medium"
+                size="large"
                 className="w-full justify-between"
               >
                 <div className="flex items-center">

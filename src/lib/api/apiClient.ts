@@ -77,11 +77,19 @@ class ApiClient {
       // Construct the full URL
       const fullUrl = endpoint.startsWith('/api/') ? endpoint : `${this.baseUrl}${endpoint}`;
 
+      // Attach per-tab session id header if available
+      const sessionId = tokenStorage.getSessionId?.() as string | undefined;
+
       // Make the request
       const response = await fetch(fullUrl, {
         method,
-        headers: requestHeaders,
+        headers: {
+          ...requestHeaders,
+          ...(sessionId ? { 'X-Session-ID': sessionId } : {}),
+        },
         body: body ? JSON.stringify(body) : undefined,
+        // Include credentials so backend session cookie participates when present
+        credentials: 'include',
       });
 
       // Handle token expiration

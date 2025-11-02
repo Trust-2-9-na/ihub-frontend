@@ -58,6 +58,8 @@ export async function login(email: string, password: string) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
+    // Include credentials so backend can set HttpOnly session_id cookie
+    credentials: 'include',
   });
   return handleResponse(res);
 }

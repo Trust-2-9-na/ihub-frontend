@@ -1723,13 +1723,6 @@ export const getUserProfileByRole = async (
       url = `${endpoint}?user_id=${encodeURIComponent(userId)}`;
     }
     
-    console.log('🔍 Profile API Debug:', {
-      userRole,
-      userId,
-      endpoint,
-      finalUrl: url
-    });
-    
     const response = await apiClient.get(url);
     
 

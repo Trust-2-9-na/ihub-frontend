@@ -9,22 +9,15 @@ interface SubmittedProposalsTableProps {
   onEditProposal: (proposal: ProposalSubmission) => void;
 }
 
-export default function SubmittedProposalsTable({ 
-  proposals, 
-  loading, 
-  onViewDetails, 
-  onEditProposal 
+export default function SubmittedProposalsTable({
+  proposals,
+  loading,
+  onViewDetails,
+  onEditProposal
 }: SubmittedProposalsTableProps) {
-  // Debug logging
-  console.log('📊 Table: Received proposals:', proposals);
-  console.log('📊 Table: Number of proposals:', proposals.length);
-  console.log('📊 Table: Loading state:', loading);
-  console.log('📊 Table: First proposal:', proposals[0]);
-  
+
   // Filter out drafts
   const nonDraftProposals = proposals.filter(p => p.status !== 'draft');
-  console.log('📊 Table: Non-draft proposals:', nonDraftProposals.length);
-  console.log('📊 Table: Non-draft proposals:', nonDraftProposals);
 
   if (loading && proposals.length === 0) {
     return (
@@ -47,20 +40,25 @@ export default function SubmittedProposalsTable({
         <p className="text-gray-600 mb-6">You haven't submitted any proposals yet. Create your first proposal to get started.</p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Buttons
-            onClick={() => window.location.href = '/dashboard/student/proposals'}
+            onClick={() => window.location.href = '/dashboard/student/proposals/window'}
             variant="contained"
             color="primary"
             size="medium"
           >
-            Create Your First Proposal
-          </Buttons>
-          <Buttons
-            onClick={() => window.location.href = '/dashboard/student/application'}
-            variant="contained"
-            color="primary"
-            size="medium"
-          >
-            Application Form
+            <svg
+              className="w-5 h-5 mr-2"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M12 4v16m8-8H4"
+              />
+            </svg>
+            Submit Proposal
           </Buttons>
         </div>
       </div>
@@ -123,24 +121,22 @@ export default function SubmittedProposalsTable({
                 {new Date(proposal.submittedAt).toLocaleDateString()}
               </td>
               <td className="px-6 py-4 whitespace-nowrap">
-                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                  proposal.status === 'approved' 
-                    ? 'bg-green-100 text-green-800' 
+                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${proposal.status === 'approved'
+                    ? 'bg-green-100 text-green-800'
                     : proposal.status === 'rejected'
-                    ? 'bg-red-100 text-red-800'
-                    : proposal.status === 'pending'
-                    ? 'bg-yellow-100 text-yellow-800'
-                    : 'bg-gray-100 text-gray-800'
-                }`}>
-                  <span className={`w-1.5 h-1.5 rounded-full mr-1.5 ${
-                    proposal.status === 'approved' 
-                      ? 'bg-green-400' 
-                      : proposal.status === 'rejected'
-                      ? 'bg-red-400'
+                      ? 'bg-red-100 text-red-800'
                       : proposal.status === 'pending'
-                      ? 'bg-yellow-400'
-                      : 'bg-gray-400'
-                  }`}></span>
+                        ? 'bg-yellow-100 text-yellow-800'
+                        : 'bg-gray-100 text-gray-800'
+                  }`}>
+                  <span className={`w-1.5 h-1.5 rounded-full mr-1.5 ${proposal.status === 'approved'
+                      ? 'bg-green-400'
+                      : proposal.status === 'rejected'
+                        ? 'bg-red-400'
+                        : proposal.status === 'pending'
+                          ? 'bg-yellow-400'
+                          : 'bg-gray-400'
+                    }`}></span>
                   {proposal.status.charAt(0).toUpperCase() + proposal.status.slice(1)}
                 </span>
               </td>

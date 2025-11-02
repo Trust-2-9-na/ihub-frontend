@@ -1,7 +1,6 @@
 import React from 'react';
-import Link from 'next/link';
-import { FileText } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { Buttons } from '../../components/buttons';
 
 export default function StudentHeader() {
   const { user } = useAuth();
@@ -29,13 +28,27 @@ export default function StudentHeader() {
             </div>
           </div>
           <div className="flex space-x-4">
-            <Link
-              href="/dashboard/student/application"
-              className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold rounded-xl shadow-lg hover:from-blue-700 hover:to-indigo-700 focus:outline-none focus:ring-4 focus:ring-blue-200 transition-all duration-200 transform hover:-translate-y-0.5 hover:shadow-xl"
+          <Buttons
+              onClick={() => window.location.href = '/dashboard/student/proposals/window'}
+              variant="contained"
+              color="primary"
+              size="medium"
             >
-              <FileText size={20} className="mr-2" />
-              New Application
-            </Link>
+              <svg
+                className="w-5 h-5 mr-2"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M12 4v16m8-8H4"
+                />
+              </svg>
+              Submit Proposal
+            </Buttons>
           </div>
         </div>
       </div>

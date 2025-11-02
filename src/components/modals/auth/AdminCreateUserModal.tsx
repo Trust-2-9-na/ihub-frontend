@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import Modal from '../common/Modal';
-import { TextInput, EmailInput, NumberInput } from '../../inputs';
+import { TextInput, EmailInput } from '../../inputs';
 import { Buttons } from '../../buttons';
 import Spinner from '../../spinners/Spinners';
 // Removed signupStudent and signupMentor imports as these roles are no longer available for creation
@@ -20,10 +20,7 @@ export default function AdminCreateUserModal({ isOpen, onClose, onCreated }: Adm
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   // Supervisor/OpsAdmin fields
-  const [department, setDepartment] = useState('');
   const [organization, setOrganization] = useState('');
-  const [expertise, setExpertise] = useState('');
-  const [yearsExp, setYearsExp] = useState<number>(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -32,9 +29,9 @@ export default function AdminCreateUserModal({ isOpen, onClose, onCreated }: Adm
     if (!firstName || !lastName || !email) return false;
     if (!email.includes('@')) return false;
     
-    // For supervisor, require all profile fields
+    // For supervisor, require organization
     if (role === 'supervisor') {
-      return !!(department && organization && expertise && yearsExp > 0);
+      return !!organization;
     }
     
     // For opsadmin, don't require additional fields (only name and email)
@@ -43,16 +40,13 @@ export default function AdminCreateUserModal({ isOpen, onClose, onCreated }: Adm
     }
     
     return false;
-  }, [firstName, lastName, email, role, organization, department, expertise, yearsExp]);
+  }, [firstName, lastName, email, role, organization]);
 
   const resetForm = () => {
     setFirstName('');
     setLastName('');
     setEmail('');
-    setDepartment('');
     setOrganization('');
-    setExpertise('');
-    setYearsExp(0);
     setError(null);
     setSuccess(null);
   };
@@ -77,11 +71,6 @@ export default function AdminCreateUserModal({ isOpen, onClose, onCreated }: Adm
         role_name: role === 'supervisor' ? 'Supervisor' : 'OpsAdmin', // Capitalized to match database role names
         FirstName: firstName,
         LastName: lastName,
-        // Only supervisor needs these fields, opsadmin doesn't
-        Department: role === 'supervisor' ? department : undefined,
-        Organization: role === 'supervisor' ? organization : undefined,
-        Expertise: role === 'supervisor' ? expertise : undefined,
-        YearsExp: role === 'supervisor' ? yearsExp : undefined,
       };
       
       console.log('📤 Sending user creation request:', createUserData);
@@ -111,8 +100,8 @@ export default function AdminCreateUserModal({ isOpen, onClose, onCreated }: Adm
   return (
     <Modal isOpen={isOpen} onClose={closeAndReset} title="Create User" size="large">
       <form onSubmit={handleSubmit} className="space-y-6">
-        <div className={`grid ${role === 'supervisor' ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1 md:grid-cols-3'} gap-4`}>
-          <div className={role === 'supervisor' ? 'md:col-span-2' : 'md:col-span-3'}>
+        <div className={`grid ${role === 'supervisor' ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1 md:grid-cols-2'} gap-4`}>
+          <div className={role === 'supervisor' ? 'md:col-span-2' : 'md:col-span-2'}>
             <label className="block text-sm font-medium text-gray-700 mb-2">User Type</label>
             <div className="flex items-center gap-3 flex-wrap">
               {(['supervisor','opsadmin'] as RoleOption[]).map((opt) => (
@@ -179,73 +168,44 @@ export default function AdminCreateUserModal({ isOpen, onClose, onCreated }: Adm
                 />
               </div>
 
-              {/* Row 3: Department, Expertise */}
-              <div>
-                <TextInput
-                  label="Department"
-                  name="department"
-                  placeholder="Enter department"
-                  value={department}
-                  onChange={setDepartment}
-                  required
-                />
-              </div>
-              <div>
-                <TextInput
-                  label="Expertise"
-                  name="expertise"
-                  placeholder="Enter expertise area"
-                  value={expertise}
-                  onChange={setExpertise}
-                  required
-                />
-              </div>
-
-              {/* Row 4: Years of Experience (full width) */}
-              <div className="md:col-span-2">
-                <NumberInput
-                  label="Years of Experience"
-                  name="yearsExp"
-                  value={yearsExp}
-                  onChange={setYearsExp}
-                  placeholder="Enter years of experience"
-                  min={0}
-                  required
-                  allowNegative={false}
-                  allowDecimal={false}
-                />
-              </div>
             </>
           ) : (
             /* Layout for OpsAdmin */
             <>
-              <TextInput
-                label="First Name"
-                name="firstName"
-                placeholder="Enter first name"
-                value={firstName}
-                onChange={setFirstName}
-                required
-              />
+              {/* Row 1: First Name, Last Name */}
+              <div>
+                <TextInput
+                  label="First Name"
+                  name="firstName"
+                  placeholder="Enter first name"
+                  value={firstName}
+                  onChange={setFirstName}
+                  required
+                />
+              </div>
+              <div>
+                <TextInput
+                  label="Last Name"
+                  name="lastName"
+                  placeholder="Enter last name"
+                  value={lastName}
+                  onChange={setLastName}
+                  required
+                />
+              </div>
 
-              <TextInput
-                label="Last Name"
-                name="lastName"
-                placeholder="Enter last name"
-                value={lastName}
-                onChange={setLastName}
-                required
-              />
-
-              <EmailInput
-                label="Email"
-                name="email"
-                placeholder="Enter email"
-                value={email}
-                onChange={setEmail}
-                validateOnBlur
-                required
-              />
+              {/* Row 2: Email (full width) */}
+              <div className="md:col-span-2">
+                <EmailInput
+                  label="Email"
+                  name="email"
+                  placeholder="Enter email"
+                  value={email}
+                  onChange={setEmail}
+                  validateOnBlur
+                  required
+                />
+              </div>
 
             </>
           )}

@@ -1,4 +1,5 @@
 import { apiClient, ApiResponse } from './apiClient';
+import { tokenStorage } from '../utils/tokenStorage';
 import { 
   ProposalSubmission, 
   CreateProposalSubmissionRequest, 
@@ -554,30 +555,364 @@ export const studentProposalApi = {
 
 
   // POST /api/student/proposals - Submit new proposal
-  async submitProposal(data: CreateProposalSubmissionRequest): Promise<ProposalApiResponse<ProposalSubmissionResponse>> {
+  async submitProposal(data: CreateProposalSubmissionRequest, file?: File): Promise<ProposalApiResponse<ProposalSubmissionResponse>> {
     try {
       console.log('🚀 Submitting proposal with data:', data);
+      console.log('📄 File to upload:', file?.name, file?.size);
       
-      // The data is already in the correct format for the API
-      const response = await apiClient.post<ProposalSubmissionResponse>('/api/student/proposals', data);
-
-      console.log('📥 Submit proposal API response:', response);
+      // Get token for authentication
+      const tokenData = tokenStorage.getTokenData();
+      const token = tokenData?.token;
       
-      if (response.success && response.data) {
+      if (!token) {
         return {
-          success: true,
-          data: response.data,
-          message: response.data.message || 'Proposal submitted successfully',
-          status: response.status || 200
+          success: false,
+          message: 'Authentication required',
+          status: 401
         };
       }
 
-      return {
-        success: false,
-        message: response.message || 'Failed to submit proposal',
-        status: response.status || 500
-      };
+      // Use FormData if file is provided (multipart/form-data)
+      if (file) {
+        // Validate required fields
+        if (!data.title || data.title.trim() === '') {
+          return {
+            success: false,
+            message: 'Title is required',
+            status: 400
+          };
+        }
+        
+        if (!data.abstract || data.abstract.trim() === '') {
+          return {
+            success: false,
+            message: 'Abstract is required',
+            status: 400
+          };
+        }
+        
+        if (!data.category || data.category.trim() === '') {
+          return {
+            success: false,
+            message: 'Category is required',
+            status: 400
+          };
+        }
+        
+        if (!data.window_id) {
+          return {
+            success: false,
+            message: 'Window ID is required',
+            status: 400
+          };
+        }
+        
+        const formData = new FormData();
+        
+        // Add the file with field name "document" (matching backend expectation)
+        formData.append('document', file);
+        console.log('📄 File added to FormData:', file.name, file.type, file.size, 'bytes');
+        
+        // Add JSON data as a string in the "data" field
+        // Build the payload object matching backend struct exactly:
+        // { Title (string), Abstract (string), Document (*string as "document_url"), Category (string),
+        //   Subfield (*string), TeamID (*uint64 as "team_id"), WindowID (uint64 as "window_id"), Submit (bool) }
+        
+        // Validate and convert window_id to number
+        const windowIdNum = typeof data.window_id === 'number' ? data.window_id : Number(data.window_id);
+        if (isNaN(windowIdNum) || windowIdNum <= 0) {
+          return {
+            success: false,
+            message: 'Invalid window ID: must be a positive number',
+            status: 400
+          };
+        }
+        
+        const proposalPayload: any = {
+          title: String(data.title || '').trim(),
+          abstract: String(data.abstract || '').trim(),
+          category: String(data.category || '').trim(),
+          window_id: windowIdNum,
+          submit: data.submit !== undefined ? Boolean(data.submit) : false  // Default to false per backend spec
+        };
+        
+        console.log('📋 Proposal payload before optional fields:', JSON.stringify(proposalPayload, null, 2));
+        
+        // document_url is NOT included when uploading file via multipart
+        // Backend will set it from the uploaded file in the 'document' field
+        
+        // Add optional fields only if they have valid values
+        // Backend expects *string for subfield (pointer, can be null/omitted)
+        // Only include subfield if it's a non-empty string
+        if (data.subfield && typeof data.subfield === 'string' && data.subfield.trim() !== '') {
+          proposalPayload.subfield = data.subfield.trim();
+        }
+        // If subfield is empty string or undefined, omit it from payload (backend will treat as nil)
+        
+        // Backend expects *uint64 for team_id (pointer, can be null/omitted)
+        // Only include team_id if it's a valid positive number
+        if (data.team_id !== undefined && data.team_id !== null && data.team_id !== '') {
+          const teamIdNum = typeof data.team_id === 'number' ? data.team_id : Number(data.team_id);
+          if (!isNaN(teamIdNum) && teamIdNum > 0) {
+            proposalPayload.team_id = teamIdNum;
+          }
+        }
+        // If team_id is not provided, omit it from payload (backend will treat as nil)
+        
+        // Verify JSON is valid before sending
+        let jsonData: string;
+        try {
+          jsonData = JSON.stringify(proposalPayload);
+          console.log('📦 JSON payload string:', jsonData);
+          
+          // Re-parse to verify it's valid JSON and check structure
+          const parsedPayload = JSON.parse(jsonData);
+          console.log('✅ JSON is valid');
+          console.log('📦 JSON payload object:', parsedPayload);
+          console.log('📦 Window ID type:', typeof parsedPayload.window_id, parsedPayload.window_id);
+          console.log('📦 Submit type:', typeof parsedPayload.submit, parsedPayload.submit);
+          
+          // Verify required fields exist and have correct types
+          if (!parsedPayload.title || typeof parsedPayload.title !== 'string') {
+            throw new Error('title must be a non-empty string');
+          }
+          if (!parsedPayload.abstract || typeof parsedPayload.abstract !== 'string') {
+            throw new Error('abstract must be a non-empty string');
+          }
+          if (!parsedPayload.category || typeof parsedPayload.category !== 'string') {
+            throw new Error('category must be a non-empty string');
+          }
+          if (typeof parsedPayload.window_id !== 'number' || parsedPayload.window_id <= 0) {
+            throw new Error(`window_id must be a positive number, got: ${parsedPayload.window_id} (${typeof parsedPayload.window_id})`);
+          }
+          if (typeof parsedPayload.submit !== 'boolean') {
+            throw new Error(`submit must be a boolean, got: ${parsedPayload.submit} (${typeof parsedPayload.submit})`);
+          }
+        } catch (jsonError) {
+          console.error('❌ Invalid JSON payload:', jsonError);
+          return {
+            success: false,
+            message: `Invalid payload: ${jsonError instanceof Error ? jsonError.message : String(jsonError)}`,
+            status: 400
+          };
+        }
+        
+        formData.append('data', jsonData);
+        
+        // Log form data entries for debugging
+        console.log('📋 FormData entries:');
+        for (const [key, value] of formData.entries()) {
+          if (value instanceof File) {
+            console.log(`  ${key}: [File] ${value.name}, ${value.size} bytes, ${value.type}`);
+          } else {
+            console.log(`  ${key}: ${value}`);
+          }
+        }
+        
+        // Construct the full URL
+        const backendBase = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:9000';
+        const normalizedBackend = backendBase.endsWith('/api') ? backendBase.slice(0, -4) : backendBase;
+        const fullUrl = `${normalizedBackend}/api/student/proposals`;
+        
+        console.log('📤 Uploading proposal with multipart/form-data to:', fullUrl);
+        console.log('📤 Request method: POST');
+        console.log('📤 Content-Type: (will be set by browser with boundary - DO NOT set manually)');
+        console.log('📤 Authorization header: Bearer token present:', !!token);
+        console.log('📤 FormData has document field:', formData.has('document'));
+        console.log('📤 FormData has data field:', formData.has('data'));
+        
+        // Verify FormData contents one more time before sending
+        console.log('📤 Final FormData verification:');
+        for (const [key, value] of formData.entries()) {
+          if (value instanceof File) {
+            console.log(`  ✅ ${key}: [File] ${value.name}, ${value.size} bytes, ${value.type}`);
+          } else {
+            // For the data field, try to parse and verify
+            if (key === 'data') {
+              try {
+                const parsedData = JSON.parse(value as string);
+                console.log(`  ✅ ${key}: [JSON String] ${(value as string).substring(0, 100)}...`);
+                console.log(`     Parsed successfully:`, parsedData);
+              } catch (e) {
+                console.error(`  ❌ ${key}: [JSON String] INVALID JSON:`, value);
+              }
+            } else {
+              console.log(`  ✅ ${key}: ${value}`);
+            }
+          }
+        }
+        
+        const response = await fetch(fullUrl, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            // Don't set Content-Type - browser will automatically set it to multipart/form-data with boundary
+            // Setting it manually will break the request
+          },
+          body: formData,
+          credentials: 'include',
+        });
+
+        // Read response body for better error handling
+        let responseData;
+        let responseBody = '';
+        
+        // Check Content-Type header
+        const contentType = response.headers.get('Content-Type') || '';
+        const isJson = contentType.includes('application/json');
+        
+        console.log('📥 Submit proposal response status:', response.status, response.statusText);
+        console.log('📥 Submit proposal response Content-Type:', contentType);
+        
+        try {
+          responseBody = await response.text();
+          console.log('📥 Submit proposal response body (raw, first 500 chars):', responseBody.substring(0, 500));
+          console.log('📥 Submit proposal response body length:', responseBody.length);
+          
+          // Try to parse as JSON only if Content-Type suggests JSON or response is empty
+          if (responseBody && responseBody.trim().length > 0) {
+            // Check if response looks like JSON (starts with { or [)
+            const trimmedBody = responseBody.trim();
+            const looksLikeJson = trimmedBody.startsWith('{') || trimmedBody.startsWith('[');
+            
+            if (isJson || looksLikeJson) {
+              try {
+                responseData = JSON.parse(responseBody);
+                console.log('📥 Submit proposal API response (parsed):', responseData);
+              } catch (parseError) {
+                console.error('❌ Failed to parse response as JSON:', parseError);
+                console.error('❌ Response body that failed to parse:', responseBody.substring(0, 200));
+                // If not JSON, use the raw text as error message
+                responseData = { message: responseBody.trim() || response.statusText };
+              }
+            } else {
+              // Not JSON, treat as plain text error message
+              console.warn('⚠️ Response is not JSON, treating as plain text');
+              responseData = { message: responseBody.trim() || response.statusText };
+            }
+          } else {
+            // Empty response
+            console.warn('⚠️ Empty response body');
+            responseData = { message: response.statusText || 'Server returned empty response' };
+          }
+        } catch (readError) {
+          console.error('❌ Error reading response:', readError);
+          return {
+            success: false,
+            message: `Server error: ${response.status} ${response.statusText}`,
+            status: response.status
+          };
+        }
+
+        if (response.ok && responseData) {
+          return {
+            success: true,
+            data: responseData.data || responseData,
+            message: responseData.message || responseData.status || 'Proposal submitted successfully',
+            status: response.status || 200
+          };
+        }
+
+        // Extract error message from response
+        let errorMessage = 'Failed to submit proposal';
+        if (responseData) {
+          console.error('❌ Error response data:', responseData);
+          console.error('❌ Full error object:', JSON.stringify(responseData, null, 2));
+          
+          // Backend returns errors in format: { status: "error message", message: "...", data: {...} }
+          // Also check for "error" field in data object
+          errorMessage = responseData.status || responseData.message || responseData.error || errorMessage;
+          
+          // Check for nested error in data field
+          if (responseData.data && typeof responseData.data === 'object') {
+            console.error('❌ Error data object:', responseData.data);
+            if (responseData.data.error) {
+              errorMessage = String(responseData.data.error);
+            } else if (responseData.data.message) {
+              errorMessage = String(responseData.data.message);
+            }
+          }
+          
+          // If error message is still generic, try to get more details
+          if (errorMessage === 'Failed to submit proposal' && responseBody) {
+            errorMessage = responseBody.trim();
+          }
+        } else if (responseBody) {
+          errorMessage = responseBody.trim();
+        }
+        
+        console.error('❌ Final error message:', errorMessage);
+
+        return {
+          success: false,
+          message: errorMessage,
+          status: response.status || 500
+        };
+      } else {
+        // Fallback to JSON if no file (for cases where document_url is already on server)
+        console.warn('⚠️ No file provided, falling back to JSON submission');
+        
+        // Validate document_url for JSON-only submission
+        if (!data.document_url || data.document_url.trim() === '') {
+          return {
+            success: false,
+            message: 'document_url is required when submitting without a file',
+            status: 400
+          };
+        }
+        
+        // Reject blob URLs - must be a valid server file path
+        if (data.document_url.startsWith('blob:') || data.document_url.startsWith('blob://')) {
+          return {
+            success: false,
+            message: 'Blob URLs are not accepted. Please use a valid server file path or upload the file using multipart/form-data.',
+            status: 400
+          };
+        }
+        
+        // Ensure document_url is a valid server path (should start with /)
+        if (!data.document_url.startsWith('/')) {
+          return {
+            success: false,
+            message: 'document_url must be a valid server file path starting with /',
+            status: 400
+          };
+        }
+        
+        // Validate file extension
+        const validExtensions = ['.pdf', '.docx'];
+        const hasValidExtension = validExtensions.some(ext => 
+          data.document_url.toLowerCase().endsWith(ext)
+        );
+        if (!hasValidExtension) {
+          return {
+            success: false,
+            message: 'document_url must point to a PDF or DOCX file',
+            status: 400
+          };
+        }
+        
+        const response = await apiClient.post<ProposalSubmissionResponse>('/api/student/proposals', data);
+
+        console.log('📥 Submit proposal API response:', response);
+        
+        if (response.success && response.data) {
+          return {
+            success: true,
+            data: response.data,
+            message: response.data.message || 'Proposal submitted successfully',
+            status: response.status || 200
+          };
+        }
+
+        return {
+          success: false,
+          message: response.message || 'Failed to submit proposal',
+          status: response.status || 500
+        };
+      }
     } catch (error) {
+      console.error('❌ Error submitting proposal:', error);
       return createErrorResponse(error, 'Failed to submit proposal');
     }
   },
@@ -1355,6 +1690,286 @@ export const operationsAdminProposalApi = {
       return response;
     } catch (error) {
       return createErrorResponse(error, 'Failed to fetch proposal statistics');
+    }
+  },
+
+  /**
+   * GET /api/admin/download/proposal/{proposal_id} - Download a proposal document
+   * @param proposalId - The ID of the proposal to download
+   * @returns Promise that resolves when download starts (file is served directly)
+   */
+  async downloadProposal(proposalId: number | string): Promise<void> {
+    try {
+      // Validate proposal ID
+      if (!proposalId || proposalId === 'undefined' || proposalId === 'null') {
+        throw new Error('Invalid proposal ID: Proposal ID is required');
+      }
+      
+      // Ensure proposalId is a valid number string
+      const proposalIdStr = String(proposalId).trim();
+      if (!proposalIdStr || proposalIdStr === 'undefined' || proposalIdStr === 'null') {
+        throw new Error('Invalid proposal ID: Proposal ID cannot be empty');
+      }
+      
+      console.log('📥 Downloading proposal:', proposalIdStr);
+      
+      const tokenData = tokenStorage.getTokenData();
+      const token = tokenData?.token;
+      
+      if (!token) {
+        throw new Error('Authentication required: Please log in to download proposals');
+      }
+      
+      // Use direct backend URL with CORS (backend already configured with CORS headers)
+      // This avoids proxy issues with binary file responses
+      const backendBase = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:9000';
+      const normalizedBackend = backendBase.endsWith('/api') ? backendBase.slice(0, -4) : backendBase;
+      const fullUrl = `${normalizedBackend}/api/admin/download/proposal/${proposalIdStr}`;
+      
+      console.log('📥 Download URL (direct with CORS):', fullUrl);
+      console.log('📥 Proposal ID (string):', proposalIdStr);
+      console.log('📥 Has token:', !!token);
+      
+      // Use fetch with proper headers - CORS is handled by backend
+      const response = await fetch(fullUrl, {
+        method: 'GET',
+        headers: {
+          'Authorization': token ? `Bearer ${token}` : '',
+        },
+        credentials: 'include',
+      });
+      
+      console.log('📥 Download response status:', response.status);
+      console.log('📥 Download response statusText:', response.statusText);
+      console.log('📥 Download response headers:', Object.fromEntries(response.headers.entries()));
+      
+      const contentType = response.headers.get('Content-Type');
+      const contentLength = response.headers.get('Content-Length');
+      const contentDisposition = response.headers.get('Content-Disposition');
+      console.log('📥 Response Content-Type:', contentType);
+      console.log('📥 Response Content-Length:', contentLength);
+      console.log('📥 Response Content-Disposition:', contentDisposition);
+      
+      // If it's not a 200 OK, we need to check the error
+      if (!response.ok) {
+        // Try to get error message from response - read response body first
+        let errorMessage = `Failed to download proposal: ${response.statusText} (${response.status})`;
+        let responseBody = '';
+        
+        try {
+          // Clone response to read body without consuming it
+          const clonedResponse = response.clone();
+          
+          // Always try to read as text first to get the actual error message
+          try {
+            responseBody = await clonedResponse.text();
+            console.error('❌ Download error response body (raw):', responseBody);
+            console.error('❌ Response body length:', responseBody.length);
+            
+            // If response body is empty or very short, it might be a server-side panic
+            if (!responseBody || responseBody.trim().length === 0) {
+              console.error('⚠️ Empty response body - likely server-side panic or error');
+              errorMessage = `Server error (${response.status}): The server returned an empty response. This might indicate a server-side error or panic after audit logging.`;
+            }
+          } catch (readError) {
+            console.error('❌ Error reading response body:', readError);
+            responseBody = `Server returned ${response.status} ${response.statusText}`;
+          }
+          
+          // Check Content-Type to determine how to parse
+          const responseContentType = response.headers.get('Content-Type') || '';
+          
+          // If Content-Type indicates JSON, try to parse as JSON
+          if (responseContentType.includes('application/json') && responseBody && responseBody.trim().length > 0) {
+            try {
+              const errorData = JSON.parse(responseBody);
+              console.error('❌ Download error response (JSON):', errorData);
+              errorMessage = errorData.message || errorData.error || errorData.status || errorMessage;
+              
+              // Check for nested error messages
+              if (errorData.data && typeof errorData.data === 'object') {
+                if (errorData.data.error) {
+                  errorMessage = errorData.data.error;
+                } else if (errorData.data.message) {
+                  errorMessage = errorData.data.message;
+                }
+                // Check for file path in error data
+                if (errorData.data.path) {
+                  console.error('❌ File path from error:', errorData.data.path);
+                }
+              }
+            } catch (parseError) {
+              // Failed to parse as JSON, treat as text
+              console.error('❌ Failed to parse JSON, treating as text:', parseError);
+              if (responseBody.length < 500) {
+                errorMessage = responseBody.trim();
+              } else {
+                errorMessage = `Server error: ${responseBody.substring(0, 200)}...`;
+              }
+            }
+          } 
+          // If Content-Type is text/plain, use it directly as the error message
+          else if (responseContentType.includes('text/plain') || responseContentType.includes('text/html')) {
+            console.error('❌ Download error response (text/plain):', responseBody);
+            if (responseBody && responseBody.trim().length > 0) {
+              errorMessage = responseBody.trim();
+            } else {
+              errorMessage = `Internal Server Error: The server returned a ${response.status} error with no error message.`;
+            }
+          }
+          // Try to parse as JSON anyway if it looks like JSON
+          else if (responseBody && responseBody.trim().length > 0) {
+            try {
+              // Check if it starts with { or [ which indicates JSON
+              const trimmed = responseBody.trim();
+              if ((trimmed.startsWith('{') || trimmed.startsWith('[')) && (trimmed.endsWith('}') || trimmed.endsWith(']'))) {
+                const errorData = JSON.parse(responseBody);
+                console.error('❌ Download error response (JSON - auto-detected):', errorData);
+                errorMessage = errorData.message || errorData.error || errorData.status || errorMessage;
+                
+                if (errorData.data && typeof errorData.data === 'object') {
+                  if (errorData.data.error) {
+                    errorMessage = errorData.data.error;
+                  } else if (errorData.data.message) {
+                    errorMessage = errorData.data.message;
+                  }
+                  if (errorData.data.path) {
+                    console.error('❌ File path from error:', errorData.data.path);
+                  }
+                }
+              } else {
+                // Not JSON, use as text
+                if (responseBody.length < 500) {
+                  errorMessage = responseBody.trim();
+                } else {
+                  errorMessage = `Server error: ${responseBody.substring(0, 200)}...`;
+                }
+                console.error('❌ Download error response (text, not JSON):', responseBody);
+              }
+            } catch (parseError) {
+              // Not JSON, use as text
+              if (responseBody.length < 500) {
+                errorMessage = responseBody.trim();
+              } else {
+                errorMessage = `Server error: ${responseBody.substring(0, 200)}...`;
+              }
+              console.error('❌ Download error response (text, not JSON):', responseBody);
+            }
+          } else if (response.status === 500) {
+            // 500 with empty body usually means panic or internal server error
+            errorMessage = `Internal Server Error (500): The server encountered an error while serving the file. This might be a file path issue or file serving error. Please check server logs.`;
+          }
+          
+          // Also check Content-Type header for JSON
+          const contentType = response.headers.get('Content-Type');
+          if (contentType && contentType.includes('application/json') && !responseBody) {
+            try {
+              const errorData = await response.json();
+              console.error('❌ Download error response (from Content-Type):', errorData);
+              errorMessage = errorData.message || errorData.error || errorData.status || errorMessage;
+            } catch (e) {
+              console.warn('⚠️ Could not parse JSON from Content-Type header:', e);
+            }
+          }
+        } catch (e) {
+          // Response reading failed, use status text
+          console.warn('⚠️ Could not read error response:', e);
+          if (response.status === 500) {
+            errorMessage = `Internal Server Error: The server encountered an error. Based on your logs, the audit log was written successfully, but file serving failed. This might indicate a file path or file serving issue.`;
+          } else {
+            errorMessage = `Server returned ${response.status} ${response.statusText}`;
+          }
+        }
+        
+        console.error('❌ Download failed - Full details:', {
+          status: response.status,
+          statusText: response.statusText,
+          proposalId: proposalIdStr,
+          url: fullUrl,
+          errorMessage: errorMessage,
+          responseBody: responseBody ? responseBody.substring(0, 1000) : '(empty)', // First 1000 chars for debugging
+          contentType: response.headers.get('Content-Type'),
+          allHeaders: Object.fromEntries(response.headers.entries())
+        });
+        
+        // Also log to browser console for easy debugging
+        console.group('🔴 Download Error Details');
+        console.log('URL:', fullUrl);
+        console.log('Status:', response.status, response.statusText);
+        console.log('Error Message:', errorMessage);
+        console.log('Response Body:', responseBody);
+        console.log('Headers:', Object.fromEntries(response.headers.entries()));
+        console.groupEnd();
+        
+        // Check if it's a "no downloadable file" error - handle gracefully
+        const errorLower = errorMessage.toLowerCase();
+        if (errorLower.includes('does not have') || 
+            errorLower.includes('no downloadable') ||
+            errorLower.includes('no downloadable file') ||
+            errorLower.includes('proposal does not have') ||
+            errorLower.includes('not have a downloadable') ||
+            errorLower.includes('doesn\'t have') ||
+            errorLower.includes('missing file') ||
+            errorLower.includes('file not found')) {
+          // Throw user-friendly message
+          throw new Error('This proposal does not have a downloadable document.');
+        }
+        
+        // Check if the error is related to blob URLs (files were not properly uploaded)
+        // The database has blob URLs stored instead of actual file paths
+        if (response.status === 500 && (
+          errorLower.includes('blob') ||
+          errorLower.includes('invalid file path') ||
+          errorLower.includes('cannot access') ||
+          responseBody.includes('blob:') ||
+          responseBody.includes('blob://')
+        )) {
+          throw new Error('Document upload issue: The document was stored with a temporary URL. Please contact support to re-upload the document.');
+        }
+        
+        // Include more details in error message for debugging
+        throw new Error(errorMessage || `Backend error: ${response.status} ${response.statusText}`);
+      }
+      
+      // Get the filename from Content-Disposition header (already declared above)
+      let filename = `proposal_${proposalId}.pdf`;
+      if (contentDisposition) {
+        // Try multiple patterns to extract filename
+        let matches = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+        if (matches && matches[1]) {
+          filename = matches[1].replace(/['"]/g, '');
+        } else {
+          // Try alternative pattern
+          matches = contentDisposition.match(/filename\*=UTF-8''(.+)/);
+          if (matches && matches[1]) {
+            filename = decodeURIComponent(matches[1]);
+          } else {
+            // Try simple filename= pattern
+            matches = contentDisposition.match(/filename=(.+)/);
+            if (matches && matches[1]) {
+              filename = matches[1].replace(/['"]/g, '').trim();
+            }
+          }
+        }
+      }
+      
+      console.log('📥 Filename from header:', filename);
+      
+      // Create blob and download
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      
+      console.log('✅ Proposal downloaded successfully');
+    } catch (error) {
+      console.error('❌ Error downloading proposal:', error);
+      throw error;
     }
   },
 };
